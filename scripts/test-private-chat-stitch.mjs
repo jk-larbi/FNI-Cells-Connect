@@ -9,6 +9,18 @@ assert.match(view, /fni-private-chat-header/, 'private chat must expose its Stit
 assert.match(view, /fni-private-chat-stream/, 'private chat must expose its Stitch message stream styling hook');
 assert.match(view, /fni-private-chat-composer/, 'private chat must expose its Stitch composer styling hook');
 assert.match(view, /fni-private-chat-input/, 'private chat input must expose its Stitch styling hook');
+assert.match(view, /fni-private-attachment-sheet/, 'private chat must expose the Stitch attachment sheet');
+assert.match(view, /Photos & videos/, 'attachment sheet must separate photo/video selection from documents and audio');
+assert.match(view, /stagedFilePreviews/, 'staged image attachments must render local previews');
+assert.match(view, /URL\\.revokeObjectURL/, 'staged image preview URLs must be cleaned up');
+assert.match(view, /fni-private-reply-banner/, 'private chat reply banner must use its Stitch layout hook');
+assert.match(view, /fni-private-reply-preview/, 'replied-to messages must use a consistent preview card');
+assert.match(view, /fni-private-voice-recorder/, 'voice recording controls must expose an accessible status region');
+assert.match(css, /\\.fni-private-attachment-sheet/, 'attachment sheet must have responsive Stitch styling');
+assert.match(css, /\\.fni-staged-attachment/, 'staged attachment previews must have consistent styling');
+assert.match(css, /html\\.dark \\.fni-messages-stitch \\.fni-private-reply-banner/, 'reply banner must remain readable in dark mode');
+assert.match(css, /html\\.dark \\.fni-messages-stitch \\.fni-private-voice-recorder/, 'voice recording status must remain readable in dark mode');
+
 assert.match(css, /\.fni-private-chat-stream \.fni-bubble-incoming/, 'incoming private messages must use the light Stitch bubble treatment');
 assert.match(css, /html\.dark \.fni-messages-stitch \.fni-private-chat-stream \.fni-bubble-incoming/, 'incoming private messages must remain readable in dark mode');
 
