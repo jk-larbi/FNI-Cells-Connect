@@ -452,3 +452,16 @@ assert.ok(css.includes('html.dark .fni-group-chat-shell'), 'group chat must have
 assert.ok(css.includes('@media(max-width:640px)'), 'group chat must have a mobile-first layout adjustment');
 assert.ok(css.includes('env(safe-area-inset-bottom)'), 'group composer must respect mobile safe-area insets');
 console.log('Group chat Stitch layout, mobile spacing, safe-area and dark-mode regression checks passed.');
+
+
+// Group topic navigation and persistence regression checks.
+assert.match(messaging, /topic_key\?: GroupChatTopicKey/, 'group message records must carry their persisted topic key');
+assert.match(messaging, /GROUP_CHAT_TOPICS = \[/, 'group topics must be centrally defined');
+assert.match(messaging, /\.eq\('topic_key', topicKey\)/, 'group history must load only the selected topic');
+assert.match(messaging, /topic_key: input\.topicKey \|\| 'general'/, 'new group messages must persist their selected topic');
+assert.match(view, /role="tablist"/, 'group topics must be accessible as a tab list');
+assert.match(view, /aria-selected=\{selected\}/, 'the active group topic must expose its selected state');
+assert.match(view, /setActiveTopicKey\(topic\.key\)/, 'members must be able to switch group topics');
+assert.match(view, /\(message\.topic_key \|\| 'general'\) === activeTopicKey/, 'Realtime and rendered messages must remain isolated to the selected topic');
+assert.match(view, /topicKey: activeTopicKey/, 'text, media and voice messages must be sent to the active topic');
+console.log('Group topic persistence, filtering, accessible navigation and Realtime isolation regression checks passed.');
