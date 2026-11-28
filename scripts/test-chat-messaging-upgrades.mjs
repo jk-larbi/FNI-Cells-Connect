@@ -470,3 +470,11 @@ assert.match(groupConversation, /canManageMeetings/, 'participant selection must
 assert.match(groupConversation, /meetingInviteIds\.includes\(member\.user_id\)/, 'group meeting invite selection must track individual members');
 assert.match(view, /invitedMemberIds: memberIds/, 'selected group members must be passed to the meeting session');
 console.log('Admin group meeting participant selection regression checks passed.');
+assert.match(messaging, /select\('group_id,user_id'\)/, 'group counts must be calculated from member identities');
+assert.match(messaging, /membersByGroup\.get\(row\.group_id\)/, 'member counts must be deduplicated by group and user');
+assert.match(messaging, /member_count: membersByGroup\.get\(group\.id\)\?\.size/, 'group summary count must use distinct member identities');
+assert.match(messaging, /new Map\([\s\S]*?map\(row => \[row\.user_id, row\]\)/, 'duplicate membership rows must be collapsed');
+assert.match(messaging, /if \(!profile\) return \[\]/, 'orphaned membership rows must not appear as real people');
+assert.match(messaging, /avatar_url/, 'group roster must use the actual profile avatar column');
+assert.match(view, /membersLoading \? group\.member_count : groupMembers\.length/, 'header and group info must use the verified roster count after loading');
+console.log('Unique group roster and accurate member count regression checks passed.');
