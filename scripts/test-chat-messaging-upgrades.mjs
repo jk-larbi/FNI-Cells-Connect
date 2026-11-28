@@ -274,3 +274,11 @@ assert.match(groupConversationComponent, /setMessages\(previous => previous\.map
 assert.match(groupConversationComponent, /setMessages\(previous => \{[\s\S]*?return previous\.map\(item => item\.id === message\.id \? message : item\)/, 'Realtime message updates must refresh reactions across members');
 assert.match(groupConversationComponent, /groupReactionError/, 'reaction failures must be visible to the member');
 console.log('Group chat reaction persistence, member labels, quick picker and Realtime regression checks passed.');
+const groupMessageReactionMigration = read('../supabase/migrations/20261128182132_group_chat_message_reactions.sql');
+assert.match(groupMessageReactionMigration, /security definer[\\s\\S]*?v_actor_uid is null/, 'the private reaction handler must verify an authenticated actor');
+assert.match(groupMessageReactionMigration, /only members of this group can react/i, 'the database must verify group membership before accepting reactions');
+assert.match(groupMessageReactionMigration, /for update/, 'reaction changes must lock the message to prevent lost concurrent updates');
+assert.match(groupMessageReactionMigration, /security invoker/, 'the exposed RPC wrapper must run as security invoker');
+assert.match(groupMessageReactionMigration, /revoke all on function public\\.toggle_fni_group_chat_reaction[\\s\\S]*?from public, anon/, 'anonymous users must not execute the reaction RPC');
+console.log('Group reaction RPC authorization, membership checks, row locking and grants regression checks passed.');
+
