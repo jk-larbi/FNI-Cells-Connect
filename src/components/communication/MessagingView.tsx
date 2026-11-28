@@ -1069,7 +1069,6 @@ const GroupChatConversation: React.FC<GroupChatConversationProps> = ({
                   ? <p className="text-[#7A8795]">No members have seen this message yet.</p>
                   : <div className="space-y-1">{(groupMessageReadReceipts[message.id] || []).map(receipt => <div key={receipt.user_uid} className="flex justify-between gap-3"><span>{groupMembers.find(member => member.user_id === receipt.user_uid)?.full_name || 'FNI Member'}</span><span className="text-[#7A8795]">{new Date(receipt.read_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span></div>)}</div>}
               </div>}
-              </div>
             </article>
           </div>;
         })}
