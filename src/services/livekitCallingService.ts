@@ -52,6 +52,7 @@ export class LivekitCallingService {
   private directCallId: string | null = null;
   private currentUserId: string | null = null;
   private remoteUserId: string | null = null;
+  private remoteHangupReceived = false;
   private audioAnalyserNode: AnalyserNode | null = null;
   private analyserAnimationId: number | null = null;
 
@@ -116,18 +117,24 @@ export class LivekitCallingService {
     this.directCallId = params.callId || crypto.randomUUID();
 
     try {
-      // 1. Request microphone & camera permissions first
-      await this.acquireLocalMedia(params.callType);
+      // Acquire media and request the short-lived room token in parallel.
+      // Serialising these two network/device operations added avoidable call setup delay.
+      const [tokenData] = await Promise.all([
+        LivekitCallingService.getCallingToken(params.roomName, params.username, params.isHost),
+        this.acquireLocalMedia(params.callType),
+      ]);
 
-      // 2. Request Token
-      const tokenData = await LivekitCallingService.getCallingToken(
-        params.roomName,
-        params.username,
-        params.isHost
-      );
-
-      // 3. Connect via LiveKit or Direct WebRTC Mesh
+      // LiveKit direct calls also use a lightweight Realtime hang-up signal.
+      // This gives the remote device an explicit end-call event instead of
+      // relying only on a room disconnect or a database change notification.
       if (tokenData.mode === 'livekit' && tokenData.token && tokenData.serverUrl) {
+        if (params.remoteUserId) {
+          // Do not make media startup wait for Realtime subscription; the
+          // database call-session update remains a secondary teardown signal.
+          void this.connectDirectHangupChannel(params).catch(error => {
+            console.warn('Direct-call hang-up channel unavailable:', error);
+          });
+        }
         await this.connectLiveKit(tokenData);
       } else {
         // Direct WebRTC signaling over Supabase Realtime
@@ -141,6 +148,45 @@ export class LivekitCallingService {
       this.callbacks.onError?.(err instanceof Error ? err : new Error(String(err)));
       throw err;
     }
+  }
+
+  // LiveKit calls use a separate authenticated direct-call channel for
+  // explicit peer hang-up delivery. Mesh calls continue using the same channel
+  // for SDP and ICE negotiation.
+  private async connectDirectHangupChannel(params: {
+    currentUserId?: string;
+    remoteUserId?: string;
+    callId?: string;
+  }): Promise<void> {
+    const currentUid = params.currentUserId || 'me';
+    const remoteUid = params.remoteUserId || 'peer';
+    const channel = CallService.createChannel(
+      this.directCallId || params.callId || 'fni-call',
+      currentUid,
+      remoteUid,
+    );
+    this.signalingChannel = channel;
+
+    CallService.listen(channel, async (signal: FniCallSignal) => {
+      if (signal.fromProfileId === currentUid || signal.callId !== (this.directCallId || '')) return;
+      if (signal.type !== 'hangup' && signal.type !== 'decline') return;
+
+      // Prevent the teardown path from echoing another hang-up back.
+      this.remoteHangupReceived = true;
+      if (this.room) {
+        try {
+          await this.room.disconnect();
+        } catch {}
+        this.room = null;
+      }
+      if (this.peerConnection) {
+        try { this.peerConnection.close(); } catch {}
+        this.peerConnection = null;
+      }
+      this.setConnectionState('disconnected');
+    });
+
+    await CallService.connect(channel);
   }
 
   // ---------------------------------------------------------------------------
@@ -161,8 +207,9 @@ export class LivekitCallingService {
           callType === 'video'
             ? {
                 facingMode: { ideal: this.currentFacingMode },
-                width: { ideal: 1920, max: 1920, min: 640 },
-                height: { ideal: 1080, max: 1080, min: 360 },
+                // Start reliably at 720p; LiveKit simulcast adapts to available bandwidth.
+                width: { ideal: 1280, max: 1920, min: 640 },
+                height: { ideal: 720, max: 1080, min: 360 },
                 aspectRatio: { ideal: 16 / 9 },
                 frameRate: { ideal: 30, max: 30, min: 24 },
               }
@@ -197,7 +244,7 @@ export class LivekitCallingService {
       adaptiveStream: true,
       dynacast: true,
       videoCaptureDefaults: {
-        resolution: VideoPresets.h1080.resolution,
+        resolution: VideoPresets.h720.resolution,
         facingMode: this.currentFacingMode,
       },
       publishDefaults: {
@@ -206,10 +253,9 @@ export class LivekitCallingService {
           VideoPresets.h180,
           VideoPresets.h360,
           VideoPresets.h720,
-          VideoPresets.h1080,
         ],
         videoEncoding: {
-          maxBitrate: 3_500_000,
+          maxBitrate: 2_500_000,
           maxFramerate: 30,
         },
         audioPreset: AudioPresets.speech,
@@ -261,8 +307,11 @@ export class LivekitCallingService {
     this.room.on(RoomEvent.ParticipantDisconnected, (participant: RemoteParticipant) => {
       this.remoteStreams.delete(participant.identity);
       this.callbacks.onParticipantLeft?.(participant.identity);
-      // In a direct call, the peer leaving means this call has ended on this device too.
-      if (this.remoteUserId) this.setConnectionState('disconnected');
+      // The peer has already left the room; do not echo a second hang-up.
+      if (this.remoteUserId) {
+        this.remoteHangupReceived = true;
+        this.setConnectionState('disconnected');
+      }
     });
 
     this.room.on(RoomEvent.Reconnecting, () => {
@@ -321,7 +370,7 @@ export class LivekitCallingService {
             name: 'camera',
             simulcast: true,
             videoEncoding: {
-              maxBitrate: 3_500_000,
+              maxBitrate: 2_500_000,
               maxFramerate: 30,
             },
             videoCodec: 'vp8',
@@ -419,6 +468,7 @@ export class LivekitCallingService {
           } else if (signal.type === 'ice-candidate' && signal.payload) {
             await pc.addIceCandidate(new RTCIceCandidate(signal.payload as RTCIceCandidateInit));
           } else if (signal.type === 'hangup' || signal.type === 'decline') {
+            this.remoteHangupReceived = true;
             try { pc.close(); } catch {}
             if (this.peerConnection === pc) this.peerConnection = null;
             this.setConnectionState('disconnected');
@@ -500,8 +550,8 @@ export class LivekitCallingService {
       const newConstraints: MediaStreamConstraints = {
         video: {
           facingMode: { exact: this.currentFacingMode },
-          width: { ideal: 1920, max: 1920, min: 640 },
-          height: { ideal: 1080, max: 1080, min: 360 },
+          width: { ideal: 1280, max: 1920, min: 640 },
+          height: { ideal: 720, max: 1080, min: 360 },
           aspectRatio: { ideal: 16 / 9 },
           frameRate: { ideal: 30, max: 30, min: 24 },
         },
@@ -606,43 +656,15 @@ export class LivekitCallingService {
   // 8. TEARDOWN & DISCONNECT
   // ---------------------------------------------------------------------------
   async disconnect(): Promise<void> {
-    this.setConnectionState('disconnected');
-
-    if (this.analyserAnimationId) {
-      window.cancelAnimationFrame(this.analyserAnimationId);
-      this.analyserAnimationId = null;
-    }
-
-    // Stop all local media tracks
-    if (this.localStream) {
-      this.localStream.getTracks().forEach(track => {
-        try {
-          track.stop();
-        } catch {}
-      });
-      this.localStream = null;
-    }
-
-    // Disconnect LiveKit room
-    if (this.room) {
-      try {
-        await this.room.disconnect();
-      } catch {}
-      this.room = null;
-    }
-
-    // Clean up all remote streams
-    this.remoteStreams.forEach(stream => {
-      stream.getTracks().forEach(track => {
-        try {
-          track.stop();
-        } catch {}
-      });
-    });
-    this.remoteStreams.clear();
-
-    // Notify the other participant before closing the direct WebRTC channel.
-    if (this.isMeshMode && this.signalingChannel && this.currentUserId && this.directCallId) {
+    // Send the end-call signal while the authenticated Realtime channel is
+    // still subscribed, for both LiveKit and the WebRTC mesh fallback.
+    if (
+      this.remoteUserId &&
+      this.signalingChannel &&
+      this.currentUserId &&
+      this.directCallId &&
+      !this.remoteHangupReceived
+    ) {
       try {
         await CallService.send(this.signalingChannel, {
           callId: this.directCallId,
@@ -655,20 +677,44 @@ export class LivekitCallingService {
       }
     }
 
-    // Close PeerConnection & Signaling
+    this.setConnectionState('disconnected');
+
+    if (this.analyserAnimationId) {
+      window.cancelAnimationFrame(this.analyserAnimationId);
+      this.analyserAnimationId = null;
+    }
+
+    if (this.localStream) {
+      this.localStream.getTracks().forEach(track => {
+        try { track.stop(); } catch {}
+      });
+      this.localStream = null;
+    }
+
+    if (this.room) {
+      try { await this.room.disconnect(); } catch {}
+      this.room = null;
+    }
+
+    this.remoteStreams.forEach(stream => {
+      stream.getTracks().forEach(track => {
+        try { track.stop(); } catch {}
+      });
+    });
+    this.remoteStreams.clear();
+
     if (this.peerConnection) {
-      try {
-        this.peerConnection.close();
-      } catch {}
+      try { this.peerConnection.close(); } catch {}
       this.peerConnection = null;
     }
 
     if (this.signalingChannel) {
-      try {
-        await CallService.disconnect(this.signalingChannel);
-      } catch {}
+      try { await CallService.disconnect(this.signalingChannel); } catch {}
       this.signalingChannel = null;
     }
+
+    this.remoteHangupReceived = false;
+    this.isMeshMode = false;
   }
 
   getRemoteStream(participantId?: string): MediaStream | null {
