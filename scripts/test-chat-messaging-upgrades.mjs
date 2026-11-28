@@ -284,3 +284,17 @@ assert.match(groupMessageReactionMigration, /security invoker/, 'the exposed RPC
 assert.match(groupMessageReactionMigration, /revoke all on function public\.toggle_fni_group_chat_reaction[\s\S]*?from public, anon/, 'anonymous users must not execute the reaction RPC');
 console.log('Group reaction RPC authorization, membership checks, row locking and grants regression checks passed.');
 
+
+
+// Group threaded reply regression checks.
+const groupConversationComponent = view.slice(view.indexOf('const GroupChatConversation: React.FC'), view.indexOf('export const MessagingView: React.FC'));
+assert.match(messaging, /replyTo\?: MessageReply \| null/, 'the group message service must accept reply metadata');
+assert.match(messaging, /reply_to: input\.replyTo \|\| null/, 'group replies must persist the original-message reference in Supabase');
+assert.match(groupConversationComponent, /const \[replyToMessage, setReplyToMessage\] = useState<MessageReply \| null>/, 'the group composer must track the selected reply target');
+assert.match(groupConversationComponent, /Replying to \{replyToMessage\.senderName\}/, 'the composer must preview the original sender before sending');
+assert.match(groupConversationComponent, /replyTo: replySnapshot/, 'the send action must submit the reply reference with the message');
+assert.match(groupConversationComponent, /message\.reply_to && <button/, 'reply messages must render a quoted original-message preview');
+assert.match(groupConversationComponent, /Jump to original group message/, 'quoted previews must provide a jump-to-original action');
+assert.match(groupConversationComponent, /aria-label="Reply to message"/, 'each group message must expose a reply action');
+assert.match(groupConversationComponent, /aria-label="Cancel reply"/, 'members must be able to cancel a staged reply');
+console.log('Group threaded replies, persisted reply metadata, quoted previews and jump navigation regression checks passed.');
