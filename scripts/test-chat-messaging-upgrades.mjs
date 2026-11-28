@@ -434,3 +434,20 @@ assert.match(view, /pendingSavedSource/, 'opening a saved item must carry its or
 assert.match(view, /initialMessageId=\{pendingSavedSource/, 'group chat must navigate to the exact saved source message');
 assert.match(view, /getGroupChatMessageById\(group\.id, initialMessageId\)/, 'source navigation must fetch the original message even when it is outside the latest page');
 console.log('Saved-message live status synchronization and exact source navigation regression checks passed.');
+
+
+// Group chat Stitch layout regression checks.
+const groupConversation = view.slice(view.indexOf('const GroupChatConversation: React.FC'), view.indexOf('export const MessagingView: React.FC'));
+assert.match(groupConversation, /fni-group-chat-shell/, 'group chat must expose a dedicated Stitch conversation surface');
+assert.match(groupConversation, /fni-group-chat-header/, 'group chat header must use the Stitch layout hook');
+assert.match(groupConversation, /fni-group-chat-pinned-banner/, 'pinned group messages must use the dedicated Stitch banner');
+assert.match(groupConversation, /fni-group-chat-stream/, 'group messages must remain in the styled scrollable conversation stream');
+assert.match(groupConversation, /fni-group-chat-message/, 'group message bubbles must expose the Stitch surface hook');
+assert.match(groupConversation, /fni-group-chat-composer/, 'group composer must use the Stitch footer layout');
+assert.match(groupConversation, /fni-group-chat-input/, 'group composer input must expose the Stitch control hook');
+assert.match(groupConversation, /role="status" aria-live="polite"/, 'group voice recording state must be announced accessibly');
+assert.ok(css.includes('.fni-group-chat-shell'), 'group chat must have shared Stitch surface tokens');
+assert.ok(css.includes('html.dark .fni-group-chat-shell'), 'group chat must have a dedicated dark theme treatment');
+assert.ok(css.includes('@media(max-width:640px)'), 'group chat must have a mobile-first layout adjustment');
+assert.ok(css.includes('env(safe-area-inset-bottom)'), 'group composer must respect mobile safe-area insets');
+console.log('Group chat Stitch layout, mobile spacing, safe-area and dark-mode regression checks passed.');
