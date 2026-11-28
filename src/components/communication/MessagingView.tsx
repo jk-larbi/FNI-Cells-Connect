@@ -456,6 +456,8 @@ const GroupChatConversation: React.FC<GroupChatConversationProps> = ({
   const [forwardSending, setForwardSending] = useState(false);
   const [forwardError, setForwardError] = useState<string | null>(null);
   const [forwardSuccess, setForwardSuccess] = useState<string | null>(null);
+  const [groupSaveBusyId, setGroupSaveBusyId] = useState<string | null>(null);
+  const [groupSaveFeedback, setGroupSaveFeedback] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [sending, setSending] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -821,6 +823,24 @@ const GroupChatConversation: React.FC<GroupChatConversationProps> = ({
       setForwardError(reason instanceof Error ? reason.message : 'The message could not be forwarded.');
     } finally {
       setForwardSending(false);
+    }
+  };
+
+  const saveGroupMessage = async (message: GroupChatMessage) => {
+    if (groupSaveBusyId || message.deleted_at || message.message_type === 'system') return;
+    setGroupSaveBusyId(message.id);
+    setGroupSaveFeedback(null);
+    try {
+      const result = await MessagingService.saveGroupChatMessage({
+        message,
+        groupName: group.name,
+        senderName: message.sender_uid === currentUserId ? 'You' : senderNames[message.sender_uid] || 'FNI Member',
+      });
+      setGroupSaveFeedback(result.saved ? 'Saved to your Saved Messages.' : 'This message is already in Saved Messages.');
+    } catch (reason) {
+      setGroupSaveFeedback(reason instanceof Error ? reason.message : 'The message could not be saved.');
+    } finally {
+      setGroupSaveBusyId(null);
     }
   };
 
@@ -1338,10 +1358,12 @@ const GroupChatConversation: React.FC<GroupChatConversationProps> = ({
                 <p className="text-[#536273] dark:text-[#A8B6C8] break-words">{((message.reactions?.[reactionDetails.emoji] as string[] | undefined) || []).map(userId => userId === currentUserId ? 'You' : groupMembers.find(member => member.user_id === userId)?.full_name || 'FNI Member').join(', ') || 'No reactions yet'}</p>
               </div>}
               {groupSwipeMessageId === message.id && groupSwipeOffset < -20 && <span className="sr-only">Release to reply</span>}
+              {groupSaveFeedback && <p role="status" className="mt-1 text-[10px] text-[#785A1B] dark:text-[#D9BD7B]">{groupSaveFeedback}</p>}
               {!message.deleted_at && <div className="flex items-center gap-1 mt-1">
                 <button type="button" onClick={() => { setReplyToMessage({ id: message.id, senderName: mine ? 'You' : senderNames[message.sender_uid] || 'FNI Member', senderUid: message.sender_uid, content: message.content || message.attachments?.[0]?.name || 'Shared attachment' }); }} aria-label="Reply to message" title="Reply to message" className="rounded-full px-2 py-1 text-[10px] font-medium text-[#536273] dark:text-[#A8B6C8] hover:bg-[#EDF5FC] dark:hover:bg-white/10"><Reply className="inline w-3 h-3 mr-1" />Reply</button>
                 {!message.deleted_at && message.message_type !== 'system' && <button type="button" onClick={() => void openGroupForward(message)} aria-label="Forward message" title="Forward message" className="rounded-full px-2 py-1 text-[10px] font-medium text-[#536273] dark:text-[#A8B6C8] hover:bg-[#EDF5FC] dark:hover:bg-white/10"><Forward className="inline w-3 h-3 mr-1" />Forward</button>}
                 {!message.deleted_at && message.message_type !== 'system' && <button type="button" onClick={() => onForwardToPrivate(message, group.name, mine ? 'You' : senderNames[message.sender_uid] || 'FNI Member')} aria-label="Forward to private chat" title="Forward to private chat" className="rounded-full px-2 py-1 text-[10px] font-medium text-[#785A1B] dark:text-[#D9BD7B] hover:bg-[#F5EDD9] dark:hover:bg-white/10"><Forward className="inline w-3 h-3 mr-1" />Private chat</button>}
+                {!message.deleted_at && message.message_type !== 'system' && <button type="button" disabled={Boolean(groupSaveBusyId)} onClick={() => void saveGroupMessage(message)} aria-label="Save message to Saved Messages" title="Save to Saved Messages" className="rounded-full px-2 py-1 text-[10px] font-medium text-[#785A1B] dark:text-[#D9BD7B] hover:bg-[#F5EDD9] dark:hover:bg-white/10 disabled:opacity-40"><Bookmark className="inline w-3 h-3 mr-1" />{groupSaveBusyId === message.id ? 'Saving…' : 'Save'}</button>}
                 <button type="button" disabled={Boolean(reactionActionId)} onClick={() => setReactionPickerMessageId(current => current === message.id ? null : message.id)} aria-label="Add reaction" title="Add reaction" className="rounded-full px-2 py-1 text-[10px] font-medium text-[#536273] dark:text-[#A8B6C8] hover:bg-[#EDF5FC] dark:hover:bg-white/10 disabled:opacity-40">＋ React</button>
                 {mine && message.message_type === 'text' && !message.deleted_at && <button type="button" onClick={() => { setEditingMessageId(message.id); setEditingMessageContent(message.content); setMessageActionError(null); setDeleteConfirmMessageId(null); }} aria-label="Edit message" title="Edit message" className="rounded-full px-2 py-1 text-[10px] font-medium text-[#536273] dark:text-[#A8B6C8] hover:bg-[#EDF5FC] dark:hover:bg-white/10"><Edit3 className="inline w-3 h-3 mr-1" />Edit</button>}
                 {(mine || canManageGroupMembers) && !message.deleted_at && <button type="button" onClick={() => { setDeleteConfirmMessageId(current => current === message.id ? null : message.id); setEditingMessageId(null); setMessageActionError(null); }} aria-label="Delete message" title="Delete message" className="rounded-full px-2 py-1 text-[10px] font-medium text-red-600 dark:text-red-300 hover:bg-red-50 dark:hover:bg-red-950/30"><Trash2 className="inline w-3 h-3 mr-1" />Delete</button>}
