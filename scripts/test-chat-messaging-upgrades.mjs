@@ -355,3 +355,20 @@ assert.match(groupConversationComponent, /markGroupChatMessagesRead\(group\.id, 
 assert.match(groupConversationComponent, /Seen by \$\{readers\.length\}/, 'the sender must see how many group members read their message');
 assert.match(groupConversationComponent, /readersOpenMessageId === message\.id/, 'senders must be able to open the member-level seen list');
 console.log('Group read receipt authorization, batch marking, Realtime updates and seen-by UI regression checks passed.');
+ 
+// Group @mention autocomplete, persisted member IDs, clickable mentions and notification fan-out.
+const groupMentionMigration = read('../supabase/migrations/20261128195000_group_chat_message_mentions_notifications.sql');
+assert.match(groupMentionMigration, /after insert on public\\.group_chat_messages/i, 'group mentions must notify from the persisted database message');
+assert.match(groupMentionMigration, /private\\.notify_group_chat_message_mentions/i, 'group mention notification handler must be private');
+assert.match(groupMentionMigration, /security definer[\\s\\S]*?set search_path = public, private, pg_temp/i, 'mention notification handler must use a fixed search path');
+assert.match(groupMentionMigration, /gm\\.group_id = new\\.group_id[\\s\\S]*?gm\\.user_id = v_recipient_uid/i, 'only members of the message group may receive a mention notification');
+assert.match(groupMentionMigration, /v_recipient_uid = new\\.sender_uid/i, 'the sender must not receive their own mention notification');
+assert.match(groupMentionMigration, /on conflict \\(id\\) do nothing/i, 'mention notification fan-out must be idempotent');
+assert.match(messaging, /mentions: input\\.mentions \\|\\| \\[\\]/, 'selected member IDs must persist with the group message');
+assert.match(groupConversationComponent, /MentionAutocompleteDropdown[\\s\\S]*?groupMembers\\.map\\(member => \\({ id: member\\.user_id, fullName: member\\.full_name/, 'group mention suggestions must be drawn from actual group members');
+assert.match(groupConversationComponent, /mentions: mentionsSnapshot/, 'selected group mention IDs must be sent with the message');
+assert.match(groupConversationComponent, /renderGroupMessageContent[\\s\\S]*?setMembersOpen\\(true\\)/, 'mentions in saved messages must be interactive and open the member directory');
+assert.match(types, /\\| 'group_chat_mention'/, 'group mention notification type must be recognized');
+assert.match(notificationService, /n\\.type === 'group_chat_mention'/, 'group mention notifications must respect group-message preferences');
+console.log('Group @mention membership suggestions, persisted recipient IDs, clickable mentions and secure notification fan-out regression checks passed.');
+
