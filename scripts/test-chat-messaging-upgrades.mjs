@@ -269,6 +269,8 @@ assert.match(messaging, /rpc\('toggle_fni_group_chat_reaction'/, 'group reaction
 assert.match(groupConversationComponent, /handleGroupReactionToggle/, 'members must be able to toggle group message reactions');
 assert.match(groupConversationComponent, /reactionEntries = Object\.entries\(message\.reactions \|\| \{\}\)/, 'reaction chips must derive from persisted message reactions');
 assert.match(groupConversationComponent, /groupMembers\.find\(member => member\.user_id === userId\)/, 'reaction chips must identify members who reacted');
+assert.match(groupConversationComponent, /See who reacted with/, 'members must be able to open the full list of people behind a reaction');
+assert.match(groupConversationComponent, /Reacted with \{reactionDetails\.emoji\}/, 'the reaction details panel must show the selected emoji and names');
 assert.match(groupConversationComponent, /\['👍', '❤️', '🙏', '😂', '🎉', '🔥', '👏', '😍'\]/, 'the quick reaction picker must offer the supported emoji set');
 assert.match(groupConversationComponent, /setMessages\(previous => previous\.map\(item => item\.id === message\.id \? updatedMessage : item\)\)/, 'a saved reaction must update the local message immediately');
 assert.match(groupConversationComponent, /setMessages\(previous => \{[\s\S]*?return previous\.map\(item => item\.id === message\.id \? message : item\)/, 'Realtime message updates must refresh reactions across members');
