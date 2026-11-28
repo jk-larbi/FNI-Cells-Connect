@@ -353,7 +353,7 @@ assert.match(view, /Save to Saved Messages/, 'group message actions must label t
 assert.match(view, /Saved to your Saved Messages\./, 'the save action must confirm the result to the member');
 assert.match(view, /Saved from groups/, 'Saved Messages must display saved group messages');
 assert.match(view, /Search saved messages/, 'Saved Messages must provide search across saved group items');
-assert.match(view, /removeSavedGroupChatMessage\\(item.id\\)/, 'members must be able to remove saved group items from the Saved Messages view');
+assert.match(view, /removeSavedGroupChatMessage\(item.id\)/, 'members must be able to remove saved group items from the Saved Messages view');
 assert.match(view, /Open group/, 'saved group messages must link back to groups the member still belongs to');
 assert.match(savedGroupMessagesMigration, /enable row level security/i, 'saved group messages must have RLS enabled');
 assert.match(savedGroupMessagesMigration, /auth\.uid\(\).*user_uid/s, 'saved group messages must be scoped to the authenticated owner');
