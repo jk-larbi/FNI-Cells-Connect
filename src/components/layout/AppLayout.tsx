@@ -1,5 +1,6 @@
 import React, { useEffect, useState, useCallback } from 'react';
 import './fniDesignSystem.css';
+import './fniTutorNavigationReadability.css';
 import { Sidebar } from './Sidebar';
 import { Header } from './Header';
 import { useAuth } from '../../context/AuthContext';
