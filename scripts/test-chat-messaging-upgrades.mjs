@@ -281,6 +281,6 @@ assert.match(groupMessageReactionMigration, /security definer[\s\S]*?if v_actor_
 assert.match(groupMessageReactionMigration, /only members of this group can react/i, 'the database must verify group membership before accepting reactions');
 assert.match(groupMessageReactionMigration, /for update/, 'reaction changes must lock the message to prevent lost concurrent updates');
 assert.match(groupMessageReactionMigration, /security invoker/, 'the exposed RPC wrapper must run as security invoker');
-assert.match(groupMessageReactionMigration, /revoke all on function public\\.toggle_fni_group_chat_reaction[\\s\\S]*?from public, anon/, 'anonymous users must not execute the reaction RPC');
+assert.match(groupMessageReactionMigration, /revoke all on function public\.toggle_fni_group_chat_reaction[\s\S]*?from public, anon/, 'anonymous users must not execute the reaction RPC');
 console.log('Group reaction RPC authorization, membership checks, row locking and grants regression checks passed.');
 
