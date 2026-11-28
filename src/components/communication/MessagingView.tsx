@@ -4529,6 +4529,7 @@ export const MessagingView: React.FC<MessagingViewProps> = ({
   // ---------------------------------------------------------------------------
   return (
     <div
+      data-keyboard-visible={isKeyboardVisible ? 'true' : 'false'}
       style={isMobileEnvironment() && viewportHeight ? { height: `${viewportHeight}px` } : undefined}
       className="fni-messages-stitch h-full w-full flex flex-col overflow-hidden bg-slate-50 dark:bg-[#0c1421] rounded-none border-0"
     >
@@ -5699,7 +5700,7 @@ export const MessagingView: React.FC<MessagingViewProps> = ({
                               {renderMessageContent(msg)}
                             </div>
                           )}
-                          {!msg.content?.startsWith(POLL_PREFIX) && !msg.content?.startsWith(STICKER_PREFIX) && !msg.content?.startsWith(STICKER_IMG_PREFIX) && <TelegramLinkPreview text={msg.content || ''} isMine={isMine} />
+                          {!msg.content?.startsWith(POLL_PREFIX) && !msg.content?.startsWith(STICKER_PREFIX) && !msg.content?.startsWith(STICKER_IMG_PREFIX) && <TelegramLinkPreview text={msg.content || ''} isMine={isMine} />}
 
                           {/* Reaction Pills */}
                           {msg.reactions && Object.keys(msg.reactions).length > 0 && (

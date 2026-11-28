@@ -8502,3 +8502,77 @@ html.dark .fni-group-chat-input::placeholder{color:#91A0B2}
 @media(prefers-reduced-motion:reduce){
   .fni-group-chat-input,.fni-group-chat-message{transition:none!important}
 }
+
+
+/* iOS keyboard fit: ignore the home-indicator safe-area inset while the
+   software keyboard is visible, so the composer sits directly above it. */
+@media (max-width: 767px) {
+  .fni-messages-stitch[data-keyboard-visible="true"] {
+    height: var(--fni-visible-viewport-height, 100dvh) !important;
+    min-height: 0 !important;
+    max-height: var(--fni-visible-viewport-height, 100dvh) !important;
+    overflow: hidden !important;
+  }
+  .fni-messages-stitch[data-keyboard-visible="true"] .fni-chat-composer {
+    padding-top: 4px !important;
+    padding-bottom: 4px !important;
+    margin-bottom: 0 !important;
+    transform: none !important;
+  }
+  .fni-messages-stitch[data-keyboard-visible="true"] .fni-chat-composer,
+  .fni-messages-stitch[data-keyboard-visible="true"] .fni-private-chat-input {
+    scroll-margin-bottom: 0 !important;
+  }
+}
+
+/* Signup and authentication forms must remain naturally scrollable on
+   compact iPhones; never clip the final fields or submit action. */
+@media (max-width: 520px) {
+  .fni-auth-portal[data-auth-view="tutor-signup"],
+  .fni-auth-portal[data-auth-view="tutor-login"],
+  .fni-auth-portal[data-auth-view="admin-login"],
+  .fni-auth-portal[data-auth-view="login-select"] {
+    display: flex !important;
+    flex-direction: column !important;
+    justify-content: flex-start !important;
+    align-items: center !important;
+    height: auto !important;
+    min-height: 100svh !important;
+    max-height: none !important;
+    overflow-x: hidden !important;
+    overflow-y: auto !important;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior-y: contain;
+    gap: 12px;
+    padding-top: max(12px, env(safe-area-inset-top)) !important;
+    padding-bottom: max(18px, env(safe-area-inset-bottom)) !important;
+  }
+  .fni-auth-portal[data-auth-view="tutor-signup"] .fni-auth-main,
+  .fni-auth-portal[data-auth-view="tutor-login"] .fni-auth-main,
+  .fni-auth-portal[data-auth-view="admin-login"] .fni-auth-main,
+  .fni-auth-portal[data-auth-view="login-select"] .fni-auth-main {
+    flex: 0 0 auto !important;
+    width: 100%;
+    margin: 8px auto 12px !important;
+  }
+  .fni-auth-portal[data-auth-view="tutor-signup"] .fni-auth-card,
+  .fni-auth-portal[data-auth-view="tutor-login"] .fni-auth-card,
+  .fni-auth-portal[data-auth-view="admin-login"] .fni-auth-card,
+  .fni-auth-portal[data-auth-view="login-select"] .fni-auth-card {
+    padding: 18px 16px !important;
+    overflow: visible !important;
+  }
+  .fni-auth-portal[data-auth-view="tutor-signup"] .fni-auth-logo,
+  .fni-auth-portal[data-auth-view="tutor-login"] .fni-auth-logo,
+  .fni-auth-portal[data-auth-view="login-select"] .fni-auth-logo {
+    margin-bottom: 12px !important;
+  }
+  .fni-auth-portal[data-auth-view="tutor-signup"] > footer,
+  .fni-auth-portal[data-auth-view="tutor-login"] > footer,
+  .fni-auth-portal[data-auth-view="admin-login"] > footer,
+  .fni-auth-portal[data-auth-view="login-select"] > footer {
+    flex: 0 0 auto !important;
+    padding-top: 4px !important;
+    padding-bottom: 4px !important;
+  }
+}
