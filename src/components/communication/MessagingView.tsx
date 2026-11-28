@@ -1215,7 +1215,7 @@ const GroupChatConversation: React.FC<GroupChatConversationProps> = ({
       </nav>
       {topicMessages.length === 0 && !loading && (
         <div className="flex-1 min-h-0 flex flex-col items-center justify-center px-6 py-12 text-center">
-          <div className="w-12 h-12 rounded-2xl bg-[#EDF5FC] dark:bg-[#253145] flex items-center justify-center text-[#536273] dark:text-[#C2CEDC] mb-3"><MessageCircle className="w-5 h-5" /></div>
+          <div className="w-12 h-12 rounded-2xl bg-[#EDF5FC] dark:bg-[#253145] flex items-center justify-center text-[#536273] dark:text-[#C2CEDC] mb-3"><MessageSquare className="w-5 h-5" /></div>
           <h3 className="text-sm font-semibold text-[#354454] dark:text-[#E8EDF5]">{groupTopics.find(topic => topic.key === activeTopicKey)?.label}</h3>
           <p className="mt-1 max-w-xs text-xs text-[#7A8795] dark:text-[#A8B6C8]">No messages here yet. Start the conversation in this topic.</p>
         </div>
