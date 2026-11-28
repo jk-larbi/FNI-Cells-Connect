@@ -342,6 +342,18 @@ assert.match(view, /Forwarded from \$\{originalSenderName\} in \$\{sourceGroupNa
 assert.match(view, /setForwardTargetMessage\(forwardedMessage\)[\s\S]*?setIsForwardModalOpen\(true\)/, 'group-to-private forwarding must open the existing real destination picker');
 console.log('Group-to-private forwarding entry point, attribution and existing direct-message destination picker regression checks passed.');
  
+// Persistent Saved Messages integration regression checks.
+const savedGroupMessagesMigration = read('../supabase/migrations/20261128203000_group_chat_saved_messages.sql');
+assert.match(messaging, /saveGroupChatMessage\(input:/, 'group messages must be savable through the shared messaging service');
+assert.match(messaging, /from\('group_chat_saved_messages'\)/, 'saved group messages must persist in Supabase');
+assert.match(messaging, /getSavedGroupChatMessages\(\)/, 'Saved Messages must load saved group messages from Supabase');
+assert.match(messaging, /removeSavedGroupChatMessage\(savedItemId: string\)/, 'members must be able to remove their own saved group messages');
+assert.match(savedGroupMessagesMigration, /enable row level security/i, 'saved group messages must have RLS enabled');
+assert.match(savedGroupMessagesMigration, /auth\.uid\(\).*user_uid/s, 'saved group messages must be scoped to the authenticated owner');
+assert.match(savedGroupMessagesMigration, /private\.is_group_member\(message\.group_id\)/, 'a member must belong to the source group before saving its message');
+assert.match(savedGroupMessagesMigration, /unique \(user_uid, source_message_id\)/i, 'a member must not create duplicate saves for the same source message');
+console.log('Persistent, per-member group Saved Messages backend regression checks passed.');
+
 // Group message read receipts regression checks.
 const groupMessageReadReceiptsMigration = read('../supabase/migrations/20261128194500_group_chat_message_read_receipts.sql');
 assert.match(messaging, /getGroupChatMessageReadReceipts\(groupId: string, messageIds: string\[\]\)/, 'group read receipts must be loaded through the messaging service');
