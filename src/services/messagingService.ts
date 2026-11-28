@@ -323,6 +323,21 @@ export class MessagingService {
       .map(profile => [profile.supabase_user_id, profile.full_name.trim()]));
   }
 
+  static async toggleGroupChatReaction(input: {
+    messageId: string;
+    emoji: string;
+  }): Promise<{ message_id: string; group_id: string; emoji: string; reactions: Record<string, string[]>; reacted: boolean }> {
+    if (!supabase || !isSupabaseConfigured || !input.messageId || !input.emoji) {
+      throw new Error('A valid group message and reaction are required.');
+    }
+    const { data, error } = await supabase.rpc('toggle_fni_group_chat_reaction', {
+      p_message_id: input.messageId,
+      p_emoji: input.emoji,
+    });
+    if (error) throw error;
+    return data as { message_id: string; group_id: string; emoji: string; reactions: Record<string, string[]>; reacted: boolean };
+  }
+
   static async manageGroupChatPin(input: {
     messageId: string;
     action: 'pin' | 'unpin';
