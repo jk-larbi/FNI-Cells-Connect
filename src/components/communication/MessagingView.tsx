@@ -295,6 +295,10 @@ const GroupChatConversation: React.FC<GroupChatConversationProps> = ({
   const [senderNames, setSenderNames] = useState<Record<string, string>>({});
   const [groupMessageReadReceipts, setGroupMessageReadReceipts] = useState<Record<string, GroupChatMessageReadReceipt[]>>({});
   const [readersOpenMessageId, setReadersOpenMessageId] = useState<string | null>(null);
+  const [groupMentionQuery, setGroupMentionQuery] = useState<string | null>(null);
+  const [groupMentionStartIndex, setGroupMentionStartIndex] = useState(-1);
+  const [groupMentionedUids, setGroupMentionedUids] = useState<string[]>([]);
+  const groupComposerRef = useRef<HTMLTextAreaElement>(null);
   const [groupMembers, setGroupMembers] = useState<Array<{ user_id: string; full_name: string; role: string; cell_name?: string; photo_url?: string; member_role: string; joined_at: string }>>([]);
   const [membersOpen, setMembersOpen] = useState(false);
   const [groupInfoOpen, setGroupInfoOpen] = useState(false);
@@ -775,11 +779,69 @@ const GroupChatConversation: React.FC<GroupChatConversationProps> = ({
     }
   };
 
+  const handleGroupDraftChange = (event: React.ChangeEvent<HTMLTextAreaElement>) => {
+    const text = event.target.value;
+    setDraft(text);
+    const cursor = event.target.selectionStart ?? text.length;
+    const beforeCursor = text.slice(0, cursor);
+    const atIndex = beforeCursor.lastIndexOf('@');
+    if (atIndex >= 0 && (atIndex === 0 || /\s/.test(beforeCursor[atIndex - 1]))) {
+      const query = beforeCursor.slice(atIndex + 1);
+      if (!/\s/.test(query)) {
+        setGroupMentionStartIndex(atIndex);
+        setGroupMentionQuery(query);
+        return;
+      }
+    }
+    setGroupMentionQuery(null);
+  };
+
+  const selectGroupMention = (user: MentionUser) => {
+    if (groupMentionStartIndex < 0) return;
+    const cursor = groupComposerRef.current?.selectionStart ?? draft.length;
+    const updated = `${draft.slice(0, groupMentionStartIndex)}@${user.fullName} ${draft.slice(cursor)}`;
+    setDraft(updated);
+    setGroupMentionedUids(previous => previous.includes(user.id) ? previous : [...previous, user.id]);
+    setGroupMentionQuery(null);
+    requestAnimationFrame(() => groupComposerRef.current?.focus());
+  };
+
+  const renderGroupMessageContent = (message: GroupChatMessage): React.ReactNode => {
+    const mentionedMembers = groupMembers
+      .filter(member => (message.mentions || []).includes(member.user_id) && member.full_name)
+      .sort((a, b) => b.full_name.length - a.full_name.length);
+    if (!mentionedMembers.length || !message.content) return message.content;
+    const parts: React.ReactNode[] = [];
+    let remaining = message.content;
+    let key = 0;
+    while (remaining.length) {
+      let matchIndex = -1;
+      let matchedMember: typeof mentionedMembers[number] | null = null;
+      for (const member of mentionedMembers) {
+        const index = remaining.indexOf(`@${member.full_name}`);
+        if (index >= 0 && (matchIndex < 0 || index < matchIndex)) {
+          matchIndex = index;
+          matchedMember = member;
+        }
+      }
+      if (!matchedMember || matchIndex < 0) {
+        parts.push(remaining);
+        break;
+      }
+      if (matchIndex > 0) parts.push(remaining.slice(0, matchIndex));
+      const token = `@${matchedMember.full_name}`;
+      parts.push(<button key={`mention-${key++}`} type="button" onClick={() => { setMemberSearch(matchedMember!.full_name); setMembersOpen(true); }} className="font-semibold text-[#785A1B] dark:text-[#D9BD7B] hover:underline">{token}</button>);
+      remaining = remaining.slice(matchIndex + token.length);
+    }
+    return parts;
+  };
+
   const send = async (event: React.FormEvent) => {
     event.preventDefault();
     const content = draft.trim();
     if (!content || sending) return;
     const replySnapshot = replyToMessage;
+    const mentionsSnapshot = groupMentionedUids.filter(uid => groupMembers.some(member => member.user_id === uid && content.includes(`@${member.full_name}`)));
     setSending(true);
     setError(null);
     setDraft('');
@@ -788,9 +850,11 @@ const GroupChatConversation: React.FC<GroupChatConversationProps> = ({
         groupId: group.id,
         content,
         replyTo: replySnapshot,
+        mentions: mentionsSnapshot,
       });
       setMessages(previous => previous.some(item => item.id === saved.id) ? previous : [...previous, saved]);
       setReplyToMessage(null);
+      setGroupMentionedUids([]);
     } catch (reason) {
       setDraft(content);
       setError(reason instanceof Error ? reason.message : 'Message could not be sent.');
@@ -1014,7 +1078,8 @@ const GroupChatConversation: React.FC<GroupChatConversationProps> = ({
                   <button type="button" onClick={() => { setEditingMessageId(null); setEditingMessageContent(''); }} className="rounded-lg px-3 py-1.5 text-xs text-[#536273] dark:text-[#A8B6C8]">Cancel</button>
                   <button type="button" disabled={!editingMessageContent.trim() || messageActionId === message.id} onClick={() => void saveGroupMessageEdit(message)} className="rounded-lg bg-[#785A1B] dark:bg-[#D9BD7B] px-3 py-1.5 text-xs font-semibold text-white dark:text-[#354454] disabled:opacity-40">{messageActionId === message.id ? 'Saving…' : 'Save edit'}</button>
                 </div>
-              </div> : message.deleted_at ? <p className="text-sm italic opacity-60">This message was deleted</p> : <p className="text-sm whitespace-pre-wrap break-words">{message.content || (message.message_type === 'image' ? 'Photo' : 'Attachment')}</p>}
+              </div> : message.deleted_at ? <p className="text-sm italic opacity-60">This message was deleted</p> : !message.content && <p className="text-sm whitespace-pre-wrap break-words">{message.message_type === 'image' ? 'Photo' : 'Attachment'}</p>}
+              {!message.deleted_at && message.content && <p className="text-sm whitespace-pre-wrap break-words">{renderGroupMessageContent(message)}</p>}
               {!message.deleted_at && (reactionEntries.length > 0 || reactionPickerMessageId === message.id) && <div className="flex flex-wrap items-center gap-1.5 mt-2">
                 {reactionEntries.map(([emoji, users]) => {
                   const userIds = users as string[];
@@ -1082,8 +1147,17 @@ const GroupChatConversation: React.FC<GroupChatConversationProps> = ({
           <button type="button" onClick={() => setReplyToMessage(null)} aria-label="Cancel reply" className="w-7 h-7 shrink-0 rounded-full hover:bg-black/5 dark:hover:bg-white/10"><X className="w-4 h-4 mx-auto" /></button>
         </div>}
         <div className="flex items-end gap-2">
-        <textarea value={draft} onChange={event => setDraft(event.target.value)} rows={1} placeholder={replyToMessage ? "Write a reply…" : "Message this group…"} className="flex-1 resize-none max-h-32 rounded-2xl px-4 py-3 text-sm bg-[#EDF5FC] dark:bg-[#101620] border border-[#DCEAF6] dark:border-[#2E3B4E] focus:outline-none focus:ring-2 focus:ring-[#8BB5DC]" />
-        <button type="submit" disabled={!draft.trim() || sending} className="w-11 h-11 shrink-0 rounded-full bg-[#785A1B] dark:bg-[#D9BD7B] text-white dark:text-[#354454] disabled:opacity-40 flex items-center justify-center" aria-label="Send group message"><Send className="w-4 h-4" /></button>
+          <div className="relative flex-1 min-w-0">
+            {groupMentionQuery !== null && <MentionAutocompleteDropdown
+              isOpen={groupMentionQuery !== null}
+              users={groupMembers.map(member => ({ id: member.user_id, fullName: member.full_name, role: member.role, avatarUrl: member.photo_url, cellName: member.cell_name }))}
+              query={groupMentionQuery}
+              onSelect={selectGroupMention}
+              onClose={() => setGroupMentionQuery(null)}
+            />}
+            <textarea ref={groupComposerRef} value={draft} onChange={handleGroupDraftChange} rows={1} placeholder={replyToMessage ? "Write a reply…" : "Message this group… use @ to mention"} className="w-full resize-none max-h-32 rounded-2xl px-4 py-3 text-sm bg-[#EDF5FC] dark:bg-[#101620] border border-[#DCEAF6] dark:border-[#2E3B4E] focus:outline-none focus:ring-2 focus:ring-[#8BB5DC]" />
+          </div>
+          <button type="submit" disabled={!draft.trim() || sending} className="w-11 h-11 shrink-0 rounded-full bg-[#785A1B] dark:bg-[#D9BD7B] text-white dark:text-[#354454] disabled:opacity-40 flex items-center justify-center" aria-label="Send group message"><Send className="w-4 h-4" /></button>
         </div>
       </form>
       {forwardMessage && <div className="fixed inset-0 z-[120] flex items-end sm:items-center justify-center bg-black/55 p-0 sm:p-4" role="presentation" onClick={event => { if (event.target === event.currentTarget && !forwardSending) setForwardMessage(null); }}>
