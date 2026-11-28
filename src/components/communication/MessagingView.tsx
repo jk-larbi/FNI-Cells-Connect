@@ -94,6 +94,7 @@ import {
 } from 'lucide-react';
 import { Button } from '../common/Button';
 import { TelegramMediaAttachment } from './TelegramMediaAttachment';
+import { linkifyMessageText, TelegramLinkPreview } from './TelegramLinkPreview';
 
 export interface MessagingViewProps {
   initialConversationId?: string;
@@ -1133,7 +1134,8 @@ const GroupChatConversation: React.FC<GroupChatConversationProps> = ({
     const mentionedMembers = groupMembers
       .filter(member => (message.mentions || []).includes(member.user_id) && member.full_name)
       .sort((a, b) => b.full_name.length - a.full_name.length);
-    if (!mentionedMembers.length || !message.content) return message.content;
+    if (!message.content) return message.content;
+    if (!mentionedMembers.length) return linkifyMessageText(message.content, `group-${message.id}`);
     const parts: React.ReactNode[] = [];
     let remaining = message.content;
     let key = 0;
@@ -1148,10 +1150,10 @@ const GroupChatConversation: React.FC<GroupChatConversationProps> = ({
         }
       }
       if (!matchedMember || matchIndex < 0) {
-        parts.push(remaining);
+        parts.push(...linkifyMessageText(remaining, `group-${message.id}-tail`));
         break;
       }
-      if (matchIndex > 0) parts.push(remaining.slice(0, matchIndex));
+      if (matchIndex > 0) parts.push(...linkifyMessageText(remaining.slice(0, matchIndex), `group-${message.id}-${key}`));
       const token = `@${matchedMember.full_name}`;
       parts.push(<button key={`mention-${key++}`} type="button" onClick={() => { setMemberSearch(matchedMember!.full_name); setMembersOpen(true); }} className="font-semibold text-[#785A1B] dark:text-[#D9BD7B] hover:underline">{token}</button>);
       remaining = remaining.slice(matchIndex + token.length);
@@ -1479,7 +1481,7 @@ const GroupChatConversation: React.FC<GroupChatConversationProps> = ({
                   />
                 </div>
               ))}
-              {!message.deleted_at && message.content && !message.content.startsWith('🎤 Voice Note') && <p className="text-sm whitespace-pre-wrap break-words">{renderGroupMessageContent(message)}</p>}
+              {!message.deleted_at && message.content && !message.content.startsWith('🎤 Voice Note') && <><p className="text-sm whitespace-pre-wrap break-words">{renderGroupMessageContent(message)}</p><TelegramLinkPreview text={message.content} isMine={mine} /></>}
               {!message.deleted_at && (reactionEntries.length > 0 || reactionPickerMessageId === message.id) && <div className="flex flex-wrap items-center gap-1.5 mt-2">
                 {reactionEntries.map(([emoji, users]) => {
                   const userIds = users as string[];
@@ -4461,14 +4463,14 @@ export const MessagingView: React.FC<MessagingViewProps> = ({
           </button>
         );
       } else {
-        parts.push(match[0]);
+        parts.push(...linkifyMessageText(match[0], `text-${match.index}`));
       }
 
       lastIndex = match.index + match[0].length;
     }
 
     if (lastIndex < text.length) {
-      parts.push(text.substring(lastIndex));
+      parts.push(...linkifyMessageText(text.substring(lastIndex), `text-tail-${lastIndex}`));
     }
 
     return parts;
@@ -5697,6 +5699,7 @@ export const MessagingView: React.FC<MessagingViewProps> = ({
                               {renderMessageContent(msg)}
                             </div>
                           )}
+                          {!msg.content?.startsWith(POLL_PREFIX) && !msg.content?.startsWith(STICKER_PREFIX) && !msg.content?.startsWith(STICKER_IMG_PREFIX) && <TelegramLinkPreview text={msg.content || ''} isMine={isMine} />
 
                           {/* Reaction Pills */}
                           {msg.reactions && Object.keys(msg.reactions).length > 0 && (
