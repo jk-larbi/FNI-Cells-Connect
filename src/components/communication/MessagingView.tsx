@@ -1764,6 +1764,15 @@ export const MessagingView: React.FC<MessagingViewProps> = ({
 
   // Attachments & Voice Notes
   const [stagedFiles, setStagedFiles] = useState<File[]>([]);
+  const stagedFilePreviews = useMemo(() => stagedFiles.map(file => ({
+    file,
+    previewUrl: file.type.startsWith('image/') ? URL.createObjectURL(file) : null,
+  })), [stagedFiles]);
+  useEffect(() => () => {
+    stagedFilePreviews.forEach(({ previewUrl }) => {
+      if (previewUrl) URL.revokeObjectURL(previewUrl);
+    });
+  }, [stagedFilePreviews]);
   const [attachmentUrls, setAttachmentUrls] = useState<Record<string, string>>({});
   const [imagePreview, setImagePreview] = useState<{ url: string; name: string } | null>(null);
   const [isRecordingVoice, setIsRecordingVoice] = useState(false);
@@ -5534,7 +5543,7 @@ export const MessagingView: React.FC<MessagingViewProps> = ({
                                 e.stopPropagation();
                                 scrollToMessageId(msg.replyTo!.id);
                               }}
-                              className="mb-1.5 p-2.5 rounded-lg bg-slate-100/90 dark:bg-[#101d2b]/75 border border-slate-200/70 dark:border-white/5 border-l-[3px] border-l-[#C6A45A] cursor-pointer text-[11px] hover:bg-slate-200/80 dark:hover:bg-[#14263a] transition-colors text-left shadow-sm"
+                              className="fni-private-reply-preview mb-1.5 p-2.5 rounded-lg bg-slate-100/90 dark:bg-[#101d2b]/75 border border-slate-200/70 dark:border-white/5 border-l-[3px] border-l-[#C6A45A] cursor-pointer text-[11px] hover:bg-slate-200/80 dark:hover:bg-[#14263a] transition-colors text-left shadow-sm"
                             >
                               <div className="font-bold text-[#8A6727] dark:text-[#D9BD7B] text-xs leading-tight">
                                 {msg.replyTo.senderName}
@@ -5741,7 +5750,7 @@ export const MessagingView: React.FC<MessagingViewProps> = ({
 
             {/* Reply banner if replying to a message */}
             {replyToMessage && (
-              <div className="px-4 py-2 bg-slate-100 dark:bg-[#182533] border-t border-slate-200 dark:border-white/10 flex items-center justify-between text-xs shrink-0 z-10">
+              <div className="fni-private-reply-banner px-4 py-2 bg-slate-100 dark:bg-[#182533] border-t border-slate-200 dark:border-white/10 flex items-center justify-between text-xs shrink-0 z-10">
                 <div className="flex items-center gap-2 min-w-0">
                   <Reply className="w-4 h-4 text-blue-600 shrink-0" />
                   <div className="min-w-0">
@@ -5785,10 +5794,15 @@ export const MessagingView: React.FC<MessagingViewProps> = ({
                     const isVideo = file.type.startsWith('video/');
                     const AttachmentIcon = isImage ? ImageIcon : isAudio ? Music : isVideo ? Video : FileText;
                     return (
-                      <div key={`${file.name}-${file.lastModified}-${idx}`} className="min-w-0 max-w-[220px] flex items-center gap-2 px-2.5 py-2 rounded-xl bg-white dark:bg-[#202d3c] border border-slate-200 dark:border-white/10 shrink-0 shadow-sm">
-                        <div className="w-8 h-8 rounded-lg bg-blue-50 dark:bg-blue-500/10 text-blue-600 dark:text-blue-300 flex items-center justify-center shrink-0">
-                          <AttachmentIcon className="w-4 h-4" />
-                        </div>
+                      <div key={`${file.name}-${file.lastModified}-${idx}`} className="fni-staged-attachment min-w-0 max-w-[240px] flex items-center gap-2 px-2.5 py-2 rounded-xl bg-white dark:bg-[#202d3c] border border-slate-200 dark:border-white/10 shrink-0 shadow-sm">
+                        {stagedFilePreviews[idx]?.previewUrl ? (
+                          <img src={stagedFilePreviews[idx].previewUrl!} alt={`Preview of ${file.name}`} className="w-10 h-10 rounded-lg object-cover shrink-0 border border-slate-200 dark:border-white/10" />
+                        ) : (
+                          <div className="w-10 h-10 rounded-lg bg-blue-50 dark:bg-blue-500/10 text-blue-600 dark:text-blue-300 flex flex-col items-center justify-center shrink-0 border border-blue-100 dark:border-blue-400/10">
+                            <AttachmentIcon className="w-4 h-4" />
+                            {!isImage && !isAudio && !isVideo && <span className="text-[7px] font-extrabold mt-0.5">{file.name.split('.').pop()?.slice(0, 5).toUpperCase() || 'FILE'}</span>}
+                          </div>
+                        )}
                         <div className="min-w-0">
                           <p className="text-[11px] font-semibold text-slate-700 dark:text-slate-200 truncate">{file.name}</p>
                           <p className="text-[10px] text-slate-400">{formatAttachmentSize(file.size)} · {isImage ? 'Image' : isAudio ? 'Audio' : isVideo ? 'Video' : 'Document'}</p>
@@ -6153,7 +6167,7 @@ export const MessagingView: React.FC<MessagingViewProps> = ({
               )}
               {isRecordingVoice ? (
                 /* Voice recording controls: pause, resume, cancel and send */
-                <div className="flex items-center justify-between gap-2 px-3 py-2 rounded-2xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-900/50 text-rose-700 dark:text-rose-300">
+                <div role="status" aria-live="polite" className="fni-private-voice-recorder flex items-center justify-between gap-2 px-3 py-2 rounded-2xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-900/50 text-rose-700 dark:text-rose-300">
                   <div className="flex items-center gap-2 min-w-0">
                     <span className={`w-2.5 h-2.5 rounded-full bg-rose-600 shrink-0 ${isVoiceRecordingPaused ? '' : 'animate-pulse'}`} />
                     <div className="min-w-0">
@@ -6246,21 +6260,20 @@ export const MessagingView: React.FC<MessagingViewProps> = ({
                           />
                           <div
                             onClick={e => e.stopPropagation()}
-                            className="absolute left-0 bottom-[calc(100%+8px)] z-50 w-56 rounded-2xl bg-white dark:bg-[#182533] border border-slate-200/90 dark:border-white/10 shadow-2xl p-2 text-xs text-slate-800 dark:text-slate-200 animate-fadeIn space-y-1"
+                            className="fni-private-attachment-sheet absolute left-0 bottom-[calc(100%+8px)] z-50 w-60 rounded-2xl bg-white dark:bg-[#182533] border border-slate-200/90 dark:border-white/10 shadow-2xl p-2.5 text-xs text-slate-800 dark:text-slate-200 animate-fadeIn space-y-1"
                           >
                             <label className="flex items-center gap-3 p-2.5 rounded-xl hover:bg-slate-100 dark:hover:bg-white/5 cursor-pointer font-semibold transition-colors active:scale-98">
                               <ImageIcon className="w-4 h-4 text-blue-500" />
-                              <span>Photos, Videos, Audio or Files</span>
+                              <span>Photos & videos</span>
                               <input
                                 type="file"
-                                accept="image/*,video/*,audio/*,.pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.zip"
+                                accept="image/*,video/*"
                                 multiple
                                 className="hidden"
                                 onChange={e => {
-                                  if (e.target.files) {
-                                    setStagedFiles([...stagedFiles, ...Array.from(e.target.files)]);
-                                    setShowAttachmentMenu(false);
-                                  }
+                                  if (e.target.files?.length) setStagedFiles(previous => [...previous, ...Array.from(e.target.files!)]);
+                                  e.currentTarget.value = '';
+                                  setShowAttachmentMenu(false);
                                 }}
                               />
                             </label>
