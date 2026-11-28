@@ -83,6 +83,18 @@ export interface GroupChatMessageReadReceipt {
   read_at: string;
 }
 
+export interface SavedGroupChatMessage {
+  id: string;
+  user_uid: string;
+  source_message_id: string;
+  source_group_id: string;
+  group_name: string;
+  sender_uid: string;
+  sender_name: string;
+  message_snapshot: GroupChatMessage;
+  saved_at: string;
+}
+
 export interface GroupChatSummary {
   id: string;
   name: string;
@@ -376,6 +388,73 @@ export class MessagingService {
       .order('pinned_at', { ascending: false });
     if (error) throw error;
     return (data || []) as GroupChatMessage[];
+  }
+
+  static async saveGroupChatMessage(input: {
+    message: GroupChatMessage;
+    groupName: string;
+    senderName: string;
+  }): Promise<{ saved: boolean; item: SavedGroupChatMessage | null }> {
+    if (!supabase || !isSupabaseConfigured || !input.message?.id || !input.groupName) {
+      throw new Error('A valid group message and FNI connection are required.');
+    }
+    if (input.message.deleted_at || input.message.message_type === 'system') {
+      throw new Error('This message cannot be saved.');
+    }
+    const { data: authData, error: authError } = await supabase.auth.getUser();
+    const userUid = authData.user?.id;
+    if (authError || !userUid) throw new Error('Sign in before saving a group message.');
+    const { data: existing, error: existingError } = await supabase
+      .from('group_chat_saved_messages')
+      .select('*')
+      .eq('user_uid', userUid)
+      .eq('source_message_id', input.message.id)
+      .maybeSingle();
+    if (existingError) throw existingError;
+    if (existing) return { saved: false, item: existing as SavedGroupChatMessage };
+    const row = {
+      user_uid: userUid,
+      source_message_id: input.message.id,
+      source_group_id: input.message.group_id,
+      group_name: input.groupName,
+      sender_uid: input.message.sender_uid,
+      sender_name: input.senderName || 'FNI Member',
+      message_snapshot: input.message,
+    };
+    const { data, error } = await supabase
+      .from('group_chat_saved_messages')
+      .insert(row)
+      .select('*')
+      .single();
+    if (error) throw error;
+    return { saved: true, item: data as SavedGroupChatMessage };
+  }
+
+  static async getSavedGroupChatMessages(): Promise<SavedGroupChatMessage[]> {
+    if (!supabase || !isSupabaseConfigured) throw new Error('Saved Messages require an active FNI connection.');
+    const { data: authData, error: authError } = await supabase.auth.getUser();
+    const userUid = authData.user?.id;
+    if (authError || !userUid) throw new Error('Sign in to open Saved Messages.');
+    const { data, error } = await supabase
+      .from('group_chat_saved_messages')
+      .select('*')
+      .eq('user_uid', userUid)
+      .order('saved_at', { ascending: false });
+    if (error) throw error;
+    return (data || []) as SavedGroupChatMessage[];
+  }
+
+  static async removeSavedGroupChatMessage(savedItemId: string): Promise<void> {
+    if (!supabase || !isSupabaseConfigured || !savedItemId) throw new Error('A saved message and FNI connection are required.');
+    const { data: authData, error: authError } = await supabase.auth.getUser();
+    const userUid = authData.user?.id;
+    if (authError || !userUid) throw new Error('Sign in to manage Saved Messages.');
+    const { error } = await supabase
+      .from('group_chat_saved_messages')
+      .delete()
+      .eq('id', savedItemId)
+      .eq('user_uid', userUid);
+    if (error) throw error;
   }
 
   static async getGroupChatMessages(groupId: string, limit = 100): Promise<GroupChatMessage[]> {
