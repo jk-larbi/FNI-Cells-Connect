@@ -408,6 +408,26 @@ export class MessagingService {
     return data as GroupChatMessage;
   }
 
+  static async manageGroupChatMessage(input: {
+    messageId: string;
+    action: 'edit' | 'delete';
+    content?: string;
+  }): Promise<{ message_id: string; group_id: string; action: 'edit' | 'delete'; content: string; edited_at: string | null; deleted_at: string | null }> {
+    if (!supabase || !isSupabaseConfigured || !input.messageId) {
+      throw new Error('A valid group message and FNI connection are required.');
+    }
+    if (input.action === 'edit' && !(input.content || '').trim()) {
+      throw new Error('Edited message cannot be empty.');
+    }
+    const { data, error } = await supabase.rpc('manage_fni_group_chat_message', {
+      p_message_id: input.messageId,
+      p_action: input.action,
+      p_content: input.action === 'edit' ? input.content?.trim() || null : null,
+    });
+    if (error) throw error;
+    return data as { message_id: string; group_id: string; action: 'edit' | 'delete'; content: string; edited_at: string | null; deleted_at: string | null };
+  }
+
   static subscribeToGroupChatMessages(
     groupId: string,
     onChange: (message: GroupChatMessage, eventType: 'INSERT' | 'UPDATE' | 'DELETE') => void
