@@ -4529,6 +4529,7 @@ export const MessagingView: React.FC<MessagingViewProps> = ({
   // ---------------------------------------------------------------------------
   return (
     <div
+      data-keyboard-visible={isKeyboardVisible ? 'true' : 'false'}
       style={isMobileEnvironment() && viewportHeight ? { height: `${viewportHeight}px` } : undefined}
       className="fni-messages-stitch h-full w-full flex flex-col overflow-hidden bg-slate-50 dark:bg-[#0c1421] rounded-none border-0"
     >
