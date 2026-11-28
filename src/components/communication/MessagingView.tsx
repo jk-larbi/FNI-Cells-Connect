@@ -5,7 +5,7 @@ import { Share } from '@capacitor/share';
 import { useAuth } from '../../context/AuthContext';
 import { useCall } from '../../context/CallContext';
 import { useBackHandler } from '../../hooks/useBackHandler';
-import { MessagingService, GroupChatSummary, GroupChatMessage, GroupChatMessageReadReceipt } from '../../services/messagingService';
+import { MessagingService, GroupChatSummary, GroupChatMessage, GroupChatMessageReadReceipt, SavedGroupChatMessage } from '../../services/messagingService';
 import { supabase } from '../../lib/supabase';
 import { CallHistoryView } from '../calling/CallHistoryView';
 import { CommunicationSettingsModal } from './CommunicationSettingsModal';
@@ -1686,6 +1686,11 @@ export const MessagingView: React.FC<MessagingViewProps> = ({
   // Messages State
   const [communityMessages, setCommunityMessages] = useState<CommunityMessage[]>([]);
   const [privateMessages, setPrivateMessages] = useState<PrivateMessage[]>([]);
+  const [savedGroupMessages, setSavedGroupMessages] = useState<SavedGroupChatMessage[]>([]);
+  const [savedGroupMessagesLoading, setSavedGroupMessagesLoading] = useState(false);
+  const [savedGroupMessagesError, setSavedGroupMessagesError] = useState<string | null>(null);
+  const [savedGroupMessagesQuery, setSavedGroupMessagesQuery] = useState('');
+  const [removingSavedGroupMessageId, setRemovingSavedGroupMessageId] = useState<string | null>(null);
   const [inputText, setInputText] = useState('');
   const [isSending, setIsSending] = useState(false);
   const [sendError, setSendError] = useState<string | null>(null);
@@ -2709,6 +2714,66 @@ export const MessagingView: React.FC<MessagingViewProps> = ({
 
   // Active messages array
   const currentMessages = selectedChatId === 'community' ? communityMessages : privateMessages;
+
+  useEffect(() => {
+    if (selectedChatId !== 'saved_messages' || !currentUser?.id) return;
+    let cancelled = false;
+    setSavedGroupMessagesLoading(true);
+    setSavedGroupMessagesError(null);
+    void MessagingService.getSavedGroupChatMessages()
+      .then(items => { if (!cancelled) setSavedGroupMessages(items); })
+      .catch(error => {
+        if (!cancelled) setSavedGroupMessagesError(error instanceof Error ? error.message : 'Saved group messages could not be loaded.');
+      })
+      .finally(() => { if (!cancelled) setSavedGroupMessagesLoading(false); });
+    return () => { cancelled = true; };
+  }, [selectedChatId, currentUser?.id]);
+
+  useEffect(() => {
+    let cancelled = false;
+    const paths = Array.from(new Set(savedGroupMessages.flatMap(item =>
+      (item.message_snapshot?.attachments || [])
+        .map(attachment => attachment.path)
+        .filter((path): path is string => Boolean(path) && !attachmentUrls[path] && !/^(data:|blob:|https?:\\/\\/)/i.test(path))
+    )));
+    if (!paths.length) return;
+    void Promise.all(paths.map(async path => [path, await MessagingService.getChatAttachmentUrl(path)] as const))
+      .then(entries => {
+        if (cancelled) return;
+        setAttachmentUrls(previous => {
+          const next = { ...previous };
+          entries.forEach(([path, url]) => { if (url) next[path] = url; });
+          return next;
+        });
+      })
+      .catch(error => console.warn('Saved group media URL refresh notice:', error));
+    return () => { cancelled = true; };
+  }, [savedGroupMessages, attachmentUrls]);
+
+  const filteredSavedGroupMessages = useMemo(() => {
+    const query = savedGroupMessagesQuery.trim().toLowerCase();
+    if (!query) return savedGroupMessages;
+    return savedGroupMessages.filter(item =>
+      item.group_name.toLowerCase().includes(query)
+      || item.sender_name.toLowerCase().includes(query)
+      || (item.message_snapshot?.content || '').toLowerCase().includes(query)
+      || (item.message_snapshot?.attachments || []).some(attachment => (attachment.name || '').toLowerCase().includes(query))
+    );
+  }, [savedGroupMessages, savedGroupMessagesQuery]);
+
+  const removeSavedGroupMessage = async (item: SavedGroupChatMessage) => {
+    if (removingSavedGroupMessageId) return;
+    setRemovingSavedGroupMessageId(item.id);
+    setSavedGroupMessagesError(null);
+    try {
+      await MessagingService.removeSavedGroupChatMessage(item.id);
+      setSavedGroupMessages(previous => previous.filter(saved => saved.id !== item.id));
+    } catch (error) {
+      setSavedGroupMessagesError(error instanceof Error ? error.message : 'This saved message could not be removed.');
+    } finally {
+      setRemovingSavedGroupMessageId(null);
+    }
+  };
 
   useEffect(() => {
     let cancelled = false;
@@ -5187,6 +5252,48 @@ export const MessagingView: React.FC<MessagingViewProps> = ({
               className="fni-private-chat-stream flex-1 overflow-y-auto overflow-x-hidden custom-scrollbar p-3 sm:p-4 space-y-3 fni-chat-wallpaper"
               style={userWallpaperColor ? { backgroundColor: userWallpaperColor } : undefined}
             >
+              {selectedChatId === 'saved_messages' && (
+                <section aria-label="Saved group messages" className="mb-4 rounded-2xl border border-[#DCEAF6] dark:border-[#2E3B4E] bg-white/95 dark:bg-[#151F2D]/95 p-3 sm:p-4 space-y-3">
+                  <div className="flex items-center justify-between gap-3">
+                    <div>
+                      <h3 className="text-sm font-semibold text-[#24364A] dark:text-white">Saved from groups</h3>
+                      <p className="text-[11px] text-[#64748B] dark:text-[#A8B6C8]">Private to your account · {savedGroupMessages.length} saved</p>
+                    </div>
+                    <Bookmark className="w-5 h-5 text-[#2AABEE]" />
+                  </div>
+                  <div className="relative">
+                    <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
+                    <input value={savedGroupMessagesQuery} onChange={event => setSavedGroupMessagesQuery(event.target.value)} placeholder="Search saved messages…" aria-label="Search saved group messages" className="w-full rounded-xl border border-[#DCEAF6] dark:border-[#344255] bg-[#F7FAFD] dark:bg-[#101925] pl-9 pr-3 py-2 text-xs text-slate-800 dark:text-white outline-none focus:ring-2 focus:ring-[#8BB5DC]" />
+                  </div>
+                  {savedGroupMessagesError && <p role="alert" className="text-xs text-red-600 dark:text-red-300">{savedGroupMessagesError}</p>}
+                  {savedGroupMessagesLoading ? <p className="py-4 text-center text-xs text-slate-500">Loading your saved group messages…</p>
+                    : filteredSavedGroupMessages.length === 0 ? <p className="py-4 text-center text-xs text-slate-500 dark:text-slate-400">{savedGroupMessages.length ? 'No saved messages match your search.' : 'Messages you save from a group will appear here.'}</p>
+                    : <div className="space-y-2">
+                      {filteredSavedGroupMessages.map(item => (
+                        <article key={item.id} className="rounded-xl border border-slate-200 dark:border-[#344255] bg-[#F8FAFC] dark:bg-[#1B2635] p-3">
+                          <div className="flex items-start justify-between gap-2">
+                            <div className="min-w-0">
+                              <p className="text-[11px] font-semibold text-[#785A1B] dark:text-[#D9BD7B]">{item.group_name}</p>
+                              <p className="text-[10px] text-slate-500 dark:text-slate-400 mt-0.5">{item.sender_name} · Saved {new Date(item.saved_at).toLocaleString()}</p>
+                            </div>
+                            <button type="button" disabled={removingSavedGroupMessageId === item.id} onClick={() => void removeSavedGroupMessage(item)} className="shrink-0 inline-flex items-center gap-1 rounded-lg px-2 py-1 text-[10px] font-medium text-red-600 dark:text-red-300 hover:bg-red-50 dark:hover:bg-red-950/30 disabled:opacity-40" aria-label="Remove saved message"><Trash2 className="w-3 h-3" />{removingSavedGroupMessageId === item.id ? 'Removing…' : 'Remove'}</button>
+                          </div>
+                          {item.message_snapshot?.content && <p className="mt-2 text-sm whitespace-pre-wrap break-words text-slate-800 dark:text-slate-100">{item.message_snapshot.content}</p>}
+                          {(item.message_snapshot?.attachments || []).map((attachment, index) => {
+                            const url = attachment.path ? attachmentUrls[attachment.path] : undefined;
+                            return <div key={item.id + '-' + index} className="mt-2">
+                              {url && attachment.type?.startsWith('image/') ? <a href={url} target="_blank" rel="noreferrer"><img src={url} alt={attachment.name || 'Saved group attachment'} className="max-h-48 rounded-lg object-contain" /></a>
+                                : url && attachment.type?.startsWith('audio/') ? <audio controls src={url} className="w-full" />
+                                : url && attachment.type?.startsWith('video/') ? <video controls src={url} className="max-h-48 w-full rounded-lg" />
+                                : url ? <a href={url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 text-xs text-[#2A78B8] dark:text-[#8BB5DC] underline"><FileText className="w-4 h-4" />{attachment.name || 'Open attachment'}</a>
+                                : <p className="text-[11px] text-slate-500 dark:text-slate-400">{attachment.name || 'Attachment'} · {attachment.size ? formatAttachmentSize(attachment.size) : 'Preview unavailable'}</p>}
+                            </div>;
+                          })}
+                        </article>
+                      ))}
+                    </div>}
+                </section>
+              )}
               {isLoadingChat && currentMessages.length === 0 ? (
                 <div className="h-full flex flex-col justify-end p-4 space-y-3 animate-pulse">
                   <div className="flex justify-start">
