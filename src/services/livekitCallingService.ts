@@ -161,8 +161,8 @@ export class LivekitCallingService {
           callType === 'video'
             ? {
                 facingMode: { ideal: this.currentFacingMode },
-                width: { ideal: 1280, max: 1920, min: 640 },
-                height: { ideal: 720, max: 1080, min: 360 },
+                width: { ideal: 1920, max: 1920, min: 640 },
+                height: { ideal: 1080, max: 1080, min: 360 },
                 aspectRatio: { ideal: 16 / 9 },
                 frameRate: { ideal: 30, max: 30, min: 24 },
               }
@@ -206,9 +206,10 @@ export class LivekitCallingService {
           VideoPresets.h180,
           VideoPresets.h360,
           VideoPresets.h720,
+          VideoPresets.h1080,
         ],
         videoEncoding: {
-          maxBitrate: 2_500_000,
+          maxBitrate: 3_500_000,
           maxFramerate: 30,
         },
         audioPreset: AudioPresets.speech,
@@ -318,7 +319,7 @@ export class LivekitCallingService {
             name: 'camera',
             simulcast: true,
             videoEncoding: {
-              maxBitrate: 2_500_000,
+              maxBitrate: 3_500_000,
               maxFramerate: 30,
             },
             videoCodec: 'vp8',
@@ -397,7 +398,7 @@ export class LivekitCallingService {
       this.signalingChannel = channel;
 
       CallService.listen(channel, async (signal: FniCallSignal) => {
-        if (signal.fromProfileId === currentUid) return;
+        if (signal.fromProfileId === currentUid || signal.callId !== (this.directCallId || '')) return;
 
         try {
           if (signal.type === 'offer' && signal.payload) {
@@ -416,6 +417,8 @@ export class LivekitCallingService {
           } else if (signal.type === 'ice-candidate' && signal.payload) {
             await pc.addIceCandidate(new RTCIceCandidate(signal.payload as RTCIceCandidateInit));
           } else if (signal.type === 'hangup' || signal.type === 'decline') {
+            try { pc.close(); } catch {}
+            if (this.peerConnection === pc) this.peerConnection = null;
             this.setConnectionState('disconnected');
           }
         } catch (err) {
@@ -495,8 +498,8 @@ export class LivekitCallingService {
       const newConstraints: MediaStreamConstraints = {
         video: {
           facingMode: { exact: this.currentFacingMode },
-          width: { ideal: 1280, max: 1920, min: 640 },
-          height: { ideal: 720, max: 1080, min: 360 },
+          width: { ideal: 1920, max: 1920, min: 640 },
+          height: { ideal: 1080, max: 1080, min: 360 },
           aspectRatio: { ideal: 16 / 9 },
           frameRate: { ideal: 30, max: 30, min: 24 },
         },
@@ -635,6 +638,20 @@ export class LivekitCallingService {
       });
     });
     this.remoteStreams.clear();
+
+    // Notify the other participant before closing the direct WebRTC channel.
+    if (this.isMeshMode && this.signalingChannel && this.currentUserId && this.directCallId) {
+      try {
+        await CallService.send(this.signalingChannel, {
+          callId: this.directCallId,
+          fromProfileId: this.currentUserId,
+          type: 'hangup',
+          sentAt: new Date().toISOString(),
+        });
+      } catch (error) {
+        console.warn('Could not send direct-call hang-up signal:', error);
+      }
+    }
 
     // Close PeerConnection & Signaling
     if (this.peerConnection) {
