@@ -458,3 +458,33 @@ html.dark .fni-tutor-stitch-shell .fni-app-main [class*="bg-navy-900"] {
   background: var(--fni-primary) !important;
   color: var(--fni-on-primary) !important;
 }
+
+
+/* The navigation shell uses the same exact brand colours as the page content. */
+.fni-admin-stitch-shell .fni-glass-header [class*="bg-[#142B4A]"],
+.fni-tutor-stitch-shell .fni-glass-header [class*="bg-[#142B4A]"] {
+  background-color: var(--fni-primary) !important;
+}
+.fni-admin-stitch-shell .fni-glass-header [class*="text-[#142B4A]"],
+.fni-tutor-stitch-shell .fni-glass-header [class*="text-[#142B4A]"] { color: var(--fni-primary) !important; }
+.fni-admin-stitch-shell .fni-glass-header [class*="text-[#C6A45A]"],
+.fni-tutor-stitch-shell .fni-glass-header [class*="text-[#C6A45A]"] { color: var(--fni-secondary) !important; }
+.fni-admin-stitch-shell .fni-glass-sidebar [aria-current="page"],
+.fni-tutor-stitch-shell .fni-glass-sidebar [aria-current="page"] {
+  background: #1E314C !important;
+  color: #FFFFFF !important;
+  border-color: rgba(255,255,255,.12) !important;
+}
+.fni-admin-stitch-shell .fni-glass-sidebar [aria-current="page"] .material-symbols-outlined,
+.fni-tutor-stitch-shell .fni-glass-sidebar [aria-current="page"] .material-symbols-outlined {
+  color: #EEC068 !important;
+}
+.fni-admin-stitch-shell .fni-glass-sidebar [class*="text-[#C6A45A]"],
+.fni-tutor-stitch-shell .fni-glass-sidebar [class*="text-[#C6A45A]"] { color: #EEC068 !important; }
+html.dark .fni-admin-stitch-shell .fni-glass-header [class*="bg-[#142B4A]"],
+html.dark .fni-tutor-stitch-shell .fni-glass-header [class*="bg-[#142B4A]"] {
+  background: var(--fni-primary) !important;
+  color: var(--fni-on-primary) !important;
+}
+html.dark .fni-admin-stitch-shell .fni-glass-header [class*="bg-[#142B4A]"] [class*="text-white"],
+html.dark .fni-tutor-stitch-shell .fni-glass-header [class*="bg-[#142B4A]"] [class*="text-white"] { color: var(--fni-on-primary) !important; }
