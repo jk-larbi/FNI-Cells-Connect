@@ -135,7 +135,7 @@ export class CallSignalingService {
     const endedAt = new Date().toISOString();
 
     if (supabase) {
-      const { error } = await supabase
+      const { data, error } = await supabase
         .from('call_sessions')
         .update({
           status: 'ended',
@@ -143,11 +143,14 @@ export class CallSignalingService {
           duration_seconds: durationSeconds,
         })
         .eq('id', session.id)
-        .in('status', ['ringing', 'accepted', 'connected']);
+        .in('status', ['ringing', 'accepted', 'connected'])
+        .select('id')
+        .maybeSingle();
       if (error) throw error;
+      // Only the device that performs the terminal transition writes history.
+      if (!data) return;
     }
 
-    // Save Call History for both caller and receiver.
     await this.recordCallHistory(session, durationSeconds);
   }
 
