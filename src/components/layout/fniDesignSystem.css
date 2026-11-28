@@ -488,3 +488,93 @@ html.dark .fni-tutor-stitch-shell .fni-glass-header [class*="bg-[#142B4A]"] {
 }
 html.dark .fni-admin-stitch-shell .fni-glass-header [class*="bg-[#142B4A]"] [class*="text-white"],
 html.dark .fni-tutor-stitch-shell .fni-glass-header [class*="bg-[#142B4A]"] [class*="text-white"] { color: var(--fni-on-primary) !important; }
+
+
+/* Palette enforcement: remove legacy royal-blue / bright-gold utilities that
+   survived in individual Tutor and Admin views. Keep semantic success, warning
+   and danger colours intact; brand surfaces and accents use the Stitch tokens. */
+.fni-admin-stitch-shell .fni-app-main [class*="text-[#142B4A]"],
+.fni-tutor-stitch-shell .fni-app-main [class*="text-[#142B4A]"],
+.fni-admin-stitch-shell .fni-app-main [class*="text-[#203D63]"],
+.fni-tutor-stitch-shell .fni-app-main [class*="text-[#203D63]"] {
+  color: var(--fni-primary) !important;
+}
+.fni-admin-stitch-shell .fni-app-main [class*="bg-[#142B4A]"],
+.fni-tutor-stitch-shell .fni-app-main [class*="bg-[#142B4A]"],
+.fni-admin-stitch-shell .fni-app-main [class*="bg-[#203D63]"],
+.fni-tutor-stitch-shell .fni-app-main [class*="bg-[#203D63]"] {
+  background-color: #142842 !important;
+}
+.fni-admin-stitch-shell .fni-app-main [class*="from-[#142B4A]"],
+.fni-tutor-stitch-shell .fni-app-main [class*="from-[#142B4A]"],
+.fni-admin-stitch-shell .fni-app-main [class*="via-[#1A365D]"],
+.fni-tutor-stitch-shell .fni-app-main [class*="via-[#1A365D]"],
+.fni-admin-stitch-shell .fni-app-main [class*="to-[#203D63]"],
+.fni-tutor-stitch-shell .fni-app-main [class*="to-[#203D63]"] {
+  background-image: linear-gradient(115deg, #142842 0%, #354863 100%) !important;
+}
+.fni-admin-stitch-shell .fni-app-main [class*="text-[#C6A45A]"],
+.fni-tutor-stitch-shell .fni-app-main [class*="text-[#C6A45A]"],
+.fni-admin-stitch-shell .fni-app-main [class*="text-[#D99A32]"],
+.fni-tutor-stitch-shell .fni-app-main [class*="text-[#D99A32]"],
+.fni-admin-stitch-shell .fni-app-main [class*="text-[#A88743]"],
+.fni-tutor-stitch-shell .fni-app-main [class*="text-[#A88743]"],
+.fni-admin-stitch-shell .fni-app-main [class*="text-[#84672D]"],
+.fni-tutor-stitch-shell .fni-app-main [class*="text-[#84672D]"],
+.fni-admin-stitch-shell .fni-app-main [class*="text-gold-"],
+.fni-tutor-stitch-shell .fni-app-main [class*="text-gold-"] {
+  color: var(--fni-secondary) !important;
+}
+.fni-admin-stitch-shell .fni-app-main [class*="bg-[#C6A45A]"]:not([class*="/"]),
+.fni-tutor-stitch-shell .fni-app-main [class*="bg-[#C6A45A]"]:not([class*="/"]),
+.fni-admin-stitch-shell .fni-app-main [class*="bg-[#D99A32]"]:not([class*="/"]),
+.fni-tutor-stitch-shell .fni-app-main [class*="bg-[#D99A32]"]:not([class*="/"]) {
+  background-color: var(--fni-secondary) !important;
+  color: var(--fni-on-secondary) !important;
+}
+.fni-admin-stitch-shell .fni-app-main [class*="bg-[#C6A45A]/"],
+.fni-tutor-stitch-shell .fni-app-main [class*="bg-[#C6A45A]/"],
+.fni-admin-stitch-shell .fni-app-main [class*="bg-[#D99A32]/"],
+.fni-tutor-stitch-shell .fni-app-main [class*="bg-[#D99A32]/"],
+.fni-admin-stitch-shell .fni-app-main [class*="bg-gold-"],
+.fni-tutor-stitch-shell .fni-app-main [class*="bg-gold-"] {
+  background-color: color-mix(in srgb, var(--fni-secondary) 12%, transparent) !important;
+}
+.fni-admin-stitch-shell .fni-app-main [class*="border-[#C6A45A]"],
+.fni-tutor-stitch-shell .fni-app-main [class*="border-[#C6A45A]"],
+.fni-admin-stitch-shell .fni-app-main [class*="border-[#D99A32]"],
+.fni-tutor-stitch-shell .fni-app-main [class*="border-[#D99A32]"],
+.fni-admin-stitch-shell .fni-app-main [class*="border-gold-"],
+.fni-tutor-stitch-shell .fni-app-main [class*="border-gold-"] {
+  border-color: color-mix(in srgb, var(--fni-secondary) 32%, transparent) !important;
+}
+.fni-admin-stitch-shell .fni-app-main [class*="bg-[#FAF6EE]"],
+.fni-tutor-stitch-shell .fni-app-main [class*="bg-[#FAF6EE]"],
+.fni-admin-stitch-shell .fni-app-main [class*="bg-[#F5F0E4]"],
+.fni-tutor-stitch-shell .fni-app-main [class*="bg-[#F5F0E4]"],
+.fni-admin-stitch-shell .fni-app-main [class*="bg-gold-50"],
+.fni-tutor-stitch-shell .fni-app-main [class*="bg-gold-50"] {
+  background-color: var(--fni-secondary-container) !important;
+}
+.fni-admin-stitch-shell .fni-glass-sidebar .material-symbols-outlined,
+.fni-tutor-stitch-shell .fni-glass-sidebar .material-symbols-outlined {
+  color: var(--fni-secondary) !important;
+}
+.fni-admin-stitch-shell .fni-glass-sidebar [aria-current="page"] .material-symbols-outlined,
+.fni-tutor-stitch-shell .fni-glass-sidebar [aria-current="page"] .material-symbols-outlined {
+  color: #EEC068 !important;
+}
+.fni-admin-stitch-shell .mobile-bottom-nav button[aria-current="page"],
+.fni-tutor-stitch-shell .mobile-bottom-nav button[aria-current="page"] {
+  color: var(--fni-secondary) !important;
+}
+.fni-admin-stitch-shell .mobile-bottom-nav button[aria-current="page"] > span:first-child,
+.fni-tutor-stitch-shell .mobile-bottom-nav button[aria-current="page"] > span:first-child {
+  background-color: color-mix(in srgb, var(--fni-secondary) 14%, transparent) !important;
+}
+html.dark .fni-admin-stitch-shell .fni-app-main [class*="bg-[#C6A45A]"]:not([class*="/"]),
+html.dark .fni-tutor-stitch-shell .fni-app-main [class*="bg-[#C6A45A]"]:not([class*="/"]),
+html.dark .fni-admin-stitch-shell .fni-app-main [class*="bg-[#D99A32]"]:not([class*="/"]),
+html.dark .fni-tutor-stitch-shell .fni-app-main [class*="bg-[#D99A32]"]:not([class*="/"]) {
+  color: var(--fni-on-secondary) !important;
+}
