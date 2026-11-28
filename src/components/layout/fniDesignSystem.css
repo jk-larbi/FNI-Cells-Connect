@@ -381,3 +381,80 @@ html.dark .fni-analytics-stitch-page .fni-an-activity-tabs button.is-active { ba
   .fni-tutor-stitch-shell *::before,
   .fni-tutor-stitch-shell *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
 }
+
+
+/* Page-level refinements for the Stitch tutor screen set. The existing React
+   views continue to own their live Supabase data and all submit/edit handlers. */
+.fni-page-my-dashboard .fni-tutor-dashboard { max-width: 1240px; margin-inline: auto; }
+.fni-page-my-cell > .space-y-6,
+.fni-page-my-reports > .fni-my-reports,
+.fni-page-evangelism-contacts > .space-y-6,
+.fni-page-cell-activity-history > .space-y-6,
+.fni-page-my-account > .max-w-4xl,
+.fni-page-follow-ups > .fni-evangelism-followups { max-width: 1240px; margin-inline: auto; }
+.fni-page-my-cell > .space-y-6 > .grid { align-items: start; }
+.fni-page-my-cell > .space-y-6 > .grid > div,
+.fni-page-cell-activity-history > .space-y-6 > div[class*="bg-white"],
+.fni-page-evangelism-contacts > .space-y-6 > div[class*="bg-white"] {
+  border: 1px solid var(--fni-border) !important;
+  border-radius: 16px !important;
+  box-shadow: var(--fni-card-shadow) !important;
+}
+.fni-page-my-cell :is(input,select,textarea) { min-height: 42px; }
+.fni-page-submit-cell-meeting-report form,
+.fni-page-submit-evangelism-report form {
+  max-width: 960px;
+  margin-inline: auto;
+}
+.fni-page-submit-cell-meeting-report form > section,
+.fni-page-submit-evangelism-report form > section,
+.fni-page-submit-cell-meeting-report form > div[class*="rounded-2xl"],
+.fni-page-submit-evangelism-report form > div[class*="rounded-2xl"] {
+  border-color: var(--fni-border) !important;
+  border-radius: 16px !important;
+  box-shadow: var(--fni-card-shadow);
+}
+.fni-page-submit-cell-meeting-report form :is(input,select,textarea),
+.fni-page-submit-evangelism-report form :is(input,select,textarea) { min-height: 42px; }
+.fni-page-my-reports .fni-my-reports > :is(div,section) { min-width: 0; }
+.fni-page-my-reports .fni-my-reports table { border-collapse: separate; border-spacing: 0; }
+.fni-page-evangelism-contacts .space-y-6 > :is(div,section),
+.fni-page-follow-ups .fni-evangelism-followups > :is(div,section) { min-width: 0; }
+.fni-page-cell-activity-history .space-y-6 > div[class*="bg-white"] { padding: 20px; }
+.fni-page-learning-portal .fni-learning-stitch { width: 100%; min-width: 0; }
+.fni-learning-stitch .fni-learning-sidebar {
+  background: var(--fni-sidebar) !important;
+  color: #F7F9FC !important;
+  border-color: rgba(255,255,255,.12) !important;
+}
+.fni-learning-stitch .fni-learning-sidebar :is(h1,h2,h3,p,span,button,a) { color: inherit; }
+.fni-learning-stitch .fni-learning-sidebar .is-active { background: rgba(255,255,255,.12) !important; color: #EEC068 !important; }
+.fni-page-messages .fni-messaging-view { font-family: "Source Sans 3",sans-serif; }
+.fni-page-call-history .fni-calls-meetings-stitch { max-width: 1240px; margin-inline: auto; }
+.fni-page-notifications .fni-notification-center { font-family: "Source Sans 3",sans-serif; }
+.fni-page-my-account > .max-w-4xl :is(h1,h2,h3) { font-family: "Libre Franklin",sans-serif; }
+
+/* Stitch screen reference: bronze is reserved for identity and attention;
+   semantic green/red remain reserved for actual outcome states. */
+.fni-admin-stitch-shell .fni-app-main [class*="text-amber-"],
+.fni-tutor-stitch-shell .fni-app-main [class*="text-amber-"] { color: var(--fni-secondary) !important; }
+.fni-admin-stitch-shell .fni-app-main [class*="bg-amber-50"],
+.fni-tutor-stitch-shell .fni-app-main [class*="bg-amber-50"] {
+  background: var(--fni-warning-container) !important;
+}
+html.dark .fni-admin-stitch-shell .fni-app-main [class*="bg-amber-50"],
+html.dark .fni-tutor-stitch-shell .fni-app-main [class*="bg-amber-50"] {
+  background: var(--fni-warning-container) !important;
+  color: var(--fni-on-secondary-container) !important;
+}
+html.dark .fni-admin-stitch-shell .fni-app-main [class*="bg-[#142B4A]"][class*="text-white"],
+html.dark .fni-admin-stitch-shell .fni-app-main [class*="bg-[#142842]"][class*="text-white"],
+html.dark .fni-tutor-stitch-shell .fni-app-main [class*="bg-[#142B4A]"][class*="text-white"],
+html.dark .fni-tutor-stitch-shell .fni-app-main [class*="bg-[#142842]"][class*="text-white"] {
+  color: var(--fni-on-primary) !important;
+}
+html.dark .fni-admin-stitch-shell .fni-app-main [class*="bg-navy-900"],
+html.dark .fni-tutor-stitch-shell .fni-app-main [class*="bg-navy-900"] {
+  background: var(--fni-primary) !important;
+  color: var(--fni-on-primary) !important;
+}
