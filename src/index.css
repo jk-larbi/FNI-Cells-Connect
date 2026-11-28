@@ -8438,3 +8438,67 @@ html.dark .fni-tutor-stitch-shell .fni-app-main [class*="border-[#E3E8EF]"]{bord
  .fni-tutor-stitch-shell .fni-app-main{padding-left:16px!important;padding-right:16px!important;padding-top:20px!important}
  .fni-tutor-stitch-shell .mobile-bottom-nav.fni-tutor-mobile-nav{min-height:64px}
 }
+
+
+/* GROUP CHAT — Stitch-aligned conversation surface, preserving live group data and controls. */
+.fni-group-chat-shell{
+  --fni-group-canvas:#FAFAF8;
+  --fni-group-surface:#FFFFFF;
+  --fni-group-container:#EDF5FC;
+  --fni-group-border:#DCEAF6;
+  --fni-group-ink:#354454;
+  --fni-group-muted:#536273;
+  min-height:0;
+  background:var(--fni-group-canvas);
+  color:var(--fni-group-ink);
+}
+.fni-group-chat-header{
+  min-height:64px;
+  padding-top:max(10px,env(safe-area-inset-top));
+  background:var(--fni-group-container)!important;
+  border-color:var(--fni-group-border)!important;
+  box-shadow:0 1px 2px rgba(20,40,66,.035);
+}
+.fni-group-chat-header h2{font-family:'Libre Franklin',system-ui,sans-serif;letter-spacing:-.02em}
+.fni-group-chat-header button:focus-visible,
+.fni-group-chat-composer button:focus-visible,
+.fni-group-chat-stream button:focus-visible{outline:2px solid #B18A3C;outline-offset:2px}
+.fni-group-chat-pinned-banner{background:#FFF9EA!important;border-color:#E8DAB8!important}
+.fni-group-chat-pinned-banner>button{min-height:54px}
+.fni-group-chat-stream{overscroll-behavior:contain;scrollbar-gutter:stable}
+.fni-group-chat-message{overflow-wrap:anywhere;box-shadow:0 1px 2px rgba(20,40,66,.045)}
+.fni-group-chat-message:focus-within{box-shadow:0 0 0 2px rgba(139,181,220,.2),0 2px 7px rgba(20,40,66,.06)}
+.fni-group-chat-composer{
+  padding-bottom:max(12px,env(safe-area-inset-bottom));
+  background:var(--fni-group-surface)!important;
+  border-color:var(--fni-group-border)!important;
+}
+.fni-group-chat-input{min-height:46px;line-height:1.45;transition:border-color .16s ease,box-shadow .16s ease,background-color .16s ease}
+.fni-group-chat-input:focus{border-color:#8BB5DC!important;box-shadow:0 0 0 3px rgba(139,181,220,.18)}
+html.dark .fni-group-chat-shell{
+  --fni-group-canvas:#101620;
+  --fni-group-surface:#161E2B;
+  --fni-group-container:#1C2636;
+  --fni-group-border:#2E3B4E;
+  --fni-group-ink:#E8EDF5;
+  --fni-group-muted:#A8B6C8;
+  background:var(--fni-group-canvas);
+  color:var(--fni-group-ink);
+}
+html.dark .fni-group-chat-header{background:#1C2636!important;border-color:#2E3B4E!important}
+html.dark .fni-group-chat-pinned-banner{background:#292719!important;border-color:#5D5131!important}
+html.dark .fni-group-chat-composer{background:#161E2B!important;border-color:#2E3B4E!important}
+html.dark .fni-group-chat-input{background:#101620!important;border-color:#2E3B4E!important;color:#E8EDF5}
+html.dark .fni-group-chat-input::placeholder{color:#91A0B2}
+@media(max-width:640px){
+  .fni-group-chat-header{min-height:60px;padding-left:10px;padding-right:10px;gap:6px}
+  .fni-group-chat-header>div:first-child{gap:8px}
+  .fni-group-chat-header>div:first-child>div:nth-child(2){width:38px;height:38px}
+  .fni-group-chat-stream{padding:12px!important;gap:12px}
+  .fni-group-chat-message{max-width:91%;padding:11px 12px}
+  .fni-group-chat-composer{padding:10px 10px max(10px,env(safe-area-inset-bottom))}
+  .fni-group-chat-input{font-size:16px;min-height:44px}
+}
+@media(prefers-reduced-motion:reduce){
+  .fni-group-chat-input,.fni-group-chat-message{transition:none!important}
+}
