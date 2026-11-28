@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { AudioLines, Download, FileText, Pause, Play, Volume2, X } from 'lucide-react';
+import { AudioLines, Download, FileText, Forward, Pause, Play, X } from 'lucide-react';
 import { ChatAttachment } from '../../types';
 
 interface TelegramMediaAttachmentProps {
@@ -7,6 +7,7 @@ interface TelegramMediaAttachmentProps {
   url: string;
   onOpenImage: (url: string, name: string) => void;
   onSave: (url: string, name: string) => void;
+  onForward?: () => void;
   sentAt?: string;
   isMine?: boolean;
   isVoiceNote?: boolean;
@@ -26,6 +27,7 @@ export const TelegramMediaAttachment: React.FC<TelegramMediaAttachmentProps> = (
   url,
   onOpenImage,
   onSave,
+  onForward,
   sentAt,
   isMine = false,
   isVoiceNote = false,
@@ -118,22 +120,25 @@ export const TelegramMediaAttachment: React.FC<TelegramMediaAttachmentProps> = (
 
   if (isAudio) {
     return (
-      <div className="w-full min-w-[230px] max-w-[340px] rounded-2xl bg-[#172b3d] px-3 py-2.5 text-white shadow-sm" onClick={event => event.stopPropagation()}>
+      <div className="w-full min-w-[230px] max-w-[340px] rounded-2xl border border-[#C9DDED] bg-[#EAF3FB] px-3 py-2.5 text-[#2B3947] shadow-sm dark:border-[#34485F] dark:bg-[#1C2B3A] dark:text-[#F3F6FA]" onClick={event => event.stopPropagation()} onContextMenu={event => event.stopPropagation()}>
         <audio ref={audioRef} src={url} preload="metadata" className="hidden" />
         <div className="flex items-center gap-2.5">
-          <button type="button" onClick={() => void togglePlayback()} aria-label={playing ? 'Pause audio' : 'Play audio'} className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#2AABEE] text-white shadow-sm active:scale-95">
+          <button type="button" onClick={() => void togglePlayback()} aria-label={playing ? 'Pause audio' : 'Play audio'} className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#267BAA] text-white shadow-md ring-2 ring-white/80 active:scale-95 dark:bg-[#2AABEE] dark:ring-[#30465B]">
             {playing ? <Pause className="h-5 w-5 fill-current" /> : <Play className="ml-0.5 h-5 w-5 fill-current" />}
           </button>
           <div className="min-w-0 flex-1">
-            <div className="mb-1 flex items-center gap-1.5 min-w-0"><AudioLines className="h-4 w-4 shrink-0 text-[#8BB5DC]" /><span className="truncate text-xs font-semibold">{isVoiceNote ? 'Voice message' : name}</span></div>
+            <div className="mb-1 flex items-center gap-1.5 min-w-0"><AudioLines className="h-4 w-4 shrink-0 text-[#267BAA] dark:text-[#8BB5DC]" /><span className="truncate text-xs font-bold">{isVoiceNote ? 'Voice message' : name}</span></div>
             <button type="button" onClick={seekAudio} aria-label="Seek audio" className="flex h-7 w-full items-center justify-between gap-[2px]">
-              {WAVEFORM_BARS.map((height, index) => <span key={index} className={'w-[3px] shrink-0 rounded-full transition-colors ' + (index / WAVEFORM_BARS.length * 100 <= progress ? 'bg-[#2AABEE]' : 'bg-white/45')} style={{ height: height + 'px' }} />)}
+              {WAVEFORM_BARS.map((height, index) => <span key={index} className={'w-[3px] shrink-0 rounded-full transition-colors ' + (index / WAVEFORM_BARS.length * 100 <= progress ? 'bg-[#267BAA] dark:bg-[#2AABEE]' : 'bg-[#8FA9BE] dark:bg-white/45')} style={{ height: height + 'px' }} />)}
             </button>
-            <div className="mt-0.5 flex items-center justify-between text-[10px] text-white/70 tabular-nums"><span>{formatMediaTime(currentTime)}</span><span>{formatMediaTime(duration)}</span></div>
+            <div className="mt-0.5 flex items-center justify-between text-[10px] font-medium text-[#536A7D] dark:text-white/75 tabular-nums"><span>{formatMediaTime(currentTime)}</span><span>{formatMediaTime(duration)}</span></div>
           </div>
-          <button type="button" onClick={() => setSpeed(value => value >= 2 ? 1 : value === 1 ? 1.5 : 2)} className="shrink-0 rounded-md bg-white/10 px-1.5 py-1 text-[10px] font-bold text-white/90" aria-label={'Playback speed ' + speed + ' times'}>{speed}x</button>
+          <button type="button" onClick={() => setSpeed(value => value >= 2 ? 1 : value === 1 ? 1.5 : 2)} className="shrink-0 rounded-md bg-[#D4E6F4] px-1.5 py-1 text-[10px] font-bold text-[#315B7D] dark:bg-white/10 dark:text-white/90" aria-label={'Playback speed ' + speed + ' times'}>{speed}x</button>
         </div>
-        {!isVoiceNote && <div className="mt-2 flex justify-end"><button type="button" onClick={save} className="inline-flex items-center gap-1 text-[10px] font-semibold text-[#8BB5DC] hover:text-white"><Download className="h-3 w-3" /> Save audio</button></div>}
+        <div className="mt-2 flex items-center justify-end gap-3 border-t border-[#C9DDED] pt-2 dark:border-white/10">
+          {!isVoiceNote && <button type="button" onClick={save} className="inline-flex items-center gap-1 text-[10px] font-semibold text-[#315B7D] hover:text-[#174C70] dark:text-[#8BB5DC] dark:hover:text-white"><Download className="h-3 w-3" /> Save audio</button>}
+          {onForward && <button type="button" onClick={event => { event.stopPropagation(); onForward(); }} className="inline-flex items-center gap-1 text-[10px] font-bold text-[#315B7D] hover:text-[#174C70] dark:text-[#8BB5DC] dark:hover:text-white" aria-label="Forward voice message"><Forward className="h-3.5 w-3.5" /> Forward</button>}
+        </div>
       </div>
     );
   }
