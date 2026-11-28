@@ -84,6 +84,7 @@ export const CallProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   const callingServiceRef = useRef<LivekitCallingService | null>(null);
   const durationTimerRef = useRef<number | null>(null);
+  const endingCallRef = useRef(false);
   const remoteAudioRef = useRef<HTMLAudioElement | null>(null);
 
   // Initialize hidden audio element for remote audio playback
@@ -451,34 +452,55 @@ export const CallProvider: React.FC<{ children: React.ReactNode }> = ({ children
   // 8. END CURRENT CALL
   // ---------------------------------------------------------------------------
   const endCall = async () => {
+    if (endingCallRef.current) return;
+    endingCallRef.current = true;
+    const sessionToEnd = activeSession;
+    const durationToSave = callDuration;
     CallSignalingService.stopRingtone();
     CallSignalingService.playCallEndedTone();
 
-    if (callingServiceRef.current) {
-      await callingServiceRef.current.disconnect();
-      callingServiceRef.current = null;
-    }
+    try {
+      // The media service sends a peer hang-up before tearing down its channel.
+      if (callingServiceRef.current) {
+        const service = callingServiceRef.current;
+        callingServiceRef.current = null;
+        await service.disconnect();
+      }
 
-    if (activeSession) {
-      await CallSignalingService.endCall(activeSession, callDuration);
-    }
+      if (sessionToEnd) {
+        try {
+          await CallSignalingService.endCall(sessionToEnd, durationToSave);
+        } catch (error) {
+          console.error('Call ended locally, but the session status could not be synced:', error);
+        }
+      }
 
-    if (remoteAudioRef.current) {
-      try {
-        remoteAudioRef.current.pause();
-        remoteAudioRef.current.srcObject = null;
-      } catch {}
-    }
+      if (remoteAudioRef.current) {
+        try {
+          remoteAudioRef.current.pause();
+          remoteAudioRef.current.srcObject = null;
+        } catch {}
+      }
 
-    setActiveSession(null);
-    setConnectionState('idle');
-    setCallDuration(0);
-    setLocalStream(null);
-    setRemoteStream(null);
-    setRemoteParticipants([]);
-    setIsCallMinimized(false);
-    setActiveSpeakers([]);
+      setActiveSession(null);
+      setConnectionState('idle');
+      setCallDuration(0);
+      setLocalStream(null);
+      setRemoteStream(null);
+      setRemoteParticipants([]);
+      setIsCallMinimized(false);
+      setActiveSpeakers([]);
+    } finally {
+      endingCallRef.current = false;
+    }
   };
+
+  // A remote LiveKit/WebRTC disconnect must close this device's call UI too.
+  useEffect(() => {
+    if (connectionState === 'disconnected' && activeSession && !endingCallRef.current) {
+      void endCall();
+    }
+  }, [connectionState, activeSession]);
 
   // ---------------------------------------------------------------------------
   // 9. CONTROLS: MUTE, VIDEO, FLIP CAMERA, SPEAKER
