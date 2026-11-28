@@ -1,0 +1,41 @@
+/* Tutor sidebar readability refinement.
+   Text-only adjustment: preserve the official light/dark sidebar surfaces,
+   active-item fills, borders and icon backgrounds exactly as designed. */
+.fni-tutor-stitch-sidebar nav > button,
+.fni-tutor-stitch-sidebar nav > div > div:first-child,
+.fni-tutor-stitch-sidebar nav > div > div:first-child > button {
+  font-size: 13px !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.005em;
+  line-height: 1.35;
+}
+
+.fni-tutor-stitch-sidebar nav > button > div > span:last-child,
+.fni-tutor-stitch-sidebar nav > div > div:first-child > button > span:last-child {
+  color: #2B3947 !important;
+  font-weight: 700 !important;
+}
+
+.fni-tutor-stitch-sidebar nav > button,
+.fni-tutor-stitch-sidebar nav > div > div:first-child {
+  color: #2B3947 !important;
+}
+
+html.dark .fni-tutor-stitch-sidebar nav > button,
+html.dark .fni-tutor-stitch-sidebar nav > div > div:first-child,
+html.dark .fni-tutor-stitch-sidebar nav > div > div:first-child > button,
+html.dark .fni-tutor-stitch-sidebar nav > button > div > span:last-child,
+html.dark .fni-tutor-stitch-sidebar nav > div > div:first-child > button > span:last-child {
+  color: #E8EDF5 !important;
+}
+
+.fni-tutor-stitch-sidebar nav > button:focus-visible,
+.fni-tutor-stitch-sidebar nav > div > div:first-child > button:focus-visible {
+  outline: 2px solid #785A1B;
+  outline-offset: 2px;
+}
+
+html.dark .fni-tutor-stitch-sidebar nav > button:focus-visible,
+html.dark .fni-tutor-stitch-sidebar nav > div > div:first-child > button:focus-visible {
+  outline-color: #D9BD7B;
+}
