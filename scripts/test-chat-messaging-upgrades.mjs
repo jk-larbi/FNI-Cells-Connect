@@ -520,7 +520,7 @@ assert.match(view, /<TelegramLinkPreview text=\{msg\.content \|\| ''\} isMine=\{
 assert.match(linkPreview, /target="_blank"/, 'shared URLs must open in a separate browsing context');
 assert.match(linkPreview, /rel="noopener noreferrer nofollow"/, 'external links must use safe link attributes');
 assert.match(linkPreview, /api\.microlink\.io/, 'link previews must request Open Graph metadata');
-assert.match(linkPreview, /a-z0-9-.*a-z\\]\\{2,\\}/, 'bare domains must also be detected as links');
+assert.ok(linkPreview.includes('[a-z0-9-]+\\\\.)+[a-z]{2,}'), 'bare domains must also be detected as links');
 assert.match(linkPreview, /line-clamp-2/, 'link preview titles must use a compact Telegram-style card');
 assert.match(linkPreview, /metadata\.image/, 'link previews must display a site thumbnail when available');
 console.log('Telegram-style clickable links and rich preview regression checks passed.');
