@@ -197,7 +197,7 @@ export class LivekitCallingService {
       adaptiveStream: true,
       dynacast: true,
       videoCaptureDefaults: {
-        resolution: VideoPresets.h720.resolution,
+        resolution: VideoPresets.h1080.resolution,
         facingMode: this.currentFacingMode,
       },
       publishDefaults: {
@@ -261,6 +261,8 @@ export class LivekitCallingService {
     this.room.on(RoomEvent.ParticipantDisconnected, (participant: RemoteParticipant) => {
       this.remoteStreams.delete(participant.identity);
       this.callbacks.onParticipantLeft?.(participant.identity);
+      // In a direct call, the peer leaving means this call has ended on this device too.
+      if (this.remoteUserId) this.setConnectionState('disconnected');
     });
 
     this.room.on(RoomEvent.Reconnecting, () => {
