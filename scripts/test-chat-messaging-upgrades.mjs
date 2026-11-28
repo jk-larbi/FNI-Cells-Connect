@@ -287,7 +287,6 @@ console.log('Group reaction RPC authorization, membership checks, row locking an
 
 
 // Group threaded reply regression checks.
-const groupConversationComponent = view.slice(view.indexOf('const GroupChatConversation: React.FC'), view.indexOf('export const MessagingView: React.FC'));
 assert.match(messaging, /replyTo\?: MessageReply \| null/, 'the group message service must accept reply metadata');
 assert.match(messaging, /reply_to: input\.replyTo \|\| null/, 'group replies must persist the original-message reference in Supabase');
 assert.match(groupConversationComponent, /const \[replyToMessage, setReplyToMessage\] = useState<MessageReply \| null>/, 'the group composer must track the selected reply target');
