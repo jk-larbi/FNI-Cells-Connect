@@ -41,6 +41,13 @@ assert.match(view, /cancelVoiceRecording/, 'voice notes must support discarding 
 assert.match(media, /attachment\.size \/ 1024 \/ 1024/, 'document previews must show the stored file size');
 assert.match(media, /extension\.slice\(0, 5\)/, 'document previews must identify the file format');
 assert.match(media, /Download/, 'document previews must expose a save or share action');
+assert.match(view, /groupStagedFiles/, 'group chats must support staged media before sending');
+assert.match(view, /groupAttachmentInputRef\.current\?\.click\(\)/, 'group chat composer must expose an attachment picker');
+assert.match(view, /MessagingService\.uploadChatAttachment\(currentUserId, file\)/, 'group chat attachments must use authenticated storage uploads');
+assert.match(view, /attachments: uploadedAttachments/, 'group media must be attached to the persisted group message');
+assert.match(view, /url=\{getAttachmentUrl\(att\)\}/, 'private and community media must resolve refreshed signed URLs');
+assert.match(media, /application\/pdf|isPdf/, 'PDF files must be recognized for in-app preview');
+assert.match(media, /onClick=\{seekAudio\}/, 'audio waveform must be interactive');
 assert.match(view, /cycleAudioPlaybackRate/, 'voice notes must expose playback speed controls');
 assert.match(view, /border-l-\[3px\] border-l-\[#C6A45A\]/, 'reply previews must use the Stitch gold accent');
 assert.match(view, /dark:bg-\[#101d2b\]\/75/, 'reply previews must remain readable in dark mode');
