@@ -1028,3 +1028,134 @@ html.dark .fni-page-messages .fni-messages-stitch :is(input,textarea) {
   .fni-page-learning-portal .fni-learning-mobile-nav { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
   .fni-page-learning-portal .fni-learning-mobile-nav button { flex: 0 0 auto; }
 }
+
+
+/* -------------------------------------------------------------------------
+   APPLICATION-WIDE FNI THEME
+   The approved Stitch palette is the single source of truth across every
+   authenticated portal, public/auth screen, modal, form and shared feature.
+   Keep this layer global: it must not be limited to chat or tutor screens.
+   ------------------------------------------------------------------------- */
+html, body, #root {
+  min-height: 100%;
+  background: var(--fni-background);
+  color: var(--fni-on-background);
+}
+#root {
+  color-scheme: light;
+  --fni-app-background: var(--fni-background);
+  --fni-app-surface: var(--fni-surface);
+}
+html.dark #root {
+  color-scheme: dark;
+  --fni-app-background: var(--fni-background);
+  --fni-app-surface: var(--fni-surface);
+}
+#root :is(.min-h-screen, .min-h-dvh, .h-screen, .h-dvh) {
+  color: var(--fni-on-background);
+}
+#root :is(input, select, textarea) {
+  accent-color: var(--fni-secondary);
+}
+#root :is(input:not([type="checkbox"]):not([type="radio"]), select, textarea) {
+  background-color: var(--fni-surface);
+  color: var(--fni-on-surface);
+  border-color: var(--fni-border);
+}
+#root :is(input, textarea)::placeholder { color: var(--fni-muted); opacity: .85; }
+#root :is(input, select, textarea):focus-visible {
+  outline-color: var(--fni-focus);
+}
+
+/* Neutralize legacy brand utilities throughout the app, not only inside
+   the Tutor/Admin Stitch shells. Semantic success, warning and error states
+   are intentionally left intact. */
+#root [class*="text-[#142B4A]"],
+#root [class*="text-[#142842]"],
+#root [class*="text-[#203D63]"],
+#root [class*="text-navy-900"],
+#root [class*="text-navy-800"] {
+  color: var(--fni-on-surface) !important;
+}
+#root [class*="text-[#C6A45A]"],
+#root [class*="text-[#D99A32]"],
+#root [class*="text-[#A88743]"],
+#root [class*="text-[#84672D]"],
+#root [class*="text-amber-"] {
+  color: var(--fni-secondary) !important;
+}
+#root [class*="bg-[#142B4A]"],
+#root [class*="bg-[#142842]"],
+#root [class*="bg-[#203D63]"],
+#root [class*="bg-navy-900"],
+#root [class*="bg-navy-800"] {
+  background-color: var(--fni-primary) !important;
+  color: var(--fni-on-primary) !important;
+}
+#root [class*="bg-[#C6A45A]"],
+#root [class*="bg-[#D99A32]"],
+#root [class*="bg-[#A88743]"],
+#root [class*="bg-amber-"] {
+  background-color: var(--fni-secondary-container) !important;
+  color: var(--fni-on-secondary-container) !important;
+}
+#root [class*="border-[#C6A45A]"],
+#root [class*="border-[#D99A32]"],
+#root [class*="border-[#A88743]"],
+#root [class*="border-amber-"] {
+  border-color: var(--fni-secondary) !important;
+}
+#root [class*="border-[#E3E8EF]"],
+#root [class*="border-[#DCE3EC]"],
+#root [class*="border-slate-200"],
+#root [class*="border-gray-200"] {
+  border-color: var(--fni-border) !important;
+}
+
+/* Shared surfaces across all modules, including authentication and dialogs. */
+#root :is(.bg-white, .bg-white\/90, .bg-white\/95) {
+  background-color: var(--fni-surface) !important;
+}
+#root :is(.text-slate-900, .text-gray-900, .text-[#182230]) {
+  color: var(--fni-on-surface) !important;
+}
+#root :is(.text-slate-600, .text-slate-500, .text-gray-600, .text-gray-500) {
+  color: var(--fni-muted);
+}
+#root :is(.border-slate-200, .border-gray-200, .border-gray-100) {
+  border-color: var(--fni-border);
+}
+html.dark #root :is(.bg-white, .bg-white\/90, .bg-white\/95, .bg-gray-50, .bg-slate-50) {
+  background-color: var(--fni-surface) !important;
+}
+html.dark #root :is(.text-slate-900, .text-gray-900, .text-[#182230]) {
+  color: var(--fni-on-surface) !important;
+}
+html.dark #root :is(.text-slate-600, .text-slate-500, .text-gray-600, .text-gray-500) {
+  color: var(--fni-muted) !important;
+}
+html.dark #root :is(.border-slate-200, .border-gray-200, .border-gray-100) {
+  border-color: var(--fni-border) !important;
+}
+
+/* Shared page chrome and overlays outside the main Tutor/Admin shell. */
+#root :is([role="dialog"], [role="alertdialog"], .modal, .modal-content) {
+  color: var(--fni-on-surface);
+}
+#root :is(header, nav, aside, footer) {
+  border-color: var(--fni-border);
+}
+html.dark #root :is(header, nav, aside, footer) {
+  border-color: var(--fni-border);
+}
+#root :is(button, a, [role="button"]):focus-visible {
+  outline-color: var(--fni-focus);
+}
+@media (prefers-reduced-motion: reduce) {
+  #root *, #root *::before, #root *::after {
+    scroll-behavior: auto !important;
+    transition-duration: .01ms !important;
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}
