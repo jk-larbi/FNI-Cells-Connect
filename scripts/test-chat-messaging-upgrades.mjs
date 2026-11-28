@@ -348,7 +348,7 @@ assert.match(messaging, /saveGroupChatMessage\(input:/, 'group messages must be 
 assert.match(messaging, /from\('group_chat_saved_messages'\)/, 'saved group messages must persist in Supabase');
 assert.match(messaging, /getSavedGroupChatMessages\(\)/, 'Saved Messages must load saved group messages from Supabase');
 assert.match(messaging, /removeSavedGroupChatMessage\(savedItemId: string\)/, 'members must be able to remove their own saved group messages');
-assert.match(view, /saveGroupMessage\s*=\s*async\s*\(message: GroupChatMessage\)/, 'group message actions must expose the persistent save operation');
+assert.match(groupConversationComponent, /toggleSavedGroupMessage\s*=\s*async\s*\(message: GroupChatMessage\)/, 'group message actions must expose persistent save and unsave operations');
 assert.match(view, /Save to Saved Messages/, 'group message actions must label the Saved Messages action clearly');
 assert.match(view, /Saved to your Saved Messages\./, 'the save action must confirm the result to the member');
 assert.match(view, /Saved from groups/, 'Saved Messages must display saved group messages');
