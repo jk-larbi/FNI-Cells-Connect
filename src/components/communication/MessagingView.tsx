@@ -5460,16 +5460,17 @@ export const MessagingView: React.FC<MessagingViewProps> = ({
                             </div>
                           </div>
                           {item.message_snapshot?.content && <p className="mt-2 text-sm whitespace-pre-wrap break-words text-slate-800 dark:text-slate-100">{item.message_snapshot.content}</p>}
-                          {(item.message_snapshot?.attachments || []).map((attachment, index) => {
-                            const url = attachment.path ? attachmentUrls[attachment.path] : undefined;
-                            return <div key={item.id + '-' + index} className="mt-2">
-                              {url && attachment.mimeType?.startsWith('image/') ? <a href={url} target="_blank" rel="noreferrer"><img src={url} alt={attachment.name || 'Saved group attachment'} className="max-h-48 rounded-lg object-contain" /></a>
-                                : url && attachment.mimeType?.startsWith('audio/') ? <audio controls src={url} className="w-full" />
-                                : url && attachment.mimeType?.startsWith('video/') ? <video controls src={url} className="max-h-48 w-full rounded-lg" />
-                                : url ? <a href={url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 text-xs text-[#2A78B8] dark:text-[#8BB5DC] underline"><FileText className="w-4 h-4" />{attachment.name || 'Open attachment'}</a>
-                                : <p className="text-[11px] text-slate-500 dark:text-slate-400">{attachment.name || 'Attachment'} · {attachment.size ? formatAttachmentSize(attachment.size) : 'Preview unavailable'}</p>}
-                            </div>;
-                          })}
+                          {(item.message_snapshot?.attachments || []).map((attachment, index) => (
+                            <div key={item.id + '-' + index} className="mt-2">
+                              <TelegramMediaAttachment
+                                attachment={attachment}
+                                url={attachment.path ? attachmentUrls[attachment.path] || '' : ''}
+                                onOpenImage={(url, name) => setImagePreview({ url, name })}
+                                onSave={(url, name) => void handleSaveAttachment(url, name)}
+                                isVoiceNote={attachment.name?.toLowerCase().includes('voice-note') || attachment.name?.toLowerCase().includes('voice note')}
+                              />
+                            </div>
+                          ))}
                         </article>
                       ))}
                     </div>}
