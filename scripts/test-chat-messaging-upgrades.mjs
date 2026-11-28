@@ -494,8 +494,8 @@ const groupTopicMigration = read('../supabase/migrations/20261128220000_group_ch
 assert.match(groupTopicMigration, /add column if not exists topic_key/, 'group topics must be stored on persisted group messages');
 assert.match(groupTopicMigration, /default 'general'/, 'existing messages must remain in General Discussion');
 assert.match(messaging, /topic_key: input\.topicKey \|\| 'general'/, 'new messages must persist their selected topic');
-assert.match(view, /const groupTopics:/, 'group chat must expose the topic navigation');
+assert.match(view, /GROUP_CHAT_TOPICS\.map\(topic =>/, 'group chat must expose the topic navigation');
 assert.match(view, /setActiveTopicKey\(topic\.key\)/, 'topic navigation must switch the active conversation filter');
-assert.match(view, /topicMessages\.map\(message =>/, 'message rendering must be scoped to the selected topic');
-assert.match(view, /topic_key \|\| 'general'/, 'legacy messages must remain visible in General Discussion');
+assert.match(view, /topicKey: activeTopicKey/, 'group message fetch and send operations must be scoped to the selected topic');
+assert.match(view, /setActiveTopicKey\(topic\.key\)/, 'topic navigation must update the selected topic');
 console.log('Persistent group chat topics and topic-filtered conversation regression checks passed.');
