@@ -387,6 +387,7 @@ const GroupChatConversation: React.FC<GroupChatConversationProps> = ({
   const [pinnedActionId, setPinnedActionId] = useState<string | null>(null);
   const [groupPinError, setGroupPinError] = useState<string | null>(null);
   const [reactionPickerMessageId, setReactionPickerMessageId] = useState<string | null>(null);
+  const [reactionDetails, setReactionDetails] = useState<{ messageId: string; emoji: string } | null>(null);
   const [reactionActionId, setReactionActionId] = useState<string | null>(null);
   const [groupReactionError, setGroupReactionError] = useState<string | null>(null);
   const [draft, setDraft] = useState('');
@@ -859,10 +860,17 @@ const GroupChatConversation: React.FC<GroupChatConversationProps> = ({
                   const userIds = users as string[];
                   const reacted = userIds.includes(currentUserId);
                   const names = userIds.map(userId => userId === currentUserId ? 'You' : groupMembers.find(member => member.user_id === userId)?.full_name || 'FNI Member');
-                  return <button key={emoji} type="button" disabled={Boolean(reactionActionId)} onClick={() => void handleGroupReactionToggle(message, emoji)} title={names.join(', ')} aria-label={`${emoji} reaction by ${names.join(', ')}`} className={`inline-flex items-center gap-1 rounded-full border px-2 py-1 text-xs transition-colors disabled:opacity-50 ${reacted ? 'border-[#B18A3C] bg-[#F5EDD9] text-[#6F521A] dark:bg-[#44391F] dark:text-[#F0DDAE]' : 'border-[#E3E8EE] bg-[#F8FAFC] dark:border-[#344154] dark:bg-[#202B3A]'}`}>
-                    <span>{emoji}</span><span className="tabular-nums">{userIds.length}</span>
-                  </button>;
+                  return <div key={emoji} className="inline-flex items-center gap-0.5">
+                    <button type="button" disabled={Boolean(reactionActionId)} onClick={() => void handleGroupReactionToggle(message, emoji)} title={names.join(', ')} aria-label={`${emoji} reaction by ${names.join(', ')}`} className={`inline-flex items-center gap-1 rounded-full border px-2 py-1 text-xs transition-colors disabled:opacity-50 ${reacted ? 'border-[#B18A3C] bg-[#F5EDD9] text-[#6F521A] dark:bg-[#44391F] dark:text-[#F0DDAE]' : 'border-[#E3E8EE] bg-[#F8FAFC] dark:border-[#344154] dark:bg-[#202B3A]'}`}>
+                      <span>{emoji}</span><span className="tabular-nums">{userIds.length}</span>
+                    </button>
+                    <button type="button" onClick={() => setReactionDetails(current => current?.messageId === message.id && current.emoji === emoji ? null : { messageId: message.id, emoji })} aria-label={`See who reacted with ${emoji}`} className="text-[9px] text-[#536273] dark:text-[#A8B6C8] hover:underline px-0.5">Who</button>
+                  </div>;
                 })}
+              </div>}
+              {!message.deleted_at && reactionDetails?.messageId === message.id && <div className="mt-1.5 rounded-lg bg-[#F5F7FA] dark:bg-[#202B3A] px-2.5 py-2 text-[10px]">
+                <p className="font-semibold mb-0.5">Reacted with {reactionDetails.emoji}</p>
+                <p className="text-[#536273] dark:text-[#A8B6C8] break-words">{((message.reactions?.[reactionDetails.emoji] as string[] | undefined) || []).map(userId => userId === currentUserId ? 'You' : groupMembers.find(member => member.user_id === userId)?.full_name || 'FNI Member').join(', ') || 'No reactions yet'}</p>
               </div>}
               {!message.deleted_at && <div className="flex items-center gap-1 mt-1">
                 <button type="button" disabled={Boolean(reactionActionId)} onClick={() => setReactionPickerMessageId(current => current === message.id ? null : message.id)} aria-label="Add reaction" title="Add reaction" className="rounded-full px-2 py-1 text-[10px] font-medium text-[#536273] dark:text-[#A8B6C8] hover:bg-[#EDF5FC] dark:hover:bg-white/10 disabled:opacity-40">＋ React</button>
