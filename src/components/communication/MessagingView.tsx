@@ -397,6 +397,13 @@ const GroupChatConversation: React.FC<GroupChatConversationProps> = ({
   const [deleteConfirmMessageId, setDeleteConfirmMessageId] = useState<string | null>(null);
   const [messageActionId, setMessageActionId] = useState<string | null>(null);
   const [messageActionError, setMessageActionError] = useState<string | null>(null);
+  const [forwardMessage, setForwardMessage] = useState<GroupChatMessage | null>(null);
+  const [forwardDestinations, setForwardDestinations] = useState<GroupChatSummary[]>([]);
+  const [forwardSelectedIds, setForwardSelectedIds] = useState<string[]>([]);
+  const [forwardLoading, setForwardLoading] = useState(false);
+  const [forwardSending, setForwardSending] = useState(false);
+  const [forwardError, setForwardError] = useState<string | null>(null);
+  const [forwardSuccess, setForwardSuccess] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [sending, setSending] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -697,6 +704,45 @@ const GroupChatConversation: React.FC<GroupChatConversationProps> = ({
     }
   };
 
+  const openGroupForward = async (message: GroupChatMessage) => {
+    if (message.deleted_at || message.message_type === 'system') return;
+    setForwardMessage(message);
+    setForwardLoading(true);
+    setForwardError(null);
+    setForwardSelectedIds([]);
+    try {
+      const groups = await MessagingService.getMyGroupChats();
+      setForwardDestinations(groups.filter(item => item.id !== group.id));
+    } catch (reason) {
+      setForwardError(reason instanceof Error ? reason.message : 'Your destination groups could not be loaded.');
+    } finally {
+      setForwardLoading(false);
+    }
+  };
+
+  const submitGroupForward = async () => {
+    if (!forwardMessage || forwardSending) return;
+    if (forwardSelectedIds.length === 0) {
+      setForwardError('Select at least one destination group.');
+      return;
+    }
+    setForwardSending(true);
+    setForwardError(null);
+    try {
+      const result = await MessagingService.forwardGroupChatMessage({
+        messageId: forwardMessage.id,
+        targetGroupIds: forwardSelectedIds,
+      });
+      setForwardMessage(null);
+      setForwardSelectedIds([]);
+      setForwardSuccess(`Forwarded to ${result.count} group${result.count === 1 ? '' : 's'}.`);
+    } catch (reason) {
+      setForwardError(reason instanceof Error ? reason.message : 'The message could not be forwarded.');
+    } finally {
+      setForwardSending(false);
+    }
+  };
+
   const send = async (event: React.FormEvent) => {
     event.preventDefault();
     const content = draft.trim();
@@ -922,6 +968,10 @@ const GroupChatConversation: React.FC<GroupChatConversationProps> = ({
           return <div key={message.id} className={`flex ${mine ? 'justify-end' : 'justify-start'}`}>
             <article id={`fni-group-message-${message.id}`} data-group-message-id={message.id} className={`max-w-[85%] sm:max-w-[72%] rounded-2xl px-3.5 py-2.5 shadow-sm transition-shadow ${jumpToGroupMessageId === message.id ? 'ring-2 ring-[#B18A3C] shadow-lg' : ''} ${mine ? 'bg-[#DCEAF6] dark:bg-[#253145] rounded-br-md' : 'bg-white dark:bg-[#1C2636] border border-[#E9EDF1] dark:border-[#2E3B4E] rounded-bl-md'}`}>
               {!mine && <p className="text-[10px] font-semibold text-[#785A1B] dark:text-[#D9BD7B] mb-1">{senderNames[message.sender_uid] || 'FNI Member'}</p>}
+              {message.forwarded_from && <div className="mb-2 flex items-center gap-1.5 text-[10px] text-[#785A1B] dark:text-[#D9BD7B]">
+                <Forward className="w-3 h-3" />
+                <span>Forwarded from <strong>{message.forwarded_from.sender_name || 'FNI Member'}</strong> · {message.forwarded_from.group_name || 'Another group'}</span>
+              </div>}
               {message.reply_to && <button type="button" onClick={() => { const targetId = message.reply_to?.id; if (targetId && messages.some(item => item.id === targetId)) setJumpToGroupMessageId(targetId); }} className="w-full text-left mb-2 rounded-lg border-l-[3px] border-l-[#B18A3C] bg-black/[0.035] dark:bg-white/[0.055] px-2.5 py-2 hover:bg-black/[0.07] dark:hover:bg-white/[0.09]" aria-label="Jump to original group message">
                 <span className="block text-[10px] font-semibold text-[#785A1B] dark:text-[#D9BD7B]">{message.reply_to.senderName || 'FNI Member'}</span>
                 <span className="block text-[11px] text-[#536273] dark:text-[#A8B6C8] truncate">{message.reply_to.content || 'Original message'}</span>
@@ -952,6 +1002,7 @@ const GroupChatConversation: React.FC<GroupChatConversationProps> = ({
               </div>}
               {!message.deleted_at && <div className="flex items-center gap-1 mt-1">
                 <button type="button" onClick={() => { setReplyToMessage({ id: message.id, senderName: mine ? 'You' : senderNames[message.sender_uid] || 'FNI Member', senderUid: message.sender_uid, content: message.content || message.attachments?.[0]?.name || 'Shared attachment' }); }} aria-label="Reply to message" title="Reply to message" className="rounded-full px-2 py-1 text-[10px] font-medium text-[#536273] dark:text-[#A8B6C8] hover:bg-[#EDF5FC] dark:hover:bg-white/10"><Reply className="inline w-3 h-3 mr-1" />Reply</button>
+                {!message.deleted_at && message.message_type !== 'system' && <button type="button" onClick={() => void openGroupForward(message)} aria-label="Forward message" title="Forward message" className="rounded-full px-2 py-1 text-[10px] font-medium text-[#536273] dark:text-[#A8B6C8] hover:bg-[#EDF5FC] dark:hover:bg-white/10"><Forward className="inline w-3 h-3 mr-1" />Forward</button>}
                 <button type="button" disabled={Boolean(reactionActionId)} onClick={() => setReactionPickerMessageId(current => current === message.id ? null : message.id)} aria-label="Add reaction" title="Add reaction" className="rounded-full px-2 py-1 text-[10px] font-medium text-[#536273] dark:text-[#A8B6C8] hover:bg-[#EDF5FC] dark:hover:bg-white/10 disabled:opacity-40">＋ React</button>
                 {mine && message.message_type === 'text' && !message.deleted_at && <button type="button" onClick={() => { setEditingMessageId(message.id); setEditingMessageContent(message.content); setMessageActionError(null); setDeleteConfirmMessageId(null); }} aria-label="Edit message" title="Edit message" className="rounded-full px-2 py-1 text-[10px] font-medium text-[#536273] dark:text-[#A8B6C8] hover:bg-[#EDF5FC] dark:hover:bg-white/10"><Edit3 className="inline w-3 h-3 mr-1" />Edit</button>}
                 {(mine || canManageGroupMembers) && !message.deleted_at && <button type="button" onClick={() => { setDeleteConfirmMessageId(current => current === message.id ? null : message.id); setEditingMessageId(null); setMessageActionError(null); }} aria-label="Delete message" title="Delete message" className="rounded-full px-2 py-1 text-[10px] font-medium text-red-600 dark:text-red-300 hover:bg-red-50 dark:hover:bg-red-950/30"><Trash2 className="inline w-3 h-3 mr-1" />Delete</button>}
@@ -980,6 +1031,7 @@ const GroupChatConversation: React.FC<GroupChatConversationProps> = ({
       </div>
       {error && <p role="alert" className="px-4 py-2 text-xs text-red-600 dark:text-red-300 bg-red-50 dark:bg-red-950/30">{error}</p>}
       {messageActionError && <p role="alert" className="px-4 py-2 text-xs text-red-600 dark:text-red-300 bg-red-50 dark:bg-red-950/30">{messageActionError}</p>}
+      {forwardSuccess && <div role="status" className="px-4 py-2 flex items-center justify-between gap-3 text-xs text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/30"><span>{forwardSuccess}</span><button type="button" onClick={() => setForwardSuccess(null)} aria-label="Dismiss forwarding confirmation"><X className="w-4 h-4" /></button></div>}
       <form onSubmit={send} className="shrink-0 p-3 bg-white dark:bg-[#161E2B] border-t border-[#E9EDF1] dark:border-[#2E3B4E]">
         {replyToMessage && <div className="mb-2 flex items-center gap-2 rounded-xl border-l-[3px] border-l-[#B18A3C] bg-[#F5F7FA] dark:bg-[#202B3A] px-3 py-2">
           <div className="min-w-0 flex-1"><p className="text-[10px] font-semibold text-[#785A1B] dark:text-[#D9BD7B]">Replying to {replyToMessage.senderName}</p><p className="text-xs text-[#536273] dark:text-[#A8B6C8] truncate">{replyToMessage.content || 'Original message'}</p></div>
@@ -990,6 +1042,36 @@ const GroupChatConversation: React.FC<GroupChatConversationProps> = ({
         <button type="submit" disabled={!draft.trim() || sending} className="w-11 h-11 shrink-0 rounded-full bg-[#785A1B] dark:bg-[#D9BD7B] text-white dark:text-[#354454] disabled:opacity-40 flex items-center justify-center" aria-label="Send group message"><Send className="w-4 h-4" /></button>
         </div>
       </form>
+      {forwardMessage && <div className="fixed inset-0 z-[120] flex items-end sm:items-center justify-center bg-black/55 p-0 sm:p-4" role="presentation" onClick={event => { if (event.target === event.currentTarget && !forwardSending) setForwardMessage(null); }}>
+        <section role="dialog" aria-modal="true" aria-labelledby="forward-group-message-title" className="w-full max-w-md max-h-[82vh] overflow-hidden rounded-t-2xl sm:rounded-2xl bg-white dark:bg-[#161E2B] shadow-2xl flex flex-col">
+          <header className="flex items-center justify-between gap-3 px-4 py-4 border-b border-[#E9EDF1] dark:border-[#2E3B4E]">
+            <div><h3 id="forward-group-message-title" className="font-semibold text-sm">Forward message</h3><p className="text-xs text-[#64748B] dark:text-[#A8B6C8] mt-0.5">Choose up to 10 groups you belong to</p></div>
+            <button type="button" disabled={forwardSending} onClick={() => setForwardMessage(null)} aria-label="Close forwarding dialog" className="w-8 h-8 rounded-full hover:bg-black/5 dark:hover:bg-white/10"><X className="w-4 h-4 mx-auto" /></button>
+          </header>
+          <div className="px-4 py-3 bg-[#F5F7FA] dark:bg-[#202B3A] border-b border-[#E9EDF1] dark:border-[#2E3B4E]">
+            <p className="text-[10px] font-semibold uppercase tracking-wide text-[#785A1B] dark:text-[#D9BD7B]">Original message</p>
+            <p className="mt-1 text-sm line-clamp-3">{forwardMessage.content || forwardMessage.attachments?.[0]?.name || 'Shared attachment'}</p>
+            <p className="mt-1 text-[10px] text-[#64748B] dark:text-[#A8B6C8]">{senderNames[forwardMessage.sender_uid] || 'FNI Member'} · {new Date(forwardMessage.created_at).toLocaleString()}</p>
+          </div>
+          <div className="flex-1 min-h-0 overflow-y-auto p-3">
+            {forwardLoading ? <div className="py-8 text-center text-sm text-[#64748B]">Loading your groups…</div>
+              : forwardDestinations.length === 0 ? <div className="py-8 text-center text-sm text-[#64748B] dark:text-[#A8B6C8]">You don't belong to another group that can receive this message yet.</div>
+              : <div className="space-y-1">{forwardDestinations.map(destination => {
+                const checked = forwardSelectedIds.includes(destination.id);
+                const disabled = !checked && forwardSelectedIds.length >= 10;
+                return <label key={destination.id} className={`flex items-center gap-3 rounded-xl px-3 py-3 cursor-pointer hover:bg-[#F5F7FA] dark:hover:bg-white/5 ${disabled ? 'opacity-45 cursor-not-allowed' : ''}`}>
+                  <input type="checkbox" checked={checked} disabled={disabled || forwardSending} onChange={() => setForwardSelectedIds(previous => checked ? previous.filter(id => id !== destination.id) : [...previous, destination.id])} className="h-4 w-4 accent-[#785A1B]" />
+                  <span className="min-w-0 flex-1"><span className="block text-sm font-medium truncate">{destination.name}</span><span className="block text-[10px] text-[#64748B] dark:text-[#A8B6C8]">{destination.member_count} members</span></span>
+                </label>;
+              })}</div>}
+            {forwardError && <p role="alert" className="mt-3 rounded-lg bg-red-50 dark:bg-red-950/30 px-3 py-2 text-xs text-red-600 dark:text-red-300">{forwardError}</p>}
+          </div>
+          <footer className="p-3 border-t border-[#E9EDF1] dark:border-[#2E3B4E] flex items-center justify-between gap-3">
+            <span className="text-xs text-[#64748B] dark:text-[#A8B6C8]">{forwardSelectedIds.length} selected</span>
+            <button type="button" disabled={forwardLoading || forwardSending || forwardSelectedIds.length === 0} onClick={() => void submitGroupForward()} className="inline-flex items-center gap-2 rounded-xl bg-[#785A1B] dark:bg-[#D9BD7B] px-4 py-2.5 text-xs font-semibold text-white dark:text-[#354454] disabled:opacity-40"><Forward className="w-3.5 h-3.5" />{forwardSending ? 'Forwarding…' : 'Forward'}</button>
+          </footer>
+        </section>
+      </div>}
     </section>
   );
 };
