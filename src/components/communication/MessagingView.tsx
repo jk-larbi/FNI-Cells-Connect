@@ -3595,6 +3595,21 @@ export const MessagingView: React.FC<MessagingViewProps> = ({
   // ---------------------------------------------------------------------------
   // 4. SENDING MESSAGES, MEDIA, STICKERS & POLLS (OPTIMISTIC INSTANT DISPATCH)
   // ---------------------------------------------------------------------------
+  const queueChatAttachments = (files: FileList | null) => {
+    if (!files?.length) return;
+    const selected = Array.from(files);
+    const maxBytes = 50 * 1024 * 1024;
+    const accepted = selected.filter(file => file.size <= maxBytes);
+    const rejected = selected.filter(file => file.size > maxBytes);
+    if (accepted.length) {
+      setStagedFiles(previous => [...previous, ...accepted]);
+      setSendError(null);
+    }
+    if (rejected.length) {
+      setSendError(`${rejected.map(file => file.name).join(', ')} exceeds the 50 MB attachment limit.`);
+    }
+  };
+
   const handleSendMessage = async (e?: React.FormEvent) => {
     if (e) e.preventDefault();
     if (!selectedChatId) return;
@@ -6254,6 +6269,12 @@ export const MessagingView: React.FC<MessagingViewProps> = ({
                     </div>
                   )}
 
+                  {sendError && (
+                    <div role="alert" aria-live="assertive" className="mb-2 rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-medium text-rose-700 dark:border-rose-900/60 dark:bg-rose-950/30 dark:text-rose-200">
+                      {sendError}
+                    </div>
+                  )}
+
                   {/* Mobile & Desktop composer input row */}
                   <form
                     onSubmit={e => {
@@ -6299,7 +6320,7 @@ export const MessagingView: React.FC<MessagingViewProps> = ({
                                 multiple
                                 className="hidden"
                                 onChange={e => {
-                                  if (e.target.files?.length) setStagedFiles(previous => [...previous, ...Array.from(e.target.files!)]);
+                                  queueChatAttachments(e.currentTarget.files);
                                   e.currentTarget.value = '';
                                   setShowAttachmentMenu(false);
                                 }}
@@ -6376,7 +6397,7 @@ export const MessagingView: React.FC<MessagingViewProps> = ({
                       multiple
                       className="hidden"
                       onChange={e => {
-                        if (e.target.files?.length) setStagedFiles(prev => [...prev, ...Array.from(e.target.files!)]);
+                        queueChatAttachments(e.currentTarget.files);
                         e.currentTarget.value = '';
                       }}
                     />
@@ -6387,7 +6408,7 @@ export const MessagingView: React.FC<MessagingViewProps> = ({
                       multiple
                       className="hidden"
                       onChange={e => {
-                        if (e.target.files?.length) setStagedFiles(prev => [...prev, ...Array.from(e.target.files!)]);
+                        queueChatAttachments(e.currentTarget.files);
                         e.currentTarget.value = '';
                       }}
                     />
@@ -6400,9 +6421,8 @@ export const MessagingView: React.FC<MessagingViewProps> = ({
                       capture="environment"
                       className="hidden"
                       onChange={e => {
-                        if (e.target.files && e.target.files.length > 0) {
-                          setStagedFiles(prev => [...prev, ...Array.from(e.target.files!)]);
-                        }
+                        queueChatAttachments(e.currentTarget.files);
+                        e.currentTarget.value = '';
                       }}
                     />
                     <button
