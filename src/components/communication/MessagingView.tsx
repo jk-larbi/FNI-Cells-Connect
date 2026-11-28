@@ -392,6 +392,11 @@ const GroupChatConversation: React.FC<GroupChatConversationProps> = ({
   const [groupReactionError, setGroupReactionError] = useState<string | null>(null);
   const [draft, setDraft] = useState('');
   const [replyToMessage, setReplyToMessage] = useState<MessageReply | null>(null);
+  const [editingMessageId, setEditingMessageId] = useState<string | null>(null);
+  const [editingMessageContent, setEditingMessageContent] = useState('');
+  const [deleteConfirmMessageId, setDeleteConfirmMessageId] = useState<string | null>(null);
+  const [messageActionId, setMessageActionId] = useState<string | null>(null);
+  const [messageActionError, setMessageActionError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [sending, setSending] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -636,6 +641,62 @@ const GroupChatConversation: React.FC<GroupChatConversationProps> = ({
   }, [jumpToGroupMessageId]);
 
 
+  const saveGroupMessageEdit = async (message: GroupChatMessage) => {
+    if (message.sender_uid !== currentUserId || messageActionId) return;
+    const content = editingMessageContent.trim();
+    if (!content || content.length > 4000) {
+      setMessageActionError('Edited message must contain 1 to 4000 characters.');
+      return;
+    }
+    setMessageActionId(message.id);
+    setMessageActionError(null);
+    try {
+      const result = await MessagingService.manageGroupChatMessage({ messageId: message.id, action: 'edit', content });
+      const updated = { ...message, content: result.content, edited_at: result.edited_at };
+      setMessages(previous => previous.map(item => item.id === message.id ? updated : item));
+      setPinnedMessages(previous => previous.map(item => item.id === message.id ? updated : item));
+      setEditingMessageId(null);
+      setEditingMessageContent('');
+    } catch (reason) {
+      setMessageActionError(reason instanceof Error ? reason.message : 'The message could not be edited.');
+    } finally {
+      setMessageActionId(null);
+    }
+  };
+
+  const deleteGroupMessage = async (message: GroupChatMessage) => {
+    if ((message.sender_uid !== currentUserId && !canManageGroupMembers) || messageActionId) return;
+    setMessageActionId(message.id);
+    setMessageActionError(null);
+    try {
+      const result = await MessagingService.manageGroupChatMessage({ messageId: message.id, action: 'delete' });
+      const updated = {
+        ...message,
+        content: result.content,
+        attachments: [],
+        mentions: [],
+        reply_to: null,
+        reactions: {},
+        deleted_at: result.deleted_at,
+        deleted_by: currentUserId,
+        is_pinned: false,
+        pinned_at: null,
+        pinned_by: null,
+      };
+      setMessages(previous => previous.map(item => item.id === message.id ? updated : item));
+      setPinnedMessages(previous => previous.filter(item => item.id !== message.id));
+      setDeleteConfirmMessageId(null);
+      if (editingMessageId === message.id) {
+        setEditingMessageId(null);
+        setEditingMessageContent('');
+      }
+    } catch (reason) {
+      setMessageActionError(reason instanceof Error ? reason.message : 'The message could not be deleted.');
+    } finally {
+      setMessageActionId(null);
+    }
+  };
+
   const send = async (event: React.FormEvent) => {
     event.preventDefault();
     const content = draft.trim();
@@ -865,7 +926,13 @@ const GroupChatConversation: React.FC<GroupChatConversationProps> = ({
                 <span className="block text-[10px] font-semibold text-[#785A1B] dark:text-[#D9BD7B]">{message.reply_to.senderName || 'FNI Member'}</span>
                 <span className="block text-[11px] text-[#536273] dark:text-[#A8B6C8] truncate">{message.reply_to.content || 'Original message'}</span>
               </button>}
-              {message.deleted_at ? <p className="text-sm italic opacity-60">This message was deleted</p> : <p className="text-sm whitespace-pre-wrap break-words">{message.content || (message.message_type === 'image' ? 'Photo' : 'Attachment')}</p>}
+              {editingMessageId === message.id ? <div className="space-y-2">
+                <textarea value={editingMessageContent} onChange={event => setEditingMessageContent(event.target.value)} maxLength={4000} rows={3} aria-label="Edit group message" className="w-full resize-y rounded-xl border border-[#DCEAF6] dark:border-[#344154] bg-white dark:bg-[#101620] px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#B18A3C]" />
+                <div className="flex items-center justify-end gap-2">
+                  <button type="button" onClick={() => { setEditingMessageId(null); setEditingMessageContent(''); }} className="rounded-lg px-3 py-1.5 text-xs text-[#536273] dark:text-[#A8B6C8]">Cancel</button>
+                  <button type="button" disabled={!editingMessageContent.trim() || messageActionId === message.id} onClick={() => void saveGroupMessageEdit(message)} className="rounded-lg bg-[#785A1B] dark:bg-[#D9BD7B] px-3 py-1.5 text-xs font-semibold text-white dark:text-[#354454] disabled:opacity-40">{messageActionId === message.id ? 'Saving…' : 'Save edit'}</button>
+                </div>
+              </div> : message.deleted_at ? <p className="text-sm italic opacity-60">This message was deleted</p> : <p className="text-sm whitespace-pre-wrap break-words">{message.content || (message.message_type === 'image' ? 'Photo' : 'Attachment')}</p>}
               {!message.deleted_at && (reactionEntries.length > 0 || reactionPickerMessageId === message.id) && <div className="flex flex-wrap items-center gap-1.5 mt-2">
                 {reactionEntries.map(([emoji, users]) => {
                   const userIds = users as string[];
@@ -886,6 +953,15 @@ const GroupChatConversation: React.FC<GroupChatConversationProps> = ({
               {!message.deleted_at && <div className="flex items-center gap-1 mt-1">
                 <button type="button" onClick={() => { setReplyToMessage({ id: message.id, senderName: mine ? 'You' : senderNames[message.sender_uid] || 'FNI Member', senderUid: message.sender_uid, content: message.content || message.attachments?.[0]?.name || 'Shared attachment' }); }} aria-label="Reply to message" title="Reply to message" className="rounded-full px-2 py-1 text-[10px] font-medium text-[#536273] dark:text-[#A8B6C8] hover:bg-[#EDF5FC] dark:hover:bg-white/10"><Reply className="inline w-3 h-3 mr-1" />Reply</button>
                 <button type="button" disabled={Boolean(reactionActionId)} onClick={() => setReactionPickerMessageId(current => current === message.id ? null : message.id)} aria-label="Add reaction" title="Add reaction" className="rounded-full px-2 py-1 text-[10px] font-medium text-[#536273] dark:text-[#A8B6C8] hover:bg-[#EDF5FC] dark:hover:bg-white/10 disabled:opacity-40">＋ React</button>
+                {mine && message.message_type === 'text' && !message.deleted_at && <button type="button" onClick={() => { setEditingMessageId(message.id); setEditingMessageContent(message.content); setMessageActionError(null); setDeleteConfirmMessageId(null); }} aria-label="Edit message" title="Edit message" className="rounded-full px-2 py-1 text-[10px] font-medium text-[#536273] dark:text-[#A8B6C8] hover:bg-[#EDF5FC] dark:hover:bg-white/10"><Edit3 className="inline w-3 h-3 mr-1" />Edit</button>}
+                {(mine || canManageGroupMembers) && !message.deleted_at && <button type="button" onClick={() => { setDeleteConfirmMessageId(current => current === message.id ? null : message.id); setEditingMessageId(null); setMessageActionError(null); }} aria-label="Delete message" title="Delete message" className="rounded-full px-2 py-1 text-[10px] font-medium text-red-600 dark:text-red-300 hover:bg-red-50 dark:hover:bg-red-950/30"><Trash2 className="inline w-3 h-3 mr-1" />Delete</button>}
+                {deleteConfirmMessageId === message.id && <div className="basis-full mt-1 rounded-xl border border-red-200 dark:border-red-900/60 bg-red-50 dark:bg-red-950/20 p-2">
+                  <p className="text-[11px] text-red-700 dark:text-red-200">Delete this message for everyone in the group? Shared attachments will be removed from the message.</p>
+                  <div className="mt-2 flex justify-end gap-2">
+                    <button type="button" onClick={() => setDeleteConfirmMessageId(null)} className="rounded-lg px-3 py-1.5 text-xs text-[#536273] dark:text-[#A8B6C8]">Cancel</button>
+                    <button type="button" disabled={messageActionId === message.id} onClick={() => void deleteGroupMessage(message)} className="rounded-lg bg-red-600 px-3 py-1.5 text-xs font-semibold text-white disabled:opacity-40">{messageActionId === message.id ? 'Deleting…' : 'Delete for everyone'}</button>
+                  </div>
+                </div>}
                 {reactionPickerMessageId === message.id && <div className="flex flex-wrap items-center gap-1 rounded-xl border border-[#E3E8EE] dark:border-[#344154] bg-white dark:bg-[#182231] p-1 shadow-sm">
                   {['👍', '❤️', '🙏', '😂', '🎉', '🔥', '👏', '😍'].map(emoji => <button key={emoji} type="button" disabled={Boolean(reactionActionId)} onClick={() => void handleGroupReactionToggle(message, emoji)} aria-label={`React with ${emoji}`} className="w-8 h-8 rounded-lg hover:bg-[#EDF5FC] dark:hover:bg-white/10 disabled:opacity-40">{emoji}</button>)}
                 </div>}
@@ -903,6 +979,7 @@ const GroupChatConversation: React.FC<GroupChatConversationProps> = ({
         })}
       </div>
       {error && <p role="alert" className="px-4 py-2 text-xs text-red-600 dark:text-red-300 bg-red-50 dark:bg-red-950/30">{error}</p>}
+      {messageActionError && <p role="alert" className="px-4 py-2 text-xs text-red-600 dark:text-red-300 bg-red-50 dark:bg-red-950/30">{messageActionError}</p>}
       <form onSubmit={send} className="shrink-0 p-3 bg-white dark:bg-[#161E2B] border-t border-[#E9EDF1] dark:border-[#2E3B4E]">
         {replyToMessage && <div className="mb-2 flex items-center gap-2 rounded-xl border-l-[3px] border-l-[#B18A3C] bg-[#F5F7FA] dark:bg-[#202B3A] px-3 py-2">
           <div className="min-w-0 flex-1"><p className="text-[10px] font-semibold text-[#785A1B] dark:text-[#D9BD7B]">Replying to {replyToMessage.senderName}</p><p className="text-xs text-[#536273] dark:text-[#A8B6C8] truncate">{replyToMessage.content || 'Original message'}</p></div>
