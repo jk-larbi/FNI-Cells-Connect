@@ -5282,9 +5282,9 @@ export const MessagingView: React.FC<MessagingViewProps> = ({
                           {(item.message_snapshot?.attachments || []).map((attachment, index) => {
                             const url = attachment.path ? attachmentUrls[attachment.path] : undefined;
                             return <div key={item.id + '-' + index} className="mt-2">
-                              {url && attachment.type?.startsWith('image/') ? <a href={url} target="_blank" rel="noreferrer"><img src={url} alt={attachment.name || 'Saved group attachment'} className="max-h-48 rounded-lg object-contain" /></a>
-                                : url && attachment.type?.startsWith('audio/') ? <audio controls src={url} className="w-full" />
-                                : url && attachment.type?.startsWith('video/') ? <video controls src={url} className="max-h-48 w-full rounded-lg" />
+                              {url && attachment.mimeType?.startsWith('image/') ? <a href={url} target="_blank" rel="noreferrer"><img src={url} alt={attachment.name || 'Saved group attachment'} className="max-h-48 rounded-lg object-contain" /></a>
+                                : url && attachment.mimeType?.startsWith('audio/') ? <audio controls src={url} className="w-full" />
+                                : url && attachment.mimeType?.startsWith('video/') ? <video controls src={url} className="max-h-48 w-full rounded-lg" />
                                 : url ? <a href={url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 text-xs text-[#2A78B8] dark:text-[#8BB5DC] underline"><FileText className="w-4 h-4" />{attachment.name || 'Open attachment'}</a>
                                 : <p className="text-[11px] text-slate-500 dark:text-slate-400">{attachment.name || 'Attachment'} · {attachment.size ? formatAttachmentSize(attachment.size) : 'Preview unavailable'}</p>}
                             </div>;
