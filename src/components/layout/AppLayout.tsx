@@ -1,4 +1,5 @@
 import React, { useEffect, useState, useCallback } from 'react';
+import './fniDesignSystem.css';
 import { Sidebar } from './Sidebar';
 import { Header } from './Header';
 import { useAuth } from '../../context/AuthContext';
@@ -401,7 +402,7 @@ export const AppLayout: React.FC = () => {
             <LatestAndroidUpdate />
           </div>
 
-          <main className={`fni-app-main flex-1 min-w-0 ${
+          <main className={`fni-app-main fni-page-${effectiveTab} flex-1 min-w-0 ${
             effectiveTab === 'messages'
               ? 'p-0 max-w-none pb-0 h-[100dvh] overflow-hidden w-full'
               : 'p-2.5 sm:p-6 lg:p-8 max-w-7xl mx-auto w-full pb-[calc(6rem+env(safe-area-inset-bottom))] md:pb-8 overflow-x-hidden'
