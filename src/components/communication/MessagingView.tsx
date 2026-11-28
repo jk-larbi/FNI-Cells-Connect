@@ -441,6 +441,9 @@ const GroupChatConversation: React.FC<GroupChatConversationProps> = ({
   const groupVoiceTimerRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const groupVoiceCancelledRef = useRef(false);
   const [replyToMessage, setReplyToMessage] = useState<MessageReply | null>(null);
+  const [groupSwipeMessageId, setGroupSwipeMessageId] = useState<string | null>(null);
+  const [groupSwipeOffset, setGroupSwipeOffset] = useState(0);
+  const groupTouchStartRef = useRef<{ x: number; y: number; messageId: string } | null>(null);
   const [editingMessageId, setEditingMessageId] = useState<string | null>(null);
   const [editingMessageContent, setEditingMessageContent] = useState('');
   const [deleteConfirmMessageId, setDeleteConfirmMessageId] = useState<string | null>(null);
@@ -966,6 +969,40 @@ const GroupChatConversation: React.FC<GroupChatConversationProps> = ({
     }
   };
 
+  const handleGroupMessageTouchStart = (message: GroupChatMessage, event: React.TouchEvent<HTMLElement>) => {
+    const touch = event.touches[0];
+    if (!touch || message.deleted_at) return;
+    groupTouchStartRef.current = { x: touch.clientX, y: touch.clientY, messageId: message.id };
+    setGroupSwipeMessageId(message.id);
+    setGroupSwipeOffset(0);
+  };
+
+  const handleGroupMessageTouchMove = (event: React.TouchEvent<HTMLElement>) => {
+    const start = groupTouchStartRef.current;
+    const touch = event.touches[0];
+    if (!start || !touch) return;
+    const deltaX = touch.clientX - start.x;
+    const deltaY = touch.clientY - start.y;
+    if (Math.abs(deltaY) > Math.abs(deltaX) * 1.15) return;
+    if (deltaX < 0) setGroupSwipeOffset(Math.max(-72, deltaX));
+  };
+
+  const handleGroupMessageTouchEnd = (message: GroupChatMessage) => {
+    const start = groupTouchStartRef.current;
+    if (start?.messageId === message.id && groupSwipeOffset <= -56 && !message.deleted_at) {
+      setReplyToMessage({
+        id: message.id,
+        senderName: message.sender_uid === currentUserId ? 'You' : senderNames[message.sender_uid] || 'FNI Member',
+        senderUid: message.sender_uid,
+        content: message.content || message.attachments?.[0]?.name || 'Shared attachment',
+      });
+      groupComposerRef.current?.focus();
+    }
+    groupTouchStartRef.current = null;
+    setGroupSwipeMessageId(null);
+    setGroupSwipeOffset(0);
+  };
+
   const handleGroupDraftChange = (event: React.ChangeEvent<HTMLTextAreaElement>) => {
     const text = event.target.value;
     setDraft(text);
@@ -1249,7 +1286,13 @@ const GroupChatConversation: React.FC<GroupChatConversationProps> = ({
           const reactionEntries = Object.entries(message.reactions || {})
             .filter(([, users]) => Array.isArray(users) && users.length > 0);
           return <div key={message.id} className={`flex ${mine ? 'justify-end' : 'justify-start'}`}>
-            <article id={`fni-group-message-${message.id}`} data-group-message-id={message.id} className={`max-w-[85%] sm:max-w-[72%] rounded-2xl px-3.5 py-2.5 shadow-sm transition-shadow ${jumpToGroupMessageId === message.id ? 'ring-2 ring-[#B18A3C] shadow-lg' : ''} ${mine ? 'bg-[#DCEAF6] dark:bg-[#253145] rounded-br-md' : 'bg-white dark:bg-[#1C2636] border border-[#E9EDF1] dark:border-[#2E3B4E] rounded-bl-md'}`}>
+            <article id={`fni-group-message-${message.id}`} data-group-message-id={message.id}
+              onTouchStart={event => handleGroupMessageTouchStart(message, event)}
+              onTouchMove={handleGroupMessageTouchMove}
+              onTouchEnd={() => handleGroupMessageTouchEnd(message)}
+              onTouchCancel={() => { groupTouchStartRef.current = null; setGroupSwipeMessageId(null); setGroupSwipeOffset(0); }}
+              style={{ transform: groupSwipeMessageId === message.id ? `translateX(${groupSwipeOffset}px)` : undefined, transition: groupSwipeMessageId === message.id ? 'none' : 'transform 180ms ease' }}
+              className={`max-w-[85%] sm:max-w-[72%] rounded-2xl px-3.5 py-2.5 shadow-sm transition-shadow ${jumpToGroupMessageId === message.id ? 'ring-2 ring-[#B18A3C] shadow-lg' : ''} ${mine ? 'bg-[#DCEAF6] dark:bg-[#253145] rounded-br-md' : 'bg-white dark:bg-[#1C2636] border border-[#E9EDF1] dark:border-[#2E3B4E] rounded-bl-md'}`}>
               {!mine && <p className="text-[10px] font-semibold text-[#785A1B] dark:text-[#D9BD7B] mb-1">{senderNames[message.sender_uid] || 'FNI Member'}</p>}
               {message.forwarded_from && <div className="mb-2 flex items-center gap-1.5 text-[10px] text-[#785A1B] dark:text-[#D9BD7B]">
                 <Forward className="w-3 h-3" />
@@ -1294,6 +1337,7 @@ const GroupChatConversation: React.FC<GroupChatConversationProps> = ({
                 <p className="font-semibold mb-0.5">Reacted with {reactionDetails.emoji}</p>
                 <p className="text-[#536273] dark:text-[#A8B6C8] break-words">{((message.reactions?.[reactionDetails.emoji] as string[] | undefined) || []).map(userId => userId === currentUserId ? 'You' : groupMembers.find(member => member.user_id === userId)?.full_name || 'FNI Member').join(', ') || 'No reactions yet'}</p>
               </div>}
+              {groupSwipeMessageId === message.id && groupSwipeOffset < -20 && <span className="sr-only">Release to reply</span>}
               {!message.deleted_at && <div className="flex items-center gap-1 mt-1">
                 <button type="button" onClick={() => { setReplyToMessage({ id: message.id, senderName: mine ? 'You' : senderNames[message.sender_uid] || 'FNI Member', senderUid: message.sender_uid, content: message.content || message.attachments?.[0]?.name || 'Shared attachment' }); }} aria-label="Reply to message" title="Reply to message" className="rounded-full px-2 py-1 text-[10px] font-medium text-[#536273] dark:text-[#A8B6C8] hover:bg-[#EDF5FC] dark:hover:bg-white/10"><Reply className="inline w-3 h-3 mr-1" />Reply</button>
                 {!message.deleted_at && message.message_type !== 'system' && <button type="button" onClick={() => void openGroupForward(message)} aria-label="Forward message" title="Forward message" className="rounded-full px-2 py-1 text-[10px] font-medium text-[#536273] dark:text-[#A8B6C8] hover:bg-[#EDF5FC] dark:hover:bg-white/10"><Forward className="inline w-3 h-3 mr-1" />Forward</button>}
