@@ -1213,13 +1213,6 @@ const GroupChatConversation: React.FC<GroupChatConversationProps> = ({
           </button>;
         })}
       </nav>
-      {topicMessages.length === 0 && !loading && (
-        <div className="flex-1 min-h-0 flex flex-col items-center justify-center px-6 py-12 text-center">
-          <div className="w-12 h-12 rounded-2xl bg-[#EDF5FC] dark:bg-[#253145] flex items-center justify-center text-[#536273] dark:text-[#C2CEDC] mb-3"><MessageSquare className="w-5 h-5" /></div>
-          <h3 className="text-sm font-semibold text-[#354454] dark:text-[#E8EDF5]">{groupTopics.find(topic => topic.key === activeTopicKey)?.label}</h3>
-          <p className="mt-1 max-w-xs text-xs text-[#7A8795] dark:text-[#A8B6C8]">No messages here yet. Start the conversation in this topic.</p>
-        </div>
-      )}
       {groupSearchOpen && (
         <section className="shrink-0 px-3 py-3 bg-white dark:bg-[#161E2B] border-b border-[#DCEAF6] dark:border-[#2E3B4E] space-y-2" aria-label="Search this group">
           <div className="flex items-center gap-2">
@@ -1392,7 +1385,7 @@ const GroupChatConversation: React.FC<GroupChatConversationProps> = ({
       {groupReactionError && <p role="alert" className="shrink-0 px-4 py-2 text-xs text-red-600 dark:text-red-300 bg-red-50 dark:bg-red-950/30">{groupReactionError}</p>}
       <div ref={streamRef} className="fni-group-chat-stream flex-1 min-h-0 overflow-y-auto p-3 sm:p-5 space-y-3">
         {loading && <p className="text-center text-sm text-[#536273] dark:text-[#A8B6C8] py-8">Loading messages…</p>}
-        {!loading && messages.length === 0 && <div className="max-w-sm mx-auto mt-12 text-center rounded-2xl bg-[#EDF5FC] dark:bg-[#1C2636] p-5"><Users className="w-7 h-7 mx-auto mb-2 text-[#785A1B] dark:text-[#D9BD7B]" /><p className="font-semibold text-sm">Start the conversation</p><p className="text-xs mt-1 text-[#536273] dark:text-[#A8B6C8]">Messages sent here are saved to this group and delivered to its members.</p></div>}
+        {!loading && topicMessages.length === 0 && <div className="max-w-sm mx-auto mt-12 text-center rounded-2xl bg-[#EDF5FC] dark:bg-[#1C2636] p-5"><Users className="w-7 h-7 mx-auto mb-2 text-[#785A1B] dark:text-[#D9BD7B]" /><p className="font-semibold text-sm">{groupTopics.find(topic => topic.key === activeTopicKey)?.label}</p><p className="text-xs mt-1 text-[#536273] dark:text-[#A8B6C8]">No messages here yet. Start the conversation in this topic.</p></div>}
         {topicMessages.map(message => {
           const mine = message.sender_uid === currentUserId;
           const reactionEntries = Object.entries(message.reactions || {})
