@@ -167,6 +167,7 @@ assert.match(messaging, /last_message: latest\.get\(group\.id\)/, 'group list pr
 console.log('Authenticated group chat discovery and live metadata regression checks passed.');
 
 const groupConversationComponent = view.slice(view.indexOf('const GroupChatConversation: React.FC'), view.indexOf('export const MessagingView: React.FC'));
+assert.match(groupConversationComponent, /onForward=\{\(\) => setForwardMessage\(message\)\}/, 'group voice notes must expose the direct forwarding action');
 assert.match(view, /Member-created group conversations/, 'member-created groups must appear in the FNI Messages list');
 assert.match(view, /selectedGroupChat \? \(/, 'opening a group must render its dedicated conversation screen');
 assert.match(groupConversationComponent, /MessagingService\.getGroupChatMessages\(group\.id,\s*100,\s*activeTopicKey\)/, 'group screen must load persisted message history for the selected topic');
@@ -488,3 +489,14 @@ assert.match(groupConversation, /canManageMeetings/, 'participant selection must
 assert.match(groupConversation, /meetingInviteIds\.includes\(member\.user_id\)/, 'group meeting invite selection must track individual members');
 assert.match(view, /invitedMemberIds: memberIds/, 'selected group members must be passed to the meeting session');
 console.log('Admin group meeting participant selection regression checks passed.');
+
+
+const groupTopicMigration = read('../supabase/migrations/20261128212853_group_chat_topics.sql');
+assert.match(groupTopicMigration, /add column if not exists topic_key/, 'group topics must be stored on persisted group messages');
+assert.match(groupTopicMigration, /default 'general'/, 'existing messages must remain in General Discussion');
+assert.match(messaging, /topic_key: input\.topicKey \|\| 'general'/, 'new messages must persist their selected topic');
+assert.match(view, /GROUP_CHAT_TOPICS\.map\(topic =>/, 'group chat must expose the topic navigation');
+assert.match(view, /setActiveTopicKey\(topic\.key\)/, 'topic navigation must switch the active conversation filter');
+assert.match(view, /topicKey: activeTopicKey/, 'group message fetch and send operations must be scoped to the selected topic');
+assert.match(view, /setActiveTopicKey\(topic\.key\)/, 'topic navigation must update the selected topic');
+console.log('Persistent group chat topics and topic-filtered conversation regression checks passed.');

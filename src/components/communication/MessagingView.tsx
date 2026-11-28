@@ -1475,6 +1475,7 @@ const GroupChatConversation: React.FC<GroupChatConversationProps> = ({
                     isVoiceNote={message.message_type === 'voice'}
                     onOpenImage={(url, name) => setGroupImagePreview({ url, name })}
                     onSave={(url) => window.open(url, '_blank', 'noopener,noreferrer')}
+                    onForward={() => setForwardMessage(message)}
                   />
                 </div>
               ))}
