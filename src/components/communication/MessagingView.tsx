@@ -307,6 +307,16 @@ const GroupChatConversation: React.FC<GroupChatConversationProps> = ({
   const [groupMentionStartIndex, setGroupMentionStartIndex] = useState(-1);
   const [groupMentionedUids, setGroupMentionedUids] = useState<string[]>([]);
   const groupComposerRef = useRef<HTMLTextAreaElement>(null);
+  const groupAttachmentInputRef = useRef<HTMLInputElement>(null);
+  const [groupStagedFiles, setGroupStagedFiles] = useState<File[]>([]);
+  const groupStagedPreviews = useMemo(() => groupStagedFiles.map(file => ({
+    file,
+    previewUrl: file.type.startsWith('image/') || file.type.startsWith('video/') || file.type.startsWith('audio/')
+      ? URL.createObjectURL(file) : null,
+  })), [groupStagedFiles]);
+  useEffect(() => () => {
+    groupStagedPreviews.forEach(({ previewUrl }) => { if (previewUrl) URL.revokeObjectURL(previewUrl); });
+  }, [groupStagedPreviews]);
   const [groupMembers, setGroupMembers] = useState<Array<{ user_id: string; full_name: string; role: string; cell_name?: string; photo_url?: string; member_role: string; joined_at: string }>>([]);
   const [meetingInviteOpen, setMeetingInviteOpen] = useState(false);
   const [meetingCallType, setMeetingCallType] = useState<'voice' | 'video'>('video');
@@ -1152,21 +1162,34 @@ const GroupChatConversation: React.FC<GroupChatConversationProps> = ({
   const send = async (event: React.FormEvent) => {
     event.preventDefault();
     const content = draft.trim();
-    if (!content || sending) return;
+    const filesSnapshot = [...groupStagedFiles];
+    if ((!content && filesSnapshot.length === 0) || sending) return;
     const replySnapshot = replyToMessage;
     const mentionsSnapshot = groupMentionedUids.filter(uid => groupMembers.some(member => member.user_id === uid && content.includes(`@${member.full_name}`)));
     setSending(true);
     setError(null);
     setDraft('');
     try {
+      const uploadedAttachments: ChatAttachment[] = [];
+      for (const file of filesSnapshot) {
+        const attachment = await MessagingService.uploadChatAttachment(currentUserId, file);
+        if (!attachment?.path) throw new Error(`Could not upload ${file.name}.`);
+        uploadedAttachments.push(attachment);
+      }
+      const firstMime = uploadedAttachments[0]?.mimeType?.toLowerCase() || '';
+      const messageType: GroupChatMessage['message_type'] = firstMime.startsWith('image/') ? 'image'
+        : firstMime.startsWith('video/') ? 'video' : firstMime.startsWith('audio/') ? 'audio' : uploadedAttachments.length ? 'document' : 'text';
       const saved = await MessagingService.sendGroupChatMessage({
         groupId: group.id,
         topicKey: activeTopicKey,
         content,
+        messageType,
+        attachments: uploadedAttachments,
         replyTo: replySnapshot,
         mentions: mentionsSnapshot,
       });
       setMessages(previous => previous.some(item => item.id === saved.id) ? previous : [...previous, saved]);
+      setGroupStagedFiles([]);
       setReplyToMessage(null);
       setGroupMentionedUids([]);
     } catch (reason) {
@@ -1520,6 +1543,14 @@ const GroupChatConversation: React.FC<GroupChatConversationProps> = ({
       {messageActionError && <p role="alert" className="px-4 py-2 text-xs text-red-600 dark:text-red-300 bg-red-50 dark:bg-red-950/30">{messageActionError}</p>}
       {forwardSuccess && <div role="status" className="px-4 py-2 flex items-center justify-between gap-3 text-xs text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/30"><span>{forwardSuccess}</span><button type="button" onClick={() => setForwardSuccess(null)} aria-label="Dismiss forwarding confirmation"><X className="w-4 h-4" /></button></div>}
       <form onSubmit={send} className="fni-group-chat-composer shrink-0 p-3 bg-white dark:bg-[#161E2B] border-t border-[#E9EDF1] dark:border-[#2E3B4E]">
+        <input ref={groupAttachmentInputRef} type="file" multiple accept="image/*,video/*,audio/*,.pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx,.txt,.csv" className="hidden" onChange={event => { if (event.target.files?.length) setGroupStagedFiles(previous => [...previous, ...Array.from(event.target.files!)]); event.currentTarget.value = ''; }} />
+        {groupStagedPreviews.length > 0 && <div className="mb-2 rounded-xl border border-[#DCEAF6] dark:border-[#2E3B4E] bg-[#F5F8FB] dark:bg-[#101620] p-2">
+          <div className="mb-2 flex items-center justify-between text-[10px] font-semibold"><span>{groupStagedFiles.length} attachment{groupStagedFiles.length === 1 ? '' : 's'} ready</span><button type="button" onClick={() => setGroupStagedFiles([])} className="text-red-600 dark:text-red-300">Remove all</button></div>
+          <div className="flex gap-2 overflow-x-auto">{groupStagedPreviews.map(({ file, previewUrl }, index) => <div key={file.name + file.lastModified + index} className="relative w-24 shrink-0 overflow-hidden rounded-lg border border-[#DCEAF6] dark:border-[#2E3B4E]">
+            {previewUrl && file.type.startsWith('image/') ? <img src={previewUrl} alt={file.name} className="h-16 w-full object-cover" /> : previewUrl && file.type.startsWith('video/') ? <video src={previewUrl} muted playsInline className="h-16 w-full object-cover" /> : <div className="flex h-16 items-center justify-center text-[#785A1B] dark:text-[#D9BD7B]">{file.type.startsWith('audio/') ? <Volume2 className="h-6 w-6" /> : <FileText className="h-6 w-6" />}</div>}
+            <p className="truncate px-1.5 py-1 text-[9px]">{file.name}</p><button type="button" onClick={() => setGroupStagedFiles(previous => previous.filter((_, fileIndex) => fileIndex !== index))} aria-label={"Remove " + file.name} className="absolute right-1 top-1 rounded-full bg-black/65 p-1 text-white"><X className="h-3 w-3" /></button>
+          </div>)}</div>
+        </div> 
         {replyToMessage && <div className="mb-2 flex items-center gap-2 rounded-xl border-l-[3px] border-l-[#B18A3C] bg-[#F5F7FA] dark:bg-[#202B3A] px-3 py-2">
           <div className="min-w-0 flex-1"><p className="text-[10px] font-semibold text-[#785A1B] dark:text-[#D9BD7B]">Replying to {replyToMessage.senderName}</p><p className="text-xs text-[#536273] dark:text-[#A8B6C8] truncate">{replyToMessage.content || 'Original message'}</p></div>
           <button type="button" onClick={() => setReplyToMessage(null)} aria-label="Cancel reply" className="w-7 h-7 shrink-0 rounded-full hover:bg-black/5 dark:hover:bg-white/10"><X className="w-4 h-4 mx-auto" /></button>
@@ -1533,6 +1564,7 @@ const GroupChatConversation: React.FC<GroupChatConversationProps> = ({
         </div>}
         {groupVoiceSending && <p className="mb-2 text-[11px] text-[#785A1B] dark:text-[#D9BD7B]">Uploading and sending voice note…</p>}
         <div className="flex items-end gap-2">
+          <button type="button" onClick={() => groupAttachmentInputRef.current?.click()} disabled={sending || groupVoiceSending} aria-label="Attach photos, audio or files" title="Attach media or files" className="w-10 h-10 shrink-0 rounded-full bg-[#EDF5FC] dark:bg-[#253145] text-[#536273] dark:text-[#D9BD7B] disabled:opacity-40 flex items-center justify-center"><Paperclip className="w-4 h-4" /></button>
           <div className="relative flex-1 min-w-0">
             {groupMentionQuery !== null && <MentionAutocompleteDropdown
               isOpen={groupMentionQuery !== null}
@@ -1544,7 +1576,7 @@ const GroupChatConversation: React.FC<GroupChatConversationProps> = ({
             <textarea ref={groupComposerRef} value={draft} onChange={handleGroupDraftChange} rows={1} placeholder={replyToMessage ? "Write a reply…" : "Message this group… use @ to mention"} className="fni-group-chat-input w-full resize-none max-h-32 rounded-2xl px-4 py-3 text-sm bg-[#EDF5FC] dark:bg-[#101620] border border-[#DCEAF6] dark:border-[#2E3B4E] focus:outline-none focus:ring-2 focus:ring-[#8BB5DC]" />
           </div>
           {!groupVoiceRecording && <button type="button" onClick={() => void startGroupVoiceRecording()} disabled={groupVoiceSending || sending} className="w-11 h-11 shrink-0 rounded-full bg-[#F5EDD9] dark:bg-[#5D4200]/40 text-[#785A1B] dark:text-[#D9BD7B] disabled:opacity-40 flex items-center justify-center" aria-label="Record group voice note" title="Record voice note"><Mic className="w-4 h-4" /></button>}
-          {!groupVoiceRecording && <button type="submit" disabled={!draft.trim() || sending || groupVoiceSending} className="w-11 h-11 shrink-0 rounded-full bg-[#785A1B] dark:bg-[#D9BD7B] text-white dark:text-[#354454] disabled:opacity-40 flex items-center justify-center" aria-label="Send group message"><Send className="w-4 h-4" /></button>}
+          {!groupVoiceRecording && <button type="submit" disabled={(!draft.trim() && groupStagedFiles.length === 0) || sending || groupVoiceSending} className="w-11 h-11 shrink-0 rounded-full bg-[#785A1B] dark:bg-[#D9BD7B] text-white dark:text-[#354454] disabled:opacity-40 flex items-center justify-center" aria-label="Send group message"><Send className="w-4 h-4" /></button>}
         </div>
       </form>
       {forwardMessage && <div className="fixed inset-0 z-[120] flex items-end sm:items-center justify-center bg-black/55 p-0 sm:p-4" role="presentation" onClick={event => { if (event.target === event.currentTarget && !forwardSending) setForwardMessage(null); }}>
