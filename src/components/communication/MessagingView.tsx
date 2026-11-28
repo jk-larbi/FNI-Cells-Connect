@@ -2734,7 +2734,7 @@ export const MessagingView: React.FC<MessagingViewProps> = ({
     const paths = Array.from(new Set(savedGroupMessages.flatMap(item =>
       (item.message_snapshot?.attachments || [])
         .map(attachment => attachment.path)
-        .filter((path): path is string => Boolean(path) && !attachmentUrls[path] && !/^(data:|blob:|https?:\\/\\/)/i.test(path))
+        .filter((path): path is string => Boolean(path) && !attachmentUrls[path] && !/^(data:|blob:|https?:\/\/)/i.test(path))
     )));
     if (!paths.length) return;
     void Promise.all(paths.map(async path => [path, await MessagingService.getChatAttachmentUrl(path)] as const))
