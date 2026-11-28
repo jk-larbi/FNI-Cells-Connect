@@ -286,12 +286,17 @@ interface GroupChatConversationProps {
   onVoiceMeeting: () => void;
   onVideoMeeting: () => void;
   onForwardToPrivate: (message: GroupChatMessage, groupName: string, senderName: string) => void;
+  initialMessageId?: string | null;
+  onInitialMessageOpened?: () => void;
 }
 
 const GroupChatConversation: React.FC<GroupChatConversationProps> = ({
-  group, currentUserId, onBack, onVoiceMeeting, onVideoMeeting, onForwardToPrivate,
+  group, currentUserId, onBack, onVoiceMeeting, onVideoMeeting, onForwardToPrivate, initialMessageId, onInitialMessageOpened,
 }) => {
   const [messages, setMessages] = useState<GroupChatMessage[]>([]);
+  const [savedGroupMessageIds, setSavedGroupMessageIds] = useState<string[]>([]);
+  const [savedMessageStatusLoading, setSavedMessageStatusLoading] = useState(false);
+  const [savedMessageActionId, setSavedMessageActionId] = useState<string | null>(null);
   const [senderNames, setSenderNames] = useState<Record<string, string>>({});
   const [groupMessageReadReceipts, setGroupMessageReadReceipts] = useState<Record<string, GroupChatMessageReadReceipt[]>>({});
   const [readersOpenMessageId, setReadersOpenMessageId] = useState<string | null>(null);
@@ -721,6 +726,73 @@ const GroupChatConversation: React.FC<GroupChatConversationProps> = ({
     const node = streamRef.current;
     if (node) node.scrollTop = node.scrollHeight;
   }, [messages.length]);
+
+  useEffect(() => {
+    if (!initialMessageId) return;
+    let cancelled = false;
+    const openSavedSource = async () => {
+      try {
+        const source = await MessagingService.getGroupChatMessageById(group.id, initialMessageId);
+        if (cancelled) return;
+        if (!source) {
+          setError('This original message is no longer available in this group.');
+          onInitialMessageOpened?.();
+          return;
+        }
+        setMessages(previous => previous.some(message => message.id === source.id)
+          ? previous
+          : [...previous, source].sort((a, b) => new Date(a.created_at).getTime() - new Date(b.created_at).getTime()));
+        setJumpToGroupMessageId(source.id);
+      } catch (reason) {
+        if (!cancelled) setError(reason instanceof Error ? reason.message : 'The original message could not be opened.');
+      } finally {
+        if (!cancelled) onInitialMessageOpened?.();
+      }
+    };
+    void openSavedSource();
+    return () => { cancelled = true; };
+  }, [group.id, initialMessageId]);
+
+  useEffect(() => {
+    let cancelled = false;
+    setSavedMessageStatusLoading(true);
+    void MessagingService.getSavedGroupChatMessageIds(group.id)
+      .then(ids => { if (!cancelled) setSavedGroupMessageIds(ids); })
+      .catch(reason => console.warn('Could not load saved-message status:', reason))
+      .finally(() => { if (!cancelled) setSavedMessageStatusLoading(false); });
+    let unsubscribe: (() => void) | undefined;
+    void MessagingService.subscribeToSavedGroupChatMessages(group.id, (event, row) => {
+      const id = row.source_message_id;
+      if (!id) return;
+      setSavedGroupMessageIds(previous => event === 'INSERT'
+        ? (previous.includes(id) ? previous : [...previous, id])
+        : previous.filter(savedId => savedId !== id));
+    }).then(cleanup => { unsubscribe = cleanup; if (cancelled) cleanup(); })
+      .catch(reason => console.warn('Saved-message live sync unavailable:', reason));
+    return () => { cancelled = true; unsubscribe?.(); };
+  }, [group.id, currentUserId]);
+
+  const toggleSavedGroupMessage = async (message: GroupChatMessage) => {
+    if (savedMessageActionId || message.deleted_at || message.message_type === 'system') return;
+    setSavedMessageActionId(message.id);
+    try {
+      if (savedGroupMessageIds.includes(message.id)) {
+        await MessagingService.removeSavedGroupChatMessageBySource(message.id);
+        setSavedGroupMessageIds(previous => previous.filter(id => id !== message.id));
+      } else {
+        await MessagingService.saveGroupChatMessage({
+          message,
+          groupName: group.name,
+          senderName: message.sender_uid === currentUserId ? 'You' : senderNames[message.sender_uid] || 'FNI Member',
+        });
+        setSavedGroupMessageIds(previous => previous.includes(message.id) ? previous : [...previous, message.id]);
+      }
+    } catch (reason) {
+      setError(reason instanceof Error ? reason.message : 'Saved-message status could not be updated.');
+    } finally {
+      setSavedMessageActionId(null);
+    }
+  };
 
   useEffect(() => {
     if (!jumpToGroupMessageId) return;
@@ -1363,7 +1435,7 @@ const GroupChatConversation: React.FC<GroupChatConversationProps> = ({
                 <button type="button" onClick={() => { setReplyToMessage({ id: message.id, senderName: mine ? 'You' : senderNames[message.sender_uid] || 'FNI Member', senderUid: message.sender_uid, content: message.content || message.attachments?.[0]?.name || 'Shared attachment' }); }} aria-label="Reply to message" title="Reply to message" className="rounded-full px-2 py-1 text-[10px] font-medium text-[#536273] dark:text-[#A8B6C8] hover:bg-[#EDF5FC] dark:hover:bg-white/10"><Reply className="inline w-3 h-3 mr-1" />Reply</button>
                 {!message.deleted_at && message.message_type !== 'system' && <button type="button" onClick={() => void openGroupForward(message)} aria-label="Forward message" title="Forward message" className="rounded-full px-2 py-1 text-[10px] font-medium text-[#536273] dark:text-[#A8B6C8] hover:bg-[#EDF5FC] dark:hover:bg-white/10"><Forward className="inline w-3 h-3 mr-1" />Forward</button>}
                 {!message.deleted_at && message.message_type !== 'system' && <button type="button" onClick={() => onForwardToPrivate(message, group.name, mine ? 'You' : senderNames[message.sender_uid] || 'FNI Member')} aria-label="Forward to private chat" title="Forward to private chat" className="rounded-full px-2 py-1 text-[10px] font-medium text-[#785A1B] dark:text-[#D9BD7B] hover:bg-[#F5EDD9] dark:hover:bg-white/10"><Forward className="inline w-3 h-3 mr-1" />Private chat</button>}
-                {!message.deleted_at && message.message_type !== 'system' && <button type="button" disabled={Boolean(groupSaveBusyId)} onClick={() => void saveGroupMessage(message)} aria-label="Save message to Saved Messages" title="Save to Saved Messages" className="rounded-full px-2 py-1 text-[10px] font-medium text-[#785A1B] dark:text-[#D9BD7B] hover:bg-[#F5EDD9] dark:hover:bg-white/10 disabled:opacity-40"><Bookmark className="inline w-3 h-3 mr-1" />{groupSaveBusyId === message.id ? 'Saving…' : 'Save'}</button>}
+                {!message.deleted_at && message.message_type !== 'system' && <button type="button" disabled={Boolean(savedMessageActionId) || savedMessageStatusLoading} onClick={() => void toggleSavedGroupMessage(message)} aria-label={savedGroupMessageIds.includes(message.id) ? 'Remove from Saved Messages' : 'Save message to Saved Messages'} title={savedGroupMessageIds.includes(message.id) ? 'Remove from Saved Messages' : 'Save to Saved Messages'} className={`rounded-full px-2 py-1 text-[10px] font-medium hover:bg-[#F5EDD9] dark:hover:bg-white/10 disabled:opacity-40 ${savedGroupMessageIds.includes(message.id) ? 'text-[#2A78B8] dark:text-[#8BB5DC]' : 'text-[#785A1B] dark:text-[#D9BD7B]'}`}><Bookmark className="inline w-3 h-3 mr-1" />{savedMessageActionId === message.id ? 'Saving…' : savedGroupMessageIds.includes(message.id) ? 'Saved' : 'Save'}</button>}
                 <button type="button" disabled={Boolean(reactionActionId)} onClick={() => setReactionPickerMessageId(current => current === message.id ? null : message.id)} aria-label="Add reaction" title="Add reaction" className="rounded-full px-2 py-1 text-[10px] font-medium text-[#536273] dark:text-[#A8B6C8] hover:bg-[#EDF5FC] dark:hover:bg-white/10 disabled:opacity-40">＋ React</button>
                 {mine && message.message_type === 'text' && !message.deleted_at && <button type="button" onClick={() => { setEditingMessageId(message.id); setEditingMessageContent(message.content); setMessageActionError(null); setDeleteConfirmMessageId(null); }} aria-label="Edit message" title="Edit message" className="rounded-full px-2 py-1 text-[10px] font-medium text-[#536273] dark:text-[#A8B6C8] hover:bg-[#EDF5FC] dark:hover:bg-white/10"><Edit3 className="inline w-3 h-3 mr-1" />Edit</button>}
                 {(mine || canManageGroupMembers) && !message.deleted_at && <button type="button" onClick={() => { setDeleteConfirmMessageId(current => current === message.id ? null : message.id); setEditingMessageId(null); setMessageActionError(null); }} aria-label="Delete message" title="Delete message" className="rounded-full px-2 py-1 text-[10px] font-medium text-red-600 dark:text-red-300 hover:bg-red-50 dark:hover:bg-red-950/30"><Trash2 className="inline w-3 h-3 mr-1" />Delete</button>}
@@ -1687,6 +1759,7 @@ export const MessagingView: React.FC<MessagingViewProps> = ({
   const [communityMessages, setCommunityMessages] = useState<CommunityMessage[]>([]);
   const [privateMessages, setPrivateMessages] = useState<PrivateMessage[]>([]);
   const [savedGroupMessages, setSavedGroupMessages] = useState<SavedGroupChatMessage[]>([]);
+  const [pendingSavedSource, setPendingSavedSource] = useState<{ groupId: string; messageId: string } | null>(null);
   const [savedGroupMessagesLoading, setSavedGroupMessagesLoading] = useState(false);
   const [savedGroupMessagesError, setSavedGroupMessagesError] = useState<string | null>(null);
   const [savedGroupMessagesQuery, setSavedGroupMessagesQuery] = useState('');
@@ -4961,6 +5034,8 @@ export const MessagingView: React.FC<MessagingViewProps> = ({
           <GroupChatConversation
             group={selectedGroupChat}
             currentUserId={currentUser?.id || ''}
+            initialMessageId={pendingSavedSource?.groupId === selectedGroupChat.id ? pendingSavedSource.messageId : null}
+            onInitialMessageOpened={() => setPendingSavedSource(null)}
             onBack={() => { setSelectedChatId(null); setMobileScreen('list'); }}
             onVoiceMeeting={() => startGroupMeeting({ title: selectedGroupChat.name, callType: 'voice' })}
             onVideoMeeting={() => startGroupMeeting({ title: selectedGroupChat.name, callType: 'video' })}
@@ -5277,7 +5352,7 @@ export const MessagingView: React.FC<MessagingViewProps> = ({
                               <p className="text-[10px] text-slate-500 dark:text-slate-400 mt-0.5">{item.sender_name} · Saved {new Date(item.saved_at).toLocaleString()}</p>
                             </div>
                             <div className="flex items-center gap-1 shrink-0">
-                              {groupChats.some(group => group.id === item.source_group_id) && <button type="button" onClick={() => { setSelectedChatId('group:' + item.source_group_id); setMobileScreen('chat'); }} className="rounded-lg px-2 py-1 text-[10px] font-medium text-[#2A78B8] dark:text-[#8BB5DC] hover:bg-[#EDF5FC] dark:hover:bg-white/10">Open group</button>}
+                              {groupChats.some(group => group.id === item.source_group_id) && <button type="button" onClick={() => { setPendingSavedSource({ groupId: item.source_group_id, messageId: item.source_message_id }); setSelectedChatId('group:' + item.source_group_id); setMobileScreen('chat'); }} className="rounded-lg px-2 py-1 text-[10px] font-medium text-[#2A78B8] dark:text-[#8BB5DC] hover:bg-[#EDF5FC] dark:hover:bg-white/10">Open group</button>}
                               <button type="button" disabled={removingSavedGroupMessageId === item.id} onClick={() => void removeSavedGroupMessage(item)} className="inline-flex items-center gap-1 rounded-lg px-2 py-1 text-[10px] font-medium text-red-600 dark:text-red-300 hover:bg-red-50 dark:hover:bg-red-950/30 disabled:opacity-40" aria-label="Remove saved message"><Trash2 className="w-3 h-3" />{removingSavedGroupMessageId === item.id ? 'Removing…' : 'Remove'}</button>
                             </div>
                           </div>
