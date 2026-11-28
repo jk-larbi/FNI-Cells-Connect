@@ -73,6 +73,7 @@ export function getNotificationPriority(item: NotificationItem | { type?: string
     type === 'assignment_graded' ||
     type === 'quiz_results' ||
     type === 'group_chat_approval_requested' ||
+    type === 'group_chat_mention' ||
     type === 'group_chat_ownership_transferred'
   ) {
     return 'important';
@@ -215,7 +216,7 @@ export class NotificationService {
         }
         if (category === 'communication') {
           if (n.type === 'direct_message' && (prefs.messages === false || prefs.privateMessages === false)) return false;
-          if ((n.type === 'community_message' || (n.type as string) === 'group_message' || (n.type as string) === 'group_mention') && prefs.groupMessages === false) return false;
+          if ((n.type === 'community_message' || (n.type as string) === 'group_message' || (n.type as string) === 'group_mention' || n.type === 'group_chat_mention') && prefs.groupMessages === false) return false;
           if ((n.type === 'incoming_call' || n.type === 'missed_call') && prefs.calls === false) return false;
           if ((n.type === 'announcement' || n.type === 'teaching_notes') && (prefs.cellAnnouncements === false)) return false;
           if (n.type === 'broadcast' && prefs.adminBroadcasts === false) return false;
