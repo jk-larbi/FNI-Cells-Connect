@@ -480,6 +480,26 @@ export class MessagingService {
     return () => { void supabase?.removeChannel(channel); };
   }
 
+  static async subscribeToMySavedGroupChatMessages(onChange: (event: 'INSERT' | 'DELETE', row: Partial<SavedGroupChatMessage>) => void): Promise<() => void> {
+    if (!supabase || !isSupabaseConfigured) return () => undefined;
+    const { data: authData, error: authError } = await supabase.auth.getUser();
+    const userUid = authData.user?.id;
+    if (authError || !userUid) throw new Error('Sign in to sync Saved Messages.');
+    const channel = supabase
+      .channel(`fni-my-saved-group-messages:${userUid}`)
+      .on('postgres_changes', {
+        event: '*',
+        schema: 'public',
+        table: 'group_chat_saved_messages',
+        filter: `user_uid=eq.${userUid}`,
+      }, payload => {
+        const row = (payload.eventType === 'DELETE' ? payload.old : payload.new) as Partial<SavedGroupChatMessage>;
+        onChange(payload.eventType as 'INSERT' | 'DELETE', row);
+      })
+      .subscribe();
+    return () => { void supabase?.removeChannel(channel); };
+  }
+
   static async getGroupChatMessageById(groupId: string, messageId: string): Promise<GroupChatMessage | null> {
     if (!supabase || !isSupabaseConfigured || !groupId || !messageId) throw new Error('A valid group message is required.');
     const { data, error } = await supabase
