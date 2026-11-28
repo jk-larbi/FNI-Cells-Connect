@@ -17,6 +17,9 @@ assert.match(supabase, /createSignedUrl\(objectPath, 60 \* 60 \* 24\)/, 'private
 assert.match(media, /<video src=\{url\} controls playsInline/, 'videos must render inline with playback controls');
 assert.match(media, /<audio ref=\{audioRef\} src=\{url\} preload="metadata"/, 'audio files must use the custom inline player source');
 assert.match(media, /WAVEFORM_BARS\.map/, 'audio playback must show a Telegram-style waveform');
+assert.match(media, /bg-\[#EAF3FB\]/, 'voice notes must use a high-contrast light surface in light mode');
+assert.match(media, /Forward voice message/, 'voice notes must expose a visible forward action');
+assert.match(view, /onForward=\{\(\) => \{\s*setForwardTargetMessage\(msg\);\s*setIsForwardModalOpen\(true\);/s, 'voice note forward action must open the existing forward flow');
 assert.match(media, /audioRef\.current\.playbackRate = speed/, 'audio playback speed must be adjustable');
 assert.match(media, /audio\.currentTime = ratio \* duration/, 'audio waveform must support seeking');
 assert.match(media, /<img src=\{url\}/, 'photos must render inline');
