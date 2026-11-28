@@ -50,9 +50,21 @@ function setStored<T>(key: string, val: T): void {
   }
 }
 
+export const GROUP_CHAT_TOPICS = [
+  { key: 'general', label: 'General' },
+  { key: 'announcements', label: 'Announcements' },
+  { key: 'prayer_requests', label: 'Prayer Requests' },
+  { key: 'bible_study', label: 'Bible Study' },
+  { key: 'testimonies', label: 'Testimonies' },
+  { key: 'meeting_info', label: 'Meeting Info' },
+] as const;
+
+export type GroupChatTopicKey = typeof GROUP_CHAT_TOPICS[number]['key'];
+
 export interface GroupChatMessage {
   id: string;
   group_id: string;
+  topic_key?: GroupChatTopicKey;
   sender_uid: string;
   content: string;
   message_type: 'text' | 'image' | 'video' | 'audio' | 'voice' | 'document' | 'location' | 'poll' | 'system';
@@ -538,12 +550,13 @@ export class MessagingService {
     if (error) throw error;
   }
 
-  static async getGroupChatMessages(groupId: string, limit = 100): Promise<GroupChatMessage[]> {
+  static async getGroupChatMessages(groupId: string, limit = 100, topicKey: GroupChatTopicKey = 'general'): Promise<GroupChatMessage[]> {
     if (!supabase || !isSupabaseConfigured || !groupId) throw new Error('A valid group and FNI connection are required.');
     const { data, error } = await supabase
       .from('group_chat_messages')
       .select('*')
       .eq('group_id', groupId)
+      .eq('topic_key', topicKey)
       .order('created_at', { ascending: true })
       .limit(Math.min(Math.max(limit, 1), 200));
     if (error) throw error;
@@ -610,6 +623,7 @@ export class MessagingService {
     replyTo?: MessageReply | null;
     attachments?: ChatAttachment[];
     mentions?: string[];
+    topicKey?: GroupChatTopicKey;
   }): Promise<GroupChatMessage> {
     if (!supabase || !isSupabaseConfigured || !input.groupId) throw new Error('A valid group and FNI connection are required.');
     const { data: authData, error: authError } = await supabase.auth.getUser();
@@ -622,6 +636,7 @@ export class MessagingService {
       .from('group_chat_messages')
       .insert({
         group_id: input.groupId,
+        topic_key: input.topicKey || 'general',
         sender_uid: senderUid,
         content,
         message_type: input.messageType || 'text',
