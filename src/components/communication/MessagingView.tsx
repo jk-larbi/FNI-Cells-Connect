@@ -386,6 +386,9 @@ const GroupChatConversation: React.FC<GroupChatConversationProps> = ({
   const [pinnedPanelOpen, setPinnedPanelOpen] = useState(false);
   const [pinnedActionId, setPinnedActionId] = useState<string | null>(null);
   const [groupPinError, setGroupPinError] = useState<string | null>(null);
+  const [reactionPickerMessageId, setReactionPickerMessageId] = useState<string | null>(null);
+  const [reactionActionId, setReactionActionId] = useState<string | null>(null);
+  const [groupReactionError, setGroupReactionError] = useState<string | null>(null);
   const [draft, setDraft] = useState('');
   const [loading, setLoading] = useState(true);
   const [sending, setSending] = useState(false);
@@ -560,6 +563,23 @@ const GroupChatConversation: React.FC<GroupChatConversationProps> = ({
       return `${messageText} ${fileNames} ${senderName}`.toLocaleLowerCase().includes(query);
     }).slice(0, 50);
   }, [messages, groupSearchTerm, senderNames]);
+
+  const handleGroupReactionToggle = async (message: GroupChatMessage, emoji: string) => {
+    if (reactionActionId) return;
+    setReactionActionId(`${message.id}:${emoji}`);
+    setGroupReactionError(null);
+    try {
+      const result = await MessagingService.toggleGroupChatReaction({ messageId: message.id, emoji });
+      const updatedMessage = { ...message, reactions: result.reactions };
+      setMessages(previous => previous.map(item => item.id === message.id ? updatedMessage : item));
+      setPinnedMessages(previous => previous.map(item => item.id === message.id ? updatedMessage : item));
+      setReactionPickerMessageId(null);
+    } catch (reason) {
+      setGroupReactionError(reason instanceof Error ? reason.message : 'Your reaction could not be saved.');
+    } finally {
+      setReactionActionId(null);
+    }
+  };
 
   const handleGroupPinToggle = async (message: GroupChatMessage) => {
     if (!canManageGroupMembers || pinnedActionId) return;
@@ -822,15 +842,34 @@ const GroupChatConversation: React.FC<GroupChatConversationProps> = ({
         </section>
       )}
       {groupPinError && <p role="alert" className="shrink-0 px-4 py-2 text-xs text-red-600 dark:text-red-300 bg-red-50 dark:bg-red-950/30">{groupPinError}</p>}
+      {groupReactionError && <p role="alert" className="shrink-0 px-4 py-2 text-xs text-red-600 dark:text-red-300 bg-red-50 dark:bg-red-950/30">{groupReactionError}</p>}
       <div ref={streamRef} className="flex-1 min-h-0 overflow-y-auto p-3 sm:p-5 space-y-3">
         {loading && <p className="text-center text-sm text-[#536273] dark:text-[#A8B6C8] py-8">Loading messages…</p>}
         {!loading && messages.length === 0 && <div className="max-w-sm mx-auto mt-12 text-center rounded-2xl bg-[#EDF5FC] dark:bg-[#1C2636] p-5"><Users className="w-7 h-7 mx-auto mb-2 text-[#785A1B] dark:text-[#D9BD7B]" /><p className="font-semibold text-sm">Start the conversation</p><p className="text-xs mt-1 text-[#536273] dark:text-[#A8B6C8]">Messages sent here are saved to this group and delivered to its members.</p></div>}
         {messages.map(message => {
           const mine = message.sender_uid === currentUserId;
+          const reactionEntries = Object.entries(message.reactions || {})
+            .filter(([, users]) => Array.isArray(users) && users.length > 0);
           return <div key={message.id} className={`flex ${mine ? 'justify-end' : 'justify-start'}`}>
             <article id={`fni-group-message-${message.id}`} data-group-message-id={message.id} className={`max-w-[85%] sm:max-w-[72%] rounded-2xl px-3.5 py-2.5 shadow-sm transition-shadow ${jumpToGroupMessageId === message.id ? 'ring-2 ring-[#B18A3C] shadow-lg' : ''} ${mine ? 'bg-[#DCEAF6] dark:bg-[#253145] rounded-br-md' : 'bg-white dark:bg-[#1C2636] border border-[#E9EDF1] dark:border-[#2E3B4E] rounded-bl-md'}`}>
               {!mine && <p className="text-[10px] font-semibold text-[#785A1B] dark:text-[#D9BD7B] mb-1">{senderNames[message.sender_uid] || 'FNI Member'}</p>}
               {message.deleted_at ? <p className="text-sm italic opacity-60">This message was deleted</p> : <p className="text-sm whitespace-pre-wrap break-words">{message.content || (message.message_type === 'image' ? 'Photo' : 'Attachment')}</p>}
+              {!message.deleted_at && (reactionEntries.length > 0 || reactionPickerMessageId === message.id) && <div className="flex flex-wrap items-center gap-1.5 mt-2">
+                {reactionEntries.map(([emoji, users]) => {
+                  const userIds = users as string[];
+                  const reacted = userIds.includes(currentUserId);
+                  const names = userIds.map(userId => userId === currentUserId ? 'You' : groupMembers.find(member => member.user_id === userId)?.full_name || 'FNI Member');
+                  return <button key={emoji} type="button" disabled={Boolean(reactionActionId)} onClick={() => void handleGroupReactionToggle(message, emoji)} title={names.join(', ')} aria-label={`${emoji} reaction by ${names.join(', ')}`} className={`inline-flex items-center gap-1 rounded-full border px-2 py-1 text-xs transition-colors disabled:opacity-50 ${reacted ? 'border-[#B18A3C] bg-[#F5EDD9] text-[#6F521A] dark:bg-[#44391F] dark:text-[#F0DDAE]' : 'border-[#E3E8EE] bg-[#F8FAFC] dark:border-[#344154] dark:bg-[#202B3A]'}`}>
+                    <span>{emoji}</span><span className="tabular-nums">{userIds.length}</span>
+                  </button>;
+                })}
+              </div>}
+              {!message.deleted_at && <div className="flex items-center gap-1 mt-1">
+                <button type="button" disabled={Boolean(reactionActionId)} onClick={() => setReactionPickerMessageId(current => current === message.id ? null : message.id)} aria-label="Add reaction" title="Add reaction" className="rounded-full px-2 py-1 text-[10px] font-medium text-[#536273] dark:text-[#A8B6C8] hover:bg-[#EDF5FC] dark:hover:bg-white/10 disabled:opacity-40">＋ React</button>
+                {reactionPickerMessageId === message.id && <div className="flex flex-wrap items-center gap-1 rounded-xl border border-[#E3E8EE] dark:border-[#344154] bg-white dark:bg-[#182231] p-1 shadow-sm">
+                  {['👍', '❤️', '🙏', '😂', '🎉', '🔥', '👏', '😍'].map(emoji => <button key={emoji} type="button" disabled={Boolean(reactionActionId)} onClick={() => void handleGroupReactionToggle(message, emoji)} aria-label={`React with ${emoji}`} className="w-8 h-8 rounded-lg hover:bg-[#EDF5FC] dark:hover:bg-white/10 disabled:opacity-40">{emoji}</button>)}
+                </div>}
+              </div>}
               <div className="flex items-center justify-end gap-2 mt-1">
                 {message.is_pinned && <span className="inline-flex items-center gap-1 text-[10px] text-[#8A6727] dark:text-[#D9BD7B]"><Pin className="w-3 h-3" /> Pinned</span>}
                 {canManageGroupMembers && !message.deleted_at && <button type="button" disabled={pinnedActionId === message.id || Boolean(pinnedActionId)} onClick={() => void handleGroupPinToggle(message)} title={message.is_pinned ? 'Unpin message' : 'Pin message'} aria-label={message.is_pinned ? 'Unpin message' : 'Pin message'} className="inline-flex items-center gap-1 rounded-md px-1.5 py-1 text-[10px] font-semibold text-[#785A1B] dark:text-[#D9BD7B] hover:bg-[#F1E4C2] dark:hover:bg-white/10 disabled:opacity-40">
