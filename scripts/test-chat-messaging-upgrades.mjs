@@ -261,3 +261,16 @@ assert.match(messaging, /getPinnedGroupChatMessages\(groupId: string\)/, 'pinned
 assert.match(messaging, /\.eq\('is_pinned', true\)[\s\S]*?\.is\('deleted_at', null\)/, 'the pinned-message query must exclude unpinned and deleted messages');
 assert.match(groupConversationComponent, /setPinnedMessages\(previous =>/, 'Realtime message changes must keep the pinned-message list synchronized');
 assert.match(groupConversationComponent, /MessagingService\.getPinnedGroupChatMessages\(group\.id\)/, 'older pinned messages must load even outside the latest 100 messages');
+
+
+// Group chat reaction regression checks.
+assert.match(messaging, /toggleGroupChatReaction\(input:/, 'group reactions must use the messaging service');
+assert.match(messaging, /rpc\('toggle_fni_group_chat_reaction'/, 'group reactions must be persisted by the atomic Supabase RPC');
+assert.match(groupConversationComponent, /handleGroupReactionToggle/, 'members must be able to toggle group message reactions');
+assert.match(groupConversationComponent, /reactionEntries = Object\.entries\(message\.reactions \|\| \{\}\)/, 'reaction chips must derive from persisted message reactions');
+assert.match(groupConversationComponent, /groupMembers\.find\(member => member\.user_id === userId\)/, 'reaction chips must identify members who reacted');
+assert.match(groupConversationComponent, /\['👍', '❤️', '🙏', '😂', '🎉', '🔥', '👏', '😍'\]/, 'the quick reaction picker must offer the supported emoji set');
+assert.match(groupConversationComponent, /setMessages\(previous => previous\.map\(item => item\.id === message\.id \? updatedMessage : item\)\)/, 'a saved reaction must update the local message immediately');
+assert.match(groupConversationComponent, /setMessages\(previous => \{[\s\S]*?return previous\.map\(item => item\.id === message\.id \? message : item\)/, 'Realtime message updates must refresh reactions across members');
+assert.match(groupConversationComponent, /groupReactionError/, 'reaction failures must be visible to the member');
+console.log('Group chat reaction persistence, member labels, quick picker and Realtime regression checks passed.');
