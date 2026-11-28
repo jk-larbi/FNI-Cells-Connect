@@ -340,3 +340,18 @@ assert.match(groupConversationComponent, /aria-label="Forward to private chat"/,
 assert.match(view, /Forwarded from \$\{originalSenderName\} in \$\{sourceGroupName\}/, 'private forwards must retain original group and sender attribution');
 assert.match(view, /setForwardTargetMessage\(forwardedMessage\)[\s\S]*?setIsForwardModalOpen\(true\)/, 'group-to-private forwarding must open the existing real destination picker');
 console.log('Group-to-private forwarding entry point, attribution and existing direct-message destination picker regression checks passed.');
+ 
+// Group message read receipts regression checks.
+const groupMessageReadReceiptsMigration = read('../supabase/migrations/20261128194500_group_chat_message_read_receipts.sql');
+assert.match(messaging, /getGroupChatMessageReadReceipts\(groupId: string, messageIds: string\[\]\)/, 'group read receipts must be loaded through the messaging service');
+assert.match(messaging, /rpc\('mark_fni_group_chat_messages_read'/, 'group read receipts must be recorded through the guarded database RPC');
+assert.match(messaging, /subscribeToGroupChatMessageReads/, 'group read receipts must synchronize through Realtime');
+assert.match(groupMessageReadReceiptsMigration, /private\.is_group_member\(group_id\)/, 'only members of a group may view its read receipts');
+assert.match(groupMessageReadReceiptsMigration, /security invoker/i, 'the exposed read receipt RPC must remain security invoker');
+assert.match(groupMessageReadReceiptsMigration, /security definer[\s\S]*?set search_path = public, private, pg_temp/i, 'the private read receipt handler must use a fixed search path');
+assert.match(groupMessageReadReceiptsMigration, /cardinality\(p_message_ids\) > 200/, 'read receipt batches must be bounded');
+assert.match(groupMessageReadReceiptsMigration, /m\.sender_uid <> v_uid/, 'members must not create read receipts for their own messages');
+assert.match(groupConversationComponent, /markGroupChatMessagesRead\(group\.id, unreadIds\)/, 'opening a group must mark incoming history as read');
+assert.match(groupConversationComponent, /Seen by \$\{readers\.length\}/, 'the sender must see how many group members read their message');
+assert.match(groupConversationComponent, /readersOpenMessageId === message\.id/, 'senders must be able to open the member-level seen list');
+console.log('Group read receipt authorization, batch marking, Realtime updates and seen-by UI regression checks passed.');
