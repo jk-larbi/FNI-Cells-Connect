@@ -4518,7 +4518,7 @@ export const MessagingView: React.FC<MessagingViewProps> = ({
                 senderName: originalSenderName,
                 senderRole: currentUser?.role || 'tutor',
                 cellName: sourceGroupName,
-                content: `Forwarded from ${originalSenderName} in ${sourceGroupName}\\n\\n${message.content || 'Shared attachment'}`,
+                content: `Forwarded from ${originalSenderName} in ${sourceGroupName}\n\n${message.content || 'Shared attachment'}`,
                 createdAt: message.created_at,
                 attachments: message.attachments || [],
               };
