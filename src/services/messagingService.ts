@@ -77,6 +77,12 @@ export interface GroupChatMessage {
   } | null;
 }
 
+export interface GroupChatMessageReadReceipt {
+  message_id: string;
+  user_uid: string;
+  read_at: string;
+}
+
 export interface GroupChatSummary {
   id: string;
   name: string;
@@ -382,6 +388,59 @@ export class MessagingService {
       .limit(Math.min(Math.max(limit, 1), 200));
     if (error) throw error;
     return (data || []) as GroupChatMessage[];
+  }
+
+  static async getGroupChatMessageReadReceipts(groupId: string, messageIds: string[]): Promise<GroupChatMessageReadReceipt[]> {
+    if (!supabase || !isSupabaseConfigured || !groupId) throw new Error('A valid group and FNI connection are required.');
+    const ids = Array.from(new Set(messageIds.filter(Boolean)));
+    if (ids.length === 0) return [];
+    const receipts: GroupChatMessageReadReceipt[] = [];
+    for (let offset = 0; offset < ids.length; offset += 200) {
+      const { data, error } = await supabase
+        .from('group_chat_message_reads')
+        .select('message_id,user_uid,read_at')
+        .eq('group_id', groupId)
+        .in('message_id', ids.slice(offset, offset + 200))
+        .order('read_at', { ascending: true });
+      if (error) throw error;
+      receipts.push(...((data || []) as GroupChatMessageReadReceipt[]));
+    }
+    return receipts;
+  }
+
+  static async markGroupChatMessagesRead(groupId: string, messageIds: string[]): Promise<number> {
+    if (!supabase || !isSupabaseConfigured || !groupId) throw new Error('A valid group and FNI connection are required.');
+    const ids = Array.from(new Set(messageIds.filter(Boolean)));
+    if (ids.length === 0) return 0;
+    let marked = 0;
+    for (let offset = 0; offset < ids.length; offset += 200) {
+      const { data, error } = await supabase.rpc('mark_fni_group_chat_messages_read', {
+        p_group_id: groupId,
+        p_message_ids: ids.slice(offset, offset + 200),
+      });
+      if (error) throw error;
+      marked += Number(data || 0);
+    }
+    return marked;
+  }
+
+  static subscribeToGroupChatMessageReads(
+    groupId: string,
+    onRead: (receipt: GroupChatMessageReadReceipt) => void
+  ) {
+    if (!supabase || !isSupabaseConfigured || !groupId) return null;
+    return supabase
+      .channel(`fni-group-chat-reads-${groupId}`)
+      .on('postgres_changes', {
+        event: 'INSERT',
+        schema: 'public',
+        table: 'group_chat_message_reads',
+        filter: `group_id=eq.${groupId}`,
+      }, payload => {
+        const receipt = payload.new as GroupChatMessageReadReceipt;
+        if (receipt?.message_id && receipt?.user_uid) onRead(receipt);
+      })
+      .subscribe();
   }
 
   static async sendGroupChatMessage(input: {
