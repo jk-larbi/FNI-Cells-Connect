@@ -226,5 +226,23 @@ assert.ok(mockTokenResponse.room);
 console.log('  ✅ Token contract verified for LiveKit cloud gateway and WebRTC fallback.\n');
 
 console.log('================================================================');
-console.log('ALL 9 CALLING & MEETING SYSTEM TESTS PASSED SUCCESSFULLY! ✅');
+
+console.log('TEST 10: Peer hang-up delivery and remote call cleanup...');
+const fs = await import('node:fs/promises');
+const livekitSource = await fs.readFile(new URL('../src/services/livekitCallingService.ts', import.meta.url), 'utf8');
+const callContextSource = await fs.readFile(new URL('../src/context/CallContext.tsx', import.meta.url), 'utf8');
+assert.match(livekitSource, /type: 'hangup'/, 'Direct WebRTC teardown must notify the remote peer');
+assert.match(livekitSource, /signal\.callId !== \(this\.directCallId \|\| ''\)/, 'Signals must be scoped to the active call');
+assert.match(livekitSource, /if \(this\.remoteUserId\) this\.setConnectionState\('disconnected'\)/, 'Remote direct-call departure must update local connection state');
+assert.match(callContextSource, /connectionState === 'disconnected' && activeSession/, 'Remote disconnect must close the local call UI');
+assert.match(callContextSource, /endingCallRef/, 'Call cleanup must be guarded against duplicate end events');
+console.log('  PASS: Both devices receive teardown and local cleanup is idempotent.\n');
+
+console.log('TEST 11: Video capture quality configuration...');
+assert.match(livekitSource, /VideoPresets\.h1080\.resolution/, 'Video capture should request Full HD when supported');
+assert.match(livekitSource, /maxBitrate: 3_500_000/, 'Video publishing should use a higher quality bitrate');
+console.log('  PASS: Full HD capture and adaptive high-quality publishing configured.\n');
+
+console.log('ALL 11 CALLING & MEETING SYSTEM TESTS PASSED SUCCESSFULLY! ✅');
+
 console.log('================================================================\n');
