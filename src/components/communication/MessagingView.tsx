@@ -5666,6 +5666,10 @@ export const MessagingView: React.FC<MessagingViewProps> = ({
                                   isVoiceNote={att.name?.toLowerCase().includes('voice-note') || att.name?.toLowerCase().includes('voice note') || msg.content?.startsWith('🎤 Voice Note')}
                                   onOpenImage={(url, name) => setImagePreview({ url, name })}
                                   onSave={(url, name) => void handleSaveAttachment(url, name)}
+                                  onForward={() => {
+                                    setForwardTargetMessage(msg);
+                                    setIsForwardModalOpen(true);
+                                  }}
                                 />
                               ))}
                             </div>
