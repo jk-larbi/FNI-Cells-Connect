@@ -128,7 +128,13 @@ export class LivekitCallingService {
       // This gives the remote device an explicit end-call event instead of
       // relying only on a room disconnect or a database change notification.
       if (tokenData.mode === 'livekit' && tokenData.token && tokenData.serverUrl) {
-        if (params.remoteUserId) await this.connectDirectHangupChannel(params);
+        if (params.remoteUserId) {
+          // Do not make media startup wait for Realtime subscription; the
+          // database call-session update remains a secondary teardown signal.
+          void this.connectDirectHangupChannel(params).catch(error => {
+            console.warn('Direct-call hang-up channel unavailable:', error);
+          });
+        }
         await this.connectLiveKit(tokenData);
       } else {
         // Direct WebRTC signaling over Supabase Realtime
@@ -462,6 +468,7 @@ export class LivekitCallingService {
           } else if (signal.type === 'ice-candidate' && signal.payload) {
             await pc.addIceCandidate(new RTCIceCandidate(signal.payload as RTCIceCandidateInit));
           } else if (signal.type === 'hangup' || signal.type === 'decline') {
+            this.remoteHangupReceived = true;
             try { pc.close(); } catch {}
             if (this.peerConnection === pc) this.peerConnection = null;
             this.setConnectionState('disconnected');
