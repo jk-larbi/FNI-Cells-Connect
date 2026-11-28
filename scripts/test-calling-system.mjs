@@ -243,12 +243,14 @@ assert.match(livekitSource, /VideoPresets\.h720\.resolution/, 'Video should star
 assert.match(livekitSource, /VideoPresets\.h720,/, 'Simulcast should include a 720p high-quality layer');
 assert.match(livekitSource, /maxBitrate: 2_500_000/, 'Video publishing should reserve sufficient bitrate for 720p clarity');
 assert.match(livekitSource, /width: \{ ideal: 1280, max: 1920, min: 640 \}/, 'Camera capture should avoid a slow mandatory 1080p startup');
-console.log('  PASS: Full HD capture and adaptive high-quality publishing configured.\n');
+console.log('  PASS: 720p-first capture and adaptive HD publishing configured.\n');
 
 console.log('ALL 11 CALLING & MEETING SYSTEM TESTS PASSED SUCCESSFULLY! ✅');
 
 console.log('================================================================\n');
 
 assert.match(livekitSource, /connectDirectHangupChannel/, 'LiveKit direct calls must subscribe to explicit peer hang-up signals');
+assert.match(livekitSource, /this\.signalingReady = this\.connectDirectHangupChannel/, 'LiveKit hang-up channel readiness must be tracked without blocking call setup');
+assert.match(livekitSource, /Promise\.race\(\[[\s\S]*?this\.signalingReady[\s\S]*?1800/, 'Call teardown must briefly wait for channel subscription before broadcasting hang-up');
 assert.match(livekitSource, /remoteHangupReceived/, 'Remote hang-up must suppress echo signals during cleanup');
 assert.match(livekitSource, /Promise\.all/, 'Media capture and token acquisition should run concurrently');
