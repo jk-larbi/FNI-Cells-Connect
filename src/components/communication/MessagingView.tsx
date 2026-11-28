@@ -4436,7 +4436,7 @@ export const MessagingView: React.FC<MessagingViewProps> = ({
       );
 
       if (match.index > lastIndex) {
-        parts.push(text.substring(lastIndex, match.index));
+        parts.push(...linkifyMessageText(text.substring(lastIndex, match.index), `text-${lastIndex}`));
       }
 
       if (member) {
