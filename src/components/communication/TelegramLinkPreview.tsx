@@ -97,7 +97,7 @@ export const TelegramLinkPreview: React.FC<TelegramLinkPreviewProps> = ({ text, 
     const controller = new AbortController();
     setMetadata(null);
     setFailed(false);
-    const endpoint = `https://api.microlink.io/?url=${encodeURIComponent(firstUrl)}&prerender=true`;
+    const endpoint = `https://api.microlink.io/?url=${encodeURIComponent(firstUrl)}`;
     void fetch(endpoint, { signal: controller.signal })
       .then(response => {
         if (!response.ok) throw new Error('Preview unavailable');
