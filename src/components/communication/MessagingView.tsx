@@ -391,6 +391,7 @@ const GroupChatConversation: React.FC<GroupChatConversationProps> = ({
   const [reactionActionId, setReactionActionId] = useState<string | null>(null);
   const [groupReactionError, setGroupReactionError] = useState<string | null>(null);
   const [draft, setDraft] = useState('');
+  const [replyToMessage, setReplyToMessage] = useState<MessageReply | null>(null);
   const [loading, setLoading] = useState(true);
   const [sending, setSending] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -639,12 +640,18 @@ const GroupChatConversation: React.FC<GroupChatConversationProps> = ({
     event.preventDefault();
     const content = draft.trim();
     if (!content || sending) return;
+    const replySnapshot = replyToMessage;
     setSending(true);
     setError(null);
     setDraft('');
     try {
-      const saved = await MessagingService.sendGroupChatMessage({ groupId: group.id, content });
+      const saved = await MessagingService.sendGroupChatMessage({
+        groupId: group.id,
+        content,
+        replyTo: replySnapshot,
+      });
       setMessages(previous => previous.some(item => item.id === saved.id) ? previous : [...previous, saved]);
+      setReplyToMessage(null);
     } catch (reason) {
       setDraft(content);
       setError(reason instanceof Error ? reason.message : 'Message could not be sent.');
@@ -854,6 +861,10 @@ const GroupChatConversation: React.FC<GroupChatConversationProps> = ({
           return <div key={message.id} className={`flex ${mine ? 'justify-end' : 'justify-start'}`}>
             <article id={`fni-group-message-${message.id}`} data-group-message-id={message.id} className={`max-w-[85%] sm:max-w-[72%] rounded-2xl px-3.5 py-2.5 shadow-sm transition-shadow ${jumpToGroupMessageId === message.id ? 'ring-2 ring-[#B18A3C] shadow-lg' : ''} ${mine ? 'bg-[#DCEAF6] dark:bg-[#253145] rounded-br-md' : 'bg-white dark:bg-[#1C2636] border border-[#E9EDF1] dark:border-[#2E3B4E] rounded-bl-md'}`}>
               {!mine && <p className="text-[10px] font-semibold text-[#785A1B] dark:text-[#D9BD7B] mb-1">{senderNames[message.sender_uid] || 'FNI Member'}</p>}
+              {message.reply_to && <button type="button" onClick={() => { if (messages.some(item => item.id === message.reply_to?.id)) setJumpToGroupMessageId(message.reply_to.id); }} className="w-full text-left mb-2 rounded-lg border-l-[3px] border-l-[#B18A3C] bg-black/[0.035] dark:bg-white/[0.055] px-2.5 py-2 hover:bg-black/[0.07] dark:hover:bg-white/[0.09]" aria-label="Jump to original group message">
+                <span className="block text-[10px] font-semibold text-[#785A1B] dark:text-[#D9BD7B]">{message.reply_to.senderName || 'FNI Member'}</span>
+                <span className="block text-[11px] text-[#536273] dark:text-[#A8B6C8] truncate">{message.reply_to.content || 'Original message'}</span>
+              </button>}
               {message.deleted_at ? <p className="text-sm italic opacity-60">This message was deleted</p> : <p className="text-sm whitespace-pre-wrap break-words">{message.content || (message.message_type === 'image' ? 'Photo' : 'Attachment')}</p>}
               {!message.deleted_at && (reactionEntries.length > 0 || reactionPickerMessageId === message.id) && <div className="flex flex-wrap items-center gap-1.5 mt-2">
                 {reactionEntries.map(([emoji, users]) => {
@@ -873,6 +884,7 @@ const GroupChatConversation: React.FC<GroupChatConversationProps> = ({
                 <p className="text-[#536273] dark:text-[#A8B6C8] break-words">{((message.reactions?.[reactionDetails.emoji] as string[] | undefined) || []).map(userId => userId === currentUserId ? 'You' : groupMembers.find(member => member.user_id === userId)?.full_name || 'FNI Member').join(', ') || 'No reactions yet'}</p>
               </div>}
               {!message.deleted_at && <div className="flex items-center gap-1 mt-1">
+                <button type="button" onClick={() => { setReplyToMessage({ id: message.id, senderName: mine ? 'You' : senderNames[message.sender_uid] || 'FNI Member', senderUid: message.sender_uid, content: message.content || message.attachments?.[0]?.name || 'Shared attachment' }); setDraft(current => current); }} aria-label="Reply to message" title="Reply to message" className="rounded-full px-2 py-1 text-[10px] font-medium text-[#536273] dark:text-[#A8B6C8] hover:bg-[#EDF5FC] dark:hover:bg-white/10"><Reply className="inline w-3 h-3 mr-1" />Reply</button>
                 <button type="button" disabled={Boolean(reactionActionId)} onClick={() => setReactionPickerMessageId(current => current === message.id ? null : message.id)} aria-label="Add reaction" title="Add reaction" className="rounded-full px-2 py-1 text-[10px] font-medium text-[#536273] dark:text-[#A8B6C8] hover:bg-[#EDF5FC] dark:hover:bg-white/10 disabled:opacity-40">＋ React</button>
                 {reactionPickerMessageId === message.id && <div className="flex flex-wrap items-center gap-1 rounded-xl border border-[#E3E8EE] dark:border-[#344154] bg-white dark:bg-[#182231] p-1 shadow-sm">
                   {['👍', '❤️', '🙏', '😂', '🎉', '🔥', '👏', '😍'].map(emoji => <button key={emoji} type="button" disabled={Boolean(reactionActionId)} onClick={() => void handleGroupReactionToggle(message, emoji)} aria-label={`React with ${emoji}`} className="w-8 h-8 rounded-lg hover:bg-[#EDF5FC] dark:hover:bg-white/10 disabled:opacity-40">{emoji}</button>)}
@@ -891,9 +903,15 @@ const GroupChatConversation: React.FC<GroupChatConversationProps> = ({
         })}
       </div>
       {error && <p role="alert" className="px-4 py-2 text-xs text-red-600 dark:text-red-300 bg-red-50 dark:bg-red-950/30">{error}</p>}
-      <form onSubmit={send} className="shrink-0 p-3 bg-white dark:bg-[#161E2B] border-t border-[#E9EDF1] dark:border-[#2E3B4E] flex items-end gap-2">
-        <textarea value={draft} onChange={event => setDraft(event.target.value)} rows={1} placeholder="Message this group…" className="flex-1 resize-none max-h-32 rounded-2xl px-4 py-3 text-sm bg-[#EDF5FC] dark:bg-[#101620] border border-[#DCEAF6] dark:border-[#2E3B4E] focus:outline-none focus:ring-2 focus:ring-[#8BB5DC]" />
+      <form onSubmit={send} className="shrink-0 p-3 bg-white dark:bg-[#161E2B] border-t border-[#E9EDF1] dark:border-[#2E3B4E]">
+        {replyToMessage && <div className="mb-2 flex items-center gap-2 rounded-xl border-l-[3px] border-l-[#B18A3C] bg-[#F5F7FA] dark:bg-[#202B3A] px-3 py-2">
+          <div className="min-w-0 flex-1"><p className="text-[10px] font-semibold text-[#785A1B] dark:text-[#D9BD7B]">Replying to {replyToMessage.senderName}</p><p className="text-xs text-[#536273] dark:text-[#A8B6C8] truncate">{replyToMessage.content || 'Original message'}</p></div>
+          <button type="button" onClick={() => setReplyToMessage(null)} aria-label="Cancel reply" className="w-7 h-7 shrink-0 rounded-full hover:bg-black/5 dark:hover:bg-white/10"><X className="w-4 h-4 mx-auto" /></button>
+        </div>}
+        <div className="flex items-end gap-2">
+        <textarea value={draft} onChange={event => setDraft(event.target.value)} rows={1} placeholder={replyToMessage ? "Write a reply…" : "Message this group…"} className="flex-1 resize-none max-h-32 rounded-2xl px-4 py-3 text-sm bg-[#EDF5FC] dark:bg-[#101620] border border-[#DCEAF6] dark:border-[#2E3B4E] focus:outline-none focus:ring-2 focus:ring-[#8BB5DC]" />
         <button type="submit" disabled={!draft.trim() || sending} className="w-11 h-11 shrink-0 rounded-full bg-[#785A1B] dark:bg-[#D9BD7B] text-white dark:text-[#354454] disabled:opacity-40 flex items-center justify-center" aria-label="Send group message"><Send className="w-4 h-4" /></button>
+        </div>
       </form>
     </section>
   );
