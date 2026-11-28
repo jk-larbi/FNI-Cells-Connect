@@ -490,7 +490,7 @@ assert.match(view, /invitedMemberIds: memberIds/, 'selected group members must b
 console.log('Admin group meeting participant selection regression checks passed.');
 
 
-const groupTopicMigration = read('../supabase/migrations/20261128220000_group_chat_topics.sql');
+const groupTopicMigration = read('../supabase/migrations/20261128212853_group_chat_topics.sql');
 assert.match(groupTopicMigration, /add column if not exists topic_key/, 'group topics must be stored on persisted group messages');
 assert.match(groupTopicMigration, /default 'general'/, 'existing messages must remain in General Discussion');
 assert.match(messaging, /topic_key: input\.topicKey \|\| 'general'/, 'new messages must persist their selected topic');
