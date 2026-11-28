@@ -294,6 +294,19 @@ const GroupChatConversation: React.FC<GroupChatConversationProps> = ({
   group, currentUserId, onBack, onVoiceMeeting, onVideoMeeting, onForwardToPrivate, initialMessageId, onInitialMessageOpened,
 }) => {
   const [messages, setMessages] = useState<GroupChatMessage[]>([]);
+  const [activeTopicKey, setActiveTopicKey] = useState<GroupChatMessage['topic_key']>('general');
+  const groupTopics: Array<{ key: GroupChatMessage['topic_key']; label: string }> = [
+    { key: 'general', label: 'General Discussion' },
+    { key: 'announcements', label: 'Announcements' },
+    { key: 'prayer_requests', label: 'Prayer Requests' },
+    { key: 'bible_study', label: 'Bible Study' },
+    { key: 'meeting_information', label: 'Meeting Information' },
+    { key: 'testimonies', label: 'Testimonies' },
+  ];
+  const topicMessages = useMemo(
+    () => messages.filter(message => (message.topic_key || 'general') === activeTopicKey),
+    [messages, activeTopicKey]
+  );
   const [savedGroupMessageIds, setSavedGroupMessageIds] = useState<string[]>([]);
   const [savedMessageStatusLoading, setSavedMessageStatusLoading] = useState(false);
   const [savedMessageActionId, setSavedMessageActionId] = useState<string | null>(null);
@@ -395,6 +408,7 @@ const GroupChatConversation: React.FC<GroupChatConversationProps> = ({
         ? 'image' : mime.startsWith('video/') ? 'video' : mime.startsWith('audio/') ? 'audio' : 'document';
       const saved = await MessagingService.sendGroupChatMessage({
         groupId: group.id,
+        topicKey: activeTopicKey,
         content: '',
         messageType,
         attachments: [attachment],
@@ -656,8 +670,8 @@ const GroupChatConversation: React.FC<GroupChatConversationProps> = ({
   };
 
   const pinnedGroupMessages = useMemo(() => pinnedMessages
-    .filter(message => message.is_pinned && !message.deleted_at)
-    .sort((a, b) => (b.pinned_at || b.created_at).localeCompare(a.pinned_at || a.created_at)), [pinnedMessages]);
+    .filter(message => message.is_pinned && !message.deleted_at && (message.topic_key || 'general') === activeTopicKey)
+    .sort((a, b) => (b.pinned_at || b.created_at).localeCompare(a.pinned_at || a.created_at)), [pinnedMessages, activeTopicKey]);
 
   const groupSearchResults = useMemo(() => {
     const query = groupSearchTerm.trim().toLocaleLowerCase();
@@ -963,6 +977,7 @@ const GroupChatConversation: React.FC<GroupChatConversationProps> = ({
           if (!attachment?.path) throw new Error('The voice note could not be uploaded.');
           const saved = await MessagingService.sendGroupChatMessage({
             groupId: group.id,
+            topicKey: activeTopicKey,
             content: `🎤 Voice Note (${duration})`,
             messageType: 'voice',
             attachments: [attachment],
@@ -1151,6 +1166,7 @@ const GroupChatConversation: React.FC<GroupChatConversationProps> = ({
     try {
       const saved = await MessagingService.sendGroupChatMessage({
         groupId: group.id,
+        topicKey: activeTopicKey,
         content,
         replyTo: replySnapshot,
         mentions: mentionsSnapshot,
@@ -1187,6 +1203,23 @@ const GroupChatConversation: React.FC<GroupChatConversationProps> = ({
           <button type="button" onClick={() => { setGroupSearchOpen(value => !value); setGroupSearchTerm(''); }} aria-label={groupSearchOpen ? 'Close group search' : 'Search group messages and files'} title="Search messages and files" className={`w-9 h-9 rounded-full flex items-center justify-center ${groupSearchOpen ? 'bg-[#785A1B] text-white dark:bg-[#D9BD7B] dark:text-[#263445]' : 'bg-white/70 dark:bg-white/5 hover:bg-white dark:hover:bg-white/10'}`}><Search className="w-4 h-4" /></button>
         </div>
       </header>
+      <nav className="fni-group-topic-tabs shrink-0 flex items-center gap-2 overflow-x-auto px-3 py-2.5 bg-white dark:bg-[#161E2B] border-b border-[#E9EDF1] dark:border-[#2E3B4E]" aria-label="Group chat topics">
+        {groupTopics.map(topic => {
+          const count = messages.filter(message => (message.topic_key || 'general') === topic.key && !message.deleted_at).length;
+          const active = activeTopicKey === topic.key;
+          return <button key={topic.key} type="button" onClick={() => { setActiveTopicKey(topic.key); setReplyToMessage(null); setGroupMentionQuery(null); }} aria-pressed={active}
+            className={`shrink-0 inline-flex items-center gap-2 rounded-full px-3.5 py-2 text-xs font-semibold transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#8BB5DC] ${active ? 'bg-[#8BB5DC] text-[#2B3947] dark:bg-[#365C82] dark:text-white' : 'bg-[#F3F6F9] text-[#536273] hover:bg-[#E7EFF7] dark:bg-[#202B3A] dark:text-[#C2CEDC] dark:hover:bg-[#29384B]'}`}>
+            <span>{topic.label}</span><span className={`text-[10px] tabular-nums ${active ? 'opacity-80' : 'opacity-65'}`}>{count}</span>
+          </button>;
+        })}
+      </nav>
+      {topicMessages.length === 0 && !loading && (
+        <div className="flex-1 min-h-0 flex flex-col items-center justify-center px-6 py-12 text-center">
+          <div className="w-12 h-12 rounded-2xl bg-[#EDF5FC] dark:bg-[#253145] flex items-center justify-center text-[#536273] dark:text-[#C2CEDC] mb-3"><MessageCircle className="w-5 h-5" /></div>
+          <h3 className="text-sm font-semibold text-[#354454] dark:text-[#E8EDF5]">{groupTopics.find(topic => topic.key === activeTopicKey)?.label}</h3>
+          <p className="mt-1 max-w-xs text-xs text-[#7A8795] dark:text-[#A8B6C8]">No messages here yet. Start the conversation in this topic.</p>
+        </div>
+      )}
       {groupSearchOpen && (
         <section className="shrink-0 px-3 py-3 bg-white dark:bg-[#161E2B] border-b border-[#DCEAF6] dark:border-[#2E3B4E] space-y-2" aria-label="Search this group">
           <div className="flex items-center gap-2">
@@ -1360,7 +1393,7 @@ const GroupChatConversation: React.FC<GroupChatConversationProps> = ({
       <div ref={streamRef} className="fni-group-chat-stream flex-1 min-h-0 overflow-y-auto p-3 sm:p-5 space-y-3">
         {loading && <p className="text-center text-sm text-[#536273] dark:text-[#A8B6C8] py-8">Loading messages…</p>}
         {!loading && messages.length === 0 && <div className="max-w-sm mx-auto mt-12 text-center rounded-2xl bg-[#EDF5FC] dark:bg-[#1C2636] p-5"><Users className="w-7 h-7 mx-auto mb-2 text-[#785A1B] dark:text-[#D9BD7B]" /><p className="font-semibold text-sm">Start the conversation</p><p className="text-xs mt-1 text-[#536273] dark:text-[#A8B6C8]">Messages sent here are saved to this group and delivered to its members.</p></div>}
-        {messages.map(message => {
+        {topicMessages.map(message => {
           const mine = message.sender_uid === currentUserId;
           const reactionEntries = Object.entries(message.reactions || {})
             .filter(([, users]) => Array.isArray(users) && users.length > 0);
