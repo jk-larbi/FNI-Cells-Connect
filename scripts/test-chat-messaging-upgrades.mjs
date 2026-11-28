@@ -300,7 +300,7 @@ console.log('Group threaded replies, persisted reply metadata, quoted previews a
 
 
 // Group message editing and deletion regression checks.
-const groupMessageManagementMigration = read('../supabase/migrations/20261128190000_group_chat_message_edit_and_delete.sql');
+const groupMessageManagementMigration = read('../supabase/migrations/20261128190354_group_chat_message_edit_and_delete.sql');
 assert.match(messaging, /manageGroupChatMessage\(input:/, 'group message edits and deletes must use the shared messaging service');
 assert.match(messaging, /rpc\('manage_fni_group_chat_message'/, 'group message management must call the secure database RPC');
 assert.match(groupMessageManagementMigration, /security definer[\s\S]*?set search_path = public, private, pg_temp/i, 'the privileged group message RPC must use a fixed search path');
