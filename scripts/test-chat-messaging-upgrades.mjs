@@ -297,3 +297,21 @@ assert.match(groupConversationComponent, /Jump to original group message/, 'quot
 assert.match(groupConversationComponent, /aria-label="Reply to message"/, 'each group message must expose a reply action');
 assert.match(groupConversationComponent, /aria-label="Cancel reply"/, 'members must be able to cancel a staged reply');
 console.log('Group threaded replies, persisted reply metadata, quoted previews and jump navigation regression checks passed.');
+
+
+// Group message editing and deletion regression checks.
+const groupMessageManagementMigration = read('../supabase/migrations/20261128190000_group_chat_message_edit_and_delete.sql');
+assert.match(messaging, /manageGroupChatMessage\(input:/, 'group message edits and deletes must use the shared messaging service');
+assert.match(messaging, /rpc\('manage_fni_group_chat_message'/, 'group message management must call the secure database RPC');
+assert.match(groupMessageManagementMigration, /security definer[\s\S]*?set search_path = public, private, pg_temp/i, 'the privileged group message RPC must use a fixed search path');
+assert.match(groupMessageManagementMigration, /v_message\.sender_uid <> v_uid/, 'only message authors may edit their own messages');
+assert.match(groupMessageManagementMigration, /coalesce\(v_member_role, 'member'\) not in \('owner', 'moderator'\)/, 'only authors, owners or moderators may delete a group message');
+assert.match(groupMessageManagementMigration, /deleted_at = now\(\)[\s\S]*?deleted_by = v_uid/, 'group message deletion must retain an auditable soft-delete tombstone');
+assert.match(groupMessageManagementMigration, /attachments = '\[\]'::jsonb[\s\S]*?reactions = '\{\}'::jsonb/, 'deleting a message must detach its media and clear its reactions');
+assert.match(groupMessageManagementMigration, /EDIT_GROUP_CHAT_MESSAGE[\s\S]*?DELETE_GROUP_CHAT_MESSAGE/, 'group message changes must be written to the audit log');
+assert.match(groupConversationComponent, /saveGroupMessageEdit/, 'authors must have a persisted edit action');
+assert.match(groupConversationComponent, /deleteGroupMessage/, 'authors and group moderators must have a persisted delete action');
+assert.match(groupConversationComponent, /Delete for everyone/, 'message deletion must require explicit confirmation');
+assert.match(groupConversationComponent, /This message was deleted/, 'deleted messages must render a shared tombstone');
+assert.match(groupConversationComponent, /edited_at/, 'edited messages must expose their edited status');
+console.log('Group message editing, moderator deletion, soft-delete tombstones and audit logging regression checks passed.');
