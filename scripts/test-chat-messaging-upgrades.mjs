@@ -162,6 +162,7 @@ assert.match(messaging, /static async getMyGroupChats\(\): Promise<GroupChatSumm
 assert.match(messaging, /from\('group_chat_members'\)[\s\S]*?\.eq\('user_id', userId\)/, 'group list must be scoped to the signed-in member');
 assert.match(messaging, /from\('group_chats'\)[\s\S]*?\.in\('id', groupIds\)/, 'group metadata must come from persisted group records');
 assert.match(messaging, /member_count: membersByGroup\.get\(group\.id\)\?\.size \|\| 0/, 'group list must derive member counts from actual membership rows and default safely to zero');
+assert.match(messaging, /member_count: membersByGroup\.get\(group\.id\)\?\.size/, 'group summary count must use distinct member identities');
 assert.match(messaging, /last_message: latest\.get\(group\.id\)/, 'group list previews must use persisted latest messages');
 console.log('Authenticated group chat discovery and live metadata regression checks passed.');
 
@@ -173,6 +174,7 @@ assert.match(messaging, /getGroupChatSenderNames\(userIds: string\[\]\)/, 'group
 assert.match(messaging, /getGroupChatMembers\(groupId: string\)/, 'group details must load the real member roster');
 assert.match(messaging, /from\('group_chat_members'\)[\s\S]*?\.eq\('group_id', groupId\)/, 'group roster must come from actual membership records');
 assert.match(messaging, /select\('id,full_name,role,cell_name,avatar_url'\)/, 'group roster must use the actual profile avatar field');
+assert.match(messaging, /avatar_url/, 'group roster must use the actual profile avatar column');
 assert.match(groupConversationComponent, /setMembersOpen\(true\)/, 'group header must open the member roster');
 assert.match(groupConversationComponent, /Group members/, 'group conversation must display a member details panel');
 assert.match(groupConversationComponent, /value=\{memberSearch\}/, 'group member directory must expose a controlled search field');
