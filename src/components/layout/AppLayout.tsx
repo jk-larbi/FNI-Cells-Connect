@@ -390,7 +390,7 @@ export const AppLayout: React.FC = () => {
         />
 
         {/* Main Application Area */}
-        <div className={`flex-1 flex flex-col ${effectiveTab === 'messages' ? 'md:pl-0' : isSidebarCollapsed ? 'md:pl-[76px]' : 'md:pl-64'} min-w-0 w-full overflow-x-hidden transition-all duration-300 ease-in-out`}>
+        <div className={`flex-1 flex flex-col ${isSidebarCollapsed ? 'md:pl-[76px]' : 'md:pl-64'} min-w-0 w-full overflow-x-hidden transition-all duration-300 ease-in-out`}>
           <div className="block">
             <Header
               onToggleSidebar={() => setIsSidebarOpen(prev => !prev)}
