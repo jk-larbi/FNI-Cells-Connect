@@ -193,3 +193,47 @@ html.dark .fni-learning-stitch .fni-learning-tutor-overview .fni-lt-resource-not
 html.dark .fni-learning-stitch .fni-learning-tutor-overview .fni-lt-resource-note>div {
   color:#E9C77C;
 }
+
+
+/* Match the supplied Learning Portal dark-mode reference and the exact FNI palette. */
+.fni-lt-heading { border-color: var(--fni-border) !important; }
+.fni-lt-eyebrow { color: var(--fni-secondary) !important; letter-spacing: .08em !important; font-size: 11px !important; }
+.fni-lt-heading h1 { color: var(--fni-on-surface) !important; font-size: clamp(26px,2.2vw,32px) !important; letter-spacing: -.025em !important; }
+.fni-lt-heading>div:first-child>p:last-child { color: var(--fni-muted) !important; font-size: 14px !important; }
+.fni-lt-progress-badge {
+  display: inline-flex; align-items: center; min-height: 34px; padding: 7px 14px;
+  border: 1px solid var(--fni-border); border-radius: 999px;
+  background: var(--fni-surface-container); color: var(--fni-on-surface);
+  font: 600 12px "Source Sans 3",sans-serif; white-space: nowrap;
+}
+.fni-lt-kpis { grid-template-columns: repeat(4,minmax(0,1fr)); gap: 16px; }
+.fni-lt-kpis article { min-height: 94px; padding: 16px; border-color: var(--fni-border); background: var(--fni-surface); border-radius: 16px; box-shadow: none; }
+.fni-lt-kpis article>span { color: var(--fni-muted); font: 500 12px "Source Sans 3",sans-serif; }
+.fni-lt-kpis article>strong { color: var(--fni-on-surface); font-size: 28px; }
+.fni-lt-kpis article>small { color: var(--fni-muted); font-size: 11px; }
+.fni-lt-reference-panels { grid-template-columns: minmax(0,1.4fr) minmax(0,1fr); gap: 20px; }
+.fni-lt-reference-panels .fni-lt-panel { padding: 20px 22px; border-color: var(--fni-border); border-radius: 16px; background: var(--fni-surface); box-shadow: none; }
+.fni-lt-reference-panels .fni-lt-panel-heading h2 { color: var(--fni-on-surface); font-size: 17px; }
+.fni-lt-reference-panels .fni-lt-panel-heading p { color: var(--fni-muted); font-size: 12px; }
+.fni-lt-reference-panels .fni-lt-list>button,.fni-lt-reference-panels .fni-lt-result-row { border-color: var(--fni-border); padding: 12px 0; }
+.fni-lt-reference-panels .fni-lt-list-copy strong { color: var(--fni-on-surface); font-size: 13px; }
+.fni-lt-reference-panels .fni-lt-list-copy small { color: var(--fni-muted); font-size: 11px; }
+.fni-lt-reference-panels .fni-lt-list-icon { background: var(--fni-primary-container); color: var(--fni-on-primary-container); }
+.fni-lt-panel-footer { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-top:auto; padding-top:12px; border-top:1px solid var(--fni-border); color:var(--fni-muted); font-size:11px; }
+.fni-lt-panel-footer button { display:inline-flex; align-items:center; gap:4px; color:var(--fni-secondary); font-size:11px; font-weight:600; }
+.fni-lt-material-list { margin-top:12px; border-top:1px solid var(--fni-border); }
+.fni-lt-material-list>button { display:flex; align-items:center; gap:10px; width:100%; padding:11px 0; border-bottom:1px solid var(--fni-border); text-align:left; }
+.fni-lt-material-list .fni-lt-list-icon { display:grid; place-items:center; width:32px; height:32px; border-radius:8px; background:var(--fni-primary-container); color:var(--fni-on-primary-container); }
+.fni-lt-material-list .fni-lt-list-copy { display:flex; flex:1; flex-direction:column; gap:3px; min-width:0; }
+.fni-lt-material-list .fni-lt-list-copy strong { overflow:hidden; color:var(--fni-on-surface); font-size:12px; text-overflow:ellipsis; }
+.fni-lt-material-list .fni-lt-list-copy small,.fni-lt-material-list .fni-lt-list-date { color:var(--fni-muted); font-size:10px; }
+.fni-lt-no-materials { margin:10px 0; color:var(--fni-muted); font-size:11px; }
+html.dark .fni-learning-stitch .fni-lt-kpis article { background:#161E2B; border-color:#2E3B4E; }
+html.dark .fni-learning-stitch .fni-lt-reference-panels .fni-lt-panel { background:#161E2B; border-color:#2E3B4E; }
+html.dark .fni-learning-stitch .fni-lt-reference-panels .fni-lt-list-icon,
+html.dark .fni-learning-stitch .fni-lt-material-list .fni-lt-list-icon { background:#253145; color:#DCEAF6; }
+html.dark .fni-learning-stitch .fni-lt-progress-badge { background:#1E314C; border-color:#2E3B4E; color:#DCEAF6; }
+html.dark .fni-learning-stitch .fni-lt-panel-footer,
+html.dark .fni-learning-stitch .fni-lt-material-list { border-color:#2E3B4E; }
+@media(max-width:900px) { .fni-lt-reference-panels { grid-template-columns:minmax(0,1fr); } }
+@media(max-width:700px) { .fni-lt-kpis { grid-template-columns:repeat(2,minmax(0,1fr)); } .fni-lt-heading-actions { justify-content:flex-start; } .fni-lt-reference-panels .fni-lt-panel { padding:15px; } }

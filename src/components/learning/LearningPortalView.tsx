@@ -213,8 +213,8 @@ export const LearningPortalView: React.FC<LearningPortalViewProps> = ({
           <section className="fni-learning-page-heading">
             <div>
               <p className="fni-learning-eyebrow">{isAdmin ? 'ADMINISTRATION WORKSPACE' : 'TUTOR LEARNING WORKSPACE'}</p>
-              <h1>Learning &amp; Assessment</h1>
-              <p>{isAdmin ? 'Manage learning activities, monitor participation and review assessment outcomes.' : 'Access your fellowship learning materials, complete assessments and track your progress.'}</p>
+              <h1>Learning Portal</h1>
+              <p>{isAdmin ? 'Manage ministry learning, assessments and participation.' : 'Complete your ministry leadership modules, quizzes, and assignments.'}</p>
             </div>
             {isAdmin && (
               <button type="button" onClick={() => setActiveSection('assignments')} className="fni-learning-create-action fni-learning-heading-create">

@@ -385,12 +385,12 @@ export const AppLayout: React.FC = () => {
           onOpenAccountSettings={() => { setAccountSettingsInitialSection('menu'); setIsAccountSettingsOpen(true); }}
           isCollapsed={isSidebarCollapsed && !isSidebarOpen}
           onToggleCollapse={handleToggleCollapse}
-          isOverlayMode={effectiveTab === 'messages'}
+          isOverlayMode={false}
         />
 
         {/* Main Application Area */}
         <div className={`flex-1 flex flex-col ${effectiveTab === 'messages' ? 'md:pl-0' : isSidebarCollapsed ? 'md:pl-[76px]' : 'md:pl-64'} min-w-0 w-full overflow-x-hidden transition-all duration-300 ease-in-out`}>
-          <div className={effectiveTab === 'messages' ? 'hidden' : 'block'}>
+          <div className="block">
             <Header
               onToggleSidebar={() => setIsSidebarOpen(prev => !prev)}
               onOpenNotifications={() => setIsNotifModalOpen(true)}
@@ -404,7 +404,7 @@ export const AppLayout: React.FC = () => {
 
           <main className={`fni-app-main fni-page-${effectiveTab} flex-1 min-w-0 ${
             effectiveTab === 'messages'
-              ? 'p-0 max-w-none pb-0 h-[100dvh] overflow-hidden w-full'
+              ? 'p-0 max-w-none pb-0 h-[calc(100dvh-4rem)] overflow-hidden w-full'
               : 'p-2.5 sm:p-6 lg:p-8 max-w-7xl mx-auto w-full pb-[calc(6rem+env(safe-area-inset-bottom))] md:pb-8 overflow-x-hidden'
           } ${effectiveTab === 'messages' ? 'fni-messaging-route-main' : ''}`}>
             {/* Administrator section landing pages */}
