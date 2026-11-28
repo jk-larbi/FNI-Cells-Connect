@@ -391,3 +391,14 @@ assert.match(view, /groupAttachmentUrls\[attachment\.path\]/, 'group audio playb
 assert.match(view, /<audio controls preload="metadata" src=\{audioUrl\}/, 'group voice notes must render with an inline audio player');
 assert.match(view, /aria-label="Record group voice note"/, 'the group composer must expose a clearly labelled record action');
 console.log('Persistent group voice-note recording, upload, playback and discard regression checks passed.');
+
+
+// Mobile group-chat swipe-to-reply regression checks.
+assert.match(view, /const handleGroupMessageTouchStart = \(message: GroupChatMessage, event: React\.TouchEvent<HTMLElement>\)/, 'group messages must track the initial touch position');
+assert.match(view, /const handleGroupMessageTouchMove = \(event: React\.TouchEvent<HTMLElement>\)/, 'group messages must track horizontal swipe movement');
+assert.match(view, /Math\.max\(-72, deltaX\)/, 'group message swipe movement must be capped');
+assert.match(view, /groupSwipeOffset <= -56/, 'a deliberate left swipe must trigger group reply');
+assert.match(view, /onTouchStart=\{event => handleGroupMessageTouchStart\(message, event\)\}/, 'group message bubbles must support touch-to-reply');
+assert.match(view, /onTouchEnd=\{\(\) => handleGroupMessageTouchEnd\(message\)\}/, 'group message touch release must complete reply selection');
+assert.match(view, /groupComposerRef\.current\?\.focus\(\)/, 'swiping a group message to reply must focus the composer');
+console.log('Mobile group-chat swipe-to-reply regression checks passed.');
