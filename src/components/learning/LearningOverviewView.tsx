@@ -33,6 +33,8 @@ export const LearningOverviewView: React.FC<LearningOverviewViewProps> = ({
   assignments,
   quizzes,
   events,
+  mySubmissionsCount,
+  myQuizzesCompletedCount,
 }) => {
   const { currentUser, isAdmin } = useAuth();
 
@@ -184,6 +186,7 @@ export const LearningOverviewView: React.FC<LearningOverviewViewProps> = ({
       progressRate={personalProgressRate}
       upcomingDeadlines={upcomingDeadlines}
       recentQuizResults={tutorRecentQuizResults}
+      completedActivitiesCount={mySubmissionsCount + myQuizzesCompletedCount}
       onNavigateSection={onNavigateSection}
     />
   );
