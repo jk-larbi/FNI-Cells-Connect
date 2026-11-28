@@ -277,7 +277,7 @@ assert.match(groupConversationComponent, /setMessages\(previous => \{[\s\S]*?ret
 assert.match(groupConversationComponent, /groupReactionError/, 'reaction failures must be visible to the member');
 console.log('Group chat reaction persistence, member labels, quick picker and Realtime regression checks passed.');
 const groupMessageReactionMigration = read('../supabase/migrations/20261128182132_group_chat_message_reactions.sql');
-assert.match(groupMessageReactionMigration, /security definer[\\s\\S]*?v_actor_uid is null/, 'the private reaction handler must verify an authenticated actor');
+assert.match(groupMessageReactionMigration, /security definer[\\s\\S]*?if v_actor_uid is null/, 'the private reaction handler must verify an authenticated actor');
 assert.match(groupMessageReactionMigration, /only members of this group can react/i, 'the database must verify group membership before accepting reactions');
 assert.match(groupMessageReactionMigration, /for update/, 'reaction changes must lock the message to prevent lost concurrent updates');
 assert.match(groupMessageReactionMigration, /security invoker/, 'the exposed RPC wrapper must run as security invoker');
