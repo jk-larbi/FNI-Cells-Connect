@@ -452,3 +452,14 @@ assert.ok(css.includes('html.dark .fni-group-chat-shell'), 'group chat must have
 assert.ok(css.includes('@media(max-width:640px)'), 'group chat must have a mobile-first layout adjustment');
 assert.ok(css.includes('env(safe-area-inset-bottom)'), 'group composer must respect mobile safe-area insets');
 console.log('Group chat Stitch layout, mobile spacing, safe-area and dark-mode regression checks passed.');
+
+
+const groupTopicMigration = read('../supabase/migrations/20261128220000_group_chat_topics.sql');
+assert.match(groupTopicMigration, /add column if not exists topic_key/, 'group topics must be stored on persisted group messages');
+assert.match(groupTopicMigration, /default 'general'/, 'existing messages must remain in General Discussion');
+assert.match(messaging, /topic_key: input\.topicKey \|\| 'general'/, 'new messages must persist their selected topic');
+assert.match(view, /const groupTopics:/, 'group chat must expose the Stitch topic navigation');
+assert.match(view, /setActiveTopicKey\(topic\.key\)/, 'topic navigation must switch the active conversation filter');
+assert.match(view, /topicMessages\.map\(message =>/, 'message rendering must be scoped to the selected topic');
+assert.match(view, /topic_key \|\| 'general'/, 'legacy messages must remain visible in General Discussion');
+console.log('Persistent group chat topics and topic-filtered conversation regression checks passed.');
