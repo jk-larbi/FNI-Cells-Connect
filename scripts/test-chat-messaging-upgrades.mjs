@@ -11,9 +11,18 @@ const types = read('../src/types/index.ts');
 const notificationService = read('../src/services/notificationService.ts');
 
 assert.match(supabase, /supabase\.auth\.getUser\(\)/, 'chat uploads must use the authenticated storage owner');
-assert.match(supabase, /return \{ name: file\.name, path, mimeType, size: file\.size \}/, 'messages must store stable object paths');
+assert.match(supabase, /return \{ name: file\.name \|\| safeName, path, mimeType, size: file\.size \}/, 'messages must store stable object paths');
 assert.doesNotMatch(supabase, /path: signed/, 'new chat messages must not persist expiring signed URLs');
 assert.match(supabase, /createSignedUrl\(objectPath, 60 \* 60 \* 24\)/, 'private media URLs must be refreshed for recipients');
+assert.match(supabase, /pdf: 'application\/pdf'/, 'PDF uploads must receive a reliable MIME type when the picker omits one');
+assert.match(supabase, /m4a: 'audio\/mp4'/, 'M4A audio uploads must receive a reliable MIME type');
+assert.match(supabase, /Could not upload \$\{file\.name \|\| 'attachment'\}: \$\{detail\}/, 'storage failures must preserve the real upload error for the sender');
+assert.match(supabase, /cacheControl: '3600'/, 'chat uploads must set stable cache metadata');
+assert.match(view, /const queueChatAttachments = \(files: FileList \| null\)/, 'all private chat pickers must share one file-queue path');
+assert.match(view, /queueChatAttachments\(e\.currentTarget\.files\)/, 'document and audio picker changes must stage selected files');
+assert.match(view, /exceeds the 50 MB attachment limit/, 'oversized attachments must be rejected before sending');
+assert.match(view, /\{sendError && \([\s\S]*?role="alert"/, 'attachment upload and send failures must be visible beside the composer');
+
 assert.match(media, /<video src=\{url\} controls playsInline/, 'videos must render inline with playback controls');
 assert.match(media, /<audio ref=\{audioRef\} src=\{url\} preload="metadata"/, 'audio files must use the custom inline player source');
 assert.match(media, /WAVEFORM_BARS\.map/, 'audio playback must show a Telegram-style waveform');
