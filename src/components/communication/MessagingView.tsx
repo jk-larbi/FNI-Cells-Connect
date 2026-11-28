@@ -285,10 +285,11 @@ interface GroupChatConversationProps {
   onBack: () => void;
   onVoiceMeeting: () => void;
   onVideoMeeting: () => void;
+  onForwardToPrivate: (message: GroupChatMessage, groupName: string, senderName: string) => void;
 }
 
 const GroupChatConversation: React.FC<GroupChatConversationProps> = ({
-  group, currentUserId, onBack, onVoiceMeeting, onVideoMeeting,
+  group, currentUserId, onBack, onVoiceMeeting, onVideoMeeting, onForwardToPrivate,
 }) => {
   const [messages, setMessages] = useState<GroupChatMessage[]>([]);
   const [senderNames, setSenderNames] = useState<Record<string, string>>({});
@@ -1003,6 +1004,7 @@ const GroupChatConversation: React.FC<GroupChatConversationProps> = ({
               {!message.deleted_at && <div className="flex items-center gap-1 mt-1">
                 <button type="button" onClick={() => { setReplyToMessage({ id: message.id, senderName: mine ? 'You' : senderNames[message.sender_uid] || 'FNI Member', senderUid: message.sender_uid, content: message.content || message.attachments?.[0]?.name || 'Shared attachment' }); }} aria-label="Reply to message" title="Reply to message" className="rounded-full px-2 py-1 text-[10px] font-medium text-[#536273] dark:text-[#A8B6C8] hover:bg-[#EDF5FC] dark:hover:bg-white/10"><Reply className="inline w-3 h-3 mr-1" />Reply</button>
                 {!message.deleted_at && message.message_type !== 'system' && <button type="button" onClick={() => void openGroupForward(message)} aria-label="Forward message" title="Forward message" className="rounded-full px-2 py-1 text-[10px] font-medium text-[#536273] dark:text-[#A8B6C8] hover:bg-[#EDF5FC] dark:hover:bg-white/10"><Forward className="inline w-3 h-3 mr-1" />Forward</button>}
+                {!message.deleted_at && message.message_type !== 'system' && <button type="button" onClick={() => onForwardToPrivate(message, group.name, mine ? 'You' : senderNames[message.sender_uid] || 'FNI Member')} aria-label="Forward to private chat" title="Forward to private chat" className="rounded-full px-2 py-1 text-[10px] font-medium text-[#785A1B] dark:text-[#D9BD7B] hover:bg-[#F5EDD9] dark:hover:bg-white/10"><Forward className="inline w-3 h-3 mr-1" />Private chat</button>}
                 <button type="button" disabled={Boolean(reactionActionId)} onClick={() => setReactionPickerMessageId(current => current === message.id ? null : message.id)} aria-label="Add reaction" title="Add reaction" className="rounded-full px-2 py-1 text-[10px] font-medium text-[#536273] dark:text-[#A8B6C8] hover:bg-[#EDF5FC] dark:hover:bg-white/10 disabled:opacity-40">＋ React</button>
                 {mine && message.message_type === 'text' && !message.deleted_at && <button type="button" onClick={() => { setEditingMessageId(message.id); setEditingMessageContent(message.content); setMessageActionError(null); setDeleteConfirmMessageId(null); }} aria-label="Edit message" title="Edit message" className="rounded-full px-2 py-1 text-[10px] font-medium text-[#536273] dark:text-[#A8B6C8] hover:bg-[#EDF5FC] dark:hover:bg-white/10"><Edit3 className="inline w-3 h-3 mr-1" />Edit</button>}
                 {(mine || canManageGroupMembers) && !message.deleted_at && <button type="button" onClick={() => { setDeleteConfirmMessageId(current => current === message.id ? null : message.id); setEditingMessageId(null); setMessageActionError(null); }} aria-label="Delete message" title="Delete message" className="rounded-full px-2 py-1 text-[10px] font-medium text-red-600 dark:text-red-300 hover:bg-red-50 dark:hover:bg-red-950/30"><Trash2 className="inline w-3 h-3 mr-1" />Delete</button>}
@@ -4509,6 +4511,20 @@ export const MessagingView: React.FC<MessagingViewProps> = ({
             onBack={() => { setSelectedChatId(null); setMobileScreen('list'); }}
             onVoiceMeeting={() => startGroupMeeting({ title: selectedGroupChat.name, callType: 'voice' })}
             onVideoMeeting={() => startGroupMeeting({ title: selectedGroupChat.name, callType: 'video' })}
+            onForwardToPrivate={(message, sourceGroupName, originalSenderName) => {
+              const forwardedMessage: CommunityMessage = {
+                id: message.id,
+                senderUid: message.sender_uid,
+                senderName: originalSenderName,
+                senderRole: currentUser?.role || 'tutor',
+                cellName: sourceGroupName,
+                content: `Forwarded from ${originalSenderName} in ${sourceGroupName}\\n\\n${message.content || 'Shared attachment'}`,
+                createdAt: message.created_at,
+                attachments: message.attachments || [],
+              };
+              setForwardTargetMessage(forwardedMessage);
+              setIsForwardModalOpen(true);
+            }}
           />
         ) : (
           /* ===================================================================
