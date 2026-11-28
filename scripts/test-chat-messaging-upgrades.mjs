@@ -301,9 +301,12 @@ console.log('Group threaded replies, persisted reply metadata, quoted previews a
 
 // Group message editing and deletion regression checks.
 const groupMessageManagementMigration = read('../supabase/migrations/20261128190354_group_chat_message_edit_and_delete.sql');
+const groupMessageRpcWrapperMigration = read('../supabase/migrations/20261128190618_group_chat_message_rpc_invoker_wrapper.sql');
 assert.match(messaging, /manageGroupChatMessage\(input:/, 'group message edits and deletes must use the shared messaging service');
 assert.match(messaging, /rpc\('manage_fni_group_chat_message'/, 'group message management must call the secure database RPC');
 assert.match(groupMessageManagementMigration, /security definer[\s\S]*?set search_path = public, private, pg_temp/i, 'the privileged group message RPC must use a fixed search path');
+assert.match(groupMessageRpcWrapperMigration, /security invoker/i, 'the exposed group message RPC must remain security invoker');
+assert.match(groupMessageRpcWrapperMigration, /private\.manage_fni_group_chat_message/, 'privileged message operations must be delegated to the private guarded handler');
 assert.match(groupMessageManagementMigration, /v_message\.sender_uid <> v_uid/, 'only message authors may edit their own messages');
 assert.match(groupMessageManagementMigration, /coalesce\(v_member_role, 'member'\) not in \('owner', 'moderator'\)/, 'only authors, owners or moderators may delete a group message');
 assert.match(groupMessageManagementMigration, /deleted_at = now\(\)[\s\S]*?deleted_by = v_uid/, 'group message deletion must retain an auditable soft-delete tombstone');
