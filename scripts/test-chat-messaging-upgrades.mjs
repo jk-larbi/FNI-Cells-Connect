@@ -167,6 +167,7 @@ assert.match(messaging, /last_message: latest\.get\(group\.id\)/, 'group list pr
 console.log('Authenticated group chat discovery and live metadata regression checks passed.');
 
 const groupConversationComponent = view.slice(view.indexOf('const GroupChatConversation: React.FC'), view.indexOf('export const MessagingView: React.FC'));
+assert.match(groupConversationComponent, /onForward=\{\(\) => setForwardMessage\(message\)\}/, 'group voice notes must expose the direct forwarding action');
 assert.match(view, /Member-created group conversations/, 'member-created groups must appear in the FNI Messages list');
 assert.match(view, /selectedGroupChat \? \(/, 'opening a group must render its dedicated conversation screen');
 assert.match(groupConversationComponent, /MessagingService\.getGroupChatMessages\(group\.id,\s*100,\s*activeTopicKey\)/, 'group screen must load persisted message history for the selected topic');
