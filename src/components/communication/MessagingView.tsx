@@ -477,7 +477,14 @@ const GroupChatConversation: React.FC<GroupChatConversationProps> = ({
           MessagingService.getPinnedGroupChatMessages(group.id),
         ]);
         if (!cancelled) {
-          setMessages(rows);
+          setMessages(previous => {
+            const extraSourceMessages = previous.filter(message =>
+              message.group_id === group.id && !rows.some(row => row.id === message.id)
+            );
+            return [...rows, ...extraSourceMessages].sort((a, b) =>
+              new Date(a.created_at).getTime() - new Date(b.created_at).getTime()
+            );
+          });
           setPinnedMessages(pinnedRows);
         }
         try {
@@ -2766,6 +2773,23 @@ export const MessagingView: React.FC<MessagingViewProps> = ({
 
   // Active messages array
   const currentMessages = selectedChatId === 'community' ? communityMessages : privateMessages;
+
+  useEffect(() => {
+    if (selectedChatId !== 'saved_messages' || !currentUser?.id) return;
+    let cancelled = false;
+    let unsubscribe: (() => void) | undefined;
+    void MessagingService.subscribeToMySavedGroupChatMessages((event, row) => {
+      if (event === 'DELETE' && row.id) {
+        setSavedGroupMessages(previous => previous.filter(item => item.id !== row.id));
+        return;
+      }
+      void MessagingService.getSavedGroupChatMessages()
+        .then(items => { if (!cancelled) setSavedGroupMessages(items); })
+        .catch(reason => console.warn('Could not refresh Saved Messages:', reason));
+    }).then(cleanup => { unsubscribe = cleanup; if (cancelled) cleanup(); })
+      .catch(reason => console.warn('Saved Messages live sync unavailable:', reason));
+    return () => { cancelled = true; unsubscribe?.(); };
+  }, [selectedChatId, currentUser?.id]);
 
   useEffect(() => {
     if (selectedChatId !== 'saved_messages' || !currentUser?.id) return;
