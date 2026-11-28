@@ -373,3 +373,21 @@ assert.match(types, /\| 'group_chat_mention'/, 'group mention notification type 
 assert.match(notificationService, /n\.type === 'group_chat_mention'/, 'group mention notifications must respect group-message preferences');
 console.log('Group @mention membership suggestions, persisted recipient IDs, clickable mentions and secure notification fan-out regression checks passed.');
 
+
+
+// Persistent group voice-note recording and playback regression checks.
+assert.match(view, /const startGroupVoiceRecording = async/, 'group chats must expose microphone recording');
+assert.match(view, /navigator\.mediaDevices\?\.getUserMedia/, 'group voice notes must request microphone permission through the browser');
+assert.match(view, /groupVoiceRecorderRef\.current = recorder/, 'group voice recordings must retain the active MediaRecorder');
+assert.match(view, /pauseGroupVoiceRecording/, 'group voice recordings must support pausing');
+assert.match(view, /resumeGroupVoiceRecording/, 'group voice recordings must support resuming');
+assert.match(view, /cancelGroupVoiceRecording/, 'group voice recordings must be discardable without upload');
+assert.match(view, /finishGroupVoiceRecording/, 'group voice recordings must have an explicit send action');
+assert.match(view, /MessagingService\.uploadChatAttachment\(currentUserId, file\)/, 'group voice notes must use authenticated private media storage');
+assert.match(view, /messageType: 'voice'/, 'recorded audio must be persisted as a voice message');
+assert.match(view, /content: `🎤 Voice Note \(\$\{duration\}\)`/, 'group voice notes must retain their duration in the message record');
+assert.match(view, /MessagingService\.sendGroupChatMessage\(\{[\s\S]*?messageType: 'voice',[\s\S]*?attachments: \[attachment\]/, 'group voice notes must be saved as persistent group messages');
+assert.match(view, /groupAttachmentUrls\[attachment\.path\]/, 'group audio playback must use refreshed signed URLs');
+assert.match(view, /<audio controls preload="metadata" src=\{audioUrl\}/, 'group voice notes must render with an inline audio player');
+assert.match(view, /aria-label="Record group voice note"/, 'the group composer must expose a clearly labelled record action');
+console.log('Persistent group voice-note recording, upload, playback and discard regression checks passed.');
