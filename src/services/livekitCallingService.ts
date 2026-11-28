@@ -53,6 +53,7 @@ export class LivekitCallingService {
   private currentUserId: string | null = null;
   private remoteUserId: string | null = null;
   private remoteHangupReceived = false;
+  private signalingReady: Promise<void> | null = null;
   private audioAnalyserNode: AnalyserNode | null = null;
   private analyserAnimationId: number | null = null;
 
@@ -131,7 +132,7 @@ export class LivekitCallingService {
         if (params.remoteUserId) {
           // Do not make media startup wait for Realtime subscription; the
           // database call-session update remains a secondary teardown signal.
-          void this.connectDirectHangupChannel(params).catch(error => {
+          this.signalingReady = this.connectDirectHangupChannel(params).catch(error => {
             console.warn('Direct-call hang-up channel unavailable:', error);
           });
         }
@@ -658,6 +659,21 @@ export class LivekitCallingService {
   async disconnect(): Promise<void> {
     // Send the end-call signal while the authenticated Realtime channel is
     // still subscribed, for both LiveKit and the WebRTC mesh fallback.
+    // The LiveKit hang-up channel is connected in parallel with room startup.
+    // Wait briefly for its subscription before sending, otherwise the caller can
+    // disconnect its channel before the remote device has a chance to receive it.
+    if (this.signalingReady && !this.remoteHangupReceived) {
+      let readyTimeout: ReturnType<typeof setTimeout> | undefined;
+      try {
+        await Promise.race([
+          this.signalingReady,
+          new Promise<void>(resolve => { readyTimeout = setTimeout(resolve, 1800); }),
+        ]);
+      } finally {
+        if (readyTimeout) clearTimeout(readyTimeout);
+      }
+    }
+
     if (
       this.remoteUserId &&
       this.signalingChannel &&
@@ -714,6 +730,7 @@ export class LivekitCallingService {
     }
 
     this.remoteHangupReceived = false;
+    this.signalingReady = null;
     this.isMeshMode = false;
   }
 
