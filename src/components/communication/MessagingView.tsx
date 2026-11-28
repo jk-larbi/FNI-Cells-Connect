@@ -5700,7 +5700,7 @@ export const MessagingView: React.FC<MessagingViewProps> = ({
                               {renderMessageContent(msg)}
                             </div>
                           )}
-                          {!msg.content?.startsWith(POLL_PREFIX) && !msg.content?.startsWith(STICKER_PREFIX) && !msg.content?.startsWith(STICKER_IMG_PREFIX) && <TelegramLinkPreview text={msg.content || ''} isMine={isMine} />
+                          {!msg.content?.startsWith(POLL_PREFIX) && !msg.content?.startsWith(STICKER_PREFIX) && !msg.content?.startsWith(STICKER_IMG_PREFIX) && <TelegramLinkPreview text={msg.content || ''} isMine={isMine} />}
 
                           {/* Reaction Pills */}
                           {msg.reactions && Object.keys(msg.reactions).length > 0 && (
