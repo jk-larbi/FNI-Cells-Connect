@@ -5,7 +5,7 @@ import { Share } from '@capacitor/share';
 import { useAuth } from '../../context/AuthContext';
 import { useCall } from '../../context/CallContext';
 import { useBackHandler } from '../../hooks/useBackHandler';
-import { MessagingService, GroupChatSummary, GroupChatMessage } from '../../services/messagingService';
+import { MessagingService, GroupChatSummary, GroupChatMessage, GroupChatMessageReadReceipt } from '../../services/messagingService';
 import { supabase } from '../../lib/supabase';
 import { CallHistoryView } from '../calling/CallHistoryView';
 import { CommunicationSettingsModal } from './CommunicationSettingsModal';
@@ -293,6 +293,8 @@ const GroupChatConversation: React.FC<GroupChatConversationProps> = ({
 }) => {
   const [messages, setMessages] = useState<GroupChatMessage[]>([]);
   const [senderNames, setSenderNames] = useState<Record<string, string>>({});
+  const [groupMessageReadReceipts, setGroupMessageReadReceipts] = useState<Record<string, GroupChatMessageReadReceipt[]>>({});
+  const [readersOpenMessageId, setReadersOpenMessageId] = useState<string | null>(null);
   const [groupMembers, setGroupMembers] = useState<Array<{ user_id: string; full_name: string; role: string; cell_name?: string; photo_url?: string; member_role: string; joined_at: string }>>([]);
   const [membersOpen, setMembersOpen] = useState(false);
   const [groupInfoOpen, setGroupInfoOpen] = useState(false);
@@ -424,6 +426,18 @@ const GroupChatConversation: React.FC<GroupChatConversationProps> = ({
           setMessages(rows);
           setPinnedMessages(pinnedRows);
         }
+        try {
+          const unreadIds = rows.filter(row => row.sender_uid !== currentUserId && !row.deleted_at).map(row => row.id);
+          if (unreadIds.length) await MessagingService.markGroupChatMessagesRead(group.id, unreadIds);
+          const receipts = await MessagingService.getGroupChatMessageReadReceipts(group.id, rows.map(row => row.id));
+          if (!cancelled) {
+            const indexed: Record<string, GroupChatMessageReadReceipt[]> = {};
+            receipts.forEach(receipt => { (indexed[receipt.message_id] ||= []).push(receipt); });
+            setGroupMessageReadReceipts(indexed);
+          }
+        } catch (receiptError) {
+          console.warn('Group message read receipts could not be synchronized.', receiptError);
+        }
       } catch (reason) {
         if (!cancelled) setError(reason instanceof Error ? reason.message : 'Unable to load group messages.');
       } finally {
@@ -448,9 +462,26 @@ const GroupChatConversation: React.FC<GroupChatConversationProps> = ({
           ? previous.map(item => item.id === message.id ? message : item)
           : [...previous, message];
       });
+      if (eventType === 'INSERT' && message.sender_uid !== currentUserId && !message.deleted_at) {
+        void MessagingService.markGroupChatMessagesRead(group.id, [message.id])
+          .catch(receiptError => console.warn('Incoming group message could not be marked as read.', receiptError));
+      }
     });
     return () => {
       cancelled = true;
+      if (channel && supabase) void supabase.removeChannel(channel);
+    };
+  }, [group.id, currentUserId]);
+
+  useEffect(() => {
+    const channel = MessagingService.subscribeToGroupChatMessageReads(group.id, receipt => {
+      setGroupMessageReadReceipts(previous => {
+        const existing = previous[receipt.message_id] || [];
+        if (existing.some(item => item.user_uid === receipt.user_uid)) return previous;
+        return { ...previous, [receipt.message_id]: [...existing, receipt] };
+      });
+    });
+    return () => {
       if (channel && supabase) void supabase.removeChannel(channel);
     };
   }, [group.id]);
@@ -1025,7 +1056,19 @@ const GroupChatConversation: React.FC<GroupChatConversationProps> = ({
                   <Pin className="w-3 h-3" /> {pinnedActionId === message.id ? 'Saving…' : message.is_pinned ? 'Unpin' : 'Pin'}
                 </button>}
                 <span className="text-[10px] opacity-60">{new Date(message.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
+                {mine && !message.deleted_at && (() => {
+                  const readers = groupMessageReadReceipts[message.id] || [];
+                  const readerNames = readers.map(receipt => groupMembers.find(member => member.user_id === receipt.user_uid)?.full_name || 'FNI Member');
+                  return <button type="button" onClick={() => setReadersOpenMessageId(current => current === message.id ? null : message.id)} title={readerNames.join(', ') || 'No group members have seen this message yet'} aria-label={readers.length ? `Seen by ${readers.length} group members` : 'Message sent, not yet seen'} className="text-[10px] font-medium text-[#536273] dark:text-[#A8B6C8] hover:underline">{readers.length ? `Seen by ${readers.length}` : 'Sent'}</button>;
+                })()}
                 {message.edited_at && <span className="text-[10px] opacity-60">edited</span>}
+              </div>
+              {mine && !message.deleted_at && readersOpenMessageId === message.id && <div className="mt-2 rounded-lg bg-[#F5F7FA] dark:bg-[#202B3A] px-2.5 py-2 text-[10px]">
+                <p className="font-semibold mb-1">Seen by</p>
+                {(groupMessageReadReceipts[message.id] || []).length === 0
+                  ? <p className="text-[#7A8795]">No members have seen this message yet.</p>
+                  : <div className="space-y-1">{(groupMessageReadReceipts[message.id] || []).map(receipt => <div key={receipt.user_uid} className="flex justify-between gap-3"><span>{groupMembers.find(member => member.user_id === receipt.user_uid)?.full_name || 'FNI Member'}</span><span className="text-[#7A8795]">{new Date(receipt.read_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span></div>)}</div>}
+              </div>}
               </div>
             </article>
           </div>;
