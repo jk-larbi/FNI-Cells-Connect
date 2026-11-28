@@ -6225,6 +6225,7 @@ export const MessagingView: React.FC<MessagingViewProps> = ({
                     </div>
                   )}
 
+                  {/* Attachment review strip */}
                   {stagedFilePreviews.length > 0 && (
                     <div className="mb-3 rounded-2xl border border-slate-200/80 bg-white/90 p-2.5 dark:border-white/10 dark:bg-[#172536]/90">
                       <div className="mb-2 flex items-center justify-between gap-2">
