@@ -1187,7 +1187,7 @@ const GroupChatConversation: React.FC<GroupChatConversationProps> = ({
               <button type="button" onClick={() => { setGroupInfoError(null); setGroupInfoOpen(true); }} className="block max-w-full text-left rounded-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-[#B18A3C]" aria-label={`View information for ${group.name}`}>
                 <h2 className="font-semibold text-sm truncate">{group.name}</h2>
               </button>
-              <button type="button" onClick={() => setMembersOpen(true)} className="block text-xs text-[#536273] dark:text-[#A8B6C8] truncate tabular-nums hover:underline" aria-label={`View members of ${group.name}`}>{groupMembers.length || group.member_count} members · View members</button>
+              <button type="button" onClick={() => setMembersOpen(true)} className="block text-xs text-[#536273] dark:text-[#A8B6C8] truncate tabular-nums hover:underline" aria-label={`View members of ${group.name}`}>{membersLoading ? group.member_count : groupMembers.length} members · View members</button>
             </div>
           </div>
         </div>
@@ -1276,7 +1276,7 @@ const GroupChatConversation: React.FC<GroupChatConversationProps> = ({
             <div className="p-4 space-y-4 overflow-y-auto">
               <div className="flex items-center gap-3">
                 <div className="w-14 h-14 rounded-2xl bg-[#F5EDD9] dark:bg-[#5D4200]/40 text-[#785A1B] dark:text-[#D9BD7B] flex items-center justify-center text-lg font-bold">{group.name.slice(0, 2).toUpperCase()}</div>
-                <div className="min-w-0"><p className="font-semibold truncate">{group.name}</p><p className="text-xs text-[#536273] dark:text-[#A8B6C8]">{groupMembers.length || group.member_count} members</p></div>
+                <div className="min-w-0"><p className="font-semibold truncate">{group.name}</p><p className="text-xs text-[#536273] dark:text-[#A8B6C8]">{membersLoading ? group.member_count : groupMembers.length} members</p></div>
               </div>
               <div><label htmlFor="fni-group-info-name" className="block text-xs font-semibold mb-1.5">Group name</label><input id="fni-group-info-name" value={groupInfoName} onChange={event => setGroupInfoName(event.target.value)} maxLength={80} disabled={currentMemberRole !== 'owner'} className="w-full rounded-xl px-3 py-2.5 text-sm bg-[#F5F8FB] dark:bg-[#101620] border border-[#DCEAF6] dark:border-[#2E3B4E] disabled:opacity-75" /></div>
               <div><label htmlFor="fni-group-info-description" className="block text-xs font-semibold mb-1.5">Description</label><textarea id="fni-group-info-description" value={groupInfoDescription} onChange={event => setGroupInfoDescription(event.target.value)} maxLength={300} rows={3} disabled={currentMemberRole !== 'owner'} placeholder="What is this group about?" className="w-full resize-none rounded-xl px-3 py-2.5 text-sm bg-[#F5F8FB] dark:bg-[#101620] border border-[#DCEAF6] dark:border-[#2E3B4E] disabled:opacity-75" /><p className="text-right text-[10px] text-[#7A8795]">{groupInfoDescription.length}/300</p></div>
