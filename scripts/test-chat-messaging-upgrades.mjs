@@ -348,9 +348,13 @@ assert.match(messaging, /saveGroupChatMessage\(input:/, 'group messages must be 
 assert.match(messaging, /from\('group_chat_saved_messages'\)/, 'saved group messages must persist in Supabase');
 assert.match(messaging, /getSavedGroupChatMessages\(\)/, 'Saved Messages must load saved group messages from Supabase');
 assert.match(messaging, /removeSavedGroupChatMessage\(savedItemId: string\)/, 'members must be able to remove their own saved group messages');
-assert.match(view, /saveGroupMessage\\s*=\\s*async\\s*\\(message: GroupChatMessage\\)/, 'group message actions must expose the persistent save operation');
+assert.match(view, /saveGroupMessage\s*=\s*async\s*\(message: GroupChatMessage\)/, 'group message actions must expose the persistent save operation');
 assert.match(view, /Save to Saved Messages/, 'group message actions must label the Saved Messages action clearly');
 assert.match(view, /Saved to your Saved Messages\./, 'the save action must confirm the result to the member');
+assert.match(view, /Saved from groups/, 'Saved Messages must display saved group messages');
+assert.match(view, /Search saved messages/, 'Saved Messages must provide search across saved group items');
+assert.match(view, /removeSavedGroupChatMessage\\(item.id\\)/, 'members must be able to remove saved group items from the Saved Messages view');
+assert.match(view, /Open group/, 'saved group messages must link back to groups the member still belongs to');
 assert.match(savedGroupMessagesMigration, /enable row level security/i, 'saved group messages must have RLS enabled');
 assert.match(savedGroupMessagesMigration, /auth\.uid\(\).*user_uid/s, 'saved group messages must be scoped to the authenticated owner');
 assert.match(savedGroupMessagesMigration, /private\.is_group_member\(message\.group_id\)/, 'a member must belong to the source group before saving its message');
