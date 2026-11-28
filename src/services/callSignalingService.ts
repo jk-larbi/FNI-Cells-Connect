@@ -135,17 +135,19 @@ export class CallSignalingService {
     const endedAt = new Date().toISOString();
 
     if (supabase) {
-      await supabase
+      const { error } = await supabase
         .from('call_sessions')
         .update({
           status: 'ended',
           ended_at: endedAt,
           duration_seconds: durationSeconds,
         })
-        .eq('id', session.id);
+        .eq('id', session.id)
+        .in('status', ['ringing', 'accepted', 'connected']);
+      if (error) throw error;
     }
 
-    // Save Call History for both caller and receiver
+    // Save Call History for both caller and receiver.
     await this.recordCallHistory(session, durationSeconds);
   }
 
