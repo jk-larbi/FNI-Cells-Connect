@@ -879,3 +879,152 @@ html.dark .fni-tutor-dashboard .fni-tutor-sanctuary-header {
 html.dark .fni-tutor-dashboard .fni-tutor-sanctuary-header :is(h1,h2,h3,p,span) {
   color: #E8EDF5 !important;
 }
+
+
+/* Tutor portal reference screens: communications light / learning dark.
+   Use the supplied FNI palette directly; live content and service logic are untouched. */
+.fni-tutor-stitch-shell .fni-glass-sidebar {
+  background: #8BB5DC !important;
+  color: #354454 !important;
+  border-right: 1px solid #E9EDF1 !important;
+  box-shadow: none !important;
+}
+.fni-tutor-stitch-shell .fni-glass-sidebar :is(a,button) { color: #354454 !important; }
+.fni-tutor-stitch-shell .fni-glass-sidebar [aria-current="page"] {
+  background: #EDF5FC !important;
+  color: #354454 !important;
+  border-color: #EDF5FC !important;
+  box-shadow: none !important;
+}
+.fni-tutor-stitch-shell .fni-glass-sidebar [aria-current="page"] .material-symbols-outlined,
+.fni-tutor-stitch-shell .fni-glass-sidebar [aria-current="page"] svg { color: #354454 !important; }
+.fni-tutor-stitch-shell .fni-glass-sidebar .fni-sidebar-brand-header,
+.fni-tutor-stitch-shell .fni-glass-sidebar .border-t { border-color: rgba(53,68,84,.22) !important; }
+.fni-tutor-stitch-shell .fni-glass-sidebar .fni-glass-panel {
+  background: rgba(255,255,255,.24) !important;
+  border-color: rgba(53,68,84,.16) !important;
+}
+.fni-tutor-stitch-shell .fni-glass-header {
+  background: #FFFFFF !important;
+  color: #354454 !important;
+  border-bottom-color: #E9EDF1 !important;
+  box-shadow: none !important;
+}
+.fni-tutor-stitch-shell .fni-glass-header :is(button,span,strong,div) { color: inherit; }
+.fni-tutor-stitch-shell .fni-glass-header button[aria-label="Open left navigation menu"] {
+  background: #8BB5DC !important;
+  color: #2B3947 !important;
+  border-color: #8BB5DC !important;
+}
+.fni-tutor-stitch-shell .fni-glass-header button[title="Notifications & Dispatches"] {
+  background: #FFFFFF !important;
+  color: #354454 !important;
+  border-color: #E9EDF1 !important;
+}
+.fni-tutor-stitch-shell .fni-glass-header button[title="Account Settings"] > div:first-child {
+  background: #DCEAF6 !important;
+  color: #354454 !important;
+}
+html.dark .fni-tutor-stitch-shell .fni-glass-sidebar {
+  background: #161E2B !important;
+  color: #E8EDF5 !important;
+  border-right-color: #2E3B4E !important;
+}
+html.dark .fni-tutor-stitch-shell .fni-glass-sidebar :is(a,button) { color: #A8B6C8 !important; }
+html.dark .fni-tutor-stitch-shell .fni-glass-sidebar [aria-current="page"] {
+  background: #8BB5DC !important;
+  color: #142842 !important;
+  border-color: #8BB5DC !important;
+}
+html.dark .fni-tutor-stitch-shell .fni-glass-sidebar [aria-current="page"] :is(svg,.material-symbols-outlined) { color: #142842 !important; }
+html.dark .fni-tutor-stitch-shell .fni-glass-sidebar .fni-sidebar-brand-header,
+html.dark .fni-tutor-stitch-shell .fni-glass-sidebar .border-t { border-color: #2E3B4E !important; }
+html.dark .fni-tutor-stitch-shell .fni-glass-sidebar .fni-glass-panel {
+  background: #1C2636 !important;
+  border-color: #2E3B4E !important;
+}
+html.dark .fni-tutor-stitch-shell .fni-glass-header {
+  background: #161E2B !important;
+  color: #E8EDF5 !important;
+  border-bottom-color: #2E3B4E !important;
+}
+html.dark .fni-tutor-stitch-shell .fni-glass-header button[title="Notifications & Dispatches"] {
+  background: #1C2636 !important;
+  color: #E8EDF5 !important;
+  border-color: #2E3B4E !important;
+}
+html.dark .fni-tutor-stitch-shell .fni-glass-header button[title="Account Settings"] > div:first-child {
+  background: #253145 !important;
+  color: #E8EDF5 !important;
+}
+
+/* Communications Hub is framed by the shared Tutor Portal navigation shell. */
+.fni-page-messages .fni-messages-stitch {
+  background: #FAFAF8 !important;
+  color: #354454 !important;
+}
+.fni-page-messages .fni-messages-list-pane,
+.fni-page-messages .fni-messages-list-header {
+  background: #FFFFFF !important;
+  border-color: #E9EDF1 !important;
+}
+.fni-page-messages .fni-messages-stitch :is(input,textarea) {
+  background: #FAFAF8 !important;
+  border-color: #E9EDF1 !important;
+  color: #354454 !important;
+}
+.fni-page-messages .fni-messages-stitch :is(button) { transition: background-color 120ms ease,border-color 120ms ease,color 120ms ease; }
+html.dark .fni-page-messages .fni-messages-stitch {
+  background: #101620 !important;
+  color: #E8EDF5 !important;
+}
+html.dark .fni-page-messages .fni-messages-list-pane,
+html.dark .fni-page-messages .fni-messages-list-header {
+  background: #161E2B !important;
+  border-color: #2E3B4E !important;
+}
+html.dark .fni-page-messages .fni-messages-stitch :is(input,textarea) {
+  background: #0C1119 !important;
+  border-color: #2E3B4E !important;
+  color: #E8EDF5 !important;
+}
+
+/* Learning Portal uses the shared portal sidebar/header, not a second nested shell. */
+.fni-page-learning-portal .fni-learning-sidebar,
+.fni-page-learning-portal .fni-learning-topbar { display: none !important; }
+.fni-page-learning-portal .fni-learning-stitch { display: block !important; min-height: 100%; background: var(--fni-background); }
+.fni-page-learning-portal .fni-learning-workspace { min-height: 100%; }
+.fni-page-learning-portal .fni-learning-main { width: 100%; max-width: 1240px; margin: 0 auto; padding: 24px 32px 36px; }
+.fni-page-learning-portal .fni-learning-page-heading { margin-bottom: 22px; }
+.fni-page-learning-portal .fni-learning-page-heading h1 { color: var(--fni-on-surface); }
+.fni-page-learning-portal .fni-learning-mobile-nav {
+  display: flex !important;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0 0 24px;
+  padding: 0 0 16px;
+  border-bottom: 1px solid var(--fni-border);
+}
+.fni-page-learning-portal .fni-learning-mobile-nav button {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 34px;
+  padding: 6px 14px;
+  border: 1px solid var(--fni-border);
+  border-radius: 999px;
+  background: var(--fni-surface-container);
+  color: var(--fni-on-surface);
+  font-size: 12px;
+  font-weight: 600;
+}
+.fni-page-learning-portal .fni-learning-mobile-nav button.is-active {
+  border-color: var(--fni-primary);
+  background: var(--fni-primary);
+  color: var(--fni-on-primary);
+}
+@media (max-width: 700px) {
+  .fni-page-learning-portal .fni-learning-main { padding: 18px 14px 90px; }
+  .fni-page-learning-portal .fni-learning-mobile-nav { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+  .fni-page-learning-portal .fni-learning-mobile-nav button { flex: 0 0 auto; }
+}
