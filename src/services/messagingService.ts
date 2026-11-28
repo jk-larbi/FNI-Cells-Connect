@@ -232,7 +232,7 @@ export class MessagingService {
 
     const [{ data: groups, error: groupsError }, { data: memberRows, error: membersError }, { data: messages, error: messagesError }] = await Promise.all([
       supabase.from('group_chats').select('id,name,description,created_by_uid,created_at').in('id', groupIds),
-      supabase.from('group_chat_members').select('group_id').in('group_id', groupIds),
+      supabase.from('group_chat_members').select('group_id,user_id').in('group_id', groupIds),
       supabase.from('group_chat_messages').select('*').in('group_id', groupIds).order('created_at', { ascending: false }).limit(200),
     ]);
     if (groupsError) throw groupsError;
@@ -240,8 +240,13 @@ export class MessagingService {
     if (messagesError) throw messagesError;
 
     const membershipByGroup = new Map(rows.map(row => [row.group_id, row]));
-    const counts = new Map<string, number>();
-    (memberRows || []).forEach(row => counts.set(row.group_id, (counts.get(row.group_id) || 0) + 1));
+    const membersByGroup = new Map<string, Set<string>>();
+    (memberRows || []).forEach(row => {
+      if (!row.user_id) return;
+      const ids = membersByGroup.get(row.group_id) || new Set<string>();
+      ids.add(row.user_id);
+      membersByGroup.set(row.group_id, ids);
+    });
     const latest = new Map<string, GroupChatMessage>();
     (messages || []).forEach(row => {
       if (!latest.has(row.group_id)) latest.set(row.group_id, row as GroupChatMessage);
@@ -253,7 +258,7 @@ export class MessagingService {
         ...group,
         member_role: membership?.member_role || 'member',
         joined_at: membership?.joined_at || group.created_at,
-        member_count: counts.get(group.id) || 0,
+        member_count: membersByGroup.get(group.id)?.size || 0,
         last_message: latest.get(group.id) || null,
       };
     }).sort((a, b) => {
@@ -279,26 +284,31 @@ export class MessagingService {
       .eq('group_id', groupId)
       .order('joined_at', { ascending: true });
     if (membershipError) throw membershipError;
-    const rows = memberships || [];
-    const userIds = Array.from(new Set(rows.map(row => row.user_id).filter(Boolean)));
+    // Membership rows can be duplicated by legacy syncs. Collapse them by profile ID
+    // and only show members that still have a real FNI profile.
+    const uniqueRows = Array.from(new Map(
+      (memberships || []).filter(row => Boolean(row.user_id)).map(row => [row.user_id, row])
+    ).values());
+    const userIds = uniqueRows.map(row => row.user_id);
     if (!userIds.length) return [];
     const { data: profiles, error: profileError } = await supabase
       .from('profiles')
-      .select('id,full_name,role,cell_name,photo_url')
+      .select('id,full_name,role,cell_name,avatar_url')
       .in('id', userIds);
     if (profileError) throw profileError;
     const profileById = new Map((profiles || []).map(profile => [profile.id, profile]));
-    return rows.map(row => {
+    return uniqueRows.flatMap(row => {
       const profile = profileById.get(row.user_id);
-      return {
+      if (!profile) return [];
+      return [{
         user_id: row.user_id,
-        full_name: profile?.full_name?.trim() || 'FNI Member',
-        role: profile?.role || 'Member',
-        cell_name: profile?.cell_name || undefined,
-        photo_url: profile?.photo_url || undefined,
+        full_name: profile.full_name?.trim() || 'FNI Member',
+        role: profile.role || 'Member',
+        cell_name: profile.cell_name || undefined,
+        photo_url: profile.avatar_url || undefined,
         member_role: row.member_role || 'member',
         joined_at: row.joined_at,
-      };
+      }];
     });
   }
 
