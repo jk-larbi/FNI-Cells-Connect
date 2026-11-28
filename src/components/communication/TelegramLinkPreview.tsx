@@ -1,14 +1,14 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { ExternalLink, Link2 } from 'lucide-react';
 
-const URL_PATTERN = /(?:https?:\/\/|www\.)[^\s<>{}\[\]"']+/gi;
+const URL_PATTERN = /(?<![@\w])(?:https?:\/\/|www\.)[^\s<>{}\[\]"']+|(?<![@\w])(?:[a-z0-9-]+\.)+[a-z]{2,}(?:\/[^\s<>{}\[\]"']*)?/gi;
 
 function cleanUrl(value: string): string {
   return value.replace(/[),.!?;:]+$/g, '');
 }
 
 function toSafeHttpUrl(value: string): string | null {
-  const candidate = /^www\./i.test(value) ? `https://${value}` : value;
+  const candidate = /^[a-z][a-z0-9+.-]*:\/\//i.test(value) ? value : `https://${value}`;
   try {
     const parsed = new URL(candidate);
     if (!['http:', 'https:'].includes(parsed.protocol)) return null;
