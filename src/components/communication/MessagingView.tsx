@@ -5276,7 +5276,10 @@ export const MessagingView: React.FC<MessagingViewProps> = ({
                               <p className="text-[11px] font-semibold text-[#785A1B] dark:text-[#D9BD7B]">{item.group_name}</p>
                               <p className="text-[10px] text-slate-500 dark:text-slate-400 mt-0.5">{item.sender_name} · Saved {new Date(item.saved_at).toLocaleString()}</p>
                             </div>
-                            <button type="button" disabled={removingSavedGroupMessageId === item.id} onClick={() => void removeSavedGroupMessage(item)} className="shrink-0 inline-flex items-center gap-1 rounded-lg px-2 py-1 text-[10px] font-medium text-red-600 dark:text-red-300 hover:bg-red-50 dark:hover:bg-red-950/30 disabled:opacity-40" aria-label="Remove saved message"><Trash2 className="w-3 h-3" />{removingSavedGroupMessageId === item.id ? 'Removing…' : 'Remove'}</button>
+                            <div className="flex items-center gap-1 shrink-0">
+                              {groupChats.some(group => group.id === item.source_group_id) && <button type="button" onClick={() => { setSelectedChatId('group:' + item.source_group_id); setMobileScreen('chat'); }} className="rounded-lg px-2 py-1 text-[10px] font-medium text-[#2A78B8] dark:text-[#8BB5DC] hover:bg-[#EDF5FC] dark:hover:bg-white/10">Open group</button>}
+                              <button type="button" disabled={removingSavedGroupMessageId === item.id} onClick={() => void removeSavedGroupMessage(item)} className="inline-flex items-center gap-1 rounded-lg px-2 py-1 text-[10px] font-medium text-red-600 dark:text-red-300 hover:bg-red-50 dark:hover:bg-red-950/30 disabled:opacity-40" aria-label="Remove saved message"><Trash2 className="w-3 h-3" />{removingSavedGroupMessageId === item.id ? 'Removing…' : 'Remove'}</button>
+                            </div>
                           </div>
                           {item.message_snapshot?.content && <p className="mt-2 text-sm whitespace-pre-wrap break-words text-slate-800 dark:text-slate-100">{item.message_snapshot.content}</p>}
                           {(item.message_snapshot?.attachments || []).map((attachment, index) => {
