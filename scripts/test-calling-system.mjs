@@ -233,7 +233,7 @@ const livekitSource = await fs.readFile(new URL('../src/services/livekitCallingS
 const callContextSource = await fs.readFile(new URL('../src/context/CallContext.tsx', import.meta.url), 'utf8');
 assert.match(livekitSource, /type: 'hangup'/, 'Direct WebRTC teardown must notify the remote peer');
 assert.match(livekitSource, /signal\.callId !== \(this\.directCallId \|\| ''\)/, 'Signals must be scoped to the active call');
-assert.match(livekitSource, /if \(this\.remoteUserId\) this\.setConnectionState\('disconnected'\)/, 'Remote direct-call departure must update local connection state');
+assert.match(livekitSource, /if \(this\.remoteUserId\) \{[\s\S]*?this\.setConnectionState\('disconnected'\)/, 'Remote direct-call departure must update local connection state');
 assert.match(callContextSource, /connectionState === 'disconnected' && activeSession/, 'Remote disconnect must close the local call UI');
 assert.match(callContextSource, /endingCallRef/, 'Call cleanup must be guarded against duplicate end events');
 console.log('  PASS: Both devices receive teardown and local cleanup is idempotent.\n');
