@@ -184,7 +184,7 @@ assert.match(messaging, /\.in\('supabase_user_id', uniqueIds\)/, 'sender profile
 assert.match(groupConversationComponent, /senderNames\[message\.sender_uid\] \|\| 'FNI Member'/, 'group messages must show profile names instead of truncated user IDs');
 assert.doesNotMatch(groupConversationComponent, /Member · \$\{message\.sender_uid\.slice\(0, 8\)\}/, 'group messages must not expose truncated sender identifiers');
 assert.match(groupConversationComponent, /subscribeToGroupChatMessages\(group\.id/, 'group screen must receive live Realtime updates');
-assert.match(groupConversationComponent, /sendGroupChatMessage\(\{\s*groupId: group\.id,\s*content,\s*replyTo: replySnapshot,\s*\}\)/, 'group composer must send through the authenticated persistent service with optional reply metadata');
+assert.match(groupConversationComponent, /sendGroupChatMessage\(\{\s*groupId: group\.id,\s*content,\s*replyTo: replySnapshot,\s*(?:mentions: mentionsSnapshot,\s*)?\}\)/, 'group composer must send through the authenticated persistent service with optional reply and mention metadata');
 assert.match(groupConversationComponent, /supabase\.removeChannel\(channel\)/, 'group conversation must clean up its Realtime channel');
 assert.match(groupConversationComponent, /onVoiceMeeting|onVideoMeeting/, 'group conversation header must expose meeting actions');
 console.log('Stitch group conversation UI, persistent history, composer and Realtime regression checks passed.');
