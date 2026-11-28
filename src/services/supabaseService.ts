@@ -871,39 +871,70 @@ export class SupabaseService {
     const extensionMime: Record<string, string> = {
       jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png', gif: 'image/gif',
       webp: 'image/webp', heic: 'image/heic', heif: 'image/heif', avif: 'image/avif',
-      mp4: 'video/mp4', mov: 'video/quicktime', webm: 'video/webm',
-      mp3: 'audio/mpeg', m4a: 'audio/mp4', m4b: 'audio/mp4', aac: 'audio/aac', ogg: 'audio/ogg', oga: 'audio/ogg', opus: 'audio/opus', wav: 'audio/wav', flac: 'audio/flac', amr: 'audio/amr', mid: 'audio/midi', midi: 'audio/midi',
+      mp4: 'video/mp4', mov: 'video/quicktime', webm: 'video/webm', m4v: 'video/mp4', '3gp': 'video/3gpp',
+      pdf: 'application/pdf', doc: 'application/msword',
+      docx: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+      xls: 'application/vnd.ms-excel',
+      xlsx: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+      ppt: 'application/vnd.ms-powerpoint',
+      pptx: 'application/vnd.openxmlformats-officedocument.presentationml.presentation',
+      txt: 'text/plain', csv: 'text/csv', rtf: 'application/rtf', zip: 'application/zip',
+      mp3: 'audio/mpeg', m4a: 'audio/mp4', m4b: 'audio/mp4', aac: 'audio/aac',
+      ogg: 'audio/ogg', oga: 'audio/ogg', opus: 'audio/opus', weba: 'audio/webm',
+      wav: 'audio/wav', flac: 'audio/flac', amr: 'audio/amr', mid: 'audio/midi',
+      midi: 'audio/midi', aif: 'audio/aiff', aiff: 'audio/aiff', caf: 'audio/x-caf',
+      wma: 'audio/x-ms-wma', '3gpp': 'audio/3gpp',
     };
     const providedMime = (file.type || '').toLowerCase();
     const mimeType = providedMime && providedMime !== 'application/octet-stream'
       ? providedMime
       : extensionMime[extension] || providedMime || 'application/octet-stream';
-    if (file.size > 50 * 1024 * 1024) throw new Error('Each attachment must be 50 MB or smaller.');
+    if (file.size > 50 * 1024 * 1024) throw new Error(`${file.name || 'This attachment'} is larger than the 50 MB limit.`);
 
-    // 1. Try Supabase Storage upload if available
-    if (this.isAvailable() && supabase) {
-      try {
-        const uploadFile = file.type === mimeType ? file : new File([file], file.name, { type: mimeType, lastModified: file.lastModified });
-        const { data: authData, error: authError } = await supabase.auth.getUser();
-        const authUid = authData.user?.id;
-        if (authError || !authUid) throw new Error('Sign in again before uploading chat media.');
-        const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, '_').slice(-90) || 'attachment';
-        // Storage RLS scopes the first path segment to auth.uid(), not the profile display ID.
-        const path = `${authUid}/${crypto.randomUUID()}-${safeName}`;
-        const { error } = await supabase.storage.from('fni-chat-media').upload(path, uploadFile, { contentType: mimeType, upsert: false });
-        if (!error) {
-          // Persist the stable private Storage object path, never a short-lived signed URL.
-          // Each recipient resolves a fresh signed URL when rendering the attachment.
-          return { name: file.name, path, mimeType, size: file.size };
-        }
-      } catch (storageErr) {
-        console.warn('Supabase chat media upload failed:', storageErr);
-      }
+    // Chat media must be stored in the authenticated shared bucket so every signed-in
+    // device can retrieve it. Preserve the actual Storage error for the composer instead
+    // of swallowing it and leaving the sender with an unexplained failed send.
+    if (!this.isAvailable() || !supabase) {
+      throw new Error('FNI cloud storage is not available. Check your connection and sign in again.');
     }
 
-    // Chat media must live in shared cloud storage so every signed-in device can open it.
-    // A data URL fallback only stores bytes on the sender's device and breaks cross-device media.
-    throw new Error('Media upload failed. Please check your connection and try again.');
+    const { data: authData, error: authError } = await supabase.auth.getUser();
+    const authUid = authData.user?.id;
+    if (authError || !authUid) {
+      throw new Error('Your FNI session has expired. Sign in again before uploading this attachment.');
+    }
+
+    const uploadFile = file.type === mimeType
+      ? file
+      : new File([file], file.name, { type: mimeType, lastModified: file.lastModified });
+    const safeName = (file.name || 'attachment').replace(/[^a-zA-Z0-9._-]/g, '_').slice(-90) || 'attachment';
+    // Storage RLS scopes the first path segment to auth.uid(), not the profile display ID.
+    const path = `${authUid}/${crypto.randomUUID()}-${safeName}`;
+
+    try {
+      const { error } = await supabase.storage
+        .from('fni-chat-media')
+        .upload(path, uploadFile, {
+          contentType: mimeType,
+          cacheControl: '3600',
+          upsert: false,
+        });
+      if (error) throw error;
+
+      // Persist the stable private Storage object path, never a short-lived signed URL.
+      // Each recipient resolves a fresh signed URL when rendering the attachment.
+      return { name: file.name || safeName, path, mimeType, size: file.size };
+    } catch (storageErr: any) {
+      console.error('Supabase chat media upload failed:', {
+        name: file.name,
+        type: mimeType,
+        size: file.size,
+        message: storageErr?.message || String(storageErr),
+        statusCode: storageErr?.statusCode,
+      });
+      const detail = storageErr?.message || 'Storage rejected the upload.';
+      throw new Error(`Could not upload ${file.name || 'attachment'}: ${detail}`);
+    }
   }
 
   static async getChatAttachmentUrl(path: string): Promise<string | null> {
