@@ -488,3 +488,14 @@ assert.match(groupConversation, /canManageMeetings/, 'participant selection must
 assert.match(groupConversation, /meetingInviteIds\.includes\(member\.user_id\)/, 'group meeting invite selection must track individual members');
 assert.match(view, /invitedMemberIds: memberIds/, 'selected group members must be passed to the meeting session');
 console.log('Admin group meeting participant selection regression checks passed.');
+
+
+const groupTopicMigration = read('../supabase/migrations/20261128220000_group_chat_topics.sql');
+assert.match(groupTopicMigration, /add column if not exists topic_key/, 'group topics must be stored on persisted group messages');
+assert.match(groupTopicMigration, /default 'general'/, 'existing messages must remain in General Discussion');
+assert.match(messaging, /topic_key: input\.topicKey \|\| 'general'/, 'new messages must persist their selected topic');
+assert.match(view, /const groupTopics:/, 'group chat must expose the topic navigation');
+assert.match(view, /setActiveTopicKey\(topic\.key\)/, 'topic navigation must switch the active conversation filter');
+assert.match(view, /topicMessages\.map\(message =>/, 'message rendering must be scoped to the selected topic');
+assert.match(view, /topic_key \|\| 'general'/, 'legacy messages must remain visible in General Discussion');
+console.log('Persistent group chat topics and topic-filtered conversation regression checks passed.');
