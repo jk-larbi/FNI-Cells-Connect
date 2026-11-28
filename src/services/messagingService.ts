@@ -67,6 +67,14 @@ export interface GroupChatMessage {
   is_pinned: boolean;
   pinned_at: string | null;
   pinned_by: string | null;
+  forwarded_from?: {
+    message_id: string;
+    group_id: string;
+    group_name: string;
+    sender_uid: string;
+    sender_name: string;
+    created_at: string;
+  } | null;
 }
 
 export interface GroupChatSummary {
@@ -406,6 +414,25 @@ export class MessagingService {
       .single();
     if (error) throw error;
     return data as GroupChatMessage;
+  }
+
+  static async forwardGroupChatMessage(input: {
+    messageId: string;
+    targetGroupIds: string[];
+  }): Promise<{ forwarded: Array<{ message_id: string; group_id: string; group_name: string; created_at: string }>; count: number }> {
+    if (!supabase || !isSupabaseConfigured || !input.messageId) {
+      throw new Error('A valid message and FNI connection are required.');
+    }
+    const targetGroupIds = Array.from(new Set(input.targetGroupIds.filter(Boolean)));
+    if (targetGroupIds.length < 1 || targetGroupIds.length > 10) {
+      throw new Error('Choose between 1 and 10 destination groups.');
+    }
+    const { data, error } = await supabase.rpc('forward_fni_group_chat_message', {
+      p_message_id: input.messageId,
+      p_target_group_ids: targetGroupIds,
+    });
+    if (error) throw error;
+    return data as { forwarded: Array<{ message_id: string; group_id: string; group_name: string; created_at: string }>; count: number };
   }
 
   static async manageGroupChatMessage(input: {
