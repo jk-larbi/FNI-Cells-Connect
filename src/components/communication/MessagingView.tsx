@@ -1550,7 +1550,7 @@ const GroupChatConversation: React.FC<GroupChatConversationProps> = ({
             {previewUrl && file.type.startsWith('image/') ? <img src={previewUrl} alt={file.name} className="h-16 w-full object-cover" /> : previewUrl && file.type.startsWith('video/') ? <video src={previewUrl} muted playsInline className="h-16 w-full object-cover" /> : <div className="flex h-16 items-center justify-center text-[#785A1B] dark:text-[#D9BD7B]">{file.type.startsWith('audio/') ? <Volume2 className="h-6 w-6" /> : <FileText className="h-6 w-6" />}</div>}
             <p className="truncate px-1.5 py-1 text-[9px]">{file.name}</p><button type="button" onClick={() => setGroupStagedFiles(previous => previous.filter((_, fileIndex) => fileIndex !== index))} aria-label={"Remove " + file.name} className="absolute right-1 top-1 rounded-full bg-black/65 p-1 text-white"><X className="h-3 w-3" /></button>
           </div>)}</div>
-        </div> 
+        </div>}
         {replyToMessage && <div className="mb-2 flex items-center gap-2 rounded-xl border-l-[3px] border-l-[#B18A3C] bg-[#F5F7FA] dark:bg-[#202B3A] px-3 py-2">
           <div className="min-w-0 flex-1"><p className="text-[10px] font-semibold text-[#785A1B] dark:text-[#D9BD7B]">Replying to {replyToMessage.senderName}</p><p className="text-xs text-[#536273] dark:text-[#A8B6C8] truncate">{replyToMessage.content || 'Original message'}</p></div>
           <button type="button" onClick={() => setReplyToMessage(null)} aria-label="Cancel reply" className="w-7 h-7 shrink-0 rounded-full hover:bg-black/5 dark:hover:bg-white/10"><X className="w-4 h-4 mx-auto" /></button>
