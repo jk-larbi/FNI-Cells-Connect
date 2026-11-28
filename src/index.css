@@ -8095,6 +8095,21 @@ html.dark .fni-messages-stitch .fni-private-chat-input textarea::placeholder{col
 @media(max-width:767px){.fni-messages-stitch .fni-private-chat-header{min-height:60px;padding:8px 10px!important}.fni-messages-stitch .fni-private-chat-stream{padding:14px 12px 18px!important}.fni-messages-stitch .fni-private-chat-composer{gap:5px!important}.fni-messages-stitch .fni-private-chat-input{min-height:44px;padding-left:12px!important;padding-right:10px!important}.fni-messages-stitch .fni-private-chat-composer button{flex-shrink:0}}
 @media(prefers-reduced-motion:reduce){.fni-messages-stitch .fni-private-chat-header button,.fni-messages-stitch .fni-private-chat-composer button{transition:none!important}}
 
+/* PRIVATE CHAT COMPOSER — attachment, reply and recording states. */
+.fni-messages-stitch .fni-private-attachment-sheet{transform-origin:bottom left;box-shadow:0 16px 40px rgba(20,40,66,.16)}
+.fni-messages-stitch .fni-private-attachment-sheet>label{min-height:48px}
+.fni-messages-stitch .fni-staged-attachment{max-width:min(240px,78vw)}
+.fni-messages-stitch .fni-staged-attachment img{background:#EDF5FC}
+.fni-messages-stitch .fni-private-reply-banner{background:#F5F7FA;border-top-color:#E2E8F0}
+.fni-messages-stitch .fni-private-reply-banner p{color:#536273}
+.fni-messages-stitch .fni-private-reply-preview{max-width:100%;border-left-color:#B18A3C}
+.fni-messages-stitch .fni-private-voice-recorder{border-color:#E8DAB8;background:#FFFCF5;color:#785A1B}
+html.dark .fni-messages-stitch .fni-private-reply-banner{background:#202B3A;border-top-color:#2E3B4E}
+html.dark .fni-messages-stitch .fni-private-reply-banner p{color:#A8B6C8}
+html.dark .fni-messages-stitch .fni-private-voice-recorder{border-color:rgba(120,90,27,.55);background:rgba(93,66,0,.16);color:#D9BD7B}
+@media(max-width:767px){.fni-messages-stitch .fni-private-attachment-sheet{width:min(240px,calc(100vw - 28px));padding:8px}.fni-messages-stitch .fni-staged-attachment{max-width:78vw}.fni-messages-stitch .fni-private-voice-recorder{align-items:center;padding:8px 9px}.fni-messages-stitch .fni-private-voice-recorder button{min-height:36px}}
+@media(prefers-reduced-motion:reduce){.fni-messages-stitch .fni-private-attachment-sheet>label:hover{transform:none}}
+
 /* FNI AUTH MOTION REFRESH — premium ministry palette, responsive and restrained motion. */
 .fni-auth-portal[data-auth-view="login-select"],
 .fni-auth-portal[data-auth-view="tutor-signup"],
