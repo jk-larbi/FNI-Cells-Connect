@@ -283,15 +283,16 @@ interface GroupChatConversationProps {
   group: GroupChatSummary;
   currentUserId: string;
   onBack: () => void;
-  onVoiceMeeting: () => void;
-  onVideoMeeting: () => void;
+  onVoiceMeeting: (memberIds?: string[]) => void;
+  onVideoMeeting: (memberIds?: string[]) => void;
+  canManageMeetings?: boolean;
   onForwardToPrivate: (message: GroupChatMessage, groupName: string, senderName: string) => void;
   initialMessageId?: string | null;
   onInitialMessageOpened?: () => void;
 }
 
 const GroupChatConversation: React.FC<GroupChatConversationProps> = ({
-  group, currentUserId, onBack, onVoiceMeeting, onVideoMeeting, onForwardToPrivate, initialMessageId, onInitialMessageOpened,
+  group, currentUserId, onBack, onVoiceMeeting, onVideoMeeting, onForwardToPrivate, initialMessageId, onInitialMessageOpened, canManageMeetings = false,
 }) => {
   const [messages, setMessages] = useState<GroupChatMessage[]>([]);
   const [activeTopicKey, setActiveTopicKey] = useState<GroupChatTopicKey>('general');
@@ -306,6 +307,9 @@ const GroupChatConversation: React.FC<GroupChatConversationProps> = ({
   const [groupMentionedUids, setGroupMentionedUids] = useState<string[]>([]);
   const groupComposerRef = useRef<HTMLTextAreaElement>(null);
   const [groupMembers, setGroupMembers] = useState<Array<{ user_id: string; full_name: string; role: string; cell_name?: string; photo_url?: string; member_role: string; joined_at: string }>>([]);
+  const [meetingInviteOpen, setMeetingInviteOpen] = useState(false);
+  const [meetingCallType, setMeetingCallType] = useState<'voice' | 'video'>('video');
+  const [meetingInviteIds, setMeetingInviteIds] = useState<string[]>([]);
   const [membersOpen, setMembersOpen] = useState(false);
   const [groupInfoOpen, setGroupInfoOpen] = useState(false);
   const [groupMediaFilter, setGroupMediaFilter] = useState<'all' | 'photos' | 'videos' | 'files'>('all');
@@ -1188,11 +1192,36 @@ const GroupChatConversation: React.FC<GroupChatConversationProps> = ({
           </div>
         </div>
         <div className="flex items-center gap-1 shrink-0">
-          <button type="button" onClick={onVoiceMeeting} aria-label="Start voice meeting" title="Voice meeting" className="w-9 h-9 rounded-full bg-white/70 dark:bg-white/5 hover:bg-white dark:hover:bg-white/10 flex items-center justify-center"><Phone className="w-4 h-4" /></button>
-          <button type="button" onClick={onVideoMeeting} aria-label="Start video meeting" title="Video meeting" className="w-9 h-9 rounded-full bg-white/70 dark:bg-white/5 hover:bg-white dark:hover:bg-white/10 flex items-center justify-center"><Video className="w-4 h-4" /></button>
+          <button type="button" onClick={() => { if (canManageMeetings) { setMeetingCallType('voice'); setMeetingInviteIds([]); setMeetingInviteOpen(true); } else onVoiceMeeting(groupMembers.filter(member => member.user_id !== currentUserId).map(member => member.user_id)); }} aria-label="Start voice meeting" title="Voice meeting" className="w-9 h-9 rounded-full bg-white/70 dark:bg-white/5 hover:bg-white dark:hover:bg-white/10 flex items-center justify-center"><Phone className="w-4 h-4" /></button>
+          <button type="button" onClick={() => { if (canManageMeetings) { setMeetingCallType('video'); setMeetingInviteIds([]); setMeetingInviteOpen(true); } else onVideoMeeting(groupMembers.filter(member => member.user_id !== currentUserId).map(member => member.user_id)); }} aria-label="Start video meeting" title="Video meeting" className="w-9 h-9 rounded-full bg-white/70 dark:bg-white/5 hover:bg-white dark:hover:bg-white/10 flex items-center justify-center"><Video className="w-4 h-4" /></button>
           <button type="button" onClick={() => { setGroupSearchOpen(value => !value); setGroupSearchTerm(''); }} aria-label={groupSearchOpen ? 'Close group search' : 'Search group messages and files'} title="Search messages and files" className={`w-9 h-9 rounded-full flex items-center justify-center ${groupSearchOpen ? 'bg-[#785A1B] text-white dark:bg-[#D9BD7B] dark:text-[#263445]' : 'bg-white/70 dark:bg-white/5 hover:bg-white dark:hover:bg-white/10'}`}><Search className="w-4 h-4" /></button>
         </div>
       </header>
+      {meetingInviteOpen && canManageMeetings && (
+        <div className="fixed inset-0 z-[100000] flex items-center justify-center bg-slate-950/65 p-4 backdrop-blur-sm" role="dialog" aria-modal="true" aria-labelledby="fni-group-meeting-invite-title">
+          <section className="w-full max-w-md max-h-[85dvh] overflow-hidden rounded-2xl border border-[#DCEAF6] dark:border-[#34445A] bg-white dark:bg-[#161E2B] shadow-2xl flex flex-col">
+            <header className="px-4 py-4 border-b border-[#DCEAF6] dark:border-[#34445A] flex items-center justify-between">
+              <div><h3 id="fni-group-meeting-invite-title" className="font-bold text-sm text-[#2B3947] dark:text-white">Choose meeting participants</h3><p className="text-xs text-[#64748B] dark:text-[#A8B6C8] mt-1">{group.name} · {meetingInviteIds.length} selected</p></div>
+              <button type="button" onClick={() => setMeetingInviteOpen(false)} className="rounded-full p-2 hover:bg-slate-100 dark:hover:bg-white/10" aria-label="Close participant selection"><X className="w-4 h-4" /></button>
+            </header>
+            <div className="px-4 py-3 flex items-center justify-between text-xs"><span className="font-semibold text-[#536273] dark:text-[#C2CFDE]">Group members</span><button type="button" onClick={() => setMeetingInviteIds(groupMembers.filter(member => member.user_id !== currentUserId).map(member => member.user_id))} className="font-semibold text-[#785A1B] dark:text-[#D9BD7B]">Select all</button></div>
+            <div className="overflow-y-auto px-3 pb-3 space-y-1">
+              {groupMembers.filter(member => member.user_id !== currentUserId).map(member => {
+                const selected = meetingInviteIds.includes(member.user_id);
+                return <label key={member.user_id} className="flex items-center gap-3 rounded-xl px-3 py-2.5 hover:bg-slate-50 dark:hover:bg-white/5 cursor-pointer">
+                  <input type="checkbox" checked={selected} onChange={() => setMeetingInviteIds(previous => selected ? previous.filter(id => id !== member.user_id) : [...previous, member.user_id])} className="h-4 w-4 accent-[#785A1B]" />
+                  <span className="min-w-0 flex-1"><span className="block text-sm font-semibold text-[#2B3947] dark:text-white truncate">{member.full_name}</span><span className="block text-[11px] text-[#64748B] dark:text-[#A8B6C8] capitalize">{member.member_role || member.role}</span></span>
+                </label>;
+              })}
+              {groupMembers.filter(member => member.user_id !== currentUserId).length === 0 && <p className="p-4 text-center text-xs text-slate-500">There are no other members to invite.</p>}
+            </div>
+            <footer className="p-4 border-t border-[#DCEAF6] dark:border-[#34445A] flex gap-2">
+              <button type="button" onClick={() => setMeetingInviteOpen(false)} className="flex-1 rounded-xl border border-slate-200 dark:border-white/10 py-3 text-xs font-semibold text-slate-600 dark:text-slate-300">Cancel</button>
+              <button type="button" disabled={!meetingInviteIds.length} onClick={() => { const ids = meetingInviteIds; setMeetingInviteOpen(false); (meetingCallType === 'video' ? onVideoMeeting : onVoiceMeeting)(ids); }} className="flex-1 rounded-xl bg-[#142B4A] text-white py-3 text-xs font-bold disabled:opacity-40">{meetingCallType === 'video' ? 'Start video meeting' : 'Start voice meeting'}</button>
+            </footer>
+          </section>
+        </div>
+      )}
       <nav className="fni-group-topic-nav shrink-0 flex items-center gap-2 overflow-x-auto px-3 py-2.5 bg-white dark:bg-[#161E2B] border-b border-[#DCEAF6] dark:border-[#2E3B4E]" aria-label="Group conversation topics" role="tablist">
         {GROUP_CHAT_TOPICS.map(topic => {
           const selected = activeTopicKey === topic.key;
@@ -5071,11 +5100,12 @@ export const MessagingView: React.FC<MessagingViewProps> = ({
           <GroupChatConversation
             group={selectedGroupChat}
             currentUserId={currentUser?.id || ''}
+            canManageMeetings={isAdmin}
             initialMessageId={pendingSavedSource?.groupId === selectedGroupChat.id ? pendingSavedSource.messageId : null}
             onInitialMessageOpened={() => setPendingSavedSource(null)}
             onBack={() => { setSelectedChatId(null); setMobileScreen('list'); }}
-            onVoiceMeeting={() => startGroupMeeting({ title: selectedGroupChat.name, callType: 'voice' })}
-            onVideoMeeting={() => startGroupMeeting({ title: selectedGroupChat.name, callType: 'video' })}
+            onVoiceMeeting={(memberIds) => startGroupMeeting({ title: selectedGroupChat.name, callType: 'voice', invitedMemberIds: memberIds })}
+            onVideoMeeting={(memberIds) => startGroupMeeting({ title: selectedGroupChat.name, callType: 'video', invitedMemberIds: memberIds })}
             onForwardToPrivate={(message, sourceGroupName, originalSenderName) => {
               const forwardedMessage: CommunityMessage = {
                 id: message.id,
