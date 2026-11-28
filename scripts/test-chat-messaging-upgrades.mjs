@@ -465,3 +465,8 @@ assert.match(view, /setActiveTopicKey\(topic\.key\)/, 'members must be able to s
 assert.match(view, /\(message\.topic_key \|\| 'general'\) === activeTopicKey/, 'Realtime and rendered messages must remain isolated to the selected topic');
 assert.match(view, /topicKey: activeTopicKey/, 'text, media and voice messages must be sent to the active topic');
 console.log('Group topic persistence, filtering, accessible navigation and Realtime isolation regression checks passed.');
+assert.match(groupConversation, /Choose meeting participants/, 'admins must be able to choose who receives a group meeting invite');
+assert.match(groupConversation, /canManageMeetings/, 'participant selection must be exposed only to meeting managers');
+assert.match(groupConversation, /meetingInviteIds\.includes\(member\.user_id\)/, 'group meeting invite selection must track individual members');
+assert.match(view, /invitedMemberIds: memberIds/, 'selected group members must be passed to the meeting session');
+console.log('Admin group meeting participant selection regression checks passed.');
