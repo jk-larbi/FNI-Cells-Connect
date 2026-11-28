@@ -17,7 +17,7 @@ assert.match(supabase, /createSignedUrl\(objectPath, 60 \* 60 \* 24\)/, 'private
 assert.match(media, /<video src=\{url\} controls playsInline/, 'videos must render inline with playback controls');
 assert.match(media, /<audio ref=\{audioRef\} src=\{url\} preload="metadata"/, 'audio files must use the custom inline player source');
 assert.match(media, /WAVEFORM_BARS\.map/, 'audio playback must show a Telegram-style waveform');
-assert.match(media, /audio\.playbackRate = speed/, 'audio playback speed must be adjustable');
+assert.match(media, /audioRef\.current\.playbackRate = speed/, 'audio playback speed must be adjustable');
 assert.match(media, /audio\.currentTime = ratio \* duration/, 'audio waveform must support seeking');
 assert.match(media, /<img src=\{url\}/, 'photos must render inline');
 assert.match(view, /onOpenImage=\{\(url, name\) => setImagePreview\(\{ url, name \}\)\}/, 'photos must open in a full-screen image viewer');
