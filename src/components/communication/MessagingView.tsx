@@ -1167,8 +1167,8 @@ const GroupChatConversation: React.FC<GroupChatConversationProps> = ({
   };
 
   return (
-    <section className="flex-1 min-w-0 h-full flex flex-col bg-[#FAFAF8] dark:bg-[#101620] text-[#354454] dark:text-[#E8EDF5]">
-      <header className="shrink-0 px-3 py-3 flex items-center justify-between gap-2 bg-[#EDF5FC] dark:bg-[#1C2636] border-b border-[#DCEAF6] dark:border-[#2E3B4E]">
+    <section className="fni-group-chat-shell flex-1 min-w-0 h-full flex flex-col bg-[#FAFAF8] dark:bg-[#101620] text-[#354454] dark:text-[#E8EDF5]">
+      <header className="fni-group-chat-header shrink-0 px-3 py-3 flex items-center justify-between gap-2 bg-[#EDF5FC] dark:bg-[#1C2636] border-b border-[#DCEAF6] dark:border-[#2E3B4E]">
         <div className="flex items-center gap-2.5 min-w-0">
           <button type="button" onClick={onBack} aria-label="Back to messages" className="md:hidden w-9 h-9 rounded-full bg-white/70 dark:bg-white/5 flex items-center justify-center"><ChevronLeft className="w-5 h-5" /></button>
           <div className="w-10 h-10 rounded-full bg-[#F5EDD9] dark:bg-[#5D4200]/50 text-[#785A1B] dark:text-[#D9BD7B] flex items-center justify-center font-bold shrink-0">{group.name.slice(0, 2).toUpperCase()}</div>
@@ -1340,7 +1340,7 @@ const GroupChatConversation: React.FC<GroupChatConversationProps> = ({
       )}
 
       {pinnedGroupMessages.length > 0 && (
-        <section className="shrink-0 border-b border-[#DCEAF6] dark:border-[#2E3B4E] bg-[#FFF9EA] dark:bg-[#292719]">
+        <section className="fni-group-chat-pinned-banner shrink-0 border-b border-[#DCEAF6] dark:border-[#2E3B4E] bg-[#FFF9EA] dark:bg-[#292719]">
           <button type="button" onClick={() => setPinnedPanelOpen(value => !value)} aria-expanded={pinnedPanelOpen} className="w-full px-4 py-2.5 flex items-center gap-2 text-left hover:bg-[#F8F0D9] dark:hover:bg-white/5">
             <Pin className="w-4 h-4 text-[#8A6727] dark:text-[#D9BD7B] shrink-0" />
             <span className="min-w-0 flex-1"><span className="block text-xs font-semibold text-[#5B4825] dark:text-[#F0DDAE]">Pinned messages</span><span className="block text-[11px] text-[#7A6A4A] dark:text-[#C9BC99] truncate">{pinnedGroupMessages[0].content || (pinnedGroupMessages[0].attachments?.[0]?.name ? `File · ${pinnedGroupMessages[0].attachments[0].name}` : 'Shared group message')}</span></span>
@@ -1357,7 +1357,7 @@ const GroupChatConversation: React.FC<GroupChatConversationProps> = ({
       )}
       {groupPinError && <p role="alert" className="shrink-0 px-4 py-2 text-xs text-red-600 dark:text-red-300 bg-red-50 dark:bg-red-950/30">{groupPinError}</p>}
       {groupReactionError && <p role="alert" className="shrink-0 px-4 py-2 text-xs text-red-600 dark:text-red-300 bg-red-50 dark:bg-red-950/30">{groupReactionError}</p>}
-      <div ref={streamRef} className="flex-1 min-h-0 overflow-y-auto p-3 sm:p-5 space-y-3">
+      <div ref={streamRef} className="fni-group-chat-stream flex-1 min-h-0 overflow-y-auto p-3 sm:p-5 space-y-3">
         {loading && <p className="text-center text-sm text-[#536273] dark:text-[#A8B6C8] py-8">Loading messages…</p>}
         {!loading && messages.length === 0 && <div className="max-w-sm mx-auto mt-12 text-center rounded-2xl bg-[#EDF5FC] dark:bg-[#1C2636] p-5"><Users className="w-7 h-7 mx-auto mb-2 text-[#785A1B] dark:text-[#D9BD7B]" /><p className="font-semibold text-sm">Start the conversation</p><p className="text-xs mt-1 text-[#536273] dark:text-[#A8B6C8]">Messages sent here are saved to this group and delivered to its members.</p></div>}
         {messages.map(message => {
@@ -1371,7 +1371,7 @@ const GroupChatConversation: React.FC<GroupChatConversationProps> = ({
               onTouchEnd={() => handleGroupMessageTouchEnd(message)}
               onTouchCancel={() => { groupTouchStartRef.current = null; setGroupSwipeMessageId(null); setGroupSwipeOffset(0); }}
               style={{ transform: groupSwipeMessageId === message.id ? `translateX(${groupSwipeOffset}px)` : undefined, transition: groupSwipeMessageId === message.id ? 'none' : 'transform 180ms ease' }}
-              className={`max-w-[85%] sm:max-w-[72%] rounded-2xl px-3.5 py-2.5 shadow-sm transition-shadow ${jumpToGroupMessageId === message.id ? 'ring-2 ring-[#B18A3C] shadow-lg' : ''} ${mine ? 'bg-[#DCEAF6] dark:bg-[#253145] rounded-br-md' : 'bg-white dark:bg-[#1C2636] border border-[#E9EDF1] dark:border-[#2E3B4E] rounded-bl-md'}`}>
+              className={`fni-group-chat-message max-w-[85%] sm:max-w-[72%] rounded-2xl px-3.5 py-2.5 shadow-sm transition-shadow ${jumpToGroupMessageId === message.id ? 'ring-2 ring-[#B18A3C] shadow-lg' : ''} ${mine ? 'bg-[#DCEAF6] dark:bg-[#253145] rounded-br-md' : 'bg-white dark:bg-[#1C2636] border border-[#E9EDF1] dark:border-[#2E3B4E] rounded-bl-md'}`}>
               {!mine && <p className="text-[10px] font-semibold text-[#785A1B] dark:text-[#D9BD7B] mb-1">{senderNames[message.sender_uid] || 'FNI Member'}</p>}
               {message.forwarded_from && <div className="mb-2 flex items-center gap-1.5 text-[10px] text-[#785A1B] dark:text-[#D9BD7B]">
                 <Forward className="w-3 h-3" />
@@ -1462,12 +1462,12 @@ const GroupChatConversation: React.FC<GroupChatConversationProps> = ({
       {error && <p role="alert" className="px-4 py-2 text-xs text-red-600 dark:text-red-300 bg-red-50 dark:bg-red-950/30">{error}</p>}
       {messageActionError && <p role="alert" className="px-4 py-2 text-xs text-red-600 dark:text-red-300 bg-red-50 dark:bg-red-950/30">{messageActionError}</p>}
       {forwardSuccess && <div role="status" className="px-4 py-2 flex items-center justify-between gap-3 text-xs text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/30"><span>{forwardSuccess}</span><button type="button" onClick={() => setForwardSuccess(null)} aria-label="Dismiss forwarding confirmation"><X className="w-4 h-4" /></button></div>}
-      <form onSubmit={send} className="shrink-0 p-3 bg-white dark:bg-[#161E2B] border-t border-[#E9EDF1] dark:border-[#2E3B4E]">
+      <form onSubmit={send} className="fni-group-chat-composer shrink-0 p-3 bg-white dark:bg-[#161E2B] border-t border-[#E9EDF1] dark:border-[#2E3B4E]">
         {replyToMessage && <div className="mb-2 flex items-center gap-2 rounded-xl border-l-[3px] border-l-[#B18A3C] bg-[#F5F7FA] dark:bg-[#202B3A] px-3 py-2">
           <div className="min-w-0 flex-1"><p className="text-[10px] font-semibold text-[#785A1B] dark:text-[#D9BD7B]">Replying to {replyToMessage.senderName}</p><p className="text-xs text-[#536273] dark:text-[#A8B6C8] truncate">{replyToMessage.content || 'Original message'}</p></div>
           <button type="button" onClick={() => setReplyToMessage(null)} aria-label="Cancel reply" className="w-7 h-7 shrink-0 rounded-full hover:bg-black/5 dark:hover:bg-white/10"><X className="w-4 h-4 mx-auto" /></button>
         </div>}
-        {groupVoiceRecording && <div className="mb-2 flex items-center gap-2 rounded-xl border border-[#E8DAB8] dark:border-[#5D4200]/50 bg-[#FFFCF5] dark:bg-[#5D4200]/10 px-3 py-2">
+        {groupVoiceRecording && <div role="status" aria-live="polite" className="mb-2 flex items-center gap-2 rounded-xl border border-[#E8DAB8] dark:border-[#5D4200]/50 bg-[#FFFCF5] dark:bg-[#5D4200]/10 px-3 py-2">
           <span className="h-2 w-2 rounded-full bg-red-500 animate-pulse" />
           <span className="min-w-0 flex-1 text-xs font-semibold tabular-nums">{groupVoicePaused ? 'Recording paused' : 'Recording voice note'} · {Math.floor(groupVoiceSeconds / 60)}:{(groupVoiceSeconds % 60).toString().padStart(2, '0')}</span>
           <button type="button" onClick={cancelGroupVoiceRecording} className="rounded-lg px-2 py-1 text-[11px] font-semibold text-red-600 dark:text-red-300">Discard</button>
@@ -1484,7 +1484,7 @@ const GroupChatConversation: React.FC<GroupChatConversationProps> = ({
               onSelect={selectGroupMention}
               onClose={() => setGroupMentionQuery(null)}
             />}
-            <textarea ref={groupComposerRef} value={draft} onChange={handleGroupDraftChange} rows={1} placeholder={replyToMessage ? "Write a reply…" : "Message this group… use @ to mention"} className="w-full resize-none max-h-32 rounded-2xl px-4 py-3 text-sm bg-[#EDF5FC] dark:bg-[#101620] border border-[#DCEAF6] dark:border-[#2E3B4E] focus:outline-none focus:ring-2 focus:ring-[#8BB5DC]" />
+            <textarea ref={groupComposerRef} value={draft} onChange={handleGroupDraftChange} rows={1} placeholder={replyToMessage ? "Write a reply…" : "Message this group… use @ to mention"} className="fni-group-chat-input w-full resize-none max-h-32 rounded-2xl px-4 py-3 text-sm bg-[#EDF5FC] dark:bg-[#101620] border border-[#DCEAF6] dark:border-[#2E3B4E] focus:outline-none focus:ring-2 focus:ring-[#8BB5DC]" />
           </div>
           {!groupVoiceRecording && <button type="button" onClick={() => void startGroupVoiceRecording()} disabled={groupVoiceSending || sending} className="w-11 h-11 shrink-0 rounded-full bg-[#F5EDD9] dark:bg-[#5D4200]/40 text-[#785A1B] dark:text-[#D9BD7B] disabled:opacity-40 flex items-center justify-center" aria-label="Record group voice note" title="Record voice note"><Mic className="w-4 h-4" /></button>}
           {!groupVoiceRecording && <button type="submit" disabled={!draft.trim() || sending || groupVoiceSending} className="w-11 h-11 shrink-0 rounded-full bg-[#785A1B] dark:bg-[#D9BD7B] text-white dark:text-[#354454] disabled:opacity-40 flex items-center justify-center" aria-label="Send group message"><Send className="w-4 h-4" /></button>}
