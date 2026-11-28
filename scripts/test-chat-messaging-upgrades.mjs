@@ -46,6 +46,7 @@ assert.match(view, /groupAttachmentInputRef\.current\?\.click\(\)/, 'group chat 
 assert.match(view, /MessagingService\.uploadChatAttachment\(currentUserId, file\)/, 'group chat attachments must use authenticated storage uploads');
 assert.match(view, /attachments: uploadedAttachments/, 'group media must be attached to the persisted group message');
 assert.match(view, /url=\{getAttachmentUrl\(att\)\}/, 'private and community media must resolve refreshed signed URLs');
+assert.match(view, /item\.message_snapshot\?\.attachments[\s\S]*?<TelegramMediaAttachment/, 'Saved Messages must reuse the same media preview renderer');
 assert.match(media, /application\/pdf|isPdf/, 'PDF files must be recognized for in-app preview');
 assert.match(media, /onClick=\{seekAudio\}/, 'audio waveform must be interactive');
 assert.match(view, /cycleAudioPlaybackRate/, 'voice notes must expose playback speed controls');
