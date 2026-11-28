@@ -350,7 +350,7 @@ assert.match(messaging, /getSavedGroupChatMessages\(\)/, 'Saved Messages must lo
 assert.match(messaging, /removeSavedGroupChatMessage\(savedItemId: string\)/, 'members must be able to remove their own saved group messages');
 assert.match(groupConversationComponent, /toggleSavedGroupMessage\s*=\s*async\s*\(message: GroupChatMessage\)/, 'group message actions must expose persistent save and unsave operations');
 assert.match(view, /Save to Saved Messages/, 'group message actions must label the Saved Messages action clearly');
-assert.match(view, /Saved to your Saved Messages\./, 'the save action must confirm the result to the member');
+assert.match(groupConversationComponent, /savedGroupMessageIds\.includes\(message\.id\)[\s\S]*?\? 'Saved' : 'Save'/, 'original group messages must show saved and unsaved states');
 assert.match(view, /Saved from groups/, 'Saved Messages must display saved group messages');
 assert.match(view, /Search saved messages/, 'Saved Messages must provide search across saved group items');
 assert.match(view, /removeSavedGroupChatMessage\(item.id\)/, 'members must be able to remove saved group items from the Saved Messages view');
@@ -425,10 +425,12 @@ console.log('Mobile group-chat swipe-to-reply regression checks passed.');
 
 // Saved-message status synchronization and exact source navigation.
 assert.match(messaging, /getSavedGroupChatMessageIds\(groupId: string\)/, 'group chat must load saved message IDs for the current member');
+assert.match(messaging, /subscribeToMySavedGroupChatMessages\(onChange:/, 'the Saved Messages collection must synchronize across devices');
 assert.match(messaging, /subscribeToSavedGroupChatMessages\(groupId: string/, 'saved status must synchronize through Realtime');
 assert.match(messaging, /removeSavedGroupChatMessageBySource\(sourceMessageId: string\)/, 'members must be able to unsave from the original group message');
 assert.match(messaging, /getGroupChatMessageById\(groupId: string, messageId: string\)/, 'saved items must resolve their exact source message');
 assert.match(groupConversationComponent, /savedGroupMessageIds\.includes\(message\.id\)/, 'original group messages must display their saved state');
 assert.match(view, /pendingSavedSource/, 'opening a saved item must carry its original message ID');
 assert.match(view, /initialMessageId=\{pendingSavedSource/, 'group chat must navigate to the exact saved source message');
+assert.match(view, /getGroupChatMessageById\(group\.id, initialMessageId\)/, 'source navigation must fetch the original message even when it is outside the latest page');
 console.log('Saved-message live status synchronization and exact source navigation regression checks passed.');
