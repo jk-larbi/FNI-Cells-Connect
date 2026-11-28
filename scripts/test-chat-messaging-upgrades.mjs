@@ -421,3 +421,14 @@ assert.match(view, /onTouchStart=\{event => handleGroupMessageTouchStart\(messag
 assert.match(view, /onTouchEnd=\{\(\) => handleGroupMessageTouchEnd\(message\)\}/, 'group message touch release must complete reply selection');
 assert.match(view, /groupComposerRef\.current\?\.focus\(\)/, 'swiping a group message to reply must focus the composer');
 console.log('Mobile group-chat swipe-to-reply regression checks passed.');
+
+
+// Saved-message status synchronization and exact source navigation.
+assert.match(messaging, /getSavedGroupChatMessageIds\(groupId: string\)/, 'group chat must load saved message IDs for the current member');
+assert.match(messaging, /subscribeToSavedGroupChatMessages\(groupId: string/, 'saved status must synchronize through Realtime');
+assert.match(messaging, /removeSavedGroupChatMessageBySource\(sourceMessageId: string\)/, 'members must be able to unsave from the original group message');
+assert.match(messaging, /getGroupChatMessageById\(groupId: string, messageId: string\)/, 'saved items must resolve their exact source message');
+assert.match(groupConversationComponent, /savedGroupMessageIds\.includes\(message\.id\)/, 'original group messages must display their saved state');
+assert.match(view, /pendingSavedSource/, 'opening a saved item must carry its original message ID');
+assert.match(view, /initialMessageId=\{pendingSavedSource/, 'group chat must navigate to the exact saved source message');
+console.log('Saved-message live status synchronization and exact source navigation regression checks passed.');
