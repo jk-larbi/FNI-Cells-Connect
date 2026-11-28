@@ -335,3 +335,8 @@ assert.match(groupConversationComponent, /submitGroupForward/, 'the forwarding d
 assert.match(groupConversationComponent, /Forwarded from/, 'forwarded messages must display original sender and group attribution');
 assert.match(groupConversationComponent, /Choose up to 10 groups you belong to/, 'the destination picker must explain its membership and selection limits');
 console.log('Group message forwarding, membership validation, original attribution and destination picker regression checks passed.');
+assert.match(groupConversationComponent, /onForwardToPrivate\(message, group\.name/, 'group messages must offer forwarding into private one-to-one chats');
+assert.match(groupConversationComponent, /aria-label="Forward to private chat"/, 'the group message action row must expose a dedicated private-chat forward action');
+assert.match(view, /Forwarded from \$\{originalSenderName\} in \$\{sourceGroupName\}/, 'private forwards must retain original group and sender attribution');
+assert.match(view, /setForwardTargetMessage\(forwardedMessage\)[\s\S]*?setIsForwardModalOpen\(true\)/, 'group-to-private forwarding must open the existing real destination picker');
+console.log('Group-to-private forwarding entry point, attribution and existing direct-message destination picker regression checks passed.');
