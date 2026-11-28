@@ -509,3 +509,18 @@ assert.match(view, /setActiveTopicKey\(topic\.key\)/, 'topic navigation must swi
 assert.match(view, /topicKey: activeTopicKey/, 'group message fetch and send operations must be scoped to the selected topic');
 assert.match(view, /setActiveTopicKey\(topic\.key\)/, 'topic navigation must update the selected topic');
 console.log('Persistent group chat topics and topic-filtered conversation regression checks passed.');
+
+
+const linkPreview = read('../src/components/communication/TelegramLinkPreview.tsx');
+assert.match(view, /linkifyMessageText, TelegramLinkPreview/, 'chat bubbles must load the shared Telegram link renderer');
+assert.match(view, /linkifyMessageText\(message\.content/, 'group messages must turn URLs into tappable links');
+assert.match(view, /linkifyMessageText\(text\.substring\(lastIndex, match\.index\)/, 'private and community message text must linkify text before mentions');
+assert.match(view, /<TelegramLinkPreview text=\{message\.content\} isMine=\{mine\}/, 'group messages must show rich link previews');
+assert.match(view, /<TelegramLinkPreview text=\{msg\.content \|\| ''\} isMine=\{isMine\}/, 'private and community messages must show rich link previews');
+assert.match(linkPreview, /target="_blank"/, 'shared URLs must open in a separate browsing context');
+assert.match(linkPreview, /rel="noopener noreferrer nofollow"/, 'external links must use safe link attributes');
+assert.match(linkPreview, /api\.microlink\.io/, 'link previews must request Open Graph metadata');
+assert.ok(linkPreview.includes('[a-z0-9-]+') && linkPreview.includes('[a-z]{2,}'), 'bare domains must also be detected as links');
+assert.match(linkPreview, /line-clamp-2/, 'link preview titles must use a compact Telegram-style card');
+assert.match(linkPreview, /metadata\.image/, 'link previews must display a site thumbnail when available');
+console.log('Telegram-style clickable links and rich preview regression checks passed.');
