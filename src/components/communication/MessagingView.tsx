@@ -319,6 +319,37 @@ const GroupChatConversation: React.FC<GroupChatConversationProps> = ({
     }))), [messages]);
 
   useEffect(() => {
+    let cancelled = false;
+    const paths = Array.from(new Set(messages
+      .filter(message => !message.deleted_at)
+      .flatMap(message => message.attachments || [])
+      .map(attachment => attachment.path)
+      .filter(Boolean)));
+    if (!paths.length) return;
+    void Promise.all(paths.map(async path => [path, await MessagingService.getChatAttachmentUrl(path)] as const))
+      .then(results => {
+        if (cancelled) return;
+        setGroupAttachmentUrls(previous => {
+          const next = { ...previous };
+          results.forEach(([path, url]) => { if (url) next[path] = url; });
+          return next;
+        });
+      })
+      .catch(reason => console.warn('FNI group audio attachments could not be loaded:', reason));
+    return () => { cancelled = true; };
+  }, [messages]);
+
+  useEffect(() => () => {
+    groupVoiceCancelledRef.current = true;
+    if (groupVoiceTimerRef.current) clearInterval(groupVoiceTimerRef.current);
+    groupVoiceStreamRef.current?.getTracks().forEach(track => track.stop());
+    const recorder = groupVoiceRecorderRef.current;
+    if (recorder && recorder.state !== 'inactive') {
+      try { recorder.stop(); } catch { /* stream tracks are already stopped */ }
+    }
+  }, []);
+
+  useEffect(() => {
     if (!groupInfoOpen || groupMediaItems.length === 0) {
       setGroupMediaLoading(false);
       return;
@@ -398,6 +429,16 @@ const GroupChatConversation: React.FC<GroupChatConversationProps> = ({
   const [reactionActionId, setReactionActionId] = useState<string | null>(null);
   const [groupReactionError, setGroupReactionError] = useState<string | null>(null);
   const [draft, setDraft] = useState('');
+  const [groupAttachmentUrls, setGroupAttachmentUrls] = useState<Record<string, string>>({});
+  const [groupVoiceRecording, setGroupVoiceRecording] = useState(false);
+  const [groupVoicePaused, setGroupVoicePaused] = useState(false);
+  const [groupVoiceSeconds, setGroupVoiceSeconds] = useState(0);
+  const [groupVoiceSending, setGroupVoiceSending] = useState(false);
+  const groupVoiceRecorderRef = useRef<MediaRecorder | null>(null);
+  const groupVoiceStreamRef = useRef<MediaStream | null>(null);
+  const groupVoiceChunksRef = useRef<BlobPart[]>([]);
+  const groupVoiceTimerRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  const groupVoiceCancelledRef = useRef(false);
   const [replyToMessage, setReplyToMessage] = useState<MessageReply | null>(null);
   const [editingMessageId, setEditingMessageId] = useState<string | null>(null);
   const [editingMessageContent, setEditingMessageContent] = useState('');
@@ -779,6 +820,150 @@ const GroupChatConversation: React.FC<GroupChatConversationProps> = ({
     }
   };
 
+  const startGroupVoiceRecording = async () => {
+    if (groupVoiceRecording || groupVoiceSending) return;
+    if (!window.isSecureContext || !navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === 'undefined') {
+      setError('Voice notes need microphone access in a supported browser over HTTPS.');
+      return;
+    }
+    let stream: MediaStream | null = null;
+    try {
+      setError(null);
+      stream = await navigator.mediaDevices.getUserMedia({
+        audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true },
+      });
+      groupVoiceStreamRef.current = stream;
+      groupVoiceCancelledRef.current = false;
+      groupVoiceChunksRef.current = [];
+      setGroupVoiceSeconds(0);
+      const appleMobile = /iPad|iPhone|iPod/.test(navigator.userAgent)
+        || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+      const candidates = appleMobile
+        ? ['audio/mp4', 'audio/mp4;codecs=mp4a.40.2', 'audio/aac', 'audio/webm;codecs=opus', 'audio/webm']
+        : ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4', 'audio/aac', 'audio/ogg'];
+      const mimeType = typeof MediaRecorder.isTypeSupported === 'function'
+        ? candidates.find(type => MediaRecorder.isTypeSupported(type))
+        : undefined;
+      const recorder = new MediaRecorder(stream, mimeType ? { mimeType } : undefined);
+      const actualMimeType = recorder.mimeType || mimeType || 'application/octet-stream';
+      recorder.ondataavailable = event => {
+        if (event.data?.size) groupVoiceChunksRef.current.push(event.data);
+      };
+      recorder.onerror = () => setError('The group voice recording stopped unexpectedly. Please try again.');
+      recorder.onstop = async () => {
+        const seconds = Math.max(1, groupVoiceSecondsRef.current || 1);
+        const duration = `${Math.floor(seconds / 60)}:${(seconds % 60).toString().padStart(2, '0')}`;
+        const blob = new Blob(groupVoiceChunksRef.current, { type: actualMimeType });
+        groupVoiceStreamRef.current?.getTracks().forEach(track => track.stop());
+        groupVoiceStreamRef.current = null;
+        groupVoiceRecorderRef.current = null;
+        if (groupVoiceTimerRef.current) clearInterval(groupVoiceTimerRef.current);
+        groupVoiceTimerRef.current = null;
+        setGroupVoiceRecording(false);
+        setGroupVoicePaused(false);
+        if (groupVoiceCancelledRef.current) return;
+        if (!blob.size) {
+          setError('No audio was captured. Check microphone permission and try again.');
+          return;
+        }
+        setGroupVoiceSending(true);
+        try {
+          const extension = actualMimeType.includes('mp4') ? 'm4a'
+            : actualMimeType.includes('aac') ? 'aac'
+            : actualMimeType.includes('ogg') ? 'ogg'
+            : actualMimeType.includes('wav') ? 'wav' : 'webm';
+          const file = new File([blob], `fni-group-voice-${Date.now()}.${extension}`, {
+            type: actualMimeType === 'application/octet-stream' ? 'audio/webm' : actualMimeType,
+          });
+          const attachment = await MessagingService.uploadChatAttachment(currentUserId, file);
+          if (!attachment?.path) throw new Error('The voice note could not be uploaded.');
+          const saved = await MessagingService.sendGroupChatMessage({
+            groupId: group.id,
+            content: `🎤 Voice Note (${duration})`,
+            messageType: 'voice',
+            attachments: [attachment],
+          });
+          setMessages(previous => previous.some(item => item.id === saved.id) ? previous : [...previous, saved]);
+        } catch (reason) {
+          setError(reason instanceof Error ? reason.message : 'The group voice note could not be sent.');
+        } finally {
+          setGroupVoiceSending(false);
+        }
+      };
+      groupVoiceRecorderRef.current = recorder;
+      recorder.start();
+      setGroupVoiceRecording(true);
+      setGroupVoicePaused(false);
+      groupVoiceTimerRef.current = setInterval(() => {
+        setGroupVoiceSeconds(value => {
+          const next = value + 1;
+          groupVoiceSecondsRef.current = next;
+          return next;
+        });
+      }, 1000);
+    } catch (reason: any) {
+      stream?.getTracks().forEach(track => track.stop());
+      groupVoiceStreamRef.current = null;
+      setError(reason?.name === 'NotAllowedError'
+        ? 'Microphone permission was denied. Allow microphone access in your browser or device settings.'
+        : reason?.name === 'NotFoundError'
+          ? 'No microphone was found on this device.'
+          : reason?.message || 'The microphone is unavailable.');
+      setGroupVoiceRecording(false);
+    }
+  };
+
+  const pauseGroupVoiceRecording = () => {
+    const recorder = groupVoiceRecorderRef.current;
+    if (!recorder || recorder.state !== 'recording') return;
+    recorder.pause();
+    setGroupVoicePaused(true);
+    if (groupVoiceTimerRef.current) clearInterval(groupVoiceTimerRef.current);
+    groupVoiceTimerRef.current = null;
+  };
+
+  const resumeGroupVoiceRecording = () => {
+    const recorder = groupVoiceRecorderRef.current;
+    if (!recorder || recorder.state !== 'paused') return;
+    recorder.resume();
+    setGroupVoicePaused(false);
+    groupVoiceTimerRef.current = setInterval(() => {
+      setGroupVoiceSeconds(value => {
+        const next = value + 1;
+        groupVoiceSecondsRef.current = next;
+        return next;
+      });
+    }, 1000);
+  };
+
+  const cancelGroupVoiceRecording = () => {
+    groupVoiceCancelledRef.current = true;
+    if (groupVoiceTimerRef.current) clearInterval(groupVoiceTimerRef.current);
+    groupVoiceTimerRef.current = null;
+    const recorder = groupVoiceRecorderRef.current;
+    if (recorder && recorder.state !== 'inactive') {
+      recorder.stop();
+      return;
+    }
+    groupVoiceStreamRef.current?.getTracks().forEach(track => track.stop());
+    groupVoiceStreamRef.current = null;
+    setGroupVoiceRecording(false);
+    setGroupVoicePaused(false);
+  };
+
+  const finishGroupVoiceRecording = () => {
+    const recorder = groupVoiceRecorderRef.current;
+    if (!recorder || recorder.state === 'inactive') return;
+    try {
+      recorder.stop();
+    } catch {
+      groupVoiceStreamRef.current?.getTracks().forEach(track => track.stop());
+      groupVoiceStreamRef.current = null;
+      setGroupVoiceRecording(false);
+      setError('The group voice note could not be completed. Please try again.');
+    }
+  };
+
   const handleGroupDraftChange = (event: React.ChangeEvent<HTMLTextAreaElement>) => {
     const text = event.target.value;
     setDraft(text);
@@ -1079,7 +1264,17 @@ const GroupChatConversation: React.FC<GroupChatConversationProps> = ({
                   <button type="button" disabled={!editingMessageContent.trim() || messageActionId === message.id} onClick={() => void saveGroupMessageEdit(message)} className="rounded-lg bg-[#785A1B] dark:bg-[#D9BD7B] px-3 py-1.5 text-xs font-semibold text-white dark:text-[#354454] disabled:opacity-40">{messageActionId === message.id ? 'Saving…' : 'Save edit'}</button>
                 </div>
               </div> : message.deleted_at ? <p className="text-sm italic opacity-60">This message was deleted</p> : !message.content && <p className="text-sm whitespace-pre-wrap break-words">{message.message_type === 'image' ? 'Photo' : 'Attachment'}</p>}
-              {!message.deleted_at && message.content && <p className="text-sm whitespace-pre-wrap break-words">{renderGroupMessageContent(message)}</p>}
+              {!message.deleted_at && (message.attachments || []).map((attachment, index) => {
+                const mime = (attachment.mimeType || '').toLowerCase();
+                if (!mime.startsWith('audio/')) return null;
+                const audioUrl = groupAttachmentUrls[attachment.path];
+                const duration = (message.content || '').match(/\((\d+:\d+)\)/)?.[1];
+                return <div key={`${message.id}-audio-${index}`} className="mt-2 min-w-[220px] max-w-[320px] rounded-xl bg-black/[0.045] dark:bg-white/[0.06] p-2.5" onClick={event => event.stopPropagation()}>
+                  <div className="mb-1.5 flex items-center gap-2 text-xs font-semibold"><Mic className="h-4 w-4 text-[#785A1B] dark:text-[#D9BD7B]" /><span className="truncate">{message.message_type === 'voice' ? 'Voice note' : attachment.name || 'Audio'}</span>{duration && <span className="ml-auto text-[10px] opacity-70">{duration}</span>}</div>
+                  {audioUrl ? <audio controls preload="metadata" src={audioUrl} className="w-full" onClick={event => event.stopPropagation()} /> : <p className="text-[11px] text-[#7A8795]">Loading audio…</p>}
+                </div>;
+              })}
+              {!message.deleted_at && message.content && !message.content.startsWith('🎤 Voice Note') && <p className="text-sm whitespace-pre-wrap break-words">{renderGroupMessageContent(message)}</p>}
               {!message.deleted_at && (reactionEntries.length > 0 || reactionPickerMessageId === message.id) && <div className="flex flex-wrap items-center gap-1.5 mt-2">
                 {reactionEntries.map(([emoji, users]) => {
                   const userIds = users as string[];
@@ -1146,6 +1341,14 @@ const GroupChatConversation: React.FC<GroupChatConversationProps> = ({
           <div className="min-w-0 flex-1"><p className="text-[10px] font-semibold text-[#785A1B] dark:text-[#D9BD7B]">Replying to {replyToMessage.senderName}</p><p className="text-xs text-[#536273] dark:text-[#A8B6C8] truncate">{replyToMessage.content || 'Original message'}</p></div>
           <button type="button" onClick={() => setReplyToMessage(null)} aria-label="Cancel reply" className="w-7 h-7 shrink-0 rounded-full hover:bg-black/5 dark:hover:bg-white/10"><X className="w-4 h-4 mx-auto" /></button>
         </div>}
+        {groupVoiceRecording && <div className="mb-2 flex items-center gap-2 rounded-xl border border-[#E8DAB8] dark:border-[#5D4200]/50 bg-[#FFFCF5] dark:bg-[#5D4200]/10 px-3 py-2">
+          <span className="h-2 w-2 rounded-full bg-red-500 animate-pulse" />
+          <span className="min-w-0 flex-1 text-xs font-semibold tabular-nums">{groupVoicePaused ? 'Recording paused' : 'Recording voice note'} · {Math.floor(groupVoiceSeconds / 60)}:{(groupVoiceSeconds % 60).toString().padStart(2, '0')}</span>
+          <button type="button" onClick={cancelGroupVoiceRecording} className="rounded-lg px-2 py-1 text-[11px] font-semibold text-red-600 dark:text-red-300">Discard</button>
+          <button type="button" onClick={groupVoicePaused ? resumeGroupVoiceRecording : pauseGroupVoiceRecording} aria-label={groupVoicePaused ? 'Resume recording' : 'Pause recording'} className="rounded-lg p-1.5 hover:bg-black/5 dark:hover:bg-white/10">{groupVoicePaused ? <Play className="h-4 w-4" /> : <Pause className="h-4 w-4" />}</button>
+          <button type="button" onClick={finishGroupVoiceRecording} className="rounded-lg bg-[#785A1B] dark:bg-[#D9BD7B] px-2.5 py-1.5 text-[11px] font-semibold text-white dark:text-[#263445]">Send</button>
+        </div>}
+        {groupVoiceSending && <p className="mb-2 text-[11px] text-[#785A1B] dark:text-[#D9BD7B]">Uploading and sending voice note…</p>}
         <div className="flex items-end gap-2">
           <div className="relative flex-1 min-w-0">
             {groupMentionQuery !== null && <MentionAutocompleteDropdown
@@ -1157,7 +1360,8 @@ const GroupChatConversation: React.FC<GroupChatConversationProps> = ({
             />}
             <textarea ref={groupComposerRef} value={draft} onChange={handleGroupDraftChange} rows={1} placeholder={replyToMessage ? "Write a reply…" : "Message this group… use @ to mention"} className="w-full resize-none max-h-32 rounded-2xl px-4 py-3 text-sm bg-[#EDF5FC] dark:bg-[#101620] border border-[#DCEAF6] dark:border-[#2E3B4E] focus:outline-none focus:ring-2 focus:ring-[#8BB5DC]" />
           </div>
-          <button type="submit" disabled={!draft.trim() || sending} className="w-11 h-11 shrink-0 rounded-full bg-[#785A1B] dark:bg-[#D9BD7B] text-white dark:text-[#354454] disabled:opacity-40 flex items-center justify-center" aria-label="Send group message"><Send className="w-4 h-4" /></button>
+          {!groupVoiceRecording && <button type="button" onClick={() => void startGroupVoiceRecording()} disabled={groupVoiceSending || sending} className="w-11 h-11 shrink-0 rounded-full bg-[#F5EDD9] dark:bg-[#5D4200]/40 text-[#785A1B] dark:text-[#D9BD7B] disabled:opacity-40 flex items-center justify-center" aria-label="Record group voice note" title="Record voice note"><Mic className="w-4 h-4" /></button>}
+          {!groupVoiceRecording && <button type="submit" disabled={!draft.trim() || sending || groupVoiceSending} className="w-11 h-11 shrink-0 rounded-full bg-[#785A1B] dark:bg-[#D9BD7B] text-white dark:text-[#354454] disabled:opacity-40 flex items-center justify-center" aria-label="Send group message"><Send className="w-4 h-4" /></button>}
         </div>
       </form>
       {forwardMessage && <div className="fixed inset-0 z-[120] flex items-end sm:items-center justify-center bg-black/55 p-0 sm:p-4" role="presentation" onClick={event => { if (event.target === event.currentTarget && !forwardSending) setForwardMessage(null); }}>
