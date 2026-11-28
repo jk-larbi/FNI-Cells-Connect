@@ -93,6 +93,7 @@ import {
   Delete as BackspaceIcon,
 } from 'lucide-react';
 import { Button } from '../common/Button';
+import { TelegramMediaAttachment } from './TelegramMediaAttachment';
 
 export interface MessagingViewProps {
   initialConversationId?: string;
@@ -1442,16 +1443,18 @@ const GroupChatConversation: React.FC<GroupChatConversationProps> = ({
                   <button type="button" disabled={!editingMessageContent.trim() || messageActionId === message.id} onClick={() => void saveGroupMessageEdit(message)} className="rounded-lg bg-[#785A1B] dark:bg-[#D9BD7B] px-3 py-1.5 text-xs font-semibold text-white dark:text-[#354454] disabled:opacity-40">{messageActionId === message.id ? 'Saving…' : 'Save edit'}</button>
                 </div>
               </div> : message.deleted_at ? <p className="text-sm italic opacity-60">This message was deleted</p> : !message.content && <p className="text-sm whitespace-pre-wrap break-words">{message.message_type === 'image' ? 'Photo' : 'Attachment'}</p>}
-              {!message.deleted_at && (message.attachments || []).map((attachment, index) => {
-                const mime = (attachment.mimeType || '').toLowerCase();
-                if (!mime.startsWith('audio/')) return null;
-                const audioUrl = groupAttachmentUrls[attachment.path];
-                const duration = (message.content || '').match(/\((\d+:\d+)\)/)?.[1];
-                return <div key={`${message.id}-audio-${index}`} className="mt-2 min-w-[220px] max-w-[320px] rounded-xl bg-black/[0.045] dark:bg-white/[0.06] p-2.5" onClick={event => event.stopPropagation()}>
-                  <div className="mb-1.5 flex items-center gap-2 text-xs font-semibold"><Mic className="h-4 w-4 text-[#785A1B] dark:text-[#D9BD7B]" /><span className="truncate">{message.message_type === 'voice' ? 'Voice note' : attachment.name || 'Audio'}</span>{duration && <span className="ml-auto text-[10px] opacity-70">{duration}</span>}</div>
-                  {audioUrl ? <audio controls preload="metadata" src={audioUrl} className="w-full" onClick={event => event.stopPropagation()} /> : <p className="text-[11px] text-[#7A8795]">Loading audio…</p>}
-                </div>;
-              })}
+              {!message.deleted_at && (message.attachments || []).map((attachment, index) => (
+                <div key={`${message.id}-attachment-${index}`} className="mt-2" onClick={event => event.stopPropagation()}>
+                  <TelegramMediaAttachment
+                    attachment={attachment}
+                    url={groupAttachmentUrls[attachment.path] || ''}
+                    isMine={mine}
+                    isVoiceNote={message.message_type === 'voice'}
+                    onOpenImage={(url, name) => setGroupImagePreview({ url, name })}
+                    onSave={(url) => window.open(url, '_blank', 'noopener,noreferrer')}
+                  />
+                </div>
+              ))}
               {!message.deleted_at && message.content && !message.content.startsWith('🎤 Voice Note') && <p className="text-sm whitespace-pre-wrap break-words">{renderGroupMessageContent(message)}</p>}
               {!message.deleted_at && (reactionEntries.length > 0 || reactionPickerMessageId === message.id) && <div className="flex flex-wrap items-center gap-1.5 mt-2">
                 {reactionEntries.map(([emoji, users]) => {
@@ -1820,7 +1823,8 @@ export const MessagingView: React.FC<MessagingViewProps> = ({
   const [stagedFiles, setStagedFiles] = useState<File[]>([]);
   const stagedFilePreviews = useMemo(() => stagedFiles.map(file => ({
     file,
-    previewUrl: file.type.startsWith('image/') ? URL.createObjectURL(file) : null,
+    previewUrl: file.type.startsWith('image/') || file.type.startsWith('video/') || file.type.startsWith('audio/')
+      ? URL.createObjectURL(file) : null,
   })), [stagedFiles]);
   useEffect(() => () => {
     stagedFilePreviews.forEach(({ previewUrl }) => {
@@ -5616,113 +5620,21 @@ export const MessagingView: React.FC<MessagingViewProps> = ({
                             </div>
                           )}
 
-                          {/* Attachments & Voice Notes */}
+                          {/* Telegram-style photo, audio, video and document attachments */}
                           {msg.attachments && msg.attachments.length > 0 && (
-                            <div
-                              className="space-y-2 mb-1.5"
-                              onClick={e => e.stopPropagation()}
-                              onContextMenu={e => e.stopPropagation()}
-                            >
-                              {msg.attachments.map((att, attIdx) => {
-                                const isAudio = att.mimeType?.startsWith('audio') || /\.(mp3|m4a|m4b|aac|ogg|oga|opus|wav|flac|amr|mid|midi)$/i.test(att.name || '') || att.name?.includes('voice-note') || att.name?.includes('Voice Note') || att.path?.startsWith('data:audio');
-                                const isVoiceNote = att.name?.toLowerCase().includes('voice-note') || att.name?.toLowerCase().includes('voice note') || msg.content?.startsWith('🎤 Voice Note');
-                                const isImage = att.mimeType?.startsWith('image');
-                                const isVideo = att.mimeType?.startsWith('video') || /\.(mp4|mov|webm|m4v)$/i.test(att.name || '');
-                                const fileUrl = getAttachmentUrl(att);
-
-                                if (!fileUrl) {
-                                  return <div key={attIdx} className="rounded-xl bg-black/10 px-3 py-4 text-xs opacity-70">Loading media…</div>;
-                                }
-
-                                if (isAudio && isVoiceNote) {
-                                  const durationMatch = (att.name || msg.content || '').match(/\((\d+:\d+)\)/);
-                                  const initialDuration = durationMatch ? durationMatch[1] : '0:15';
-                                  return <React.Fragment key={attIdx}>{renderVoiceNote(fileUrl, att.name || 'Voice Message', initialDuration, formattedTime, msg.senderName)}</React.Fragment>;
-                                }
-
-                                if (isAudio) {
-                                  return (
-                                    <div key={attIdx} className="rounded-2xl bg-black/10 dark:bg-white/10 p-3 space-y-2 min-w-[220px] max-w-[320px]" onClick={e => e.stopPropagation()}>
-                                      <div className="flex items-center gap-2 min-w-0">
-                                        <Volume2 className="w-5 h-5 shrink-0" />
-                                        <span className="text-sm font-semibold truncate">{att.name || 'Audio'}</span>
-                                      </div>
-                                      <audio controls preload="metadata" src={fileUrl} className="w-full" onClick={e => e.stopPropagation()} onError={() => console.warn('FNI audio could not be decoded or loaded:', att.name)} />
-                                      <button type="button" onClick={e => { e.stopPropagation(); void handleSaveAttachment(fileUrl, att.name || 'FNI-audio'); }} className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#2AABEE] hover:underline"><Download className="w-3.5 h-3.5" /> Save audio</button>
-                                    </div>
-                                  );
-                                }
-
-                                if (isVideo) {
-                                  return (
-                                    <div key={attIdx} className="relative rounded-2xl overflow-hidden max-w-full bg-black my-1" onClick={e => e.stopPropagation()}>
-                                      <video controls playsInline preload="metadata" src={fileUrl} className="block w-full max-h-[420px] object-contain" onClick={e => e.stopPropagation()} />
-                                      <button type="button" onClick={e => { e.stopPropagation(); void handleSaveAttachment(fileUrl, att.name || 'FNI-video'); }} className="absolute bottom-2 right-2 rounded-full bg-black/65 text-white px-2.5 py-1 text-[11px] font-semibold inline-flex items-center gap-1"><Download className="w-3.5 h-3.5" /> Save</button>
-                                      <div className="px-2 py-1 text-[10px] text-white/80">{att.name}</div>
-                                    </div>
-                                  );
-                                }
-
-                                if (isImage) {
-                                  return (
-                                    <div key={attIdx} className="relative rounded-2xl overflow-hidden max-h-[420px] max-w-full bg-black/10 select-none my-1">
-                                      <button
-                                        type="button"
-                                        onClick={e => {
-                                          e.stopPropagation();
-                                          setImagePreview({ url: fileUrl, name: att.name || 'FNI image' });
-                                        }}
-                                        className="block w-full text-left cursor-zoom-in"
-                                        aria-label={`Open image ${att.name || ''}`}
-                                      >
-                                        <img src={fileUrl} alt={att.name} loading="lazy" className="block max-w-full max-h-[420px] w-auto h-auto object-contain rounded-2xl" />
-                                      </button>
-                                      <div className="absolute bottom-2 left-2 px-2 py-1 rounded-full bg-black/60 text-white text-[10px]">
-                                        Tap to open
-                                      </div>
-                                      <div className="absolute bottom-2 right-2 px-2 py-0.5 rounded-full bg-black/55 backdrop-blur-md text-white text-[10px] flex items-center gap-1 font-medium select-none shadow-xs">
-                                        <span>{formattedTime}</span>
-                                        {isMine && <CheckCheck className="w-3.5 h-3.5 text-white" />}
-                                      </div>
-                                    </div>
-                                  );
-                                }
-
-                                const fileExtension = (att.name || '').split('.').pop()?.toUpperCase() || 'FILE';
-                                const documentSize = att.size ? formatAttachmentSize(att.size) : 'Document';
-                                return (
-                                  <div key={attIdx} className="rounded-xl border border-slate-200/80 dark:border-white/10 bg-white/75 dark:bg-[#172536]/80 p-2.5 flex items-center gap-2.5 min-w-0 max-w-[min(100%,340px)] shadow-sm">
-                                    <div className="w-10 h-11 rounded-lg bg-blue-50 dark:bg-blue-500/15 text-blue-700 dark:text-blue-300 flex flex-col items-center justify-center shrink-0 border border-blue-100 dark:border-blue-400/15">
-                                      <FileText className="w-4 h-4" />
-                                      <span className="text-[8px] font-extrabold tracking-wide mt-0.5">{fileExtension.slice(0, 5)}</span>
-                                    </div>
-                                    <button
-                                      type="button"
-                                      onClick={e => {
-                                        e.stopPropagation();
-                                        window.open(fileUrl, '_blank', 'noopener,noreferrer');
-                                      }}
-                                      className="min-w-0 flex-1 text-left"
-                                      title={att.name || 'Open document'}
-                                    >
-                                      <span className="block text-[12px] font-bold leading-4 truncate hover:underline">{att.name || 'Open document'}</span>
-                                      <span className="block text-[10px] text-slate-500 dark:text-slate-400 mt-1">{fileExtension} · {documentSize}</span>
-                                    </button>
-                                    <button
-                                      type="button"
-                                      onClick={e => {
-                                        e.stopPropagation();
-                                        void handleSaveAttachment(fileUrl, att.name || 'FNI-document');
-                                      }}
-                                      className="w-9 h-9 shrink-0 rounded-full bg-slate-100 dark:bg-white/10 hover:bg-blue-100 dark:hover:bg-blue-500/20 text-slate-600 dark:text-slate-200 flex items-center justify-center transition-colors"
-                                      aria-label={`Save ${att.name || 'document'}`}
-                                      title="Save or share"
-                                    >
-                                      <Download className="w-4 h-4" />
-                                    </button>
-                                  </div>
-                                );
-                              })}
+                            <div className="mb-1.5 space-y-2" onClick={e => e.stopPropagation()} onContextMenu={e => e.stopPropagation()}>
+                              {msg.attachments.map((att, attIdx) => (
+                                <TelegramMediaAttachment
+                                  key={msg.id + '-attachment-' + attIdx}
+                                  attachment={att}
+                                  url={getAttachmentUrl(att)}
+                                  sentAt={formattedTime}
+                                  isMine={isMine}
+                                  isVoiceNote={att.name?.toLowerCase().includes('voice-note') || att.name?.toLowerCase().includes('voice note') || msg.content?.startsWith('🎤 Voice Note')}
+                                  onOpenImage={(url, name) => setImagePreview({ url, name })}
+                                  onSave={(url, name) => void handleSaveAttachment(url, name)}
+                                />
+                              ))}
                             </div>
                           )}
 
@@ -6278,6 +6190,28 @@ export const MessagingView: React.FC<MessagingViewProps> = ({
                       >
                         <X className="w-3.5 h-3.5" />
                       </button>
+                    </div>
+                  )}
+
+                  {stagedFilePreviews.length > 0 && (
+                    <div className="mb-3 rounded-2xl border border-slate-200/80 bg-white/90 p-2.5 dark:border-white/10 dark:bg-[#172536]/90">
+                      <div className="mb-2 flex items-center justify-between gap-2">
+                        <p className="text-[11px] font-semibold text-slate-600 dark:text-slate-300">Ready to send · {stagedFiles.length} attachment{stagedFiles.length === 1 ? '' : 's'}</p>
+                        <button type="button" onClick={() => setStagedFiles([])} className="text-[10px] font-semibold text-rose-600 dark:text-rose-300">Remove all</button>
+                      </div>
+                      <div className="flex gap-2 overflow-x-auto pb-1">
+                        {stagedFilePreviews.map(({ file, previewUrl }, index) => (
+                          <div key={file.name + '-' + file.lastModified + '-' + index} className="relative w-28 shrink-0 overflow-hidden rounded-xl border border-slate-200 bg-slate-50 dark:border-white/10 dark:bg-[#101d2b]">
+                            {previewUrl && file.type.startsWith('image/') ? <img src={previewUrl} alt={file.name} className="h-20 w-full object-cover" />
+                              : previewUrl && file.type.startsWith('video/') ? <video src={previewUrl} muted playsInline className="h-20 w-full object-cover" />
+                              : previewUrl && file.type.startsWith('audio/') ? <div className="flex h-20 items-center justify-center text-[#267BAA] dark:text-[#8BB5DC]"><Volume2 className="h-7 w-7" /></div>
+                              : <div className="flex h-20 items-center justify-center text-[#267BAA] dark:text-[#8BB5DC]"><FileText className="h-7 w-7" /></div>}
+                            <div className="px-2 py-1.5"><p className="truncate text-[10px] font-semibold text-slate-700 dark:text-slate-200">{file.name}</p><p className="text-[9px] text-slate-500 dark:text-slate-400">{formatAttachmentSize(file.size)}</p></div>
+                            <button type="button" onClick={() => setStagedFiles(previous => previous.filter((_, fileIndex) => fileIndex !== index))} aria-label={'Remove ' + file.name} className="absolute right-1 top-1 flex h-6 w-6 items-center justify-center rounded-full bg-black/65 text-white"><X className="h-3.5 w-3.5" /></button>
+                          </div>
+                        ))}
+                      </div>
+                      <p className="mt-1 text-[10px] text-slate-500 dark:text-slate-400">Add a caption in the message field, then send.</p>
                     </div>
                   )}
 
