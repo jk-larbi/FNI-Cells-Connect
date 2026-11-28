@@ -53,6 +53,7 @@ function setStored<T>(key: string, val: T): void {
 export interface GroupChatMessage {
   id: string;
   group_id: string;
+  topic_key: 'general' | 'announcements' | 'prayer_requests' | 'bible_study' | 'meeting_information' | 'testimonies';
   sender_uid: string;
   content: string;
   message_type: 'text' | 'image' | 'video' | 'audio' | 'voice' | 'document' | 'location' | 'poll' | 'system';
@@ -605,6 +606,7 @@ export class MessagingService {
 
   static async sendGroupChatMessage(input: {
     groupId: string;
+    topicKey?: GroupChatMessage['topic_key'];
     content?: string;
     messageType?: GroupChatMessage['message_type'];
     replyTo?: MessageReply | null;
@@ -622,6 +624,7 @@ export class MessagingService {
       .from('group_chat_messages')
       .insert({
         group_id: input.groupId,
+        topic_key: input.topicKey || 'general',
         sender_uid: senderUid,
         content,
         message_type: input.messageType || 'text',
