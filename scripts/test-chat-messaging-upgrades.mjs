@@ -318,3 +318,20 @@ assert.match(groupConversationComponent, /Delete for everyone/, 'message deletio
 assert.match(groupConversationComponent, /This message was deleted/, 'deleted messages must render a shared tombstone');
 assert.match(groupConversationComponent, /edited_at/, 'edited messages must expose their edited status');
 console.log('Group message editing, moderator deletion, soft-delete tombstones and audit logging regression checks passed.');
+
+
+// Group message forwarding regression checks.
+const groupMessageForwardingMigration = read('../supabase/migrations/20261128191712_group_chat_message_forwarding.sql');
+assert.match(messaging, /forwardGroupChatMessage\(input:/, 'group forwarding must use the shared messaging service');
+assert.match(messaging, /rpc\('forward_fni_group_chat_message'/, 'group forwarding must use the secure database RPC');
+assert.match(messaging, /targetGroupIds\.length > 10/, 'forwarding must enforce the destination limit in the client service');
+assert.match(groupMessageForwardingMigration, /private\.is_group_member\(v_source\.group_id\)/, 'the source message must belong to a group the sender can access');
+assert.match(groupMessageForwardingMigration, /private\.is_group_member\(v_target_id\)/, 'every destination must be a group the sender belongs to');
+assert.match(groupMessageForwardingMigration, /deleted_at is not null/, 'deleted source messages must not be forwarded');
+assert.match(groupMessageForwardingMigration, /forwarded_from/, 'forwarded messages must preserve their original context');
+assert.match(groupMessageForwardingMigration, /security invoker/i, 'the exposed forwarding RPC must use security invoker');
+assert.match(groupConversationComponent, /openGroupForward/, 'group message actions must expose forwarding');
+assert.match(groupConversationComponent, /submitGroupForward/, 'the forwarding dialog must submit selected destination groups');
+assert.match(groupConversationComponent, /Forwarded from/, 'forwarded messages must display original sender and group attribution');
+assert.match(groupConversationComponent, /Choose up to 10 groups you belong to/, 'the destination picker must explain its membership and selection limits');
+console.log('Group message forwarding, membership validation, original attribution and destination picker regression checks passed.');
