@@ -433,6 +433,7 @@ const GroupChatConversation: React.FC<GroupChatConversationProps> = ({
   const [groupVoiceRecording, setGroupVoiceRecording] = useState(false);
   const [groupVoicePaused, setGroupVoicePaused] = useState(false);
   const [groupVoiceSeconds, setGroupVoiceSeconds] = useState(0);
+  const groupVoiceSecondsRef = useRef(0);
   const [groupVoiceSending, setGroupVoiceSending] = useState(false);
   const groupVoiceRecorderRef = useRef<MediaRecorder | null>(null);
   const groupVoiceStreamRef = useRef<MediaStream | null>(null);
@@ -835,6 +836,7 @@ const GroupChatConversation: React.FC<GroupChatConversationProps> = ({
       groupVoiceStreamRef.current = stream;
       groupVoiceCancelledRef.current = false;
       groupVoiceChunksRef.current = [];
+      groupVoiceSecondsRef.current = 0;
       setGroupVoiceSeconds(0);
       const appleMobile = /iPad|iPhone|iPod/.test(navigator.userAgent)
         || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
