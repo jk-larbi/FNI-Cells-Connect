@@ -35,6 +35,7 @@ export const AdminManagementView: React.FC = () => {
   const [deletingUserId, setDeletingUserId] = useState<string | null>(null);
   const [activeTab, setActiveTab] = useState<'users' | 'cells' | 'regions' | 'periods' | 'deactivations' | 'group-requests'>('users');
   const [deactivationRequests, setDeactivationRequests] = useState<AccountDeactivationRequest[]>([]);
+  const [deactivationView, setDeactivationView] = useState<'pending' | 'history'>('pending');
   const [isLoadingDeactivations, setIsLoadingDeactivations] = useState(false);
   const [reviewingRequestId, setReviewingRequestId] = useState<string | null>(null);
   const [adminNotes, setAdminNotes] = useState<Record<string, string>>({});
@@ -156,8 +157,8 @@ export const AdminManagementView: React.FC = () => {
     const verb = decision === 'approved' ? 'approve' : 'decline';
     const confirmation = window.confirm(
       decision === 'approved'
-        ? 'Are you sure you want to approve this account deactivation? The user profile will be deactivated, while all historical reports, offerings, and attendance records will remain preserved.'
-        : 'Are you sure you want to decline this account deactivation request?'
+        ? 'Are you sure you want to approve permanent deletion of this member's sign-in account and personal profile? This cannot be undone. Ministry reports and audit records will remain preserved.'
+        : 'Are you sure you want to decline this account deletion request?'
     );
     if (!confirmation) return;
 
@@ -171,7 +172,7 @@ export const AdminManagementView: React.FC = () => {
         await loadDeactivations();
         const remoteUsers = await SupabaseService.getProfiles();
         if (remoteUsers) setUsers(remoteUsers);
-        window.alert(`Deactivation request ${decision} successfully.`);
+        window.alert(`Account deletion request ${decision} successfully.`);
       }
     } finally {
       setReviewingRequestId(null);
@@ -389,7 +390,7 @@ export const AdminManagementView: React.FC = () => {
               : 'text-slate-500 hover:text-navy-900 hover:bg-white'
           }`}
         >
-          <span>Deactivation Requests</span>
+          <span>Account Deletion</span>
           {deactivationRequests.filter(r => r.status === 'pending').length > 0 && (
             <span className="px-1.5 py-0.5 rounded-full bg-rose-500 text-white text-[10px] font-bold">
               {deactivationRequests.filter(r => r.status === 'pending').length}
@@ -411,7 +412,7 @@ export const AdminManagementView: React.FC = () => {
               ? 'Territories'
               : activeTab === 'periods'
               ? 'Reporting Cycles'
-              : activeTab === 'deactivations' ? 'Account Deactivation Requests' : 'Group Creation Approvals'}
+              : activeTab === 'deactivations' ? 'Account Deletion Requests' : 'Group Creation Approvals'}
           </h2>
         </div>
 
@@ -870,6 +871,18 @@ export const AdminManagementView: React.FC = () => {
         {/* Deactivation Requests Tab */}
         {activeTab === 'deactivations' && (
           <div className="space-y-4 sm:space-y-6">
+            <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-200 bg-slate-50 p-2">
+              <div className="flex gap-2">
+                <button type="button" onClick={() => setDeactivationView('pending')} className={`rounded-lg px-3 py-2 text-xs font-bold ${deactivationView === 'pending' ? 'bg-[#142B4A] text-white' : 'text-slate-600 hover:bg-white'}`}>Pending ({deactivationRequests.filter(item => item.status === 'pending').length})</button>
+                <button type="button" onClick={() => setDeactivationView('history')} className={`rounded-lg px-3 py-2 text-xs font-bold ${deactivationView === 'history' ? 'bg-[#142B4A] text-white' : 'text-slate-600 hover:bg-white'}`}>Decision history ({deactivationRequests.filter(item => item.status !== 'pending').length})</button>
+              </div>
+              <button type="button" onClick={() => void loadDeactivations()} disabled={isLoadingDeactivations} className="rounded-lg px-3 py-2 text-xs font-semibold text-slate-600 hover:bg-white disabled:opacity-50">Refresh</button>
+            </div>
+            {deactivationView === 'pending' && deactivationRequests.filter(item => item.status === 'pending').length === 0 ? (
+              <div className="py-12 text-center bg-slate-50/70 rounded-2xl border border-dashed border-slate-200"><CheckCircle2 className="w-8 h-8 text-emerald-500 mx-auto mb-2" /><div className="font-bold text-slate-700 text-xs">No Pending Deletion Requests</div><p className="text-[11px] text-slate-400 mt-0.5">All submitted requests have been reviewed.</p></div>
+            ) : deactivationView === 'history' && deactivationRequests.filter(item => item.status !== 'pending').length === 0 ? (
+              <div className="py-12 text-center bg-slate-50/70 rounded-2xl border border-dashed border-slate-200"><div className="font-bold text-slate-700 text-xs">No Decision History Yet</div><p className="text-[11px] text-slate-400 mt-0.5">Approved, declined and cancelled requests will appear here.</p></div>
+            ) : null}
             {/* Stat Cards for Deactivations */}
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 sm:gap-4">
               <StatCard
@@ -912,18 +925,18 @@ export const AdminManagementView: React.FC = () => {
 
             {/* Requests List */}
             {isLoadingDeactivations ? (
-              <div className="py-12 text-center text-slate-400 text-xs">Loading deactivation requests...</div>
+              <div className="py-12 text-center text-slate-400 text-xs">Loading account deletion requests...</div>
             ) : deactivationRequests.length === 0 ? (
               <div className="py-12 text-center bg-slate-50/70 rounded-2xl border border-dashed border-slate-200">
                 <CheckCircle2 className="w-8 h-8 text-emerald-500 mx-auto mb-2" />
-                <div className="font-bold text-slate-700 text-xs">No Deactivation Requests</div>
+                <div className="font-bold text-slate-700 text-xs">No Pending Deletion Requests</div>
                 <p className="text-[11px] text-slate-400 mt-0.5">
-                  All cell leader and field accounts are in good standing.
+                  There are no account deletion requests awaiting administrator approval.
                 </p>
               </div>
             ) : (
               <div className="space-y-3">
-                {deactivationRequests.map(req => {
+                {deactivationRequests.filter(req => deactivationView === 'pending' ? req.status === 'pending' : req.status !== 'pending').map(req => {
                   const isPending = req.status === 'pending';
                   const isApproved = req.status === 'approved';
                   const isDeclined = req.status === 'declined';
@@ -1015,7 +1028,7 @@ export const AdminManagementView: React.FC = () => {
                               disabled={reviewingRequestId === req.id}
                               className="px-3.5 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-semibold text-xs transition-colors disabled:opacity-50 shadow-xs"
                             >
-                              {reviewingRequestId === req.id ? 'Processing...' : 'Approve Deactivation'}
+                              {reviewingRequestId === req.id ? 'Processing...' : 'Approve & Delete Account'}
                             </button>
                           </div>
                         </div>
