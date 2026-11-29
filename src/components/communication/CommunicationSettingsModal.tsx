@@ -86,18 +86,30 @@ export const CommunicationSettingsModal: React.FC<CommunicationSettingsModalProp
   useEffect(() => {
     if (!isOpen || !currentUser?.id) return;
     let active = true;
-    UserSettingsService.getUserSettings(currentUser.id).then(settings => {
-      if (!active || !settings) return;
-      const outgoing = settings.bubbleColor || bubbleColor;
-      const incoming = settings.incomingBubbleColor || incomingBubbleColor;
-      const wallpaper = settings.chatWallpapers?.default_general || settings.chatWallpapers?.community || chatWallpaper;
+    const userId = currentUser.id;
+
+    // Reset from this account's own cache immediately so a previously signed-in
+    // tutor's appearance can never flash or carry over during an account switch.
+    const cachedOutgoing = localStorage.getItem(`fni_bubble_color:${userId}`) || '#1b5e3f';
+    const cachedIncoming = localStorage.getItem(`fni_incoming_bubble_color:${userId}`) || '#ffffff';
+    const cachedWallpaper = localStorage.getItem(`fni_chat_wallpaper_color:${userId}`) || '';
+    setBubbleColor(cachedOutgoing);
+    setIncomingBubbleColor(cachedIncoming);
+    setChatWallpaper(cachedWallpaper);
+
+    UserSettingsService.getUserSettings(userId).then(settings => {
+      if (!active) return;
+      const outgoing = settings?.bubbleColor || cachedOutgoing;
+      const incoming = settings?.incomingBubbleColor || cachedIncoming;
+      const wallpaper = settings?.chatWallpapers?.default_general || settings?.chatWallpapers?.community || cachedWallpaper;
       setBubbleColor(outgoing);
       setIncomingBubbleColor(incoming);
       setChatWallpaper(wallpaper);
-      localStorage.setItem(`fni_bubble_color:${currentUser.id}`, outgoing);
-      localStorage.setItem(`fni_incoming_bubble_color:${currentUser.id}`, incoming);
-      if (wallpaper) localStorage.setItem(`fni_chat_wallpaper_color:${currentUser.id}`, wallpaper);
-      window.dispatchEvent(new CustomEvent('fni-chat-appearance-updated', { detail: { userId: currentUser.id, bubbleColor: outgoing, incomingBubbleColor: incoming, wallpaper } }));
+      localStorage.setItem(`fni_bubble_color:${userId}`, outgoing);
+      localStorage.setItem(`fni_incoming_bubble_color:${userId}`, incoming);
+      if (wallpaper) localStorage.setItem(`fni_chat_wallpaper_color:${userId}`, wallpaper);
+      else localStorage.removeItem(`fni_chat_wallpaper_color:${userId}`);
+      window.dispatchEvent(new CustomEvent('fni-chat-appearance-updated', { detail: { userId, bubbleColor: outgoing, incomingBubbleColor: incoming, wallpaper } }));
     });
     return () => { active = false; };
   }, [isOpen, currentUser?.id]);
