@@ -885,15 +885,15 @@ export const LearningAssignmentsView: React.FC<LearningAssignmentsViewProps> = (
       {/* 5. TUTOR SUBMISSION MODAL (With attempt limit enforcement & history)      */}
       {/* ========================================================================= */}
       {submittingAssignment && (
-        <div className="fixed inset-0 z-50 bg-[#142B4A]/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
-          <div className="bg-white dark:bg-[#111c2d] rounded-3xl max-w-2xl w-full p-4 sm:p-6 lg:p-8 shadow-floating border border-[#E3E8EF] dark:border-[#26384d] my-4 sm:my-8 max-h-[92vh] overflow-y-auto custom-scrollbar">
+        <div className="fni-answer-assignment fixed inset-0 z-50 bg-[#142B4A]/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
+          <div className="fni-answer-assignment__panel bg-white dark:bg-[#111c2d] rounded-3xl max-w-2xl w-full p-4 sm:p-6 lg:p-8 shadow-floating border border-[#E3E8EF] dark:border-[#26384d] my-4 sm:my-8 max-h-[92vh] overflow-y-auto custom-scrollbar">
             <div className="flex items-center justify-between pb-4 border-b border-[#E3E8EF] dark:border-[#26384d]">
               <div>
                 <span className="text-[10px] font-black uppercase text-[#C6A45A] tracking-wider">
-                  Attempt #{attemptStatus?.usedAttempts ? attemptStatus.usedAttempts + 1 : 1}
+                  YOUR RESPONSE · ATTEMPT #{attemptStatus?.usedAttempts ? attemptStatus.usedAttempts + 1 : 1}
                 </span>
                 <h3 className="text-base sm:text-lg font-bold text-[#142B4A] dark:text-white mt-0.5">
-                  Submit Assignment Response
+                  Answer Assignment
                 </h3>
               </div>
               <button
@@ -992,16 +992,24 @@ export const LearningAssignmentsView: React.FC<LearningAssignmentsViewProps> = (
               {(submittingAssignment.submission_format === 'written' ||
                 submittingAssignment.submission_format === 'both') && (
                 <div>
-                  <label className="block font-bold text-[#142B4A] dark:text-slate-200 mb-1">
-                    Written Answer / Ministry Synopsis {submittingAssignment.submission_format === 'written' && '*'}
-                  </label>
+                  <div className="flex items-center justify-between gap-3 mb-2">
+                    <label className="block font-bold text-[#142B4A] dark:text-slate-200">
+                      Your Typed Answer {submittingAssignment.submission_format === 'written' && '*'}
+                    </label>
+                    <span className="fni-answer-word-count text-[11px] font-semibold tabular-nums text-[#667085] dark:text-slate-400">
+                      {submissionWritten.trim() ? submissionWritten.trim().split(/\s+/).length : 0} words
+                    </span>
+                  </div>
                   <textarea
                     rows={6}
                     value={submissionWritten}
                     onChange={e => setSubmissionWritten(e.target.value)}
-                    placeholder="Enter your written response, ministry strategy, or feedback..."
-                    className="w-full p-3 rounded-xl border border-[#E3E8EF] dark:border-[#26384d] bg-white dark:bg-[#172437] text-[#182230] dark:text-white focus:outline-none focus:ring-2 focus:ring-[#C6A45A]"
+                    placeholder="Write your response here. Make sure you address each part of the assignment..."
+                    className="fni-answer-assignment__textarea w-full p-3 rounded-xl border border-[#E3E8EF] dark:border-[#26384d] bg-white dark:bg-[#172437] text-[#182230] dark:text-white focus:outline-none focus:ring-2 focus:ring-[#C6A45A]"
                   />
+                  <p className="mt-2 text-[11px] text-[#667085] dark:text-slate-400">
+                    Your response is submitted to FNI leadership for review. Check your work before submitting.
+                  </p>
                 </div>
               )}
 
@@ -1011,7 +1019,7 @@ export const LearningAssignmentsView: React.FC<LearningAssignmentsViewProps> = (
                 <div className="p-4 rounded-2xl bg-[#F5F7FA] dark:bg-[#172437] border border-[#E3E8EF] dark:border-[#26384d]">
                   <label className="block font-bold text-[#142B4A] dark:text-slate-200 mb-2 flex items-center gap-1.5">
                     <Upload className="w-4 h-4 text-[#C6A45A]" />
-                    <span>Upload Supporting File {submittingAssignment.submission_format === 'file' && '*'}</span>
+                    <span>Supporting File or Document {submittingAssignment.submission_format === 'file' && '*'}</span>
                   </label>
 
                   <div className="space-y-2">
@@ -1022,14 +1030,14 @@ export const LearningAssignmentsView: React.FC<LearningAssignmentsViewProps> = (
                         setSubmissionFileName(e.target.value);
                         if (!submissionFileSize) setSubmissionFileSize('1.4 MB');
                       }}
-                      placeholder="File Name or Doc Title (e.g. FNI_Cell_Calendar_Smile.pdf)"
+                      placeholder="Document name (e.g. Cell_Meeting_Report.pdf)"
                       className="w-full p-2.5 rounded-xl border border-[#E3E8EF] dark:border-[#26384d] bg-white dark:bg-[#111c2d] text-[#182230] dark:text-white"
                     />
                     <input
                       type="text"
                       value={submissionFileUrl}
                       onChange={e => setSubmissionFileUrl(e.target.value)}
-                      placeholder="File Link / Cloud Storage URL (Optional)"
+                      placeholder="Paste a shareable file link (if available)"
                       className="w-full p-2.5 rounded-xl border border-[#E3E8EF] dark:border-[#26384d] bg-white dark:bg-[#111c2d] text-[#182230] dark:text-white"
                     />
                   </div>
@@ -1055,7 +1063,7 @@ export const LearningAssignmentsView: React.FC<LearningAssignmentsViewProps> = (
                     className="px-5 py-2.5 rounded-xl bg-[#142B4A] hover:bg-[#203D63] text-white font-bold transition-all shadow-xs flex items-center gap-1.5 cursor-pointer"
                   >
                     <Send className="w-3.5 h-3.5 text-[#C6A45A]" />
-                    <span>{isSavingSubmission ? 'Submitting...' : 'Confirm Submission'}</span>
+                    <span>{isSavingSubmission ? 'Submitting...' : 'Submit Assignment'}</span>
                   </button>
                 </div>
               </div>
