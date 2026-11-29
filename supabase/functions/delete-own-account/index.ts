@@ -17,16 +17,20 @@ Deno.serve(async (req: Request) => {
     const { data: authData, error: authError } = await caller.auth.getUser(token);
     const user = authData?.user;
     if (authError || !user) return json({ error: "Your session could not be verified. Sign in again." }, 401);
-    const { data: callerProfile, error: callerProfileError } = await admin.from("profiles").select("id, role").eq("id", user.id).maybeSingle();
+    const { data: callerProfile, error: callerProfileError } = await admin.from("profiles").select("id, role, supabase_user_id").or(`supabase_user_id.eq.${user.id},id.eq.${user.id}`).maybeSingle();
     if (callerProfileError) { console.error("Caller profile lookup failed:", callerProfileError); return json({ error: "Your account could not be verified." }, 500); }
     const callerIsAdmin = ["admin", "super_admin", "national_admin"].includes(String(callerProfile?.role || "").toLowerCase())
       || user.email?.toLowerCase() === "fniadmin@gmail.com";
-    const targetUserId = typeof body?.targetUserId === "string" && body.targetUserId.trim() ? body.targetUserId.trim() : user.id;
-    if (targetUserId !== user.id && !callerIsAdmin) return json({ error: "Only an administrator can delete another account." }, 403);
-    const { data: profile, error: profileError } = await admin.from("profiles").select("id, role, avatar_url").eq("id", targetUserId).maybeSingle();
+    const targetUserId = typeof body?.targetUserId === "string" && body.targetUserId.trim() ? body.targetUserId.trim() : "";
+    if (!callerIsAdmin) return json({ error: "Account deletion can only be completed by an authorized FNI administrator after review." }, 403);
+    if (!targetUserId) return json({ error: "The member account to delete was not specified." }, 400);
+    if (targetUserId === String(callerProfile?.id || user.id)) return json({ error: "Administrators cannot use this workflow to delete their own account." }, 403);
+    const { data: profile, error: profileError } = await admin.from("profiles").select("id, role, avatar_url, supabase_user_id").eq("id", targetUserId).maybeSingle();
     if (profileError) { console.error("Target profile lookup failed:", profileError); return json({ error: "The selected account could not be verified." }, 500); }
     if (!profile && targetUserId !== user.id) return json({ error: "No FNI profile was found for this account." }, 404);
-    const targetProfile = profile || { id: targetUserId, role: callerProfile?.role || "admin", avatar_url: null };
+    if (!profile) return json({ error: "The selected member profile could not be found." }, 404);
+    const targetProfile = profile;
+    const targetAuthUserId = String(targetProfile.supabase_user_id || targetUserId);
     const avatarUrl = String(targetProfile.avatar_url || ""), marker = "/storage/v1/object/public/", markerIndex = avatarUrl.indexOf(marker);
     if (markerIndex >= 0) {
       const objectPath = avatarUrl.slice(markerIndex + marker.length), slash = objectPath.indexOf("/");
@@ -59,10 +63,10 @@ Deno.serve(async (req: Request) => {
     ]);
     const failed = cleanup.find(item => item.error)?.error;
     if (failed) { console.error("Cleanup failed:", failed); return json({ error: "Account data could not be prepared for deletion. Nothing has been deleted; contact FNI support." }, 500); }
-    const { error: authDeleteError } = await admin.auth.admin.deleteUser(targetUserId, false);
+    const { error: authDeleteError } = await admin.auth.admin.deleteUser(targetAuthUserId, false);
     if (authDeleteError) { console.error("Auth deletion failed:", authDeleteError); return json({ error: "Your account could not be deleted. Contact FNI support." }, 500); }
     const { error: profileDeleteError } = await admin.from("profiles").delete().eq("id", targetUserId);
     if (profileDeleteError) { console.error("Profile cleanup failed:", profileDeleteError); return json({ error: "Your login was deleted, but profile cleanup needs administrator attention." }, 500); }
-    return json({ success: true, message: targetUserId === user.id ? "Your account and profile have been deleted. You may register again with the same credentials." : "The selected account and profile have been deleted." });
+    return json({ success: true, message: "The approved member account and personal profile have been deleted. Historical ministry records and the administrator decision record remain preserved." });
   } catch (error) { console.error("Delete account failed:", error); return json({ error: "Account deletion could not be completed. Please try again." }, 500); }
 });
