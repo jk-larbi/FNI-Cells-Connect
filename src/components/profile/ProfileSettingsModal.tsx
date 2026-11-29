@@ -2359,7 +2359,7 @@ export const ProfileSettingsModal: React.FC<ProfileSettingsProps> = ({
                 </div>
                 <div className="flex items-center justify-between">
                   <span className="text-slate-500">Support Email:</span>
-                  <span className="font-bold text-[#142B4A] dark:text-[#C6A45A]">support@forerunnersnetwork.org</span>
+                  <a href="mailto:theforerunnersnetwork.int@gmail.com" className="font-bold text-[#142B4A] dark:text-[#C6A45A] underline underline-offset-2 hover:opacity-80">theforerunnersnetwork.int@gmail.com</a>
                 </div>
                 <div className="flex items-center justify-between">
                   <span className="text-slate-500">Headquarters:</span>
@@ -2371,6 +2371,44 @@ export const ProfileSettingsModal: React.FC<ProfileSettingsProps> = ({
                 </div>
               </div>
             </div>
+
+            {/* Help, issue reporting and product feedback */}
+            <section className="space-y-3">
+              <div>
+                <h3 className="text-sm font-bold text-[#142B4A] dark:text-white">How can we help?</h3>
+                <p className="mt-1 text-[11px] leading-relaxed text-slate-500 dark:text-slate-400">
+                  Contact the FNI support team for account assistance, technical problems, questions or ideas to improve Cells Connect.
+                </p>
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                {[
+                  { title: 'Request assistance', description: 'Get help using the app or your account.', subject: 'FNI Cells Connect — Assistance Request' },
+                  { title: 'Report a problem', description: 'Tell us about a bug, error or something that is not working.', subject: 'FNI Cells Connect — Bug Report' },
+                  { title: 'Suggest an improvement', description: 'Share an idea that could make the app better.', subject: 'FNI Cells Connect — Improvement Suggestion' },
+                  { title: 'Ask a question', description: 'Send a general question to the support team.', subject: 'FNI Cells Connect — General Question' },
+                ].map((item) => (
+                  <a
+                    key={item.title}
+                    href={`mailto:theforerunnersnetwork.int@gmail.com?subject=${encodeURIComponent(item.subject)}&body=${encodeURIComponent(
+                      `Hello FNI Support Team,\\n\\nPlease help me with the following:\\n\\n\\nName: ${currentUser?.full_name || ''}\\nAccount: ${currentUser?.email || ''}\\nRole: ${roleDisplayTitle}\\nDevice: ${typeof navigator !== 'undefined' ? navigator.userAgent : 'Not available'}\\n\\nThank you.`
+                    )}`}
+                    className="group flex items-start gap-3 rounded-xl border border-slate-200 dark:border-[#26384d] bg-white dark:bg-[#152338] p-3.5 text-left transition-colors hover:border-[#C6A45A]/70 hover:bg-slate-50 dark:hover:bg-[#1b2c42] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C6A45A]"
+                  >
+                    <span className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#edf3fa] text-[#142B4A] dark:bg-[#233b55] dark:text-[#d7e6f6]">
+                      <MessageSquare className="h-4 w-4" />
+                    </span>
+                    <span className="min-w-0">
+                      <strong className="block text-xs font-bold text-[#142B4A] dark:text-white">{item.title}</strong>
+                      <span className="mt-1 block text-[11px] leading-relaxed text-slate-500 dark:text-slate-400">{item.description}</span>
+                    </span>
+                    <Send className="ml-auto mt-1 h-3.5 w-3.5 shrink-0 text-slate-400 group-hover:text-[#C6A45A]" />
+                  </a>
+                ))}
+              </div>
+              <p className="text-[10px] leading-relaxed text-slate-400 dark:text-slate-500">
+                Selecting an option opens your device's email app with a message addressed to FNI Support. Review and send the email to submit your request.
+              </p>
+            </section>
 
             {/* Frequently Asked Questions (Interactive Accordion) */}
             <div className="space-y-2 text-xs">
@@ -2468,7 +2506,7 @@ export const ProfileSettingsModal: React.FC<ProfileSettingsProps> = ({
               <div>
                 <h4 className="font-bold text-[#142B4A] dark:text-white">6. Inquiries</h4>
                 <p className="text-[11px] mt-0.5">
-                  For questions regarding your account or cell data, contact FNI Administration at <span className="font-bold text-[#142B4A] dark:text-[#C6A45A]">support@forerunnersnetwork.org</span>.
+                  For questions regarding your account or cell data, contact FNI Administration at <span className="font-bold text-[#142B4A] dark:text-[#C6A45A]">theforerunnersnetwork.int@gmail.com</span>.
                 </p>
               </div>
             </div>
