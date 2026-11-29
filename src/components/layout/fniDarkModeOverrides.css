@@ -1276,6 +1276,33 @@ html.dark .fni-data-chart .recharts-cartesian-axis-tick text { fill:#A8B6C8; }
   .fni-an-chart-panel:hover,.fni-an-distribution-panel:hover,.fni-la-chart-card:hover,.fni-la-trend-card:hover { transform:none; }
 }
 
+
+/* Main dashboard's six-week attendance chart and annual target ring. */
+.fni-dashboard-chart { color:var(--fni-chart-axis); }
+.fni-dashboard-chart-plot { border-color:var(--fni-chart-grid)!important; }
+.fni-dashboard-chart-bar {
+  display:block;
+  transform-origin:center bottom;
+  animation:fni-chart-rise .85s cubic-bezier(.2,.75,.25,1) both;
+  transition:height .7s cubic-bezier(.2,.75,.25,1),filter .2s ease;
+}
+.fni-dashboard-chart-bar-attendance { background:var(--fni-chart-blue)!important; }
+.fni-dashboard-chart-bar-members { background:var(--fni-chart-gold)!important; }
+.fni-dashboard-chart-bar:hover { filter:brightness(1.13); }
+.fni-dashboard-chart-plot>div:nth-child(2) .fni-dashboard-chart-bar { animation-delay:70ms; }
+.fni-dashboard-chart-plot>div:nth-child(3) .fni-dashboard-chart-bar { animation-delay:140ms; }
+.fni-dashboard-chart-plot>div:nth-child(4) .fni-dashboard-chart-bar { animation-delay:210ms; }
+.fni-dashboard-chart-plot>div:nth-child(5) .fni-dashboard-chart-bar { animation-delay:280ms; }
+.fni-dashboard-chart-plot>div:nth-child(6) .fni-dashboard-chart-bar { animation-delay:350ms; }
+.fni-dashboard-chart-key-attendance { background:var(--fni-chart-blue)!important; }
+.fni-dashboard-chart-key-members { background:var(--fni-chart-gold)!important; }
+.fni-dashboard-chart-ring-inner { background:#FFFFFF!important; }
+html.dark .fni-dashboard-chart-ring-inner { background:#161E2B!important;color:#E8EDF5!important; }
+html.dark .fni-dashboard-chart-plot { border-color:#2E3B4E!important; }
+@media(prefers-reduced-motion:reduce) {
+  .fni-dashboard-chart-bar { animation:none!important;transition:none!important; }
+}
+
 /* Profile/account settings may render inline as well as in a modal. */
 html.dark #root .fni-profile-settings {
   background: #161E2B !important;
