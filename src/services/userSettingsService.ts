@@ -357,11 +357,11 @@ export class UserSettingsService {
       const { NotificationService } = await import('./notificationService');
       await NotificationService.createNotification({
         userId: 'admin',
-        title: 'Account Deactivation Requested',
-        message: `${payload.userName} (${payload.cellName || 'Cell Leader'}) submitted an account deactivation request for review.`,
+        title: 'Account Deletion Requested',
+        message: `${payload.userName} (${payload.cellName || 'Cell Leader'}) requested account deletion and is awaiting administrator approval.`,
         type: 'system_alert',
         metadata: {
-          category: 'deactivation_request',
+          category: 'account_deletion_request',
           requestId: newRequest.id,
           requestUserId: userId,
         },
@@ -489,27 +489,32 @@ export class UserSettingsService {
           return { success: false, error: updateErr.message };
         }
 
-        // If approved, update profile to inactive (without deleting user records or historical data)
-        if (decision === 'approved' && requestRecord.user_id) {
-          await supabase
-            .from('profiles')
-            .update({
-              is_active: false,
-              updated_at: nowIso,
-            })
-            .eq('id', requestRecord.user_id);
+        // Notify the member before an approved deletion removes their profile.
+        const { NotificationService } = await import('./notificationService');
+        if (requestRecord.user_id) {
+          await NotificationService.createNotification({
+            userId: requestRecord.user_id,
+            title: decision === 'approved' ? 'Account Deletion Approved' : 'Account Deletion Declined',
+            message: decision === 'approved'
+              ? 'FNI Administration approved your account deletion request. Your sign-in account and personal profile are now being removed; submitted ministry records remain retained for audit purposes.'
+              : `Your account deletion request was declined by FNI Administration.${adminNotes ? ` Note: ${adminNotes}` : ''}`,
+            type: 'system_alert',
+          });
         }
 
-        // Send notification to user
-        const { NotificationService } = await import('./notificationService');
-        await NotificationService.createNotification({
-          userId: requestRecord.user_id,
-          title: decision === 'approved' ? 'Account Deactivation Approved' : 'Account Deactivation Declined',
-          message: decision === 'approved'
-            ? 'Your account deactivation request has been approved by FNI Administration. Historical reports and cell records remain safely archived.'
-            : `Your account deactivation request was declined by FNI Administration.${adminNotes ? ` Note: ${adminNotes}` : ''}`,
-          type: 'system_alert',
-        });
+        if (decision === 'approved') {
+          if (!requestRecord.user_id) return { success: false, error: 'The member profile is no longer available for deletion.' };
+          const { data: deletionResult, error: deletionError } = await supabase.functions.invoke('delete-own-account', {
+            body: { confirmation: 'DELETE', targetUserId: requestRecord.user_id },
+          });
+          if (deletionError || deletionResult?.error || deletionResult?.success !== true) {
+            // Keep the request actionable if the privileged deletion did not finish.
+            await supabase.from('account_deactivation_requests').update({
+              status: 'pending', reviewed_by: null, reviewed_at: null, admin_notes: null, updated_at: new Date().toISOString(),
+            }).eq('id', requestId);
+            return { success: false, error: deletionResult?.error || deletionError?.message || 'Account deletion failed. The request has been returned to the pending queue.' };
+          }
+        }
 
         return { success: true };
       } catch (err: any) {
