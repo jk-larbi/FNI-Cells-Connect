@@ -9148,3 +9148,126 @@ html.dark .fni-report-form .bg-rose-50 * {
     padding: 18px !important;
   }
 }
+
+
+/* REPORT FORMS — complete dark-mode contrast pass for both meeting and
+   evangelism submissions. Keep every nested surface and status chip legible. */
+html.dark .fni-report-form .bg-white,
+html.dark .fni-report-form [class~="bg-[#FFFFFF]"],
+html.dark .fni-report-form [class*="bg-[#FFFFFF]"] {
+  background:#1C2636 !important;
+  border-color:#354861 !important;
+}
+html.dark .fni-report-form .bg-slate-50,
+html.dark .fni-report-form .bg-slate-100,
+html.dark .fni-report-form [class~="bg-[#F5F7FA]"],
+html.dark .fni-report-form .bg-emerald-50,
+html.dark .fni-report-form .bg-emerald-50\/70,
+html.dark .fni-report-form .bg-gold-50\/70 {
+  background:#202C3D !important;
+  border-color:#40536A !important;
+}
+html.dark .fni-report-form .bg-navy-50 {
+  background:#253145 !important;
+  border-color:#40536A !important;
+}
+html.dark .fni-report-form [class~="bg-[#142B4A]"],
+html.dark .fni-report-form [class~="bg-[#203D63]"] {
+  background:#253145 !important;
+  border-color:#40536A !important;
+  color:#E8EDF5 !important;
+}
+html.dark .fni-report-form [class~="bg-[#142B4A]"] *,
+html.dark .fni-report-form [class~="bg-[#203D63]"] * {
+  color:#E8EDF5 !important;
+}
+html.dark .fni-report-form .text-white {
+  color:#F1F5F9 !important;
+}
+html.dark .fni-report-form button.bg-navy-900,
+html.dark .fni-report-form button[class*="bg-[#142B4A]"],
+html.dark .fni-report-form button[class*="bg-[#203D63]"] {
+  background:#8BB5DC !important;
+  border-color:#8BB5DC !important;
+  color:#142842 !important;
+  -webkit-text-fill-color:#142842 !important;
+}
+html.dark .fni-report-form button.bg-navy-900 *,
+html.dark .fni-report-form button[class*="bg-[#142B4A]"] *,
+html.dark .fni-report-form button[class*="bg-[#203D63]"] * {
+  color:#142842 !important;
+}
+html.dark .fni-report-form .text-[#07142F],
+html.dark .fni-report-form .text-[#142B4A],
+html.dark .fni-report-form .text-[#172554],
+html.dark .fni-report-form .text-[#182230],
+html.dark .fni-report-form .text-[#203D63],
+html.dark .fni-report-form .text-navy-950,
+html.dark .fni-report-form .text-navy-900,
+html.dark .fni-report-form .text-slate-700,
+html.dark .fni-report-form .text-slate-800,
+html.dark .fni-report-form .text-emerald-950,
+html.dark .fni-report-form .text-emerald-700,
+html.dark .fni-report-form .text-amber-900,
+html.dark .fni-report-form .text-amber-800,
+html.dark .fni-report-form .text-[#8C6D23] {
+  color:#E8EDF5 !important;
+}
+html.dark .fni-report-form .text-[#667085],
+html.dark .fni-report-form .text-slate-600,
+html.dark .fni-report-form .text-slate-500,
+html.dark .fni-report-form .text-slate-400 {
+  color:#A8B6C8 !important;
+}
+html.dark .fni-report-form .text-gold-400,
+html.dark .fni-report-form .text-gold-500,
+html.dark .fni-report-form .text-[#C6A45A] {
+  color:#E9C77C !important;
+}
+html.dark .fni-report-form .bg-emerald-50 *,
+html.dark .fni-report-form .bg-emerald-50\/70 *,
+html.dark .fni-report-form .bg-gold-50\/70 * {
+  color:#DCE5EF !important;
+}
+html.dark .fni-report-form .bg-emerald-50 .text-emerald-700,
+html.dark .fni-report-form .bg-emerald-50\/70 .text-emerald-700,
+html.dark .fni-report-form .bg-gold-50\/70 .text-amber-800,
+html.dark .fni-report-form .bg-gold-50\/70 .text-amber-900 {
+  color:#E9C77C !important;
+}
+html.dark .fni-report-form .border-emerald-200,
+html.dark .fni-report-form .border-emerald-300,
+html.dark .fni-report-form .border-gold-300,
+html.dark .fni-report-form .border-gold-400,
+html.dark .fni-report-form .border-navy-200,
+html.dark .fni-report-form [class*="border-[#D5DCEB]"],
+html.dark .fni-report-form [class*="border-[#E3E8EF]"],
+html.dark .fni-report-form [class*="border-[#AEBBD2]"] {
+  border-color:#40536A !important;
+}
+html.dark .fni-report-form input:not([type="checkbox"]),
+html.dark .fni-report-form textarea,
+html.dark .fni-report-form select {
+  background:#101A28 !important;
+  color:#F1F5F9 !important;
+  border-color:#40536A !important;
+  -webkit-text-fill-color:#F1F5F9 !important;
+}
+html.dark .fni-report-form input::placeholder,
+html.dark .fni-report-form textarea::placeholder {
+  color:#91A2B6 !important;
+  -webkit-text-fill-color:#91A2B6 !important;
+}
+html.dark .fni-report-form input:disabled {
+  background:#202C3D !important;
+  color:#A8B6C8 !important;
+  -webkit-text-fill-color:#A8B6C8 !important;
+}
+html.dark .fni-report-form .bg-rose-50 {
+  background:#3B2028 !important;
+  border-color:#70404B !important;
+}
+html.dark .fni-report-form .bg-rose-50 *,
+html.dark .fni-report-form .text-rose-700 {
+  color:#FFDAD6 !important;
+}
