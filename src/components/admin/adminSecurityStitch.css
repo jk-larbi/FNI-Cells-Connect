@@ -123,3 +123,58 @@ html.dark .fni-admin-ministry-settings-view .fni-ministry-foundation-form .bg-em
 html.dark .fni-admin-ministry-settings-view .fni-ministry-foundation-form .bg-\[\#16233a\]{background:#1C2636}
 html.dark .fni-admin-ministry-settings-view .fni-ministry-foundation-form .bg-\[\#0f1d32\]\/70,html.dark .fni-admin-ministry-settings-view .fni-ministry-foundation-form .bg-\[\#0f1d32\]\/80{background:#161E2B}
 html.dark .fni-admin-ministry-settings-view button:focus-visible,html.dark .fni-admin-ministry-settings-view input:focus-visible,html.dark .fni-admin-ministry-settings-view textarea:focus-visible,html.dark .fni-admin-ministry-settings-view select:focus-visible{outline-color:#EEC068}
+
+
+/* Dark-mode contrast pass: Admin security and ministry settings */
+html.dark .fni-admin-security-view,
+html.dark .fni-admin-ministry-settings-view{color:#E8EDF5}
+html.dark .fni-admin-security-view .fni-admin-security-top-grid>div,
+html.dark .fni-admin-security-view>div:not(.fni-admin-security-top-grid),
+html.dark .fni-admin-security-view .fni-admin-security-app-update,
+html.dark .fni-admin-ministry-settings-view .fni-ministry-profile-card,
+html.dark .fni-admin-ministry-settings-view .fni-ministry-foundation-card{background:#161E2B!important;border-color:#35465B!important;color:#E8EDF5}
+html.dark .fni-admin-security-view h3,
+html.dark .fni-admin-security-view h4,
+html.dark .fni-admin-security-view label,
+html.dark .fni-admin-security-view p,
+html.dark .fni-admin-security-view small,
+html.dark .fni-admin-ministry-settings-view h1,
+html.dark .fni-admin-ministry-settings-view h2,
+html.dark .fni-admin-ministry-settings-view h3,
+html.dark .fni-admin-ministry-settings-view label,
+html.dark .fni-admin-ministry-settings-view p,
+html.dark .fni-admin-ministry-settings-view span{color:#D6E0EB}
+html.dark .fni-admin-security-view input,
+html.dark .fni-admin-security-view select,
+html.dark .fni-admin-security-view textarea,
+html.dark .fni-admin-ministry-settings-view input,
+html.dark .fni-admin-ministry-settings-view select,
+html.dark .fni-admin-ministry-settings-view textarea{background:#1C2636!important;border-color:#40536A!important;color:#F1F5F9!important}
+html.dark .fni-admin-security-view input::placeholder,
+html.dark .fni-admin-ministry-settings-view input::placeholder,
+html.dark .fni-admin-ministry-settings-view textarea::placeholder{color:#A8B6C8!important;opacity:1}
+html.dark .fni-admin-security-view .fni-admin-security-photo{border-color:#35465B}
+html.dark .fni-admin-ministry-settings-view .fni-ministry-settings-tabs{background:#1C2636;border-color:#35465B;color:#C2CEDB}
+html.dark .fni-admin-ministry-settings-view .fni-ministry-settings-tabs button{color:#C2CEDB}
+html.dark .fni-admin-ministry-settings-view .fni-ministry-settings-tabs button[class*="bg-white"]{background:#34465C;color:#FFFFFF;box-shadow:none}
+html.dark .fni-admin-ministry-settings-view .fni-ministry-foundation-header{background:#1C2B3A;border-color:#35465B}
+html.dark .fni-admin-ministry-settings-view .fni-ministry-foundation-header h2{color:#F1F5F9}
+html.dark .fni-admin-ministry-settings-view .fni-ministry-foundation-header p{color:#C2CEDB}
+html.dark .fni-admin-ministry-settings-view .fni-ministry-foundation-form{background:#161E2B}
+html.dark .fni-admin-ministry-settings-view .fni-ministry-foundation-form .rounded-xl{background:#1C2636;border-color:#35465B}
+html.dark .fni-admin-ministry-settings-view .fni-ministry-foundation-form .text-white{color:#F1F5F9}
+html.dark .fni-admin-ministry-settings-view .fni-ministry-foundation-form .text-slate-300,
+html.dark .fni-admin-ministry-settings-view .fni-ministry-foundation-form .text-slate-400,
+html.dark .fni-admin-ministry-settings-view .fni-ministry-foundation-form .text-slate-500,
+html.dark .fni-admin-ministry-settings-view .fni-ministry-foundation-form .text-slate-700{color:#C2CEDB}
+html.dark .fni-admin-ministry-settings-view .fni-ministry-foundation-form .bg-\[\#16233a\],
+html.dark .fni-admin-ministry-settings-view .fni-ministry-foundation-form .bg-\[\#0c1626\]{background:#1C2636}
+html.dark .fni-admin-ministry-settings-view .fni-ministry-foundation-form .bg-\[\#0f1d32\]\/70,
+html.dark .fni-admin-ministry-settings-view .fni-ministry-foundation-form .bg-\[\#0f1d32\]\/80{background:#202E40}
+html.dark .fni-admin-ministry-settings-view .fni-ministry-foundation-form .text-\[\#C6A45A\],
+html.dark .fni-admin-ministry-settings-view .fni-ministry-foundation-form .text-amber-300{color:#E6CA86}
+html.dark .fni-admin-ministry-settings-view .fni-ministry-foundation-form .text-indigo-400,
+html.dark .fni-admin-ministry-settings-view .fni-ministry-foundation-form .text-blue-400,
+html.dark .fni-admin-ministry-settings-view .fni-ministry-foundation-form .text-blue-300{color:#9BC9F0}
+html.dark .fni-admin-ministry-settings-view .fni-ministry-foundation-form .text-emerald-400,
+html.dark .fni-admin-ministry-settings-view .fni-ministry-foundation-form .text-emerald-300{color:#8BE0B3}
