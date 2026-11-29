@@ -10,6 +10,7 @@ import {
   Library,
   ArrowLeft,
   LayoutDashboard,
+  MessageCircle,
   Image as ImageIcon,
   RefreshCw,
   Plus,
@@ -27,6 +28,7 @@ import { LearningGradesView } from './LearningGradesView';
 import { LearningEventsView } from './LearningEventsView';
 import { LearningMaterialsView } from './LearningMaterialsView';
 import { LearningGalleryView } from './LearningGalleryView';
+import { LearningDiscussionsView } from './LearningDiscussionsView';
 
 interface LearningPortalViewProps {
   initialSection?: LearningPortalSection;
@@ -138,6 +140,7 @@ export const LearningPortalView: React.FC<LearningPortalViewProps> = ({
     { id: 'events', label: 'Training Schedule', icon: Calendar },
     { id: 'materials', label: isAdmin ? 'Manage Materials' : 'Learning Materials', icon: Library },
     { id: 'gallery', label: 'Media Gallery', icon: ImageIcon },
+    { id: 'discussions', label: 'Questions & Discussions', icon: MessageCircle },
   ];
 
   return (
@@ -260,6 +263,7 @@ export const LearningPortalView: React.FC<LearningPortalViewProps> = ({
             {activeSection === 'events' && <LearningEventsView events={events} onRefresh={loadPortalData} />}
             {activeSection === 'materials' && <LearningMaterialsView />}
             {activeSection === 'gallery' && <LearningGalleryView />}
+            {activeSection === 'discussions' && <LearningDiscussionsView />}
           </div>
         </main>
       </div>
