@@ -687,11 +687,11 @@ export const EvangelismReportForm: React.FC<EvangelismReportFormProps> = ({
             6. Field Testimonies & Experiences Encountered (Optional)
           </h3>
           <textarea
-            rows={2}
+            rows={5}
             placeholder="Record specific testimonies, miraculous healings, confessions of faith, answered prayers, or spiritual encounters during this outreach..."
             value={testimonies}
             onChange={e => setTestimonies(e.target.value)}
-            className="w-full text-xs sm:text-sm rounded-xl border border-slate-200 bg-slate-50 p-2.5 text-[#182230] focus:bg-white focus:ring-1 focus:ring-navy-600 leading-relaxed"
+            className="w-full text-xs sm:text-sm rounded-xl border border-slate-200 bg-slate-50 p-2.5 text-[#182230] focus:bg-white focus:ring-1 focus:ring-navy-600 leading-relaxed resize-y min-h-[140px] leading-relaxed"
           />
         </div>
 
@@ -702,11 +702,11 @@ export const EvangelismReportForm: React.FC<EvangelismReportFormProps> = ({
             7. Field Notes & Outreach Assessment
           </h3>
           <textarea
-            rows={2}
+            rows={5}
             placeholder="Provide a brief summary of how the outreach went: field atmosphere, logistics, challenges, and shepherd observations..."
             value={notes}
             onChange={e => setNotes(e.target.value)}
-            className="w-full text-xs sm:text-sm rounded-xl border border-slate-200 bg-slate-50 p-2.5 text-[#182230] focus:bg-white focus:ring-1 focus:ring-navy-600 leading-relaxed"
+            className="w-full text-xs sm:text-sm rounded-xl border border-slate-200 bg-slate-50 p-2.5 text-[#182230] focus:bg-white focus:ring-1 focus:ring-navy-600 leading-relaxed resize-y min-h-[140px] leading-relaxed"
           />
         </div>
 
