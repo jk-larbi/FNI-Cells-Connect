@@ -72,6 +72,7 @@ const LiveTutorMap: React.FC<{
   const mapRef = useRef<any>(null);
   const markersRef = useRef<Map<string, any>>(new Map());
   const routesRef = useRef<Map<string, any>>(new Map());
+  const routeDotsRef = useRef<Map<string, any[]>>(new Map());
   const startMarkersRef = useRef<Map<string, any>>(new Map());
   const hasFittedRef = useRef(false);
   const [mapError, setMapError] = useState('');
@@ -100,6 +101,12 @@ const LiveTutorMap: React.FC<{
         routesRef.current.forEach((route, id) => {
           if (!ids.has(id)) { mapRef.current.removeLayer(route); routesRef.current.delete(id); }
         });
+        routeDotsRef.current.forEach((dots, id) => {
+          if (!ids.has(id)) {
+            dots.forEach(dot => mapRef.current.removeLayer(dot));
+            routeDotsRef.current.delete(id);
+          }
+        });
         startMarkersRef.current.forEach((marker, id) => {
           if (!ids.has(id)) { mapRef.current.removeLayer(marker); startMarkersRef.current.delete(id); }
         });
@@ -113,15 +120,28 @@ const LiveTutorMap: React.FC<{
             existing.setLatLng(coordinates);
             existing.setTooltipContent(label);
             existing.setStyle({ fillColor: color, radius: item.session.id === selectedSessionId ? 11 : 9 });
+            const markerElement = existing.getElement?.();
+            if (markerElement) markerElement.style.transition = 'transform 1.1s linear';
           } else {
             const marker = L.circleMarker(coordinates, {
               radius: item.session.id === selectedSessionId ? 11 : 9,
               color: '#ffffff', weight: 3, fillColor: color, fillOpacity: 1,
+              className: 'fni-live-tutor-marker',
             }).addTo(mapRef.current).bindTooltip(label, { direction: 'top', offset: [0, -8] });
             if (onSelectSession) marker.on('click', () => onSelectSession(item.session));
             markersRef.current.set(item.session.id, marker);
+            const markerElement = marker.getElement?.();
+            if (markerElement) markerElement.style.transition = 'transform 1.1s linear';
           }
           const routePoints = (item.points || []).filter(p => Number.isFinite(p.latitude) && Number.isFinite(p.longitude));
+          // Draw a breadcrumb dot at every recorded GPS sample, like a driver's travelled route.
+          const previousDots = routeDotsRef.current.get(item.session.id) || [];
+          previousDots.forEach(dot => mapRef.current.removeLayer(dot));
+          const dots = routePoints.slice(-1500).map(routePoint => L.circleMarker(
+            [routePoint.latitude, routePoint.longitude],
+            { radius: 2.7, color: '#ffffff', weight: 1, fillColor: color, fillOpacity: 0.95, interactive: false },
+          ).addTo(mapRef.current));
+          routeDotsRef.current.set(item.session.id, dots);
           if (routePoints.length > 0) {
             const startCoordinates: [number, number] = [routePoints[0].latitude, routePoints[0].longitude];
             const startMarker = startMarkersRef.current.get(item.session.id);
@@ -172,6 +192,7 @@ const LiveTutorMap: React.FC<{
       mapRef.current = null;
       markersRef.current.clear();
       routesRef.current.clear();
+      routeDotsRef.current.clear();
       startMarkersRef.current.clear();
     }
   }, []);
@@ -535,7 +556,7 @@ export const LocationSharingPanel: React.FC<Props> = ({ mode, cellId }) => {
         <div className="w-10 h-10 rounded-xl bg-[#142B4A]/5 text-[#C6A45A] flex items-center justify-center shrink-0"><Navigation className="w-5 h-5" /></div>
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-2"><h2 className="text-base font-black text-[#142B4A]">Session location sharing</h2>{activeSession && <span className="rounded-full bg-emerald-50 text-emerald-700 px-2 py-0.5 text-[10px] font-bold">SHARING ON</span>}</div>
-          <p className="text-xs text-[#667085] mt-1 leading-relaxed">Share your route with FNI administrators only while you are conducting evangelism or holding your cell meeting. You are in control and can stop at any time.</p>
+          <p className="text-xs text-[#667085] mt-1 leading-relaxed">When you start a live session, FNI administrators can see your current GPS position and a dotted trail of the route you travel. Sharing stays on only for this session, and you can stop it at any time.</p>
         </div>
       </div>
       {activeSession ? (
@@ -555,7 +576,7 @@ export const LocationSharingPanel: React.FC<Props> = ({ mode, cellId }) => {
           <button onClick={startSharing} disabled={busy} className="h-11 px-5 rounded-xl bg-[#142B4A] hover:bg-[#203D63] disabled:opacity-60 text-white text-sm font-bold flex items-center justify-center gap-2"><Play className="w-4 h-4 text-[#C6A45A]" /> {busy ? 'Starting…' : 'Start sharing location'}</button>
         </div>
       )}
-      <div className="mt-3 flex items-start gap-2 text-[11px] text-[#667085]"><ShieldCheck className="w-4 h-4 shrink-0 text-emerald-600" /><span>Location is not collected before you start or after you stop. Admins can view saved points from active and completed sessions only.</span></div>
+      <div className="mt-3 flex items-start gap-2 text-[11px] text-[#667085]"><ShieldCheck className="w-4 h-4 shrink-0 text-emerald-600" /><span>GPS updates add breadcrumb dots as you move (small GPS drift is filtered). Location is not collected before you start or after you stop. Background tracking depends on device permissions and operating-system support.</span></div>
       {CapacitorHint}
       {notice && <p className="mt-2 text-xs text-emerald-700">{notice}</p>}
       {error && <p className="mt-2 text-xs text-rose-600">{error}</p>}
