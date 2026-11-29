@@ -1666,6 +1666,21 @@ export const MessagingView: React.FC<MessagingViewProps> = ({
   const [tutorList, setTutorList] = useState<any[]>([]);
   const [onlineMemberIds, setOnlineMemberIds] = useState<Set<string>>(new Set());
   const [memberLastSeen, setMemberLastSeen] = useState<Record<string, string>>({});
+  const [remoteChatActivity, setRemoteChatActivity] = useState<{ senderUid: string; kind: 'typing' | 'uploading'; mediaType?: 'photo' | 'video' | 'audio' | 'sticker' | 'file' } | null>(null);
+  const chatActivityChannelRef = useRef<any>(null);
+  const remoteActivityTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const typingStopTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const lastTypingBroadcastAtRef = useRef(0);
+  const broadcastChatActivity = useCallback((recipientUid: string, activity: { kind: 'typing' | 'uploading' | 'stopped'; mediaType?: 'photo' | 'video' | 'audio' | 'sticker' | 'file' }) => {
+    if (!recipientUid || recipientUid === 'admin' || recipientUid === currentUser?.id) return;
+    const channel = chatActivityChannelRef.current;
+    if (!channel || !currentUser?.id) return;
+    void channel.send({
+      type: 'broadcast',
+      event: 'chat_activity',
+      payload: { senderUid: currentUser.id, recipientUid, ...activity, sentAt: Date.now() },
+    });
+  }, [currentUser?.id]);
   const [groupChats, setGroupChats] = useState<GroupChatSummary[]>([]);
   const [groupChatsError, setGroupChatsError] = useState<string | null>(null);
   const [groupCreationNotice, setGroupCreationNotice] = useState<string | null>(null);
@@ -1727,6 +1742,23 @@ export const MessagingView: React.FC<MessagingViewProps> = ({
     };
 
     presenceChannel
+      .on('broadcast', { event: 'chat_activity' }, ({ payload }: any) => {
+        if (disposed || !payload || payload.recipientUid !== userId || payload.senderUid === userId) return;
+        if (remoteActivityTimeoutRef.current) clearTimeout(remoteActivityTimeoutRef.current);
+        if (payload.kind === 'stopped') {
+          setRemoteChatActivity(current => current?.senderUid === payload.senderUid ? null : current);
+          return;
+        }
+        if (payload.kind !== 'typing' && payload.kind !== 'uploading') return;
+        setRemoteChatActivity({
+          senderUid: String(payload.senderUid),
+          kind: payload.kind,
+          mediaType: payload.mediaType,
+        });
+        remoteActivityTimeoutRef.current = setTimeout(() => {
+          setRemoteChatActivity(current => current?.senderUid === payload.senderUid ? null : current);
+        }, payload.kind === 'typing' ? 2600 : 8000);
+      })
       .on('presence', { event: 'sync' }, syncPresence)
       .on('postgres_changes', {
         event: '*',
@@ -1741,6 +1773,7 @@ export const MessagingView: React.FC<MessagingViewProps> = ({
       .subscribe(async status => {
         if (status !== 'SUBSCRIBED' || disposed) return;
         subscribed = true;
+        chatActivityChannelRef.current = presenceChannel;
         await presenceChannel.track({
           userId,
           connectedAt: new Date().toISOString(),
@@ -1772,6 +1805,9 @@ export const MessagingView: React.FC<MessagingViewProps> = ({
 
     return () => {
       disposed = true;
+      if (chatActivityChannelRef.current === presenceChannel) chatActivityChannelRef.current = null;
+      if (remoteActivityTimeoutRef.current) clearTimeout(remoteActivityTimeoutRef.current);
+      if (typingStopTimeoutRef.current) clearTimeout(typingStopTimeoutRef.current);
       window.clearInterval(heartbeat);
       document.removeEventListener('visibilitychange', handleVisibility);
       window.removeEventListener('pagehide', handlePageHide);
@@ -3039,6 +3075,18 @@ export const MessagingView: React.FC<MessagingViewProps> = ({
   const handleComposerChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
     const text = e.target.value;
     setInputText(text);
+    if (selectedChatId && selectedChatId !== 'community' && selectedChatId !== 'saved_messages' && currentUser?.id) {
+      const now = Date.now();
+      if (now - lastTypingBroadcastAtRef.current > 650) {
+        broadcastChatActivity(selectedChatId, { kind: 'typing' });
+        lastTypingBroadcastAtRef.current = now;
+      }
+      if (typingStopTimeoutRef.current) clearTimeout(typingStopTimeoutRef.current);
+      typingStopTimeoutRef.current = setTimeout(() => {
+        broadcastChatActivity(selectedChatId, { kind: 'stopped' });
+        lastTypingBroadcastAtRef.current = 0;
+      }, 1900);
+    }
 
     const cursorPos = e.target.selectionStart || 0;
     const textBeforeCursor = text.substring(0, cursorPos);
@@ -3652,6 +3700,17 @@ export const MessagingView: React.FC<MessagingViewProps> = ({
     const textSnapshot = text;
     const replySnapshot = replyToMessage;
     const mentionsSnapshot = [...mentionedUids];
+    const activityRecipientUid = selectedChatId === 'community' || selectedChatId === 'saved_messages' ? '' : selectedChatId;
+    if (typingStopTimeoutRef.current) clearTimeout(typingStopTimeoutRef.current);
+    if (activityRecipientUid) {
+      const kinds = stagedFilesSnapshot.map(getLocalChatFileKind);
+      const mediaType = kinds.includes('image') ? 'photo'
+        : kinds.includes('video') ? 'video'
+        : kinds.includes('audio') ? 'audio'
+        : kinds.length ? 'file' : undefined;
+      if (mediaType) broadcastChatActivity(activityRecipientUid, { kind: 'uploading', mediaType });
+      else broadcastChatActivity(activityRecipientUid, { kind: 'stopped' });
+    }
 
     // Optimistic temporary identifier & timestamp
     const optimisticId = `temp_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`;
@@ -3726,10 +3785,10 @@ export const MessagingView: React.FC<MessagingViewProps> = ({
 
       // 3. Upload attachments if present
       const uploadedAttachments: ChatAttachment[] = [];
-      for (const file of stagedFilesSnapshot) {
-        const att = await MessagingService.uploadChatAttachment(currentUser?.id || 'guest', file);
-        if (att) uploadedAttachments.push(att);
-      }
+      const uploaded = await Promise.all(
+        stagedFilesSnapshot.map(file => MessagingService.uploadChatAttachment(currentUser?.id || 'guest', file))
+      );
+      uploaded.forEach(att => { if (att) uploadedAttachments.push(att); });
       // Make uploaded media visible on the optimistic bubble while the message commits.
       if (selectedChatId === 'community') {
         setCommunityMessages(previous => previous.map(message => message.id === optimisticId ? { ...message, attachments: uploadedAttachments } : message));
@@ -3807,6 +3866,7 @@ export const MessagingView: React.FC<MessagingViewProps> = ({
       setStagedFiles(stagedFilesSnapshot);
       setSendError(err?.message || 'Message could not be sent.');
     } finally {
+      if (activityRecipientUid) broadcastChatActivity(activityRecipientUid, { kind: 'stopped' });
       setIsSending(false);
       isSubmittingRef.current = false;
     }
@@ -3817,6 +3877,9 @@ export const MessagingView: React.FC<MessagingViewProps> = ({
     if (!selectedChatId) return;
     setShowEmojiPicker(false);
     const content = `${STICKER_PREFIX}${sticker.emoji}:${sticker.label}]]`;
+    const activityRecipientUid = selectedChatId === 'community' || selectedChatId === 'saved_messages' ? '' : selectedChatId;
+    if (activityRecipientUid) broadcastChatActivity(activityRecipientUid, { kind: 'uploading', mediaType: 'sticker' });
+    try {
     if (currentUser?.id) {
       MessagingService.recordStickerUsage(currentUser.id, sticker);
       setRecentStickers(MessagingService.getFrequentlyUsedStickers(currentUser.id));
@@ -3843,6 +3906,9 @@ export const MessagingView: React.FC<MessagingViewProps> = ({
       });
     }
     await loadActiveMessages();
+    } finally {
+      if (activityRecipientUid) broadcastChatActivity(activityRecipientUid, { kind: 'stopped' });
+    }
   };
 
   // Send Custom Image Sticker
@@ -3850,6 +3916,9 @@ export const MessagingView: React.FC<MessagingViewProps> = ({
     if (!selectedChatId) return;
     setShowEmojiPicker(false);
     const content = `${STICKER_IMG_PREFIX}${sticker.imageUrl}:${sticker.label}]]`;
+    const activityRecipientUid = selectedChatId === 'community' || selectedChatId === 'saved_messages' ? '' : selectedChatId;
+    if (activityRecipientUid) broadcastChatActivity(activityRecipientUid, { kind: 'uploading', mediaType: 'sticker' });
+    try {
     if (currentUser?.id) {
       MessagingService.recordStickerUsage(currentUser.id, sticker);
       setRecentStickers(MessagingService.getFrequentlyUsedStickers(currentUser.id));
@@ -3876,6 +3945,9 @@ export const MessagingView: React.FC<MessagingViewProps> = ({
       });
     }
     await loadActiveMessages();
+    } finally {
+      if (activityRecipientUid) broadcastChatActivity(activityRecipientUid, { kind: 'stopped' });
+    }
   };
 
   // Toggle Favorite Sticker
