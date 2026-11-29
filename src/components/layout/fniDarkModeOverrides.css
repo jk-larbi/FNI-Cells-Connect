@@ -969,9 +969,6 @@ html.dark #root .fni-messages-stitch .fni-private-chat-header :is(h1,h2,h3,stron
 html.dark #root .fni-messages-stitch .fni-private-chat-header :is(p,small,time) {
   color: #A8B6C8 !important;
 }
-html.dark #root .fni-messages-stitch .fni-private-chat-stream {
-  background-color: #101620 !important;
-}
 html.dark #root .fni-messages-stitch .fni-private-chat-stream .fni-bubble-incoming,
 html.dark #root .fni-messages-stitch .fni-bubble-incoming {
   background: #1C2636 !important;
