@@ -2,6 +2,9 @@ import React from 'react';
 import ReactDOM from 'react-dom/client';
 import App from './App';
 import './index.css';
+import './components/layout/fniDesignSystem.css';
+import './components/layout/fniTutorNavigationReadability.css';
+import './components/layout/fniDarkModeOverrides.css';
 
 ReactDOM.createRoot(document.getElementById('root') as HTMLElement).render(
   <React.StrictMode>
