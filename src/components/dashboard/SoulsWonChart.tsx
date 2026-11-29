@@ -32,8 +32,8 @@ export const SoulsWonChart: React.FC<SoulsWonChartProps> = ({
         <h4 className="text-xs font-bold uppercase tracking-wider text-slate-500">
           {title}
         </h4>
-        <div className="flex items-center gap-2 text-xs text-slate-600">
-          <span className="w-3 h-3 rounded-xs bg-gold-500" /> Conversions Recorded
+        <div className="fni-chart-legend flex items-center gap-2 text-xs">
+          <span className="fni-chart-legend-dot fni-chart-gold" /> Conversions Recorded
         </div>
       </div>
 
@@ -50,7 +50,7 @@ export const SoulsWonChart: React.FC<SoulsWonChartProps> = ({
             <defs>
               <linearGradient id={gradientId} x1="0" y1="0" x2="0" y2="1">
                 <stop offset="5%" stopColor="var(--fni-chart-gold)" stopOpacity={0.4} />
-                <stop offset="95%" stopColor="#C59B27" stopOpacity={0.0} />
+                <stop offset="95%" stopColor="var(--fni-chart-gold)" stopOpacity={0.0} />
               </linearGradient>
             </defs>
             <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="var(--fni-chart-grid)" />
@@ -61,7 +61,7 @@ export const SoulsWonChart: React.FC<SoulsWonChartProps> = ({
               tickLine={false}
             />
             <YAxis
-              tick={{ fill: '#64748B', fontSize: 11 }}
+              tick={{ fill: 'var(--fni-chart-axis)', fontSize: 11 }}
               axisLine={false}
               tickLine={false}
             />
@@ -81,10 +81,10 @@ export const SoulsWonChart: React.FC<SoulsWonChartProps> = ({
               stroke="var(--fni-chart-gold)"
               strokeWidth={2.5}
               fillOpacity={1}
-              fill={`url(#${gradientId})`}\n              isAnimationActive\n              animationDuration={1100}\n              animationEasing="ease-out"
-            />
-          </AreaChart>
-        </ResponsiveContainer>
+              fill={`url(#${gradientId})`}
+              isAnimationActive
+              animationDuration={1100}
+              animationEasing="ease-out"
       )}
     </div>
   );
