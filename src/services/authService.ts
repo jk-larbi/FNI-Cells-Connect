@@ -20,6 +20,27 @@ import { SupabaseService } from './supabaseService';
 import { SyncStateService } from './syncStateService';
 import { isTestProfile } from '../utils/profileVisibility';
 
+/**
+ * Supabase FunctionsHttpError keeps the Edge Function's Response in `error.context`.
+ * Read its JSON body so callers see the real server-side reason (e.g. incorrect password)
+ * instead of the SDK's generic "Edge Function returned a non-2xx status code".
+ */
+const getEdgeFunctionErrorMessage = async (error: any, fallback: string): Promise<string> => {
+  const response = error?.context;
+  if (response && typeof response.clone === 'function') {
+    try {
+      const payload = await response.clone().json();
+      const message = payload?.error || payload?.message;
+      if (typeof message === 'string' && message.trim()) return message.trim();
+    } catch {
+      // Fall through to a safe, user-readable fallback when the response is not JSON.
+    }
+  }
+  const message = typeof error?.message === 'string' ? error.message : '';
+  if (message && !/edge function returned a non-2xx status code/i.test(message)) return message;
+  return fallback;
+};
+
 const STORAGE_KEYS = {
   CURRENT_PROFILE: 'fni_current_profile_v6_strict',
   ACTIVE_SESSION: 'fni_active_session_v6_strict',
@@ -269,14 +290,14 @@ export class AuthService {
   static async getTutorSignupCells(): Promise<Array<{ id: string; name: string }>> {
     if (!isSupabaseConfigured || !supabase) return [];
     const { data, error } = await supabase.functions.invoke('tutor-auth', { body: { action: 'directory' } });
-    if (error) throw new Error(data?.error || error.message || 'Could not load the cell directory.');
+    if (error) throw new Error(await getEdgeFunctionErrorMessage(error, 'Could not load the cell directory. Please try again.'));
     return (data?.cells || []).map((cell: any) => ({ id: String(cell.id), name: String(cell.name) }));
   }
 
   static async getTutorsForCell(cellId: string): Promise<Array<{ id: string; name: string }>> {
     if (!isSupabaseConfigured || !supabase || !cellId) return [];
     const { data, error } = await supabase.functions.invoke('tutor-auth', { body: { action: 'directory', cellId } });
-    if (error) throw new Error(data?.error || error.message || 'Could not load registered tutors.');
+    if (error) throw new Error(await getEdgeFunctionErrorMessage(error, 'Could not load registered tutors. Please try again.'));
     return (data?.tutors || []).map((tutor: any) => ({ id: String(tutor.full_name), name: String(tutor.full_name) }));
   }
 
@@ -311,7 +332,10 @@ export class AuthService {
         body: { action: 'register', fullName, cellId, password, username },
       });
       if (error || !data?.session?.access_token || !data?.session?.refresh_token || !data?.user?.id) {
-        return { profile: null, cell: null, error: data?.error || error?.message || 'Account creation failed. Please try again.' };
+        const message = error
+          ? await getEdgeFunctionErrorMessage(error, 'The account service is temporarily unavailable. Please try again.')
+          : data?.error || 'Account creation failed. Please try again.';
+        return { profile: null, cell: null, error: message };
       }
       const { error: sessionError } = await supabase.auth.setSession({
         access_token: data.session.access_token, refresh_token: data.session.refresh_token,
@@ -348,7 +372,10 @@ export class AuthService {
         body: { action: 'login', cellId, fullName, password },
       });
       if (error || !data?.session?.access_token || !data?.session?.refresh_token || !data?.user?.id) {
-        return { profile: null, error: data?.error || error?.message || 'Could not verify your tutor account.' };
+        const message = error
+          ? await getEdgeFunctionErrorMessage(error, 'The sign-in service is temporarily unavailable. Please try again in a moment.')
+          : data?.error || 'Could not verify your tutor account.';
+        return { profile: null, error: message };
       }
       const { error: sessionError } = await supabase.auth.setSession({
         access_token: data.session.access_token, refresh_token: data.session.refresh_token,
@@ -381,7 +408,10 @@ export class AuthService {
         body: { action: 'admin-login', username: identifier, password },
       });
       if (error || !data?.session?.access_token || !data?.session?.refresh_token || !data?.user?.id) {
-        return { profile: null, error: data?.error || error?.message || 'Invalid administrator username or password.' };
+        const message = error
+          ? await getEdgeFunctionErrorMessage(error, 'The administrator sign-in service is temporarily unavailable. Please try again in a moment.')
+          : data?.error || 'Invalid administrator username or password.';
+        return { profile: null, error: message };
       }
       const { error: sessionError } = await supabase.auth.setSession({
         access_token: data.session.access_token,
