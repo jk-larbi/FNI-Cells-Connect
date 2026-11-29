@@ -8576,3 +8576,31 @@ html.dark .fni-group-chat-input::placeholder{color:#91A0B2}
     padding-bottom: 4px !important;
   }
 }
+
+
+/* Light-mode chat composer contrast: keep the draft text, caret and hint readable. */
+html:not(.dark) .fni-messaging-view:not(.fni-community-mode) .fni-composer-input,
+html:not(.dark) .fni-messaging-view:not(.fni-community-mode) .fni-composer-input:focus-within {
+  background: #F3F7FA !important;
+  border: 1px solid #C9D8E5 !important;
+  color: #2B3947 !important;
+}
+html:not(.dark) .fni-messaging-view:not(.fni-community-mode) .fni-composer-input textarea {
+  color: #2B3947 !important;
+  caret-color: #267BAA !important;
+  -webkit-text-fill-color: #2B3947 !important;
+}
+html:not(.dark) .fni-messaging-view:not(.fni-community-mode) .fni-composer-input textarea::placeholder {
+  color: #647789 !important;
+  opacity: 1 !important;
+}
+html:not(.dark) .fni-messaging-view:not(.fni-community-mode) .fni-composer-input button,
+html:not(.dark) .fni-messaging-view:not(.fni-community-mode) .fni-composer-icon { color: #536A7D !important; }
+html:not(.dark) .fni-group-chat-input {
+  color: #2B3947 !important;
+  caret-color: #267BAA !important;
+  -webkit-text-fill-color: #2B3947 !important;
+  background: #F3F7FA !important;
+  border-color: #C9D8E5 !important;
+}
+html:not(.dark) .fni-group-chat-input::placeholder { color: #647789 !important; opacity: 1 !important; }
