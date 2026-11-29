@@ -360,13 +360,19 @@ export const ProfileSettingsModal: React.FC<ProfileSettingsProps> = ({
         email: email.trim(),
       });
       if (res.success) {
-        const isEmailChanged = email.trim().toLowerCase() !== (currentUser?.email || '').toLowerCase();
-        setProfileNotice({
-          isError: false,
-          text: isEmailChanged
-            ? 'Profile updated. A verification link has been sent to your new email address.'
-            : 'Profile information saved successfully.',
-        });
+        if (res.emailVerificationPending && res.emailVerificationSent) {
+          setProfileNotice({
+            isError: false,
+            text: 'Your Gmail has been saved. A verification link has been sent; open it to activate password recovery.',
+          });
+        } else if (res.emailVerificationPending) {
+          setProfileNotice({
+            isError: true,
+            text: 'Your Gmail has been saved, but the verification email could not be sent. Check your connection, sign in again if needed, then press Save Changes to retry. Password recovery stays unavailable until verification.',
+          });
+        } else {
+          setProfileNotice({ isError: false, text: 'Profile information saved successfully.' });
+        }
       } else {
         setProfileNotice({ isError: true, text: res.error || 'Failed to update profile.' });
       }
