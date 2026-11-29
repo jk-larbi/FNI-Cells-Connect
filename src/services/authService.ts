@@ -345,7 +345,10 @@ export class AuthService {
 
       // Request a secondary email change. Supabase keeps the internal sign-in email
       // active until the user verifies the new address, so access remains immediate.
-      const { error: emailChangeError } = await supabase.auth.updateUser({ email: recoveryEmail });
+      const { error: emailChangeError } = await supabase.auth.updateUser(
+        { email: recoveryEmail },
+        { emailRedirectTo: `${window.location.origin}${import.meta.env.BASE_URL}` }
+      );
       if (emailChangeError) console.warn('Tutor recovery email verification could not be started:', emailChangeError.message);
 
       const profile = await SupabaseService.getProfile(data.user.id);
@@ -532,12 +535,16 @@ export class AuthService {
           ? `${window.location.origin}${import.meta.env.BASE_URL}?tab=reset-password`
           : undefined,
       });
-      if (error) console.warn('Password recovery request could not be completed:', error.message);
-      // Always return the same response so callers cannot probe account existence.
+      if (error) {
+        console.warn('Password recovery request could not be completed:', error.message);
+        // 4xx responses are deliberately masked to prevent account enumeration.
+        if (error.status && error.status < 500) return { success: true };
+        return { success: false, error: 'The recovery service is temporarily unavailable. Please try again later.' };
+      }
       return { success: true };
     } catch (e: any) {
       console.warn('Password recovery request exception:', e);
-      return { success: true };
+      return { success: false, error: 'The recovery service is temporarily unavailable. Please try again later.' };
     }
   }
 
@@ -694,7 +701,10 @@ export class AuthService {
     try {
       // Supabase retains the existing sign-in email until the new address is verified.
       if (cleanEmail && cleanEmail !== current.email) {
-        const { error: emailError } = await supabase.auth.updateUser({ email: cleanEmail });
+        const { error: emailError } = await supabase.auth.updateUser(
+          { email: cleanEmail },
+          { emailRedirectTo: `${window.location.origin}${import.meta.env.BASE_URL}` }
+        );
         if (emailError) return { success: false, error: emailError.message };
       }
       const { error } = await supabase.from('profiles').update({
