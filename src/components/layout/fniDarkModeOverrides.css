@@ -495,8 +495,12 @@ html.dark #root :is(.recharts-cartesian-axis-tick-value, .recharts-label) {
 
 /* Legacy Tailwind accent backgrounds, borders and focus rings resolve to the
    official dark-mode primary and secondary tokens. */
+html.dark #root :is([class~="bg-[#8BB5DC]"], [class~="bg-[#B4C8E9]"]) {
+  background-color: #B4C8E9 !important;
+  border-color: #B4C8E9 !important;
+  color: #142842 !important;
+}
 html.dark #root :is(
-  [class~="bg-[#8BB5DC]"], [class~="bg-[#B4C8E9]"],
   [class~="bg-[#DCEAF6]"], [class~="bg-[#E4ECF7]"]
 ) {
   background-color: #1E314C !important;
@@ -509,8 +513,13 @@ html.dark #root :is(
 ) { border-color: #B4C8E9 !important; }
 html.dark #root :is(
   [class~="bg-[#D9BD7B]"], [class~="bg-[#EEC068]"],
-  [class~="bg-[#C6A45A]"], [class~="bg-[#8E6C23]"]
+  [class~="bg-[#C6A45A]"]
 ) {
+  background-color: #EEC068 !important;
+  border-color: #EEC068 !important;
+  color: #412D00 !important;
+}
+html.dark #root [class~="bg-[#8E6C23]"] {
   background-color: #5D4200 !important;
   border-color: #785A1B !important;
   color: #FFEFD7 !important;
