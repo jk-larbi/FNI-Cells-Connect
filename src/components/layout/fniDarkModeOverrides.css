@@ -1,0 +1,382 @@
+/* FNI Cells Connect — canonical Stitch dark mode, loaded after all feature CSS.
+   Values mirror design-reference/stitch_cell_meeting_dashboard/fni_cells_connect_design_system.md
+   and the dark-mode Stitch screen implementations. */
+
+html.dark {
+  color-scheme: dark;
+  --fni-primary: #8BB5DC;
+  --fni-on-primary: #142842;
+  --fni-primary-container: #1E314C;
+  --fni-on-primary-container: #DCEAF6;
+  --fni-secondary: #D9BD7B;
+  --fni-on-secondary: #354454;
+  --fni-secondary-container: #5D4200;
+  --fni-on-secondary-container: #F5EDD9;
+  --fni-tertiary: #6596C5;
+  --fni-background: #101620;
+  --fni-on-background: #E8EDF5;
+  --fni-surface: #101620;
+  --fni-surface-low: #0C1119;
+  --fni-surface-card: #161E2B;
+  --fni-surface-container: #1C2636;
+  --fni-surface-high: #253145;
+  --fni-surface-highest: #303E54;
+  --fni-on-surface: #E8EDF5;
+  --fni-muted: #A8B6C8;
+  --fni-outline: #788695;
+  --fni-border: #2E3B4E;
+  --fni-focus: #D9BD7B;
+  --fni-success: #7BC99A;
+  --fni-success-container: #163D2A;
+  --fni-warning: #D9BD7B;
+  --fni-warning-container: #5D4200;
+  --fni-danger: #FFB4AB;
+  --fni-danger-container: #93000A;
+  --fni-sidebar: #161E2B;
+  --fni-header: #161E2B;
+  --fni-card-shadow: none;
+}
+
+html.dark,
+html.dark body,
+html.dark #root {
+  min-height: 100%;
+  background: #101620 !important;
+  color: #E8EDF5;
+}
+
+html.dark #root {
+  color-scheme: dark;
+}
+
+/* Base and nested page surfaces. Keep the app canvas darkest, cards one
+   tonal step above it, and nested controls/panels one step above cards. */
+html.dark #root :is(
+  .bg-white, .bg-white\/90, .bg-white\/95,
+  .bg-gray-50, .bg-slate-50, .bg-canvas,
+  [class~="bg-[#FFFFFF]"]
+) {
+  background-color: #161E2B !important;
+  border-color: #2E3B4E !important;
+}
+
+html.dark #root :is(
+  .bg-gray-100, .bg-slate-100,
+  [class~="bg-[#FAFAF8]"], [class~="bg-[#F7F9FC]"],
+  [class~="bg-[#F5F7FA]"], [class~="bg-[#F8FAFC]"],
+  [class~="bg-[#EEF2F7]"], [class~="bg-[#EDF5FC]"],
+  [class~="bg-[#DCEAF6]"], [class~="bg-[#E9EDF1]"]
+) {
+  background-color: #1C2636 !important;
+  border-color: #2E3B4E !important;
+}
+
+html.dark #root :is(
+  [class~="bg-[#253145]"], [class~="bg-[#303E54]"]
+) {
+  background-color: #253145 !important;
+}
+
+/* Replace light-theme ink and muted utility colours without touching
+   explicit text-black labels (including Shepherd’s Encouragement). */
+html.dark #root :is(
+  [class~="text-[#142B4A]"], [class~="text-[#142842]"],
+  [class~="text-[#182230]"], [class~="text-[#203D63]"],
+  [class~="text-[#2B3947]"], [class~="text-[#354454]"],
+  .text-slate-950, .text-slate-900, .text-slate-800,
+  .text-gray-950, .text-gray-900, .text-gray-800
+) {
+  color: #E8EDF5 !important;
+}
+
+html.dark #root :is(
+  [class~="text-[#667085]"], [class~="text-[#5A6B7C]"],
+  [class~="text-[#64748B]"], [class~="text-[#536273]"],
+  [class~="text-[#718096]"], [class~="text-[#7A8795]"],
+  [class~="text-[#98A2B3]"], [class~="text-[#475467]"],
+  .text-slate-700, .text-slate-600, .text-slate-500,
+  .text-slate-400, .text-slate-300,
+  .text-gray-700, .text-gray-600, .text-gray-500,
+  .text-gray-400, .text-gray-300
+) {
+  color: #A8B6C8 !important;
+}
+
+html.dark #root :is(
+  [class~="text-[#785A1B]"], [class~="text-[#8E6C23]"],
+  [class~="text-[#C6A45A]"], [class~="text-[#A88743]"],
+  [class~="text-[#84672D]"]
+) {
+  color: #D9BD7B !important;
+}
+
+/* Light brand fills become Stitch's soft-blue primary in dark mode. */
+html.dark #root :is(
+  [class~="bg-[#142B4A]"], [class~="bg-[#142842]"],
+  [class~="bg-[#203D63]"], [class~="bg-navy-900"],
+  [class~="bg-navy-800"]
+) {
+  background-color: #8BB5DC !important;
+  border-color: #8BB5DC !important;
+  color: #142842 !important;
+}
+html.dark #root :is(
+  [class~="bg-[#142B4A]"], [class~="bg-[#142842]"],
+  [class~="bg-[#203D63]"], [class~="bg-navy-900"],
+  [class~="bg-navy-800"]
+) :is(span, svg, strong, p) {
+  color: #142842 !important;
+}
+
+html.dark #root :is(
+  [class~="border-[#E3E8EF]"], [class~="border-[#DCE3EC]"],
+  [class~="border-[#DCEAF6]"], [class~="border-[#E9EDF1]"],
+  [class~="border-slate-100"], [class~="border-slate-200"],
+  [class~="border-gray-100"], [class~="border-gray-200"]
+) {
+  border-color: #2E3B4E !important;
+}
+
+/* Forms, selects, search fields, text areas and native option menus. */
+html.dark #root :is(
+  input:not([type="checkbox"]):not([type="radio"]),
+  select, textarea
+) {
+  background-color: #0C1119 !important;
+  color: #E8EDF5 !important;
+  border-color: #2E3B4E !important;
+  caret-color: #E8EDF5;
+}
+html.dark #root :is(input, textarea)::placeholder {
+  color: #A8B6C8 !important;
+  opacity: 1 !important;
+}
+html.dark #root select option {
+  background: #161E2B !important;
+  color: #E8EDF5 !important;
+}
+html.dark #root :is(input, select, textarea):focus {
+  border-color: #D9BD7B !important;
+  box-shadow: 0 0 0 3px rgb(217 189 123 / 14%) !important;
+}
+
+/* Tables, segmented controls and nested panels. */
+html.dark #root table thead,
+html.dark #root [role="tablist"],
+html.dark #root [data-segmented-control] {
+  background-color: #1C2636;
+  color: #A8B6C8;
+}
+html.dark #root table :is(th, td) {
+  border-color: #2E3B4E !important;
+}
+html.dark #root table tbody tr {
+  background-color: #161E2B !important;
+}
+html.dark #root table tbody tr:hover {
+  background-color: #1C2636 !important;
+}
+
+/* Semantic containers retain their Stitch status colours in every module. */
+html.dark #root :is(.bg-emerald-50, .bg-green-50, [class~="bg-[#DCF2E5]"]) {
+  background: #163D2A !important;
+  border-color: #285B43 !important;
+}
+html.dark #root :is(.text-emerald-800, .text-emerald-700, .text-green-800, .text-green-700) {
+  color: #9BE2B8 !important;
+}
+html.dark #root :is(.bg-amber-50, .bg-yellow-50, [class~="bg-[#FFFCF5]"], [class~="bg-[#FDF8E8]"], [class~="bg-[#F5EDD9]"]) {
+  background: #5D4200 !important;
+  border-color: #785A1B !important;
+}
+html.dark #root :is(.text-amber-950, .text-amber-900, .text-amber-800, .text-yellow-900, .text-yellow-800, [class~="text-[#5D4200]"]) {
+  color: #F5EDD9 !important;
+}
+html.dark #root :is(.bg-rose-50, .bg-red-50, [class~="bg-[#FFDAD6]"]) {
+  background: #3A2028 !important;
+  border-color: #68404B !important;
+}
+html.dark #root :is(.text-rose-800, .text-rose-700, .text-red-800, .text-red-700) {
+  color: #FFB4AB !important;
+}
+
+/* Dialogs, drawers, popovers, dropdowns, menus and app panels also inherit
+   the canonical card surface when mounted through a portal. */
+html.dark #root :is(
+  [role="dialog"], [role="alertdialog"], [role="menu"], [role="listbox"],
+  [data-radix-popper-content-wrapper],
+  .modal, .modal-content, .fni-account-settings-dialog,
+  .fni-notification-center, .fni-glass-card, .fni-glass-panel
+) {
+  background-color: #161E2B !important;
+  color: #E8EDF5;
+  border-color: #2E3B4E;
+}
+html.dark #root :is(
+  [role="dialog"], [role="alertdialog"], [role="menu"], [role="listbox"],
+  [data-radix-popper-content-wrapper]
+) :is(.bg-white, .bg-white\/90, .bg-white\/95, .bg-slate-50, .bg-gray-50) {
+  background-color: #161E2B !important;
+  border-color: #2E3B4E !important;
+}
+
+/* Public authentication pages use the same canvas and card surfaces as the
+   authenticated portals, rather than the older separate navy palette. */
+html.dark #root .fni-auth-portal {
+  background: #101620 !important;
+  color: #E8EDF5 !important;
+}
+html.dark #root .fni-auth-portal .fni-auth-card {
+  background: #161E2B !important;
+  border-color: #2E3B4E !important;
+  box-shadow: none !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+html.dark #root .fni-auth-portal .fni-auth-card :is(h1, h2, h3, label, p, small) {
+  color: #E8EDF5;
+}
+html.dark #root .fni-auth-portal .fni-auth-card :is(input, select, textarea) {
+  background: #0C1119 !important;
+  border-color: #2E3B4E !important;
+  color: #E8EDF5 !important;
+}
+html.dark #root .fni-auth-portal .fni-signup-prompt {
+  background: #1C2636 !important;
+  border-color: #2E3B4E !important;
+}
+html.dark #root .fni-auth-portal .fni-signup-prompt-copy strong {
+  color: #E8EDF5 !important;
+}
+html.dark #root .fni-auth-portal .fni-signup-prompt-copy span {
+  color: #A8B6C8 !important;
+}
+
+/* Tutor dashboard greeting follows the Stitch screen's quiet, unboxed
+   heading treatment. Keep its text, actions and ministry content intact. */
+html.dark #root .fni-tutor-dashboard .fni-tutor-sanctuary-header {
+  background: transparent !important;
+  border-color: transparent !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  padding-left: 0 !important;
+  padding-right: 0 !important;
+}
+html.dark #root .fni-tutor-dashboard .fni-tutor-sanctuary-header [class*="blur-"] {
+  display: none !important;
+}
+
+
+/* Older feature screens carry explicit dark utility values from earlier
+   iterations. Normalize those variants to the same Stitch surface ladder. */
+html.dark #root [class*="dark:bg-[#111c2d]"] {
+  background-color: #161E2B !important;
+}
+html.dark #root [class*="dark:bg-[#172437]"],
+html.dark #root [class*="dark:bg-[#152238]"],
+html.dark #root [class*="dark:bg-[#152338]"],
+html.dark #root [class*="dark:bg-[#0e1726]"] {
+  background-color: #1C2636 !important;
+}
+html.dark #root [class*="dark:bg-[#0c1626]"] {
+  background-color: #101620 !important;
+}
+html.dark #root [class*="dark:border-[#26384d]"],
+html.dark #root [class*="dark:border-slate-700"],
+html.dark #root [class*="dark:border-slate-800"] {
+  border-color: #2E3B4E !important;
+}
+html.dark #root [class*="dark:hover:bg-slate-800"]:hover,
+html.dark #root [class*="dark:hover:bg-slate-700"]:hover {
+  background-color: #253145 !important;
+}
+html.dark #root :is(.text-slate-300, .text-slate-400, .text-gray-300, .text-gray-400) {
+  color: #A8B6C8 !important;
+}
+html.dark #root :is(.text-emerald-300, .text-green-300) { color: #9BE2B8 !important; }
+html.dark #root :is(.text-amber-300, .text-yellow-300) { color: #D9BD7B !important; }
+html.dark #root :is(.text-rose-300, .text-red-300) { color: #FFB4AB !important; }
+html.dark #root :is(.bg-blue-50, .bg-indigo-50, .bg-violet-50) {
+  background-color: #1E314C !important;
+  border-color: #354863 !important;
+}
+html.dark #root :is(.text-blue-800, .text-indigo-800, .text-violet-800) {
+  color: #DCEAF6 !important;
+}
+
+/* Offering ledger and audit search use hand-authored CSS rather than utility
+   backgrounds, so give these screens their own explicit Stitch surfaces. */
+html.dark #root .fni-offering-ledger-stitch { color: #E8EDF5 !important; }
+html.dark #root .fni-offering-header { border-color: #2E3B4E !important; }
+html.dark #root .fni-offering-eyebrow { color: #D9BD7B !important; }
+html.dark #root .fni-offering-title { color: #E8EDF5 !important; }
+html.dark #root .fni-offering-subtitle { color: #A8B6C8 !important; }
+html.dark #root .fni-offering-currency {
+  background: #1C2636 !important;
+  border-color: #2E3B4E !important;
+}
+html.dark #root .fni-offering-currency > span { color: #A8B6C8 !important; }
+html.dark #root :is(.fni-offering-kpi, .fni-offering-breakdown, .fni-offering-ledger) {
+  background: #161E2B !important;
+  border-color: #2E3B4E !important;
+  color: #E8EDF5 !important;
+  box-shadow: none !important;
+}
+html.dark #root .fni-offering-kpi > div:first-child,
+html.dark #root .fni-offering-breakdown p,
+html.dark #root .fni-offering-breakdown .text-xs { color: #A8B6C8 !important; }
+html.dark #root .fni-offering-kpi > div:nth-child(2),
+html.dark #root .fni-offering-breakdown h2,
+html.dark #root .fni-offering-ledger h3 { color: #E8EDF5 !important; }
+html.dark #root .fni-offering-kpi-featured {
+  background: #5D4200 !important;
+  border-color: #785A1B !important;
+  color: #F5EDD9 !important;
+}
+html.dark #root .fni-offering-kpi-featured > :is(div, span) { color: #F5EDD9 !important; }
+html.dark #root .fni-offering-kpi-featured > div:first-child > div {
+  background: #785A1B !important;
+  color: #F5EDD9 !important;
+  border-color: #8A6B2B !important;
+}
+html.dark #root .fni-offering-breakdown > div:last-child > div {
+  background: #1C2636 !important;
+  border-color: #2E3B4E !important;
+}
+html.dark #root .fni-offering-ledger > div:first-child { border-color: #2E3B4E !important; }
+html.dark #root .fni-offering-ledger table thead tr {
+  background: #1C2636 !important;
+  color: #A8B6C8 !important;
+  border-color: #2E3B4E !important;
+}
+html.dark #root .fni-offering-ledger table td { color: #E8EDF5 !important; border-color: #2E3B4E !important; }
+html.dark #root .fni-offering-ledger table tbody tr:hover { background: #1C2636 !important; }
+html.dark #root .fni-audit-mobile-search {
+  background: #161E2B !important;
+  border-color: #2E3B4E !important;
+}
+html.dark #root .fni-audit-mobile-search > label,
+html.dark #root .fni-audit-mobile-search-field,
+html.dark #root .fni-audit-mobile-search-field button { color: #A8B6C8 !important; }
+html.dark #root .fni-audit-mobile-search-field input {
+  background: transparent !important;
+  color: #E8EDF5 !important;
+}
+html.dark #root .fni-audit-mobile-search-field input::placeholder { color: #A8B6C8 !important; }
+
+/* Preserve deliberate media canvases and chat wallpapers; they are user-facing
+   content surfaces, not generic white cards. */
+html.dark #root .fni-chat-wallpaper,
+html.dark #root .fni-doodle-light,
+html.dark #root video,
+html.dark #root canvas {
+  background-color: inherit;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html.dark #root *, html.dark #root *::before, html.dark #root *::after {
+    transition-duration: .01ms !important;
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}
