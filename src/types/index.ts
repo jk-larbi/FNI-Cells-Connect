@@ -823,13 +823,12 @@ export interface AuditLog {
 
 export interface TutorRegistrationInput {
   fullName: string;
-  email: string;
   cellId: string;
   username?: string;
   phoneNumber?: string;
   cellName?: string;
   coLeaderName?: string;
-  email?: string;
+  email: string;
   password?: string;
   confirmPassword?: string;
 }
