@@ -85,6 +85,9 @@ export const SoulsWonChart: React.FC<SoulsWonChartProps> = ({
               isAnimationActive
               animationDuration={1100}
               animationEasing="ease-out"
+            />
+          </AreaChart>
+        </ResponsiveContainer>
       )}
     </div>
   );
