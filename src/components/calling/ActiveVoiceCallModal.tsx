@@ -93,7 +93,7 @@ export const ActiveVoiceCallModal: React.FC = () => {
           {/* Connection / Timer Badge */}
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 text-xs font-mono font-bold tracking-wider">
             {isRinging ? (
-              <span className="text-[#C6A45A] animate-pulse">Ringing...</span>
+              <span className="text-[#C6A45A] animate-pulse">Calling...</span>
             ) : connectionState === 'reconnecting' ? (
               <span className="text-amber-400 animate-pulse flex items-center gap-1">
                 <Signal className="w-3 h-3" /> Reconnecting...
