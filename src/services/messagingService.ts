@@ -957,6 +957,7 @@ export class MessagingService {
     senderRole: UserRole;
     recipientUid: string;
     recipientName: string;
+    recipientRole?: string;
     cellId?: string;
     cellName?: string;
     content: string;
@@ -968,11 +969,19 @@ export class MessagingService {
       throw new Error('Only tutors can send to the shared FNI Leadership inbox.');
     }
     if (data.recipientUid !== 'admin') {
-      const directory = await SupabaseService.getMemberDirectory();
-      const recipient = directory?.find(member => member.id === data.recipientUid);
       const allowedRoles = ['tutor', 'cell_leader', 'admin', 'super_admin', 'national_admin'];
-      if (!recipient || !allowedRoles.includes(recipient.role)) {
-        throw new Error('This member account is no longer active. Refresh the member list and select an active member.');
+      if (data.recipientRole !== undefined) {
+        // MessagingView supplies the already-loaded directory role. This avoids
+        // an extra directory RPC on every send; database RLS still authorizes inserts.
+        if (!allowedRoles.includes(data.recipientRole)) {
+          throw new Error('This member account is no longer active. Refresh the member list and select an active member.');
+        }
+      } else {
+        const directory = await SupabaseService.getMemberDirectory();
+        const recipient = directory?.find(member => member.id === data.recipientUid);
+        if (!recipient || !allowedRoles.includes(recipient.role)) {
+          throw new Error('This member account is no longer active. Refresh the member list and select an active member.');
+        }
       }
     }
 
