@@ -2518,7 +2518,7 @@ export const ProfileSettingsModal: React.FC<ProfileSettingsProps> = ({
         )}
 
         {/* =========================================================================
-            SECTION 10: ACCOUNT DEACTIVATION REQUEST (Requirement 6)
+            SECTION 10: ACCOUNT DELETION REQUEST (Requirement 6)
         ========================================================================== */}
         {currentSection === 'deactivate_account' && (
           <div className="space-y-4">
@@ -2528,7 +2528,7 @@ export const ProfileSettingsModal: React.FC<ProfileSettingsProps> = ({
                 <span>Administrative Review Required</span>
               </div>
               <p className="text-[11px] leading-relaxed">
-                In accordance with FNI governance, accounts are not deleted immediately. Submitting this form routes an official account deletion request to FNI Administration. Your past cell meeting reports, attendance figures, and evangelism records will be securely preserved.
+                In accordance with FNI governance, your account is not deleted immediately. This request goes to FNI Administration for approval. If approved, your sign-in account and personal profile are removed. Submitted ministry reports and audit records may be retained for ministry accountability.
               </p>
             </div>
 
