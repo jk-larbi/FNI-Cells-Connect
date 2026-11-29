@@ -1204,6 +1204,78 @@ html.dark #root .fni-auth-portal .fni-admin-signin-brand :is(span,small,p) {
   color: #A8B6C8 !important;
 }
 
+
+/* Shared chart palette: FNI blue and gold, with readable tooltip contrast. */
+:root {
+  --fni-chart-blue: #142B4A;
+  --fni-chart-gold: #C6A45A;
+  --fni-chart-grid: #E5EAF0;
+  --fni-chart-axis: #68798B;
+  --fni-chart-axis-line: #CBD5E1;
+  --fni-chart-tooltip-bg: #FFFFFF;
+  --fni-chart-tooltip-border: #DCE3EC;
+  --fni-chart-tooltip-text: #142842;
+  --fni-chart-tooltip-shadow: 0 10px 28px rgba(20,40,66,.14);
+  --fni-chart-cursor: rgba(20,40,66,.06);
+}
+html.dark {
+  --fni-chart-blue: #B4C8E9;
+  --fni-chart-gold: #EEC068;
+  --fni-chart-grid: #2E3B4E;
+  --fni-chart-axis: #A8B6C8;
+  --fni-chart-axis-line: #40516A;
+  --fni-chart-tooltip-bg: #1C2636;
+  --fni-chart-tooltip-border: #40516A;
+  --fni-chart-tooltip-text: #E8EDF5;
+  --fni-chart-tooltip-shadow: 0 12px 30px rgba(0,0,0,.35);
+  --fni-chart-cursor: rgba(180,200,233,.10);
+}
+.fni-data-chart { min-width:0; }
+.fni-data-chart .recharts-surface { overflow:visible; }
+.fni-chart-legend { color:var(--fni-chart-axis); }
+.fni-chart-legend-dot { display:inline-block;width:9px;height:9px;border-radius:3px; }
+.fni-chart-legend-dot.fni-chart-blue { background:var(--fni-chart-blue); }
+.fni-chart-legend-dot.fni-chart-gold { background:var(--fni-chart-gold); }
+.fni-chart-empty { background:color-mix(in srgb,var(--fni-chart-grid) 22%,transparent);border-color:var(--fni-chart-grid); }
+.fni-chart-empty-title { color:var(--fni-chart-tooltip-text); }
+.fni-chart-empty-copy { color:var(--fni-chart-axis); }
+.fni-data-chart .recharts-tooltip-wrapper { outline:none; }
+.fni-data-chart .recharts-tooltip-label { color:var(--fni-chart-tooltip-text)!important;font-weight:700; }
+.fni-data-chart .recharts-tooltip-item { color:var(--fni-chart-axis)!important; }
+.fni-an-chart-panel,.fni-an-distribution-panel,.fni-la-chart-card,.fni-la-trend-card {
+  transition:transform .22s ease,box-shadow .22s ease,border-color .22s ease;
+}
+.fni-an-chart-panel:hover,.fni-an-distribution-panel:hover,.fni-la-chart-card:hover,.fni-la-trend-card:hover {
+  transform:translateY(-2px);
+  box-shadow:0 12px 28px rgba(20,40,66,.07);
+}
+.fni-an-distribution-list i {
+  transform-origin:left center;
+  animation:fni-chart-grow .9s cubic-bezier(.2,.75,.25,1) both;
+}
+.fni-la-band-detail { display:flex;min-width:0;flex:1;flex-direction:column;gap:7px; }
+.fni-la-band-track { display:block;width:100%;height:6px;overflow:hidden;border-radius:999px;background:#E5EAF0; }
+.fni-la-band-track i { display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,#8BB5DC,#C6A45A);transform-origin:left;animation:fni-chart-grow .9s cubic-bezier(.2,.75,.25,1) both; }
+.fni-la-trend-bars>div>span { transform-origin:center bottom;animation:fni-chart-rise .85s cubic-bezier(.2,.75,.25,1) both; }
+.fni-la-trend-bars>div:nth-child(2)>span { animation-delay:70ms; }
+.fni-la-trend-bars>div:nth-child(3)>span { animation-delay:140ms; }
+.fni-la-trend-bars>div:nth-child(4)>span { animation-delay:210ms; }
+.fni-la-trend-bars>div:nth-child(5)>span { animation-delay:280ms; }
+.fni-la-trend-bars>div:nth-child(6)>span { animation-delay:350ms; }
+.fni-la-trend-bars>div:nth-child(7)>span { animation-delay:420ms; }
+.fni-la-trend-bars>div:nth-child(8)>span { animation-delay:490ms; }
+@keyframes fni-chart-grow { from { transform:scaleX(0); } to { transform:scaleX(1); } }
+@keyframes fni-chart-rise { from { transform:scaleY(.04);opacity:.35; } to { transform:scaleY(1);opacity:1; } }
+html.dark .fni-la-band-track { background:#2E3B4E; }
+html.dark .fni-la-band-track i { background:linear-gradient(90deg,#B4C8E9,#EEC068); }
+html.dark .fni-data-chart .recharts-cartesian-axis-tick text { fill:#A8B6C8; }
+@media(prefers-reduced-motion:reduce) {
+  .fni-data-chart *, .fni-an-distribution-list i, .fni-la-band-track i, .fni-la-trend-bars>div>span {
+    animation:none!important;transition:none!important;
+  }
+  .fni-an-chart-panel:hover,.fni-an-distribution-panel:hover,.fni-la-chart-card:hover,.fni-la-trend-card:hover { transform:none; }
+}
+
 /* Profile/account settings may render inline as well as in a modal. */
 html.dark #root .fni-profile-settings {
   background: #161E2B !important;
