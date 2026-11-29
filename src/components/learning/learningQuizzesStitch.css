@@ -1,0 +1,69 @@
+/* FNI Stitch-aligned quiz experience — scoped to the Learning Quizzes view */
+.learning-quizzes-stitch {
+  --quiz-bg: #FAFAF8;
+  --quiz-card: #FFFFFF;
+  --quiz-blue: #8BB5DC;
+  --quiz-ink: #2B3947;
+  --quiz-muted: #647487;
+  --quiz-gold: #785A1B;
+  color: var(--quiz-ink);
+}
+.dark .learning-quizzes-stitch {
+  --quiz-bg: #101620;
+  --quiz-card: #161E2B;
+  --quiz-ink: #E8EDF5;
+  --quiz-muted: #A8B6C8;
+  --quiz-gold: #D9BD7B;
+}
+.learning-quizzes-stitch > div:first-child {
+  border-color: #E9EDF1;
+}
+.dark .learning-quizzes-stitch > div:first-child { border-color: #2E3B4E; }
+.learning-quizzes-stitch button,
+.learning-quizzes-stitch input,
+.learning-quizzes-stitch select,
+.learning-quizzes-stitch textarea { font: inherit; }
+.learning-quizzes-stitch button { transition: background-color .14s ease, border-color .14s ease, transform .14s ease; }
+.learning-quizzes-stitch button:focus-visible,
+.learning-quizzes-stitch input:focus-visible,
+.learning-quizzes-stitch textarea:focus-visible,
+.learning-quizzes-stitch select:focus-visible {
+  outline: 2px solid var(--quiz-blue);
+  outline-offset: 2px;
+}
+.learning-quizzes-stitch [class*="rounded-2xl"][class*="border"] {
+  border-color: #E3EAF0;
+}
+.dark .learning-quizzes-stitch [class*="rounded-2xl"][class*="border"] {
+  border-color: #2E3B4E;
+}
+.learning-quizzes-stitch [class*="bg-white"] { background-color: var(--quiz-card); }
+.dark .learning-quizzes-stitch [class*="dark\\:bg-\\[\\#111c2d\\]"] { background-color: #161E2B; }
+.learning-quizzes-stitch [class*="text-[#142B4A]"],
+.learning-quizzes-stitch [class*="text-[#182230]"] { color: var(--quiz-ink); }
+.learning-quizzes-stitch [class*="text-[#667085]"] { color: var(--quiz-muted); }
+.learning-quizzes-stitch [class*="bg-[#142B4A]"] {
+  background-color: var(--quiz-blue);
+  color: #2B3947;
+}
+.learning-quizzes-stitch [class*="border-[#C6A45A]"] { border-color: var(--quiz-gold); }
+.learning-quizzes-stitch [class*="text-[#C6A45A]"] { color: var(--quiz-gold); }
+.learning-quizzes-stitch textarea,
+.learning-quizzes-stitch input,
+.learning-quizzes-stitch select {
+  max-width: 100%;
+}
+@media (max-width: 640px) {
+  .learning-quizzes-stitch { padding-bottom: max(4rem, env(safe-area-inset-bottom)); }
+  .learning-quizzes-stitch > div:first-child { gap: 12px; }
+  .learning-quizzes-stitch > div:first-child > div:last-child {
+    width: 100%; flex-wrap: wrap; align-items: stretch;
+  }
+  .learning-quizzes-stitch > div:first-child > div:last-child > button { flex: 1; justify-content: center; }
+  .learning-quizzes-stitch [class*="fixed"][class*="z-\\[100\\]"] > div,
+  .learning-quizzes-stitch [class*="fixed"][class*="z-50"] > div {
+    padding-bottom: max(12px, env(safe-area-inset-bottom));
+  }
+  .learning-quizzes-stitch [class*="fixed"][class*="z-\\[100\\]"] button,
+  .learning-quizzes-stitch [class*="fixed"][class*="z-50"] button { min-height: 40px; }
+}

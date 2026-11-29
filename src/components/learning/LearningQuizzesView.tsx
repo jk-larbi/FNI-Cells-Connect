@@ -46,6 +46,7 @@ import {
   QuestionGradingDetail,
 } from '../../types/learning';
 import { LearningService } from '../../services/learningService';
+import './learningQuizzesStitch.css';
 
 interface LearningQuizzesViewProps {
   quizzes: Quiz[];
@@ -58,7 +59,7 @@ export const LearningQuizzesView: React.FC<LearningQuizzesViewProps> = ({
 }) => {
   const { currentUser, isAdmin } = useAuth();
 
-  // Top-level Navigation Mode (Catalog vs Admin Attempt Monitoring)
+  // Top-level Navigation Mode (Catalog vs Admin Tutor Attempts)
   const [activeTab, setActiveTab] = useState<'catalog' | 'monitoring'>('catalog');
   const [catalogSearch, setCatalogSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState<'all' | 'published' | 'draft' | 'archived'>('all');
@@ -595,20 +596,20 @@ export const LearningQuizzesView: React.FC<LearningQuizzesViewProps> = ({
   const pendingGradingCount = allAttempts.filter(a => a.grading_status === 'awaiting_grading').length;
 
   return (
-    <div className="space-y-6 animate-fade-in pb-16">
+    <div className="learning-quizzes-stitch space-y-6 animate-fade-in pb-16">
       {/* 1. Header & Navigation Modes */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-[#E3E8EF] dark:border-[#26384d]">
         <div>
           <div className="flex items-center gap-2">
             <h2 className="text-xl sm:text-2xl font-black text-[#142B4A] dark:text-white tracking-tight">
-              Quizzes & Knowledge Checks
+              {isAdmin ? 'Set Quiz' : 'My Quizzes'}
             </h2>
             <span className="px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-300 text-[10px] font-black border border-emerald-200 dark:border-emerald-800">
               MCQs &bull; Subjective &bull; Timed
             </span>
           </div>
           <p className="text-xs sm:text-sm text-[#667085] dark:text-slate-400 mt-0.5">
-            Institutional knowledge validation, automated multiple choice tests, and pastoral subjective writing.
+            {isAdmin ? 'Create and manage tutor assessments, review participation, and track learning outcomes.' : 'Complete your assigned assessments, save your progress, and review released results.'}
           </p>
         </div>
 
@@ -625,7 +626,7 @@ export const LearningQuizzesView: React.FC<LearningQuizzesViewProps> = ({
                     : 'text-[#667085] dark:text-slate-400 hover:text-[#182230]'
                 }`}
               >
-                Quiz Catalog
+                Quiz List
               </button>
               <button
                 type="button"
@@ -653,7 +654,7 @@ export const LearningQuizzesView: React.FC<LearningQuizzesViewProps> = ({
               className="px-4 py-2 rounded-xl bg-[#142B4A] hover:bg-[#203D63] text-white text-xs font-bold transition-all shadow-sm flex items-center gap-2 cursor-pointer whitespace-nowrap"
             >
               <Plus className="w-4 h-4 text-[#C6A45A]" />
-              <span>Create New Quiz</span>
+              <span>Set New Quiz</span>
             </button>
           )}
         </div>
@@ -1038,10 +1039,10 @@ export const LearningQuizzesView: React.FC<LearningQuizzesViewProps> = ({
             <div className="flex items-center justify-between px-4 sm:px-7 pt-[max(0.875rem,env(safe-area-inset-top))] pb-3.5 border-b border-[#E3E8EF] dark:border-[#26384d] shrink-0 bg-white dark:bg-[#111c2d]">
               <div className="min-w-0 pr-2">
                 <span className="text-[10px] font-black uppercase text-[#C6A45A] tracking-wider block">
-                  Quiz Authoring Suite
+                  Assessment Builder
                 </span>
                 <h3 className="text-base sm:text-lg font-bold text-[#142B4A] dark:text-white truncate">
-                  {editingQuiz ? 'Edit Quiz' : 'Create New Assessment'}
+                  {editingQuiz ? 'Edit Quiz' : 'Set a New Quiz'}
                 </h3>
               </div>
               <button
@@ -1969,7 +1970,7 @@ export const LearningQuizzesView: React.FC<LearningQuizzesViewProps> = ({
                   className="px-5 py-2 rounded-xl bg-[#142B4A] hover:bg-[#203D63] text-white text-xs font-bold flex items-center gap-2 cursor-pointer shadow-sm"
                 >
                   <Send className="w-3.5 h-3.5 text-[#C6A45A]" />
-                  <span>{isSubmittingQuiz ? 'Submitting...' : 'Submit Final Quiz'}</span>
+                  <span>{isSubmittingQuiz ? 'Submitting...' : 'Submit Quiz'}</span>
                 </button>
               </div>
             </div>
