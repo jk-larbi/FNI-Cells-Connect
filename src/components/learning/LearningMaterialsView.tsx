@@ -69,7 +69,7 @@ export const LearningMaterialsView: React.FC = () => {
     setFileName('');
     setFileUrl('');
     setFileType('application/pdf');
-    setFileSize('2.0 MB');
+    setFileSize('');
     setReadingTime('15');
     setIsModalOpen(true);
   };
@@ -102,7 +102,7 @@ export const LearningMaterialsView: React.FC = () => {
           file_name: fileName.trim() || `${title.replace(/[^a-zA-Z0-9]/g, '_')}.pdf`,
           file_url: fileUrl.trim(),
           file_type: fileType,
-          file_size: fileSize.trim() || '1.8 MB',
+          file_size: fileSize.trim() || 'Link',
           reading_time_minutes: Number(readingTime) || 15,
           status: 'published',
         },
@@ -154,7 +154,7 @@ export const LearningMaterialsView: React.FC = () => {
               {isAdmin ? 'Manage Learning Materials' : 'Learning Materials'}
             </h2>
             <p className="text-xs text-[#667085] dark:text-slate-400 mt-0.5">
-              {isAdmin ? 'Publish and manage official resources for all active tutors.' : 'Study guides, training resources and ministry materials from FNI.'}
+              {isAdmin ? 'Publish and organise official resources for all active tutors.' : 'Study guides, training resources and ministry materials from FNI.'}
             </p>
           </div>
         </div>
@@ -212,7 +212,7 @@ export const LearningMaterialsView: React.FC = () => {
           </h3>
           <p className="text-xs text-[#667085] mt-1 max-w-sm mx-auto">
             {isAdmin
-              ? 'Click "Upload Document" above to add official study materials for cell leaders.'
+              ? 'Use Add Material to publish an official resource for active tutors.'
               : 'Try selecting a different category or clearing your search term.'}
           </p>
         </div>
@@ -310,7 +310,7 @@ export const LearningMaterialsView: React.FC = () => {
                   Add Learning Material
                 </h3>
                 <p className="text-xs text-[#667085] mt-0.5">
-                  General distribution to all active cell tutors across fellowships.
+                  Published resources are available to active tutors in the Learning Portal.
                 </p>
               </div>
               <button
@@ -393,7 +393,7 @@ export const LearningMaterialsView: React.FC = () => {
                   placeholder="https://drive.google.com/... or https://..."
                   className="w-full p-3 rounded-xl border border-[#E3E8EF] dark:border-[#26384d] bg-white dark:bg-[#172437] text-[#182230] dark:text-white"
                 />
-                <p className="text-[11px] text-[#667085] mt-1">Use a shareable link tutors can open. Direct file upload is not enabled yet.</p>
+                <p className="text-[11px] text-[#667085] mt-1">Paste a shareable link (Google Drive, video, audio or another hosted resource). Direct file upload is not enabled yet.</p>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -417,7 +417,7 @@ export const LearningMaterialsView: React.FC = () => {
                     type="text"
                     value={fileSize}
                     onChange={e => setFileSize(e.target.value)}
-                    placeholder="e.g. 2.4 MB"
+                    placeholder="Optional — leave blank if unknown"
                     className="w-full p-2.5 rounded-xl border border-[#E3E8EF] dark:border-[#26384d] bg-white dark:bg-[#172437] text-[#182230] dark:text-white"
                   />
                 </div>
