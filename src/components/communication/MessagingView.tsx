@@ -7,6 +7,7 @@ import { useCall } from '../../context/CallContext';
 import { useBackHandler } from '../../hooks/useBackHandler';
 import { MessagingService, GroupChatSummary, GroupChatMessage, GroupChatMessageReadReceipt, SavedGroupChatMessage, GROUP_CHAT_TOPICS, GroupChatTopicKey } from '../../services/messagingService';
 import { supabase } from '../../lib/supabase';
+import { UserSettingsService } from '../../services/userSettingsService';
 import { CallHistoryView } from '../calling/CallHistoryView';
 import { CommunicationSettingsModal } from './CommunicationSettingsModal';
 import { MentionAutocompleteDropdown, MentionUser } from './MentionAutocompleteDropdown';
@@ -2026,47 +2027,52 @@ export const MessagingView: React.FC<MessagingViewProps> = ({
   const [pollIsAnonymous, setPollIsAnonymous] = useState(true);
   const [pollAllowsMultiple, setPollAllowsMultiple] = useState(false);
 
-  // User Custom Bubble & Wallpaper Colors
-  const [userBubbleColor, setUserBubbleColor] = useState<string>(() => {
-    return localStorage.getItem('fni_bubble_color') || '#1b5e3f';
-  });
-  const [userWallpaperColor, setUserWallpaperColor] = useState<string>(() => {
-    return localStorage.getItem('fni_chat_wallpaper_color') || '';
-  });
+  // Personal chat appearance belongs to the signed-in viewer, not the conversation.
+  const [userBubbleColor, setUserBubbleColor] = useState<string>('#1b5e3f');
+  const [userIncomingBubbleColor, setUserIncomingBubbleColor] = useState<string>('#ffffff');
+  const [userWallpaperColor, setUserWallpaperColor] = useState<string>('');
 
   useEffect(() => {
-    const applyColorsToCss = (bubble: string, wallpaper: string) => {
-      document.documentElement.style.setProperty('--fni-outgoing-bubble-bg', bubble);
-      document.documentElement.style.setProperty('--fni-outgoing-bubble-text', getContrastingTextColor(bubble).text);
-      document.documentElement.style.setProperty('--fni-outgoing-bubble-time', getContrastingTextColor(bubble).time);
-      if (wallpaper) {
-        document.documentElement.style.setProperty('--fni-chat-wallpaper-bg', wallpaper);
-      }
+    const userId = currentUser?.id;
+    if (!userId) {
+      setUserBubbleColor('#1b5e3f');
+      setUserIncomingBubbleColor('#ffffff');
+      setUserWallpaperColor('');
+      return;
+    }
+    let active = true;
+    const applyAppearance = (outgoing: string, incoming: string, wallpaper: string) => {
+      setUserBubbleColor(outgoing);
+      setUserIncomingBubbleColor(incoming);
+      setUserWallpaperColor(wallpaper);
+      document.documentElement.style.setProperty('--fni-outgoing-bubble-bg', outgoing);
+      document.documentElement.style.setProperty('--fni-outgoing-bubble-text', getContrastingTextColor(outgoing).text);
+      document.documentElement.style.setProperty('--fni-outgoing-bubble-time', getContrastingTextColor(outgoing).time);
+      document.documentElement.style.setProperty('--fni-incoming-bubble-bg', incoming);
+      document.documentElement.style.setProperty('--fni-incoming-bubble-text', getContrastingTextColor(incoming).text);
+      if (wallpaper) document.documentElement.style.setProperty('--fni-chat-bg-color', wallpaper);
+      else document.documentElement.style.removeProperty('--fni-chat-bg-color');
     };
-    applyColorsToCss(userBubbleColor, userWallpaperColor);
-
-    const handleBubbleUpdate = (e: any) => {
-      const col = e.detail?.color || localStorage.getItem('fni_bubble_color') || '#1b5e3f';
-      setUserBubbleColor(col);
-      document.documentElement.style.setProperty('--fni-outgoing-bubble-bg', col);
-      document.documentElement.style.setProperty('--fni-outgoing-bubble-text', getContrastingTextColor(col).text);
-      document.documentElement.style.setProperty('--fni-outgoing-bubble-time', getContrastingTextColor(col).time);
+    const load = async () => {
+      const settings = await UserSettingsService.getUserSettings(userId);
+      if (!active) return;
+      const outgoing = settings?.bubbleColor || localStorage.getItem(`fni_bubble_color:${userId}`) || '#1b5e3f';
+      const incoming = settings?.incomingBubbleColor || localStorage.getItem(`fni_incoming_bubble_color:${userId}`) || '#ffffff';
+      const wallpaper = settings?.chatWallpapers?.default_general || settings?.chatWallpapers?.community || localStorage.getItem(`fni_chat_wallpaper_color:${userId}`) || '';
+      applyAppearance(outgoing, incoming, wallpaper);
     };
-    const handleWallpaperUpdate = (e: any) => {
-      const col = e.detail?.color || localStorage.getItem('fni_chat_wallpaper_color') || '';
-      setUserWallpaperColor(col);
-      if (col) {
-        document.documentElement.style.setProperty('--fni-chat-wallpaper-bg', col);
-      }
+    void load();
+    const onAppearance = (event: Event) => {
+      const detail = (event as CustomEvent).detail || {};
+      if (detail.userId && detail.userId !== userId) return;
+      const outgoing = detail.bubbleColor || localStorage.getItem(`fni_bubble_color:${userId}`) || userBubbleColor;
+      const incoming = detail.incomingBubbleColor || localStorage.getItem(`fni_incoming_bubble_color:${userId}`) || userIncomingBubbleColor;
+      const wallpaper = detail.wallpaper !== undefined ? detail.wallpaper : (localStorage.getItem(`fni_chat_wallpaper_color:${userId}`) || userWallpaperColor);
+      applyAppearance(outgoing, incoming, wallpaper);
     };
-
-    window.addEventListener('fni-bubble-color-updated', handleBubbleUpdate);
-    window.addEventListener('fni-chat-wallpaper-updated', handleWallpaperUpdate);
-    return () => {
-      window.removeEventListener('fni-bubble-color-updated', handleBubbleUpdate);
-      window.removeEventListener('fni-chat-wallpaper-updated', handleWallpaperUpdate);
-    };
-  }, []);
+    window.addEventListener('fni-chat-appearance-updated', onAppearance);
+    return () => { active = false; window.removeEventListener('fni-chat-appearance-updated', onAppearance); };
+  }, [currentUser?.id]);
 
   // Popovers & Drawers
   const [showAttachmentMenu, setShowAttachmentMenu] = useState(false);
@@ -5746,7 +5752,7 @@ export const MessagingView: React.FC<MessagingViewProps> = ({
                                     ['--fni-msg-time' as any]: getContrastingTextColor(userBubbleColor).time,
                                     textAlign: 'left',
                                   }
-                                : { textAlign: 'left' }
+                                : { backgroundColor: userIncomingBubbleColor, color: getContrastingTextColor(userIncomingBubbleColor).text, textAlign: 'left' }
                             }
                           >
                           {/* Sender header in community chats */}
