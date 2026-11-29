@@ -104,7 +104,7 @@ export const CommunicationSettingsModal: React.FC<CommunicationSettingsModalProp
 
   const persistAppearance = (updates: { bubbleColor?: string; incomingBubbleColor?: string; wallpaper?: string }) => {
     if (!currentUser?.id) return;
-    const nextWallpapers = updates.wallpaper === undefined
+    const nextWallpapers: Record<string, string> | undefined = updates.wallpaper === undefined
       ? undefined
       : (updates.wallpaper ? { default_general: updates.wallpaper, community: updates.wallpaper } : {});
     void UserSettingsService.saveUserSettings(currentUser.id, {
