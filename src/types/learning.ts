@@ -30,7 +30,8 @@ export type LearningPortalSection =
   | 'grades'
   | 'events'
   | 'materials'
-  | 'gallery';
+  | 'gallery'
+  | 'discussions';
 
 export interface AttachmentItem {
   id?: string;
