@@ -28,3 +28,15 @@
  .fni-learning-materials .fixed.inset-0 button{min-height:42px}
  .fni-learning-materials .mt-4.pt-3{flex-wrap:wrap}
 }
+/* Stitch materials library refinements */
+.fni-learning-materials .custom-scrollbar{scrollbar-width:thin;scrollbar-color:#C5D3E0 transparent}
+.fni-learning-materials .custom-scrollbar::-webkit-scrollbar{height:4px}
+.fni-learning-materials .custom-scrollbar::-webkit-scrollbar-thumb{background:#C5D3E0;border-radius:999px}
+.fni-learning-materials .fixed.inset-0{overscroll-behavior:contain}
+.fni-learning-materials .fixed.inset-0>div{box-shadow:0 18px 60px rgba(20,40,66,.2)}
+.fni-learning-materials .grid.grid-cols-1.md\\:grid-cols-2>div{min-width:0;transition:transform .16s ease,border-color .16s ease,box-shadow .16s ease}
+.fni-learning-materials .grid.grid-cols-1.md\\:grid-cols-2>div:hover{border-color:#C6D8E8;box-shadow:0 8px 24px rgba(53,68,84,.06)}
+.dark .fni-learning-materials .custom-scrollbar{scrollbar-color:#52647A transparent}
+.dark .fni-learning-materials .custom-scrollbar::-webkit-scrollbar-thumb{background:#52647A}
+.dark .fni-learning-materials .grid.grid-cols-1.md\\:grid-cols-2>div:hover{border-color:#52647A;box-shadow:0 8px 24px rgba(0,0,0,.16)}
+@media(max-width:640px){.fni-learning-materials .fixed.inset-0>div{max-height:min(90dvh,760px);overflow-y:auto;overscroll-behavior:contain}.fni-learning-materials .fixed.inset-0 form>div{min-width:0}}
