@@ -20,6 +20,7 @@ import {
 import { useAuth } from '../../context/AuthContext';
 import { Assignment, AssignmentSubmission, QuizAttempt, Quiz } from '../../types/learning';
 import { LearningService } from '../../services/learningService';
+import './learningPerformanceStitch.css';
 
 interface LearningGradesViewProps {
   assignments: Assignment[];
@@ -195,7 +196,7 @@ export const LearningGradesView: React.FC<LearningGradesViewProps> = ({ assignme
       : 0;
 
   return (
-    <div className="space-y-6 animate-fade-in pb-12">
+    <div className="fni-performance-view space-y-6 animate-fade-in pb-12">
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div className="flex items-center gap-2.5">
@@ -204,12 +205,12 @@ export const LearningGradesView: React.FC<LearningGradesViewProps> = ({ assignme
           </div>
           <div>
             <h2 className="text-xl font-black text-[#142B4A] dark:text-white">
-              {isAdmin ? 'Grades & Academic Scores Directorate' : 'My Grades & Evaluated Scores'}
+              {isAdmin ? 'Tutor Performance' : 'My Performance'}
             </h2>
             <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
               {isAdmin
-                ? 'Institutional repository of all evaluated assignments, quiz scores, question marks, and pastoral feedback.'
-                : 'Review your personal evaluated assignments, quiz scores, question breakdowns, and pastoral remarks.'}
+                ? 'Review tutor progress, assessment outcomes and learning engagement across FNI.'
+                : 'A private view of your completed work, scores and feedback.'}
             </p>
           </div>
         </div>
@@ -230,7 +231,7 @@ export const LearningGradesView: React.FC<LearningGradesViewProps> = ({ assignme
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3.5">
         <div className="p-4 rounded-3xl fni-glass-card bg-white dark:bg-[#111c2d] border border-slate-200/80 dark:border-white/10 shadow-card">
           <span className="text-[10px] font-extrabold text-slate-500 uppercase tracking-wider">
-            Evaluated Assignments
+            Assignments Graded
           </span>
           <div className="text-2xl font-black text-[#142B4A] dark:text-white mt-1">
             {visibleSubmissions.length}
@@ -242,7 +243,7 @@ export const LearningGradesView: React.FC<LearningGradesViewProps> = ({ assignme
 
         <div className="p-4 rounded-3xl fni-glass-card bg-white dark:bg-[#111c2d] border border-slate-200/80 dark:border-white/10 shadow-card">
           <span className="text-[10px] font-extrabold text-slate-500 uppercase tracking-wider">
-            Evaluated Quizzes
+            Quizzes Completed
           </span>
           <div className="text-2xl font-black text-blue-600 mt-1">
             {visibleQuizAttempts.length}
@@ -254,7 +255,7 @@ export const LearningGradesView: React.FC<LearningGradesViewProps> = ({ assignme
 
         <div className="p-4 rounded-3xl fni-glass-card bg-white dark:bg-[#111c2d] border border-slate-200/80 dark:border-white/10 shadow-card">
           <span className="text-[10px] font-extrabold text-slate-500 uppercase tracking-wider">
-            Passing Quizzes
+            Quizzes Passed
           </span>
           <div className="text-2xl font-black text-emerald-600 mt-1">
             {visibleQuizAttempts.filter(a => a.passed).length}
@@ -266,7 +267,7 @@ export const LearningGradesView: React.FC<LearningGradesViewProps> = ({ assignme
 
         <div className="p-4 rounded-3xl fni-glass-card bg-white dark:bg-[#111c2d] border border-slate-200/80 dark:border-white/10 shadow-card">
           <span className="text-[10px] font-extrabold text-slate-500 uppercase tracking-wider">
-            Active Fellowships
+            Cells Represented
           </span>
           <div className="text-2xl font-black text-[#C6A45A] mt-1">
             {allCells.length || 1}
