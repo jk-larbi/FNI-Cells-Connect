@@ -5829,12 +5829,18 @@ export const MessagingView: React.FC<MessagingViewProps> = ({
                     const AttachmentIcon = isImage ? ImageIcon : isAudio ? Music : isVideo ? Video : FileText;
                     return (
                       <div key={`${file.name}-${file.lastModified}-${idx}`} className="fni-staged-attachment min-w-0 max-w-[240px] flex items-center gap-2 px-2.5 py-2 rounded-xl bg-white dark:bg-[#202d3c] border border-slate-200 dark:border-white/10 shrink-0 shadow-sm">
-                        {stagedFilePreviews[idx]?.previewUrl ? (
-                          <img src={stagedFilePreviews[idx].previewUrl!} alt={`Preview of ${file.name}`} className="w-10 h-10 rounded-lg object-cover shrink-0 border border-slate-200 dark:border-white/10" />
+                        {isImage && stagedFilePreviews[idx]?.previewUrl ? (
+                          <img src={stagedFilePreviews[idx].previewUrl} alt={`Preview of ${file.name}`} className="w-10 h-10 rounded-lg object-cover shrink-0 border border-slate-200 dark:border-white/10" />
+                        ) : isAudio && stagedFilePreviews[idx]?.previewUrl ? (
+                          <div className="w-28 shrink-0"><audio src={stagedFilePreviews[idx].previewUrl} controls preload="metadata" className="w-full h-9" aria-label={`Preview ${file.name}`} /></div>
+                        ) : fileKind === 'pdf' && stagedFilePreviews[idx]?.previewUrl ? (
+                          <iframe title={`PDF preview ${file.name}`} src={stagedFilePreviews[idx].previewUrl} className="w-16 h-12 shrink-0 rounded bg-white pointer-events-none border border-slate-200" />
+                        ) : isVideo && stagedFilePreviews[idx]?.previewUrl ? (
+                          <video src={stagedFilePreviews[idx].previewUrl} muted playsInline className="w-16 h-12 shrink-0 rounded object-cover" />
                         ) : (
                           <div className="w-10 h-10 rounded-lg bg-blue-50 dark:bg-blue-500/10 text-blue-600 dark:text-blue-300 flex flex-col items-center justify-center shrink-0 border border-blue-100 dark:border-blue-400/10">
                             <AttachmentIcon className="w-4 h-4" />
-                            {!isImage && !isAudio && !isVideo && <span className="text-[7px] font-extrabold mt-0.5">{file.name.split('.').pop()?.slice(0, 5).toUpperCase() || 'FILE'}</span>}
+                            <span className="text-[7px] font-extrabold mt-0.5">{file.name.split('.').pop()?.slice(0, 5).toUpperCase() || 'FILE'}</span>
                           </div>
                         )}
                         <div className="min-w-0">
