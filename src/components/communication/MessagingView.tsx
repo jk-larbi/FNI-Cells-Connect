@@ -20,7 +20,7 @@ import { GroupInfoModal } from './GroupInfoModal';
 import { StickerCreatorModal } from './StickerCreatorModal';
 import { ChatFolderModal, FOLDER_ICONS, FOLDER_COLORS } from './ChatFolderModal';
 import { IosEmojiPicker } from './IosEmojiPicker';
-import { useVisualViewport } from '../../hooks/useVisualViewport';
+import type { VisualViewportState } from '../../hooks/useVisualViewport';
 import { ConversationCacheService } from '../../services/conversationCacheService';
 import { getContrastingTextColor } from '../../utils/imageUtils';
 import {
@@ -97,6 +97,7 @@ import { TelegramMediaAttachment } from './TelegramMediaAttachment';
 import { linkifyMessageText, TelegramLinkPreview } from './TelegramLinkPreview';
 
 export interface MessagingViewProps {
+  viewportState: VisualViewportState;
   initialConversationId?: string;
   initialTab?: 'private' | 'community';
   onBack?: () => void;
@@ -1627,6 +1628,7 @@ const GroupChatConversation: React.FC<GroupChatConversationProps> = ({
 };
 
 export const MessagingView: React.FC<MessagingViewProps> = ({
+  viewportState,
   initialConversationId,
   initialTab,
   onBack,
@@ -1841,7 +1843,7 @@ export const MessagingView: React.FC<MessagingViewProps> = ({
   }, [selectedChatId, groupChats]);
 
   // Visual Viewport tracking for mobile on-screen keyboard
-  const { height: viewportHeight, isKeyboardVisible } = useVisualViewport();
+  const { height: viewportHeight, isKeyboardVisible } = viewportState;
   const [isLoadingChat, setIsLoadingChat] = useState<boolean>(false);
   const loadRequestIdRef = useRef<number>(0);
 
