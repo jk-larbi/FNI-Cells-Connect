@@ -23,3 +23,14 @@
  .fni-learning-events .fixed.inset-0 input,.fni-learning-events .fixed.inset-0 textarea,.fni-learning-events .fixed.inset-0 select{min-height:42px}
  .fni-learning-events .fixed.inset-0 button{min-height:42px}
 }
+/* Training schedule — Stitch mobile refinements */
+.fni-learning-events input,.fni-learning-events textarea,.fni-learning-events select{min-height:42px;border-radius:11px;outline-offset:2px}
+.fni-learning-events input:focus,.fni-learning-events textarea:focus,.fni-learning-events select:focus{border-color:#8BB5DC;box-shadow:0 0 0 3px rgba(139,181,220,.2)}
+.fni-learning-events .fixed.inset-0{overscroll-behavior:contain}
+.fni-learning-events .fixed.inset-0>div{box-shadow:0 18px 60px rgba(20,40,66,.2)}
+.fni-learning-events>div:nth-of-type(3)>div{min-width:0;transition:border-color .16s ease,box-shadow .16s ease}
+.fni-learning-events>div:nth-of-type(3)>div:hover{border-color:#C6D8E8;box-shadow:0 8px 24px rgba(53,68,84,.06)}
+.dark .fni-learning-events input,.dark .fni-learning-events textarea,.dark .fni-learning-events select{background:#1C2636;color:#E8EDF5;border-color:#3A4A60}
+.dark .fni-learning-events input::placeholder,.dark .fni-learning-events textarea::placeholder{color:#A8B6C8}
+.dark .fni-learning-events>div:nth-of-type(3)>div:hover{border-color:#52647A;box-shadow:0 8px 24px rgba(0,0,0,.16)}
+@media(max-width:640px){.fni-learning-events .fixed.inset-0>div{max-height:min(90dvh,760px);overflow-y:auto;overscroll-behavior:contain}.fni-learning-events .fixed.inset-0 form>div{min-width:0}.fni-learning-events>div:nth-of-type(3)>div>div:first-child{gap:12px}.fni-learning-events>div:nth-of-type(3)>div>div:first-child>div:first-child{width:52px;height:62px;border-radius:14px}}
