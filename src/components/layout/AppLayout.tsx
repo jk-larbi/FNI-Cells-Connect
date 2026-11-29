@@ -582,6 +582,7 @@ export const AppLayout: React.FC<{ viewportState: VisualViewportState }> = ({ vi
                 )}
                 {effectiveTab === 'messages' && (
                   <MessagingView
+                    viewportState={viewportState}
                     initialConversationId={targetConversationId}
                     onBack={handleGoBack}
                     onMobileChatStateChange={setIsMobileChatOpen}
