@@ -22,7 +22,7 @@ html.dark .fni-stitch-assignment {
   --la-blue-soft: #1E314C;
   --la-gold: #D9BD7B;
 }
-.fni-stitch-assignment > .flex.flex-col.sm\\:flex-row {
+.fni-stitch-assignment > div:first-child {
   padding: 0 0 16px;
   border-bottom: 1px solid var(--la-border);
 }
@@ -38,7 +38,7 @@ html.dark .fni-stitch-assignment {
   font-size: 13px;
   line-height: 1.5;
 }
-.fni-stitch-assignment > .flex.flex-col.sm\\:flex-row button {
+.fni-stitch-assignment > div:first-child button {
   background: var(--la-blue) !important;
   color: #2B3947 !important;
   border-radius: 999px !important;
@@ -46,8 +46,8 @@ html.dark .fni-stitch-assignment {
   padding-inline: 18px;
   box-shadow: none !important;
 }
-.fni-stitch-assignment > .flex.flex-col.sm\\:flex-row button svg { color: #785A1B !important; }
-.fni-stitch-assignment > .bg-white.dark\\:bg-\\[\\#111c2d\\] {
+.fni-stitch-assignment > div:first-child button svg { color: #785A1B !important; }
+.fni-stitch-assignment > div:nth-child(2) {
   background: var(--la-surface) !important;
   border-color: var(--la-border) !important;
   border-radius: 12px !important;
@@ -67,7 +67,7 @@ html.dark .fni-stitch-assignment {
 }
 @media (max-width: 640px) {
   .fni-stitch-assignment { gap: 16px; }
-  .fni-stitch-assignment > .flex.flex-col.sm\\:flex-row { align-items: stretch; }
-  .fni-stitch-assignment > .flex.flex-col.sm\\:flex-row button { width: 100%; justify-content: center; }
-  .fni-stitch-assignment > .bg-white.dark\\:bg-\\[\\#111c2d\\] { padding: 10px !important; }
+  .fni-stitch-assignment > div:first-child { align-items: stretch; }
+  .fni-stitch-assignment > div:first-child button { width: 100%; justify-content: center; }
+  .fni-stitch-assignment > div:nth-child(2) { padding: 10px !important; }
 }
