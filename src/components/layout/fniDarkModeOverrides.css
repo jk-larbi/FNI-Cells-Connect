@@ -54,9 +54,7 @@ html.dark #root {
 html.dark #root :is(
   .bg-white, .bg-white\/90, .bg-white\/95,
   .bg-gray-50, .bg-slate-50, .bg-canvas,
-  [class~="bg-[#FFFFFF]"], [class~="bg-[#FAFAF8]"],
-  [class~="bg-[#F7F9FC]"], [class~="bg-[#F5F7FA]"],
-  [class~="bg-[#F8FAFC]"]
+  [class~="bg-[#FFFFFF]"]
 ) {
   background-color: #161E2B !important;
   border-color: #2E3B4E !important;
@@ -64,6 +62,8 @@ html.dark #root :is(
 
 html.dark #root :is(
   .bg-gray-100, .bg-slate-100,
+  [class~="bg-[#FAFAF8]"], [class~="bg-[#F7F9FC]"],
+  [class~="bg-[#F5F7FA]"], [class~="bg-[#F8FAFC]"],
   [class~="bg-[#EEF2F7]"], [class~="bg-[#EDF5FC]"],
   [class~="bg-[#DCEAF6]"], [class~="bg-[#E9EDF1]"]
 ) {
@@ -95,7 +95,9 @@ html.dark #root :is(
   [class~="text-[#718096]"], [class~="text-[#7A8795]"],
   [class~="text-[#98A2B3]"], [class~="text-[#475467]"],
   .text-slate-700, .text-slate-600, .text-slate-500,
-  .text-gray-700, .text-gray-600, .text-gray-500
+  .text-slate-400, .text-slate-300,
+  .text-gray-700, .text-gray-600, .text-gray-500,
+  .text-gray-400, .text-gray-300
 ) {
   color: #A8B6C8 !important;
 }
@@ -263,6 +265,104 @@ html.dark #root .fni-tutor-dashboard .fni-tutor-sanctuary-header {
 html.dark #root .fni-tutor-dashboard .fni-tutor-sanctuary-header [class*="blur-"] {
   display: none !important;
 }
+
+
+/* Older feature screens carry explicit dark utility values from earlier
+   iterations. Normalize those variants to the same Stitch surface ladder. */
+html.dark #root [class*="dark:bg-[#111c2d]"] {
+  background-color: #161E2B !important;
+}
+html.dark #root [class*="dark:bg-[#172437]"],
+html.dark #root [class*="dark:bg-[#152238]"],
+html.dark #root [class*="dark:bg-[#152338]"],
+html.dark #root [class*="dark:bg-[#0e1726]"] {
+  background-color: #1C2636 !important;
+}
+html.dark #root [class*="dark:bg-[#0c1626]"] {
+  background-color: #101620 !important;
+}
+html.dark #root [class*="dark:border-[#26384d]"],
+html.dark #root [class*="dark:border-slate-700"],
+html.dark #root [class*="dark:border-slate-800"] {
+  border-color: #2E3B4E !important;
+}
+html.dark #root [class*="dark:hover:bg-slate-800"]:hover,
+html.dark #root [class*="dark:hover:bg-slate-700"]:hover {
+  background-color: #253145 !important;
+}
+html.dark #root :is(.text-slate-300, .text-slate-400, .text-gray-300, .text-gray-400) {
+  color: #A8B6C8 !important;
+}
+html.dark #root :is(.text-emerald-300, .text-green-300) { color: #9BE2B8 !important; }
+html.dark #root :is(.text-amber-300, .text-yellow-300) { color: #D9BD7B !important; }
+html.dark #root :is(.text-rose-300, .text-red-300) { color: #FFB4AB !important; }
+html.dark #root :is(.bg-blue-50, .bg-indigo-50, .bg-violet-50) {
+  background-color: #1E314C !important;
+  border-color: #354863 !important;
+}
+html.dark #root :is(.text-blue-800, .text-indigo-800, .text-violet-800) {
+  color: #DCEAF6 !important;
+}
+
+/* Offering ledger and audit search use hand-authored CSS rather than utility
+   backgrounds, so give these screens their own explicit Stitch surfaces. */
+html.dark #root .fni-offering-ledger-stitch { color: #E8EDF5 !important; }
+html.dark #root .fni-offering-header { border-color: #2E3B4E !important; }
+html.dark #root .fni-offering-eyebrow { color: #D9BD7B !important; }
+html.dark #root .fni-offering-title { color: #E8EDF5 !important; }
+html.dark #root .fni-offering-subtitle { color: #A8B6C8 !important; }
+html.dark #root .fni-offering-currency {
+  background: #1C2636 !important;
+  border-color: #2E3B4E !important;
+}
+html.dark #root .fni-offering-currency > span { color: #A8B6C8 !important; }
+html.dark #root :is(.fni-offering-kpi, .fni-offering-breakdown, .fni-offering-ledger) {
+  background: #161E2B !important;
+  border-color: #2E3B4E !important;
+  color: #E8EDF5 !important;
+  box-shadow: none !important;
+}
+html.dark #root .fni-offering-kpi > div:first-child,
+html.dark #root .fni-offering-breakdown p,
+html.dark #root .fni-offering-breakdown .text-xs { color: #A8B6C8 !important; }
+html.dark #root .fni-offering-kpi > div:nth-child(2),
+html.dark #root .fni-offering-breakdown h2,
+html.dark #root .fni-offering-ledger h3 { color: #E8EDF5 !important; }
+html.dark #root .fni-offering-kpi-featured {
+  background: #5D4200 !important;
+  border-color: #785A1B !important;
+  color: #F5EDD9 !important;
+}
+html.dark #root .fni-offering-kpi-featured > :is(div, span) { color: #F5EDD9 !important; }
+html.dark #root .fni-offering-kpi-featured > div:first-child > div {
+  background: #785A1B !important;
+  color: #F5EDD9 !important;
+  border-color: #8A6B2B !important;
+}
+html.dark #root .fni-offering-breakdown > div:last-child > div {
+  background: #1C2636 !important;
+  border-color: #2E3B4E !important;
+}
+html.dark #root .fni-offering-ledger > div:first-child { border-color: #2E3B4E !important; }
+html.dark #root .fni-offering-ledger table thead tr {
+  background: #1C2636 !important;
+  color: #A8B6C8 !important;
+  border-color: #2E3B4E !important;
+}
+html.dark #root .fni-offering-ledger table td { color: #E8EDF5 !important; border-color: #2E3B4E !important; }
+html.dark #root .fni-offering-ledger table tbody tr:hover { background: #1C2636 !important; }
+html.dark #root .fni-audit-mobile-search {
+  background: #161E2B !important;
+  border-color: #2E3B4E !important;
+}
+html.dark #root .fni-audit-mobile-search > label,
+html.dark #root .fni-audit-mobile-search-field,
+html.dark #root .fni-audit-mobile-search-field button { color: #A8B6C8 !important; }
+html.dark #root .fni-audit-mobile-search-field input {
+  background: transparent !important;
+  color: #E8EDF5 !important;
+}
+html.dark #root .fni-audit-mobile-search-field input::placeholder { color: #A8B6C8 !important; }
 
 /* Preserve deliberate media canvases and chat wallpapers; they are user-facing
    content surfaces, not generic white cards. */
