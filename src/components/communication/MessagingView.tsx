@@ -4155,6 +4155,8 @@ export const MessagingView: React.FC<MessagingViewProps> = ({
             `voice-note-${Date.now()}.${extension}`,
             { type: actualMimeType === 'application/octet-stream' ? 'audio/webm' : actualMimeType }
           );
+          const voiceActivityRecipientUid = selectedChatId === 'community' || selectedChatId === 'saved_messages' ? '' : selectedChatId;
+          if (voiceActivityRecipientUid) broadcastChatActivity(voiceActivityRecipientUid, { kind: 'uploading', mediaType: 'audio' });
 
           // Use the same authenticated Supabase attachment pipeline as other chat media.
           // It handles storage upload and its supported fallback; do not duplicate large data URLs here.
@@ -4189,6 +4191,8 @@ export const MessagingView: React.FC<MessagingViewProps> = ({
           console.error('Voice note send failed:', error);
           setSendError(error?.message || 'Your voice note could not be sent. Please try again.');
         } finally {
+          const voiceActivityRecipientUid = selectedChatId === 'community' || selectedChatId === 'saved_messages' ? '' : selectedChatId;
+          if (voiceActivityRecipientUid) broadcastChatActivity(voiceActivityRecipientUid, { kind: 'stopped' });
           stream?.getTracks().forEach(track => track.stop());
           stream = null;
           mediaStreamRef.current = null;
@@ -5369,8 +5373,19 @@ export const MessagingView: React.FC<MessagingViewProps> = ({
                         </span>
                       )}
                     </div>
-                    <p className={`text-[11px] truncate ${activeContact?.isOnline ? 'text-emerald-600 dark:text-emerald-400' : 'text-slate-400'}`}>
-                      {selectedChatId === 'saved_messages'
+                    <p className={`text-[11px] truncate ${remoteChatActivity?.senderUid === selectedChatId ? 'text-[#2A78B8] dark:text-[#8BB5DC] font-semibold' : activeContact?.isOnline ? 'text-emerald-600 dark:text-emerald-400' : 'text-slate-400'}`}>
+                      {remoteChatActivity?.senderUid === selectedChatId ? (
+                        remoteChatActivity.kind === 'typing' ? (
+                          <span className="inline-flex items-center gap-1.5" aria-live="polite">
+                            <span>typing</span>
+                            <span className="inline-flex items-center gap-0.5" aria-label="Typing">
+                              <span className="h-1.5 w-1.5 rounded-full bg-current animate-bounce" />
+                              <span className="h-1.5 w-1.5 rounded-full bg-current animate-bounce [animation-delay:120ms]" />
+                              <span className="h-1.5 w-1.5 rounded-full bg-current animate-bounce [animation-delay:240ms]" />
+                            </span>
+                          </span>
+                        ) : `Sending ${remoteChatActivity.mediaType === 'photo' ? 'a photo' : remoteChatActivity.mediaType === 'video' ? 'a video' : remoteChatActivity.mediaType === 'audio' ? 'audio' : remoteChatActivity.mediaType === 'sticker' ? 'a sticker' : 'a file'}…`
+                      ) : selectedChatId === 'saved_messages'
                         ? 'Private notes · Only you'
                         : selectedChatId === 'community'
                         ? `${allMembers.length} members · ${allMembers.filter(member => onlineMemberIds.has(member.id)).length} online`
