@@ -61,7 +61,7 @@ export const WeeklyPerformanceChart: React.FC<WeeklyPerformanceChartProps> = ({
               tickLine={false}
             />
             <YAxis
-              tick={{ fill: '#64748B', fontSize: 11 }}
+              tick={{ fill: 'var(--fni-chart-axis)', fontSize: 11 }}
               axisLine={false}
               tickLine={false}
             />
@@ -77,7 +77,7 @@ export const WeeklyPerformanceChart: React.FC<WeeklyPerformanceChartProps> = ({
               cursor={{ fill: 'var(--fni-chart-cursor)' }}
             />
             <Bar dataKey="attendance" name="Attendance" fill="var(--fni-chart-blue)" radius={[4, 4, 0, 0]} maxBarSize={36} isAnimationActive animationDuration={900} animationEasing="ease-out" />
-            <Bar dataKey="visitors" name="Visitors" fill="var(--fni-chart-gold)" radius={[4, 4, 0, 0]} maxBarSize={36} />
+            <Bar dataKey="visitors" name="Visitors" fill="var(--fni-chart-gold)" radius={[4, 4, 0, 0]} maxBarSize={36} isAnimationActive animationDuration={900} animationEasing="ease-out" />
           </BarChart>
         </ResponsiveContainer>
       )}
