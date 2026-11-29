@@ -321,6 +321,7 @@ export class UserSettingsService {
           .from('account_deactivation_requests')
           .insert({
             user_id: userId,
+            request_type: 'deletion',
             user_name: payload.userName,
             cell_name: payload.cellName || null,
             role: payload.role,
@@ -338,7 +339,8 @@ export class UserSettingsService {
               error: 'You already have a pending deactivation request under administrator review.',
             };
           }
-          console.warn('Notice writing to account_deactivation_requests table:', error.message);
+          console.warn('Account deletion request could not be saved:', error.message);
+          return { success: false, error: error.message || 'Your account deletion request could not be submitted. Please try again.' };
         } else if (data) {
           newRequest.id = data.id;
           newRequest.createdAt = data.created_at;
@@ -348,8 +350,11 @@ export class UserSettingsService {
           } catch {}
         }
       } catch (err: any) {
-        console.warn('Exception submitting deactivation request to Supabase:', err);
+        console.warn('Exception submitting account deletion request to Supabase:', err);
+        return { success: false, error: err?.message || 'Your account deletion request could not be submitted. Please try again.' };
       }
+    } else {
+      return { success: false, error: 'Account deletion requests require an active FNI server connection.' };
     }
 
     // Dispatch notification to Administrators
@@ -492,14 +497,14 @@ export class UserSettingsService {
         // Notify the member before an approved deletion removes their profile.
         const { NotificationService } = await import('./notificationService');
         if (requestRecord.user_id) {
-          await NotificationService.createNotification({
+          try { await NotificationService.createNotification({
             userId: requestRecord.user_id,
             title: decision === 'approved' ? 'Account Deletion Approved' : 'Account Deletion Declined',
             message: decision === 'approved'
               ? 'FNI Administration approved your account deletion request. Your sign-in account and personal profile are now being removed; submitted ministry records remain retained for audit purposes.'
               : `Your account deletion request was declined by FNI Administration.${adminNotes ? ` Note: ${adminNotes}` : ''}`,
             type: 'system_alert',
-          });
+          }); } catch (notificationError) { console.warn('Account deletion review notification could not be delivered:', notificationError); }
         }
 
         if (decision === 'approved') {
