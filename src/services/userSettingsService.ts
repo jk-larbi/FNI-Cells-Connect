@@ -225,7 +225,7 @@ export class UserSettingsService {
   }
 
   /**
-   * Fetch the most recent account deactivation request for a user.
+   * Fetch the most recent account deletion request for a user.
    */
   static async getDeactivationRequest(userId: string): Promise<AccountDeactivationRequest | null> {
     if (!userId) return null;
@@ -275,7 +275,7 @@ export class UserSettingsService {
   }
 
   /**
-   * Submit a new account deactivation request for administrator review.
+   * Submit a new account deletion request for administrator review.
    */
   static async submitDeactivationRequest(
     userId: string,
@@ -372,7 +372,7 @@ export class UserSettingsService {
   }
 
   /**
-   * Cancel a pending deactivation request.
+   * Cancel a pending account deletion request.
    */
   static async cancelDeactivationRequest(
     userId: string,
@@ -416,7 +416,7 @@ export class UserSettingsService {
   }
 
   /**
-   * Administrator: Retrieve all pending deactivation requests for review.
+   * Administrator: Retrieve all account deletion requests for review, including decision history.
    */
   static async getPendingDeactivationRequests(): Promise<AccountDeactivationRequest[]> {
     if (isSupabaseConfigured && supabase) {
@@ -451,7 +451,7 @@ export class UserSettingsService {
   }
 
   /**
-   * Administrator: Approve or decline an account deactivation request.
+   * Administrator: Approve or decline an account deletion request.
    */
   static async reviewDeactivationRequest(
     requestId: string,
