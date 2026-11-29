@@ -429,7 +429,7 @@ export class UserSettingsService {
         if (!error && data) {
           return data.map((d: any) => ({
             id: d.id,
-            userId: d.user_id,
+            userId: d.user_id || '',
             userName: d.user_name,
             cellName: d.cell_name || undefined,
             role: d.role,
