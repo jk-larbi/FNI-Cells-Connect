@@ -32,6 +32,7 @@ import {
   SubmissionStatus,
 } from '../../types/learning';
 import { LearningService } from '../../services/learningService';
+import './learningAssignmentsStitch.css';
 
 interface LearningAssignmentsViewProps {
   assignments: Assignment[];
@@ -336,7 +337,7 @@ export const LearningAssignmentsView: React.FC<LearningAssignmentsViewProps> = (
   }
 
   return (
-    <div className="space-y-6 animate-fade-in">
+    <div className="fni-stitch-assignment space-y-6 animate-fade-in">
       {/* 1. Header Toolbar */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
@@ -346,12 +347,12 @@ export const LearningAssignmentsView: React.FC<LearningAssignmentsViewProps> = (
             </div>
             <div>
               <h2 className="text-xl font-black text-[#142B4A] dark:text-white">
-                Cell Leadership Assignments
+                {isAdmin ? 'Set Assignment' : 'My Assignments'}
               </h2>
               <p className="text-xs text-[#667085] dark:text-slate-400 mt-0.5">
                 {isAdmin
-                  ? 'Author, distribute, monitor attempt limits, and evaluate submissions.'
-                  : 'Fulfill training assignments, review instructions, and track submissions.'}
+                  ? 'Create and publish learning tasks, set deadlines, and review tutor submissions.'
+                  : 'View your assigned work, submit responses, and follow your feedback.'}
               </p>
             </div>
           </div>
@@ -364,7 +365,7 @@ export const LearningAssignmentsView: React.FC<LearningAssignmentsViewProps> = (
             className="px-4 py-2.5 rounded-xl bg-[#142B4A] hover:bg-[#203D63] text-white text-xs font-bold transition-all shadow-xs flex items-center gap-2 cursor-pointer self-start sm:self-auto"
           >
             <Plus className="w-4 h-4 text-[#C6A45A]" />
-            <span>Create Assignment</span>
+            <span>Create assignment</span>
           </button>
         )}
       </div>
