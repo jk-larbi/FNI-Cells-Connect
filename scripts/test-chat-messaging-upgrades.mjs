@@ -522,5 +522,23 @@ assert.match(linkPreview, /rel="noopener noreferrer nofollow"/, 'external links 
 assert.match(linkPreview, /api\.microlink\.io/, 'link previews must request Open Graph metadata');
 assert.ok(linkPreview.includes('[a-z0-9-]+') && linkPreview.includes('[a-z]{2,}'), 'bare domains must also be detected as links');
 assert.match(linkPreview, /line-clamp-2/, 'link preview titles must use a compact Telegram-style card');
-assert.match(linkPreview, /metadata\.image/, 'link previews must display a site thumbnail when available');
+assert.match(linkPreview, /metadata\?\.image/, 'link previews must display a site thumbnail when available');
 console.log('Telegram-style clickable links and rich preview regression checks passed.');
+
+const composerStyles = read('../src/index.css');
+const accountSettings = read('../src/components/profile/ProfileSettingsModal.tsx');
+const accountRequests = read('../src/services/userSettingsService.ts');
+const accountAdmin = read('../src/components/admin/AdminManagementView.tsx');
+const accountDeleteFunction = read('../supabase/functions/delete-own-account/index.ts');
+assert.match(linkPreview, /if \(!firstUrl\) return null/, 'a detected URL must always render a preview card even when metadata lookup fails');
+assert.match(linkPreview, /previewTitle = metadata\?\.title \|\| host/, 'link previews must fall back to the site host when metadata is unavailable');
+assert.match(composerStyles, /html:not\(\.dark\).*fni-composer-input textarea/, 'light-mode private chat draft text must have explicit contrast');
+assert.match(composerStyles, /html:not\(\.dark\) \.fni-group-chat-input/, 'light-mode group chat draft text must have explicit contrast');
+assert.match(view, /getLocalChatFileKind/, 'chat attachments must fall back to file extensions when MIME metadata is missing');
+assert.match(view, /Preview \$\{file\.name\}/, 'staged audio and PDF attachments must expose local previews before sending');
+assert.match(accountSettings, /FNI Administration must approve it before my sign-in and personal profile are removed/, 'members must explicitly acknowledge administrator approval for account deletion');
+assert.match(accountRequests, /supabase\.functions\.invoke\('delete-own-account'/, 'admin approval must invoke the privileged account deletion function');
+assert.match(accountAdmin, /Decision history/, 'completed account deletion decisions must remain available in admin history');
+assert.match(accountDeleteFunction, /if \(!callerIsAdmin\)/, 'only administrators may execute account deletion');
+assert.match(accountDeleteFunction, /supabase_user_id/, 'account deletion must resolve the Supabase Auth UUID separately from the profile ID');
+console.log('Link/media preview visibility, light-mode composer contrast, and approval-gated account deletion regression checks passed.');

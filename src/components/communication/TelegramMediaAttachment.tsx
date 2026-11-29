@@ -41,11 +41,13 @@ export const TelegramMediaAttachment: React.FC<TelegramMediaAttachmentProps> = (
   const mime = (attachment.mimeType || '').toLowerCase();
   const name = attachment.name || 'Shared file';
   const extension = name.includes('.') ? name.split('.').pop()!.toUpperCase() : 'FILE';
-  const isImage = mime.startsWith('image/');
-  const isVideo = mime.startsWith('video/') || /\.(mp4|mov|webm|m4v)$/i.test(name);
-  const isAudio = mime.startsWith('audio/') || /\.(mp3|m4a|m4b|aac|ogg|oga|opus|wav|flac|amr|mid|midi)$/i.test(name);
+  // Some iOS share sheets report an empty or generic MIME type. Extension
+  // fallbacks keep the correct Telegram-style renderer available regardless.
+  const isImage = mime.startsWith('image/') || /\.(png|jpe?g|gif|webp|heic|heif|bmp|avif)$/i.test(name);
+  const isVideo = mime.startsWith('video/') || /\.(mp4|mov|webm|m4v|3gp|mkv)$/i.test(name);
+  const isAudio = mime.startsWith('audio/') || /\.(mp3|m4a|m4b|aac|ogg|oga|opus|wav|flac|amr|mid|midi|aiff|caf|wma)$/i.test(name);
   const isPdf = mime === 'application/pdf' || /\.pdf$/i.test(name);
-  const isTextPreview = /\.(txt|csv|log)$/i.test(name) || mime.startsWith('text/');
+  const isTextPreview = /\.(txt|csv|log|md|json)$/i.test(name) || mime.startsWith('text/');
   const progress = duration > 0 ? Math.min(100, (currentTime / duration) * 100) : 0;
 
   useEffect(() => {

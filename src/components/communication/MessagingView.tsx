@@ -104,6 +104,17 @@ export interface MessagingViewProps {
   onToggleSidebar?: () => void;
 }
 
+const getLocalChatFileKind = (file: File): 'image' | 'video' | 'audio' | 'pdf' | 'text' | 'document' => {
+  const mime = (file.type || '').toLowerCase();
+  const name = file.name.toLowerCase();
+  if (mime.startsWith('image/') || /\.(png|jpe?g|gif|webp|heic|heif|bmp|avif)$/.test(name)) return 'image';
+  if (mime.startsWith('video/') || /\.(mp4|mov|webm|m4v|3gp|mkv)$/.test(name)) return 'video';
+  if (mime.startsWith('audio/') || /\.(mp3|m4a|m4b|aac|ogg|oga|opus|wav|flac|amr|mid|midi|aiff|caf|wma)$/.test(name)) return 'audio';
+  if (mime === 'application/pdf' || name.endsWith('.pdf')) return 'pdf';
+  if (mime.startsWith('text/') || /\.(txt|csv|log|md|json)$/.test(name)) return 'text';
+  return 'document';
+};
+
 // FNI quick stickers
 const STICKER_PACK = [
   { emoji: '🙏', label: 'Praying' },
@@ -312,8 +323,7 @@ const GroupChatConversation: React.FC<GroupChatConversationProps> = ({
   const [groupStagedFiles, setGroupStagedFiles] = useState<File[]>([]);
   const groupStagedPreviews = useMemo(() => groupStagedFiles.map(file => ({
     file,
-    previewUrl: file.type.startsWith('image/') || file.type.startsWith('video/') || file.type.startsWith('audio/')
-      ? URL.createObjectURL(file) : null,
+    previewUrl: URL.createObjectURL(file),
   })), [groupStagedFiles]);
   useEffect(() => () => {
     groupStagedPreviews.forEach(({ previewUrl }) => { if (previewUrl) URL.revokeObjectURL(previewUrl); });
@@ -1550,7 +1560,7 @@ const GroupChatConversation: React.FC<GroupChatConversationProps> = ({
         {groupStagedPreviews.length > 0 && <div className="mb-2 rounded-xl border border-[#DCEAF6] dark:border-[#2E3B4E] bg-[#F5F8FB] dark:bg-[#101620] p-2">
           <div className="mb-2 flex items-center justify-between text-[10px] font-semibold"><span>{groupStagedFiles.length} attachment{groupStagedFiles.length === 1 ? '' : 's'} ready</span><button type="button" onClick={() => setGroupStagedFiles([])} className="text-red-600 dark:text-red-300">Remove all</button></div>
           <div className="flex gap-2 overflow-x-auto">{groupStagedPreviews.map(({ file, previewUrl }, index) => <div key={file.name + file.lastModified + index} className="relative w-24 shrink-0 overflow-hidden rounded-lg border border-[#DCEAF6] dark:border-[#2E3B4E]">
-            {previewUrl && file.type.startsWith('image/') ? <img src={previewUrl} alt={file.name} className="h-16 w-full object-cover" /> : previewUrl && file.type.startsWith('video/') ? <video src={previewUrl} muted playsInline className="h-16 w-full object-cover" /> : <div className="flex h-16 items-center justify-center text-[#785A1B] dark:text-[#D9BD7B]">{file.type.startsWith('audio/') ? <Volume2 className="h-6 w-6" /> : <FileText className="h-6 w-6" />}</div>}
+            {getLocalChatFileKind(file) === 'image' ? <img src={previewUrl || undefined} alt={file.name} className="h-16 w-full object-cover" /> : getLocalChatFileKind(file) === 'video' ? <video src={previewUrl || undefined} muted playsInline className="h-16 w-full object-cover" /> : getLocalChatFileKind(file) === 'audio' ? <div className="flex h-16 items-center justify-center bg-[#EAF3FB] dark:bg-[#203247] p-1"><audio src={previewUrl || undefined} controls preload="metadata" className="w-full max-w-full h-9" aria-label={'Preview ' + file.name} /></div> : getLocalChatFileKind(file) === 'pdf' ? <iframe title={'PDF preview ' + file.name} src={previewUrl || undefined} className="h-16 w-full bg-white pointer-events-none" /> : <div className="flex h-16 items-center justify-center text-[#785A1B] dark:text-[#D9BD7B]">{getLocalChatFileKind(file) === 'text' ? <FileText className="h-6 w-6" /> : <FileText className="h-6 w-6" />}</div>}
             <p className="truncate px-1.5 py-1 text-[9px]">{file.name}</p><button type="button" onClick={() => setGroupStagedFiles(previous => previous.filter((_, fileIndex) => fileIndex !== index))} aria-label={"Remove " + file.name} className="absolute right-1 top-1 rounded-full bg-black/65 p-1 text-white"><X className="h-3 w-3" /></button>
           </div>)}</div>
         </div>}
@@ -1858,8 +1868,7 @@ export const MessagingView: React.FC<MessagingViewProps> = ({
   const [stagedFiles, setStagedFiles] = useState<File[]>([]);
   const stagedFilePreviews = useMemo(() => stagedFiles.map(file => ({
     file,
-    previewUrl: file.type.startsWith('image/') || file.type.startsWith('video/') || file.type.startsWith('audio/')
-      ? URL.createObjectURL(file) : null,
+    previewUrl: URL.createObjectURL(file),
   })), [stagedFiles]);
   useEffect(() => () => {
     stagedFilePreviews.forEach(({ previewUrl }) => {
@@ -5813,18 +5822,25 @@ export const MessagingView: React.FC<MessagingViewProps> = ({
                 </div>
                 <div className="flex items-center gap-2 overflow-x-auto custom-scrollbar pb-1">
                   {stagedFiles.map((file, idx) => {
-                    const isImage = file.type.startsWith('image/');
-                    const isAudio = file.type.startsWith('audio/');
-                    const isVideo = file.type.startsWith('video/');
+                    const fileKind = getLocalChatFileKind(file);
+                    const isImage = fileKind === 'image';
+                    const isAudio = fileKind === 'audio';
+                    const isVideo = fileKind === 'video';
                     const AttachmentIcon = isImage ? ImageIcon : isAudio ? Music : isVideo ? Video : FileText;
                     return (
                       <div key={`${file.name}-${file.lastModified}-${idx}`} className="fni-staged-attachment min-w-0 max-w-[240px] flex items-center gap-2 px-2.5 py-2 rounded-xl bg-white dark:bg-[#202d3c] border border-slate-200 dark:border-white/10 shrink-0 shadow-sm">
-                        {stagedFilePreviews[idx]?.previewUrl ? (
-                          <img src={stagedFilePreviews[idx].previewUrl!} alt={`Preview of ${file.name}`} className="w-10 h-10 rounded-lg object-cover shrink-0 border border-slate-200 dark:border-white/10" />
+                        {isImage && stagedFilePreviews[idx]?.previewUrl ? (
+                          <img src={stagedFilePreviews[idx].previewUrl} alt={`Preview of ${file.name}`} className="w-10 h-10 rounded-lg object-cover shrink-0 border border-slate-200 dark:border-white/10" />
+                        ) : isAudio && stagedFilePreviews[idx]?.previewUrl ? (
+                          <div className="w-28 shrink-0"><audio src={stagedFilePreviews[idx].previewUrl} controls preload="metadata" className="w-full h-9" aria-label={`Preview ${file.name}`} /></div>
+                        ) : fileKind === 'pdf' && stagedFilePreviews[idx]?.previewUrl ? (
+                          <iframe title={`PDF preview ${file.name}`} src={stagedFilePreviews[idx].previewUrl} className="w-16 h-12 shrink-0 rounded bg-white pointer-events-none border border-slate-200" />
+                        ) : isVideo && stagedFilePreviews[idx]?.previewUrl ? (
+                          <video src={stagedFilePreviews[idx].previewUrl} muted playsInline className="w-16 h-12 shrink-0 rounded object-cover" />
                         ) : (
                           <div className="w-10 h-10 rounded-lg bg-blue-50 dark:bg-blue-500/10 text-blue-600 dark:text-blue-300 flex flex-col items-center justify-center shrink-0 border border-blue-100 dark:border-blue-400/10">
                             <AttachmentIcon className="w-4 h-4" />
-                            {!isImage && !isAudio && !isVideo && <span className="text-[7px] font-extrabold mt-0.5">{file.name.split('.').pop()?.slice(0, 5).toUpperCase() || 'FILE'}</span>}
+                            <span className="text-[7px] font-extrabold mt-0.5">{file.name.split('.').pop()?.slice(0, 5).toUpperCase() || 'FILE'}</span>
                           </div>
                         )}
                         <div className="min-w-0">
@@ -6260,10 +6276,11 @@ export const MessagingView: React.FC<MessagingViewProps> = ({
                       <div className="flex gap-2 overflow-x-auto pb-1">
                         {stagedFilePreviews.map(({ file, previewUrl }, index) => (
                           <div key={file.name + '-' + file.lastModified + '-' + index} className="relative w-28 shrink-0 overflow-hidden rounded-xl border border-slate-200 bg-slate-50 dark:border-white/10 dark:bg-[#101d2b]">
-                            {previewUrl && file.type.startsWith('image/') ? <img src={previewUrl} alt={file.name} className="h-20 w-full object-cover" />
-                              : previewUrl && file.type.startsWith('video/') ? <video src={previewUrl} muted playsInline className="h-20 w-full object-cover" />
-                              : previewUrl && file.type.startsWith('audio/') ? <div className="flex h-20 items-center justify-center text-[#267BAA] dark:text-[#8BB5DC]"><Volume2 className="h-7 w-7" /></div>
-                              : <div className="flex h-20 items-center justify-center text-[#267BAA] dark:text-[#8BB5DC]"><FileText className="h-7 w-7" /></div>}
+                            {getLocalChatFileKind(file) === 'image' ? <img src={previewUrl || undefined} alt={file.name} className="h-20 w-full object-cover" />
+                              : getLocalChatFileKind(file) === 'video' ? <video src={previewUrl || undefined} muted playsInline className="h-20 w-full object-cover" />
+                              : getLocalChatFileKind(file) === 'audio' ? <div className="h-20 flex items-center justify-center bg-[#EAF3FB] dark:bg-[#203247] p-1"><audio src={previewUrl || undefined} controls preload="metadata" className="w-full max-w-full h-9" aria-label={'Preview ' + file.name} /></div>
+                              : getLocalChatFileKind(file) === 'pdf' ? <iframe title={'PDF preview ' + file.name} src={previewUrl || undefined} className="h-20 w-full bg-white pointer-events-none" />
+                              : <div className="h-20 flex items-center justify-center text-[#267BAA] dark:text-[#8BB5DC]"><FileText className="h-7 w-7" /></div>}
                             <div className="px-2 py-1.5"><p className="truncate text-[10px] font-semibold text-slate-700 dark:text-slate-200">{file.name}</p><p className="text-[9px] text-slate-500 dark:text-slate-400">{formatAttachmentSize(file.size)}</p></div>
                             <button type="button" onClick={() => setStagedFiles(previous => previous.filter((_, fileIndex) => fileIndex !== index))} aria-label={'Remove ' + file.name} className="absolute right-1 top-1 flex h-6 w-6 items-center justify-center rounded-full bg-black/65 text-white"><X className="h-3.5 w-3.5" /></button>
                           </div>

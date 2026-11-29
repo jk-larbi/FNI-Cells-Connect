@@ -271,7 +271,7 @@ export const ProfileSettingsModal: React.FC<ProfileSettingsProps> = ({
     return () => clearInterval(interval);
   }, []);
 
-  // 6. Deactivation Request State
+  // 6. Account Deletion Request State
   const [existingDeactRequest, setExistingDeactRequest] = useState<AccountDeactivationRequest | null>(null);
   const [deactReason, setDeactReason] = useState('');
   const [deactConfirmation, setDeactConfirmation] = useState(false);
@@ -315,7 +315,7 @@ export const ProfileSettingsModal: React.FC<ProfileSettingsProps> = ({
         }
       });
 
-      // Fetch existing deactivation request
+      // Fetch existing account deletion request
       UserSettingsService.getDeactivationRequest(currentUser.id).then(req => {
         setExistingDeactRequest(req);
       });
@@ -603,7 +603,7 @@ export const ProfileSettingsModal: React.FC<ProfileSettingsProps> = ({
     }
   };
 
-  // Submit Deactivation Request
+  // Submit Account Deletion Request
   const handleSubmitDeactivation = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!currentUser?.id) return;
@@ -626,7 +626,7 @@ export const ProfileSettingsModal: React.FC<ProfileSettingsProps> = ({
         setExistingDeactRequest(res.request || null);
         setDeactNotice({
           isError: false,
-          text: 'Your deactivation request has been submitted to FNI Administration. Your cell reports remain archived.',
+          text: 'Your account deletion request has been submitted. Your account remains active until an administrator approves it. Ministry reports and audit records may be retained.',
         });
         setDeactReason('');
         setDeactConfirmation(false);
@@ -638,7 +638,7 @@ export const ProfileSettingsModal: React.FC<ProfileSettingsProps> = ({
     }
   };
 
-  // Cancel Deactivation Request
+  // Cancel Account Deletion Request
   const handleCancelDeactivation = async () => {
     if (!currentUser?.id) return;
     setIsCancellingDeact(true);
@@ -647,7 +647,7 @@ export const ProfileSettingsModal: React.FC<ProfileSettingsProps> = ({
       setExistingDeactRequest(null);
       setDeactNotice({
         isError: false,
-        text: 'Your deactivation request has been successfully cancelled.',
+        text: 'Your account deletion request has been successfully cancelled.',
       });
     } catch {
       setDeactNotice({ isError: true, text: 'Could not cancel request. Please try again.' });
@@ -740,7 +740,7 @@ export const ProfileSettingsModal: React.FC<ProfileSettingsProps> = ({
             {currentSection === 'help_support' && 'Help & Support'}
             {currentSection === 'privacy_policy' && 'Privacy Policy'}
             {currentSection === 'terms_of_service' && 'Terms of Service'}
-            {currentSection === 'deactivate_account' && 'Request Deactivation'}
+            {currentSection === 'deactivate_account' && 'Delete Account'}
           </h2>
         </div>
 
@@ -879,7 +879,7 @@ export const ProfileSettingsModal: React.FC<ProfileSettingsProps> = ({
               </button>
               <button type="button" onClick={() => setCurrentSection('deactivate_account')} className="fni-account-management-row">
                 <span className="fni-account-category-icon fni-account-category-icon-warning"><AlertTriangle /></span>
-                <span><strong>Request account deactivation</strong><small>Submit a request for FNI Administration to review</small></span>
+                <span><strong>Request account deletion</strong><small>Request permanent account deletion, subject to administrator approval</small></span>
                 <ChevronRight />
               </button>
               <div className="fni-account-management-notice">
@@ -2518,7 +2518,7 @@ export const ProfileSettingsModal: React.FC<ProfileSettingsProps> = ({
         )}
 
         {/* =========================================================================
-            SECTION 10: ACCOUNT DEACTIVATION REQUEST (Requirement 6)
+            SECTION 10: ACCOUNT DELETION REQUEST (Requirement 6)
         ========================================================================== */}
         {currentSection === 'deactivate_account' && (
           <div className="space-y-4">
@@ -2528,7 +2528,7 @@ export const ProfileSettingsModal: React.FC<ProfileSettingsProps> = ({
                 <span>Administrative Review Required</span>
               </div>
               <p className="text-[11px] leading-relaxed">
-                In accordance with FNI governance, accounts are not deleted immediately. Submitting this form routes an official deactivation request to FNI Administration. Your past cell meeting reports, attendance figures, and evangelism records will be securely preserved.
+                In accordance with FNI governance, your account is not deleted immediately. This request goes to FNI Administration for approval. If approved, your sign-in account and personal profile are removed. Submitted ministry reports and audit records may be retained for ministry accountability.
               </p>
             </div>
 
@@ -2537,7 +2537,7 @@ export const ProfileSettingsModal: React.FC<ProfileSettingsProps> = ({
               <div className="p-4 rounded-2xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800 space-y-2.5">
                 <div className="flex items-center gap-2 text-amber-800 dark:text-amber-200 font-bold text-xs">
                   <Clock className="w-4 h-4 text-amber-600" />
-                  <span>Request Status: Pending Administrator Review</span>
+                  <span>Deletion Request: Pending Administrator Review</span>
                 </div>
                 <div className="text-[11px] text-amber-900 dark:text-amber-300">
                   <p>
@@ -2554,7 +2554,7 @@ export const ProfileSettingsModal: React.FC<ProfileSettingsProps> = ({
                   className="px-3 py-1.5 rounded-xl border border-amber-300 dark:border-amber-700 bg-white dark:bg-slate-800 text-amber-800 dark:text-amber-200 text-xs font-bold hover:bg-amber-100 flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
                 >
                   {isCancellingDeact ? <RefreshCw className="w-3.5 h-3.5 animate-spin" /> : <X className="w-3.5 h-3.5" />}
-                  <span>Cancel Deactivation Request</span>
+                  <span>Cancel Account Deletion Request</span>
                 </button>
               </div>
             )}
@@ -2577,13 +2577,13 @@ export const ProfileSettingsModal: React.FC<ProfileSettingsProps> = ({
               <form onSubmit={handleSubmitDeactivation} className="space-y-4">
                 <div>
                   <label className="block text-xs font-bold text-[#142B4A] dark:text-slate-200 mb-1">
-                    Reason for Deactivation Request <span className="text-slate-400 font-normal">(Optional)</span>
+                    Reason for Account Deletion Request <span className="text-slate-400 font-normal">(Optional)</span>
                   </label>
                   <textarea
                     value={deactReason}
                     onChange={e => setDeactReason(e.target.value)}
                     rows={3}
-                    placeholder="Please specify why you are requesting account deactivation (e.g. relocation, stepping down from cell leadership, pastoral transition)..."
+                    placeholder="Please specify why you are requesting account deletion (e.g. relocation, stepping down from cell leadership, pastoral transition)..."
                     className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-[#26384d] bg-white dark:bg-slate-800 text-xs text-[#182230] dark:text-white focus:outline-none focus:ring-2 focus:ring-rose-500"
                   />
                 </div>
@@ -2596,7 +2596,7 @@ export const ProfileSettingsModal: React.FC<ProfileSettingsProps> = ({
                     className="mt-0.5 rounded text-rose-600 focus:ring-rose-500 cursor-pointer"
                   />
                   <span>
-                    I confirm that I want to request account deactivation and understand this will be reviewed by FNI Administration before any action is taken.
+                    I understand this requests permanent account deletion. FNI Administration must approve it before my sign-in and personal profile are removed.
                   </span>
                 </label>
 

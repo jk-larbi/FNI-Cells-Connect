@@ -225,7 +225,7 @@ export class UserSettingsService {
   }
 
   /**
-   * Fetch the most recent account deactivation request for a user.
+   * Fetch the most recent account deletion request for a user.
    */
   static async getDeactivationRequest(userId: string): Promise<AccountDeactivationRequest | null> {
     if (!userId) return null;
@@ -275,7 +275,7 @@ export class UserSettingsService {
   }
 
   /**
-   * Submit a new account deactivation request for administrator review.
+   * Submit a new account deletion request for administrator review.
    */
   static async submitDeactivationRequest(
     userId: string,
@@ -293,7 +293,7 @@ export class UserSettingsService {
     if (existing && existing.status === 'pending') {
       return {
         success: false,
-        error: 'You already have a pending deactivation request under administrator review.',
+        error: 'You already have a pending account deletion request under administrator review.',
       };
     }
 
@@ -321,6 +321,7 @@ export class UserSettingsService {
           .from('account_deactivation_requests')
           .insert({
             user_id: userId,
+            request_type: 'deletion',
             user_name: payload.userName,
             cell_name: payload.cellName || null,
             role: payload.role,
@@ -333,12 +334,15 @@ export class UserSettingsService {
         if (error) {
           // If conflict due to partial unique index
           if (error.code === '23505') {
+            try { localStorage.removeItem(`${DEACT_CACHE_PREFIX}${userId}`); } catch {}
             return {
               success: false,
-              error: 'You already have a pending deactivation request under administrator review.',
+              error: 'You already have a pending account deletion request under administrator review.',
             };
           }
-          console.warn('Notice writing to account_deactivation_requests table:', error.message);
+          console.warn('Account deletion request could not be saved:', error.message);
+          try { localStorage.removeItem(`${DEACT_CACHE_PREFIX}${userId}`); } catch {}
+          return { success: false, error: error.message || 'Your account deletion request could not be submitted. Please try again.' };
         } else if (data) {
           newRequest.id = data.id;
           newRequest.createdAt = data.created_at;
@@ -348,8 +352,12 @@ export class UserSettingsService {
           } catch {}
         }
       } catch (err: any) {
-        console.warn('Exception submitting deactivation request to Supabase:', err);
+        console.warn('Exception submitting account deletion request to Supabase:', err);
+        try { localStorage.removeItem(`${DEACT_CACHE_PREFIX}${userId}`); } catch {}
+        return { success: false, error: err?.message || 'Your account deletion request could not be submitted. Please try again.' };
       }
+    } else {
+      return { success: false, error: 'Account deletion requests require an active FNI server connection.' };
     }
 
     // Dispatch notification to Administrators
@@ -357,11 +365,11 @@ export class UserSettingsService {
       const { NotificationService } = await import('./notificationService');
       await NotificationService.createNotification({
         userId: 'admin',
-        title: 'Account Deactivation Requested',
-        message: `${payload.userName} (${payload.cellName || 'Cell Leader'}) submitted an account deactivation request for review.`,
+        title: 'Account Deletion Requested',
+        message: `${payload.userName} (${payload.cellName || 'Cell Leader'}) requested account deletion and is awaiting administrator approval.`,
         type: 'system_alert',
         metadata: {
-          category: 'deactivation_request',
+          category: 'account_deletion_request',
           requestId: newRequest.id,
           requestUserId: userId,
         },
@@ -372,7 +380,7 @@ export class UserSettingsService {
   }
 
   /**
-   * Cancel a pending deactivation request.
+   * Cancel a pending account deletion request.
    */
   static async cancelDeactivationRequest(
     userId: string,
@@ -416,7 +424,7 @@ export class UserSettingsService {
   }
 
   /**
-   * Administrator: Retrieve all pending deactivation requests for review.
+   * Administrator: Retrieve all account deletion requests for review, including decision history.
    */
   static async getPendingDeactivationRequests(): Promise<AccountDeactivationRequest[]> {
     if (isSupabaseConfigured && supabase) {
@@ -429,7 +437,7 @@ export class UserSettingsService {
         if (!error && data) {
           return data.map((d: any) => ({
             id: d.id,
-            userId: d.user_id,
+            userId: d.user_id || '',
             userName: d.user_name,
             cellName: d.cell_name || undefined,
             role: d.role,
@@ -451,7 +459,7 @@ export class UserSettingsService {
   }
 
   /**
-   * Administrator: Approve or decline an account deactivation request.
+   * Administrator: Approve or decline an account deletion request.
    */
   static async reviewDeactivationRequest(
     requestId: string,
@@ -489,27 +497,32 @@ export class UserSettingsService {
           return { success: false, error: updateErr.message };
         }
 
-        // If approved, update profile to inactive (without deleting user records or historical data)
-        if (decision === 'approved' && requestRecord.user_id) {
-          await supabase
-            .from('profiles')
-            .update({
-              is_active: false,
-              updated_at: nowIso,
-            })
-            .eq('id', requestRecord.user_id);
+        // Notify the member before an approved deletion removes their profile.
+        const { NotificationService } = await import('./notificationService');
+        if (requestRecord.user_id) {
+          try { await NotificationService.createNotification({
+            userId: requestRecord.user_id,
+            title: decision === 'approved' ? 'Account Deletion Approved' : 'Account Deletion Declined',
+            message: decision === 'approved'
+              ? 'FNI Administration approved your account deletion request. Your sign-in account and personal profile are now being removed; submitted ministry records remain retained for audit purposes.'
+              : `Your account deletion request was declined by FNI Administration.${adminNotes ? ` Note: ${adminNotes}` : ''}`,
+            type: 'system_alert',
+          }); } catch (notificationError) { console.warn('Account deletion review notification could not be delivered:', notificationError); }
         }
 
-        // Send notification to user
-        const { NotificationService } = await import('./notificationService');
-        await NotificationService.createNotification({
-          userId: requestRecord.user_id,
-          title: decision === 'approved' ? 'Account Deactivation Approved' : 'Account Deactivation Declined',
-          message: decision === 'approved'
-            ? 'Your account deactivation request has been approved by FNI Administration. Historical reports and cell records remain safely archived.'
-            : `Your account deactivation request was declined by FNI Administration.${adminNotes ? ` Note: ${adminNotes}` : ''}`,
-          type: 'system_alert',
-        });
+        if (decision === 'approved') {
+          if (!requestRecord.user_id) return { success: false, error: 'The member profile is no longer available for deletion.' };
+          const { data: deletionResult, error: deletionError } = await supabase.functions.invoke('delete-own-account', {
+            body: { confirmation: 'DELETE', targetUserId: requestRecord.user_id },
+          });
+          if (deletionError || deletionResult?.error || deletionResult?.success !== true) {
+            // Keep the request actionable if the privileged deletion did not finish.
+            await supabase.from('account_deactivation_requests').update({
+              status: 'pending', reviewed_by: null, reviewed_at: null, admin_notes: null, updated_at: new Date().toISOString(),
+            }).eq('id', requestId);
+            return { success: false, error: deletionResult?.error || deletionError?.message || 'Account deletion failed. The request has been returned to the pending queue.' };
+          }
+        }
 
         return { success: true };
       } catch (err: any) {
