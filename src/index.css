@@ -156,8 +156,8 @@ html.dark .fni-chat-wallpaper {
 
 .fni-bubble-incoming,
 .fni-bubble-incoming {
-  background-color: #ffffff; /* White neutral incoming bubble */
-  color: #111827;
+  background-color: var(--fni-incoming-bubble-bg, #ffffff); /* Viewer-specific incoming bubble */
+  color: var(--fni-incoming-bubble-text, #111827);
   border-radius: 18px 18px 18px 4px;
   box-shadow: 0 1px 2px rgba(16, 24, 40, 0.08);
   text-align: left !important;
@@ -165,8 +165,8 @@ html.dark .fni-chat-wallpaper {
 
 html.dark .fni-bubble-incoming,
 .fni-bubble-incoming {
-  background-color: #212d3b;
-  color: #ffffff;
+  background-color: var(--fni-incoming-bubble-bg, #212d3b);
+  color: var(--fni-incoming-bubble-text, #ffffff);
   border-radius: 18px 18px 18px 4px;
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
   text-align: left !important;
