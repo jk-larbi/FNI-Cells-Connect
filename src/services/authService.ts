@@ -707,15 +707,39 @@ export class AuthService {
         );
         if (emailError) return { success: false, error: emailError.message };
       }
-      const { error } = await supabase.from('profiles').update({
+      const { data: authData, error: authLookupError } = await supabase.auth.getUser();
+      if (authLookupError || !authData.user) {
+        return { success: false, error: 'Your session could not be verified. Please sign in again.' };
+      }
+
+      // Match the profile by its legacy text ID or its linked Supabase Auth UUID.
+      // RLS still enforces that the row belongs to the signed-in user.
+      const { data: savedRows, error } = await supabase.from('profiles').update({
         full_name: cleanName,
         phone_number: cleanPhone || null,
         email: cleanEmail,
         updated_at: new Date().toISOString(),
-      }).eq('id', userId);
-      if (error) return { success: false, error: 'Your profile could not be saved. Please try again.' };
-      this.setCurrentProfile(updatedProfile);
-      return { success: true, profile: updatedProfile };
+      }).or(`id.eq.${userId},supabase_user_id.eq.${authData.user.id}`)
+        .select('id,email,full_name,phone_number')
+        .limit(2);
+
+      if (error) {
+        console.error('Profile persistence failed:', error);
+        return { success: false, error: 'Your profile could not be saved to the server. Please try again.' };
+      }
+      if (!savedRows || savedRows.length !== 1) {
+        return { success: false, error: 'Your profile was not updated on the server. Please sign in again and retry.' };
+      }
+
+      const savedProfile: Profile = {
+        ...updatedProfile,
+        id: savedRows[0].id,
+        email: savedRows[0].email || '',
+        full_name: savedRows[0].full_name || cleanName,
+        phone_number: savedRows[0].phone_number || undefined,
+      };
+      this.setCurrentProfile(savedProfile);
+      return { success: true, profile: savedProfile };
     } catch (e: any) {
       console.warn('Supabase profile update exception:', e);
       return { success: false, error: e?.message || 'Profile update failed.' };
