@@ -22,14 +22,23 @@ html.dark {
   --fni-on-background: #E8EDF5;
   --fni-surface: #101620;
   --fni-surface-low: #0C1119;
+  --fni-surface-bright: #232D3D;
+  --fni-surface-container-lowest: #0C1119;
+  --fni-surface-container-low: #161E2B;
   --fni-surface-card: #161E2B;
   --fni-surface-container: #1C2636;
+  --fni-surface-variant: #253145;
+  --fni-on-surface-variant: #A8B6C8;
   --fni-surface-high: #253145;
   --fni-surface-highest: #303E54;
   --fni-on-surface: #E8EDF5;
   --fni-muted: #A8B6C8;
-  --fni-outline: #788695;
+  --fni-outline: #7E8FA4;
+  --fni-outline-variant: #2E3B4E;
   --fni-border: #2E3B4E;
+  --fni-inverse-surface: #E8EDF5;
+  --fni-inverse-on-surface: #142842;
+  --fni-inverse-primary: #142842;
   --fni-focus: #EEC068;
   --fni-success: #7BC99A;
   --fni-success-container: #163D2A;
@@ -483,6 +492,181 @@ html.dark #root :is(.recharts-cartesian-grid line, .recharts-cartesian-axis line
 html.dark #root :is(.recharts-cartesian-axis-tick-value, .recharts-label) {
   fill: #A8B6C8 !important;
 }
+
+
+/* Final screen-specific alignment for modules with hand-authored CSS. */
+html.dark #root :is(.fni-learning-stitch, .fni-learning-workspace, .fni-learning-admin-overview, .fni-learning-tutor-overview) {
+  background: #101620 !important;
+  color: #E8EDF5 !important;
+}
+html.dark #root .fni-learning-stitch :is(
+  .fni-learning-topbar, .fni-la-kpi, .fni-la-alerts, .fni-la-analytics,
+  .fni-la-panel, .fni-la-events, .fni-lt-kpis article, .fni-lt-modules,
+  .fni-lt-panel, .fni-lt-reference-panels .fni-lt-panel
+) {
+  background: #161E2B !important;
+  border-color: #2E3B4E !important;
+  color: #E8EDF5 !important;
+  box-shadow: none !important;
+}
+html.dark #root .fni-learning-stitch :is(
+  .fni-la-alert, .fni-la-chart-card, .fni-la-trend-card,
+  .fni-la-policy-note, .fni-la-trend-summary>div,
+  .fni-la-cadence, .fni-lt-module-card, .fni-lt-action-secondary,
+  .fni-lt-list-icon, .fni-lt-module-icon, .fni-lt-panel-icon,
+  .fni-lt-module-count
+) {
+  background: #1C2636 !important;
+  border-color: #2E3B4E !important;
+  color: #A8B6C8 !important;
+}
+html.dark #root .fni-learning-stitch :is(
+  h1, h2, h3, h4, .fni-la-kpi>strong, .fni-lt-kpis article>strong,
+  .fni-lt-module-copy strong, .fni-lt-list-copy strong,
+  .fni-la-table-wrap td strong, .fni-la-policy-note h2
+) { color: #E8EDF5 !important; }
+html.dark #root .fni-learning-stitch :is(
+  p, small, time, .fni-la-kpi-label, .fni-la-kpi>small,
+  .fni-la-section-heading p, .fni-la-data-caption,
+  .fni-lt-section-heading p, .fni-lt-panel-heading p,
+  .fni-lt-module-copy small, .fni-lt-list-copy small,
+  .fni-la-table-wrap td, .fni-la-table-wrap td small
+) { color: #A8B6C8 !important; }
+html.dark #root .fni-learning-stitch :is(
+  .fni-la-eyebrow, .fni-lt-eyebrow, .fni-la-text-action,
+  .fni-lt-panel-heading>button, .fni-lt-resource-note>button
+) { color: #EEC068 !important; }
+html.dark #root .fni-learning-stitch :is(
+  .fni-la-primary-action, .fni-lt-action-primary,
+  .fni-learning-mobile-nav button.is-active,
+  .fni-la-cadence button.is-active
+) {
+  background: #B4C8E9 !important;
+  border-color: #B4C8E9 !important;
+  color: #142842 !important;
+}
+html.dark #root .fni-learning-stitch :is(
+  .fni-la-heading-icon, .fni-la-empty-icon, .fni-lt-progress-badge
+) {
+  background: #1E314C !important;
+  border-color: #354863 !important;
+  color: #D4E3FF !important;
+}
+html.dark #root .fni-learning-stitch :is(
+  .fni-la-table-wrap, .fni-la-filters label, .fni-la-filters>select,
+  .fni-la-heading-actions select, .fni-la-reports-panel select,
+  .fni-la-custom-range input, .fni-lt-action-secondary
+) { background: #1C2636 !important; border-color: #2E3B4E !important; color: #E8EDF5 !important; }
+html.dark #root .fni-learning-stitch :is(
+  .fni-la-table-wrap th, .fni-la-cadence button,
+  .fni-lt-list-date, .fni-lt-event-date
+) { color: #A8B6C8 !important; }
+
+/* Analytics charts, filters, toggles and KPI cards use the same dark surfaces. */
+html.dark #root .fni-analytics-stitch-page :is(
+  .fni-an-kpi, .fni-an-attendance, .fni-an-cell-performance,
+  .fni-an-panel, .fni-an-growth, .fni-an-insights, .fni-an-activity,
+  .fni-an-venue-strip, .fni-an-target-card, .fni-an-insight-wide,
+  .fni-an-header-actions button:not(.is-primary), .fni-an-filters
+) {
+  background: #161E2B !important;
+  border-color: #2E3B4E !important;
+  color: #E8EDF5 !important;
+  box-shadow: none !important;
+}
+html.dark #root .fni-analytics-stitch-page :is(
+  .fni-an-chart-panel, .fni-an-distribution-panel, .fni-an-filters input,
+  .fni-an-filters select, .fni-an-panel-heading select, .fni-an-date-select,
+  .fni-an-custom-range, .fni-an-toggle, .fni-an-activity-tabs
+) {
+  background: #1C2636 !important;
+  border-color: #2E3B4E !important;
+  color: #E8EDF5 !important;
+}
+html.dark #root .fni-analytics-stitch-page :is(
+  h1, h2, h3, strong, .fni-an-kpi>strong, .fni-an-table-wrap td strong
+) { color: #E8EDF5 !important; }
+html.dark #root .fni-analytics-stitch-page :is(
+  p, small, .fni-an-live-state, .fni-an-kpi-label, .fni-an-kpi>small,
+  .fni-an-distribution-list>div, .fni-an-chart-footer, .fni-an-table-wrap td,
+  .fni-an-month-pills button
+) { color: #A8B6C8 !important; }
+html.dark #root .fni-analytics-stitch-page :is(
+  .fni-an-eyebrow, .fni-an-link
+) { color: #EEC068 !important; }
+html.dark #root .fni-analytics-stitch-page .fni-an-month-pills button.is-active,
+html.dark #root .fni-analytics-stitch-page :is(.fni-an-toggle button.is-active, .fni-an-activity-tabs button.is-active) {
+  background: #B4C8E9 !important;
+  border-color: #B4C8E9 !important;
+  color: #142842 !important;
+}
+html.dark #root .fni-analytics-stitch-page .fni-an-icon {
+  background: #1E314C !important;
+  color: #D4E3FF !important;
+}
+
+/* Cell leadership and location-history screens had separate older navy values. */
+html.dark #root :is(.fni-cell-leaders-reference, .fni-cell-leadership-panel, .fni-cell-location-history, .fni-cell-location-map) {
+  color: #E8EDF5 !important;
+}
+html.dark #root :is(.fni-cell-leaders-reference .fni-cl-directory, .fni-cell-leaders-reference .fni-cl-mobile-summary article, .fni-cell-leadership-panel .fni-leadership-card, .fni-cell-leadership-panel .fni-leadership-history-item, .fni-location-history-row) {
+  background: #161E2B !important;
+  border-color: #2E3B4E !important;
+  color: #E8EDF5 !important;
+}
+html.dark #root :is(.fni-cell-leadership-panel .fni-leadership-card, .fni-cell-leadership-panel .fni-leadership-history-item, .fni-cell-location-history .bg-slate-50, .fni-cell-location-map .leaflet-popup-content-wrapper, .fni-cell-location-map .leaflet-popup-tip) {
+  background: #1C2636 !important;
+  border-color: #2E3B4E !important;
+}
+html.dark #root :is(.fni-cell-leadership-panel h4, .fni-cell-leadership-panel h5, .fni-cell-location-map h2, .fni-cell-leaders-reference strong) { color: #E8EDF5 !important; }
+html.dark #root :is(.fni-cell-leadership-panel p, .fni-cell-leadership-panel .fni-leadership-muted, .fni-cell-location-map p, .fni-cell-leaders-reference small, .fni-cell-location-history .text-slate-600) { color: #A8B6C8 !important; }
+html.dark #root :is(.fni-cell-location-history input, .fni-cell-location-history select, .fni-cell-location-history textarea, .fni-cell-leadership-panel select, .fni-cell-leadership-panel textarea) {
+  background: #0C1119 !important;
+  border-color: #2E3B4E !important;
+  color: #E8EDF5 !important;
+}
+html.dark #root .fni-cell-location-map .leaflet-popup-content a { color: #B4C8E9 !important; }
+
+/* Discussions and performance are separate learning sub-pages. */
+html.dark #root :is(.fni-discussions, .fni-performance-view) { color: #E8EDF5 !important; }
+html.dark #root :is(.fni-discussion-compose, .fni-discussion-detail, .fni-discussion-card, .fni-discussion-reply, .fni-performance-view .fni-glass-card) {
+  background: #161E2B !important;
+  border-color: #2E3B4E !important;
+  color: #E8EDF5 !important;
+  box-shadow: none !important;
+}
+html.dark #root :is(.fni-discussion-search, .fni-discussion-filters, .fni-discussion-status-tools, .fni-performance-view .fni-glass-panel) {
+  background: #1C2636 !important;
+  border-color: #2E3B4E !important;
+}
+html.dark #root :is(.fni-discussions-eyebrow, .fni-discussions .private, .fni-discussions .admin-tag) { color: #EEC068 !important; }
+html.dark #root :is(.fni-discussion-card>p, .fni-discussion-meta, .fni-discussion-author, .fni-discussion-card-foot, .fni-discussion-replies-heading span, .fni-discussion-reply time) { color: #A8B6C8 !important; }
+html.dark #root :is(.fni-discussion-compose-row button, .fni-discussion-reply-box button) {
+  background: #B4C8E9 !important;
+  color: #142842 !important;
+}
+html.dark #root :is(.fni-discussions .public, .fni-discussions .status.answered) { color: #9BE2B8 !important; }
+
+/* Normalize navigation icons, including Material Symbols and custom SVGs. */
+html.dark #root .fni-glass-sidebar .material-symbols-outlined,
+html.dark #root .fni-glass-header .material-symbols-outlined,
+html.dark #root .mobile-bottom-nav .material-symbols-outlined {
+  color: #99ACCC !important;
+}
+html.dark #root .fni-glass-sidebar nav > button[class*="bg-[#142B4A]"] .material-symbols-outlined,
+html.dark #root .fni-glass-sidebar nav > div > div:first-child[class*="bg-[#142B4A]"] .material-symbols-outlined {
+  color: #142842 !important;
+}
+html.dark #root .fni-glass-sidebar nav > button > span,
+html.dark #root .fni-glass-sidebar nav > div > div:first-child > button > span {
+  color: #99ACCC;
+}
+html.dark #root .fni-glass-sidebar nav > button[class*="bg-[#142B4A]"] > span,
+html.dark #root .fni-glass-sidebar nav > div > div:first-child[class*="bg-[#142B4A]"] > button > span {
+  color: #142842 !important;
+}
+html.dark #root .fni-glass-sidebar nav svg,
+html.dark #root .mobile-bottom-nav svg { color: inherit; }
 
 /* Preserve deliberate media canvases and chat wallpapers; they are user-facing
    content surfaces, not generic white cards. */
