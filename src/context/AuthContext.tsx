@@ -324,7 +324,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       if (result.profile) {
         setCurrentUser(result.profile);
         setIsLoggedOut(false);
-        return { success: true };
+        return { success: true, verificationNotice: result.verificationNotice };
       }
     }
     return { success: false, error: result.error || 'Tutor registration failed' };
