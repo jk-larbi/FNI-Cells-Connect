@@ -107,11 +107,11 @@ export interface MessagingViewProps {
 const getLocalChatFileKind = (file: File): 'image' | 'video' | 'audio' | 'pdf' | 'text' | 'document' => {
   const mime = (file.type || '').toLowerCase();
   const name = file.name.toLowerCase();
-  if (mime.startsWith('image/') || /\\.(png|jpe?g|gif|webp|heic|heif|bmp|avif)$/.test(name)) return 'image';
-  if (mime.startsWith('video/') || /\\.(mp4|mov|webm|m4v|3gp|mkv)$/.test(name)) return 'video';
-  if (mime.startsWith('audio/') || /\\.(mp3|m4a|m4b|aac|ogg|oga|opus|wav|flac|amr|mid|midi|aiff|caf|wma)$/.test(name)) return 'audio';
+  if (mime.startsWith('image/') || /\.(png|jpe?g|gif|webp|heic|heif|bmp|avif)$/.test(name)) return 'image';
+  if (mime.startsWith('video/') || /\.(mp4|mov|webm|m4v|3gp|mkv)$/.test(name)) return 'video';
+  if (mime.startsWith('audio/') || /\.(mp3|m4a|m4b|aac|ogg|oga|opus|wav|flac|amr|mid|midi|aiff|caf|wma)$/.test(name)) return 'audio';
   if (mime === 'application/pdf' || name.endsWith('.pdf')) return 'pdf';
-  if (mime.startsWith('text/') || /\\.(txt|csv|log|md|json)$/.test(name)) return 'text';
+  if (mime.startsWith('text/') || /\.(txt|csv|log|md|json)$/.test(name)) return 'text';
   return 'document';
 };
 
