@@ -206,7 +206,7 @@ html.dark #root :is(
   .modal, .modal-content, .fni-account-settings-dialog,
   .fni-notification-center, .fni-glass-card, .fni-glass-panel
 ) {
-  background-color: #161E2B;
+  background-color: #161E2B !important;
   color: #E8EDF5;
   border-color: #2E3B4E;
 }
