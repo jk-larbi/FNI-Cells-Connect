@@ -682,6 +682,83 @@ html.dark #root :is(.fni-discussion-compose-row button, .fni-discussion-reply-bo
 }
 html.dark #root :is(.fni-discussions .public, .fni-discussions .status.answered) { color: #9BE2B8 !important; }
 
+
+/* Administrator security, ministry settings and account controls. */
+html.dark #root :is(
+  .fni-admin-security-view .fni-admin-security-top-grid>div,
+  .fni-admin-security-view>div:not(.fni-admin-security-top-grid),
+  .fni-admin-security-view .fni-admin-security-app-update,
+  .fni-admin-ministry-settings-view .fni-ministry-profile-card,
+  .fni-admin-ministry-settings-view .fni-ministry-foundation-card,
+  .fni-account-settings-dialog .fni-account-management-group,
+  .fni-account-settings-dialog .fni-account-security-card
+) {
+  background: #161E2B !important;
+  border-color: #2E3B4E !important;
+  color: #E8EDF5 !important;
+  box-shadow: none !important;
+}
+html.dark #root :is(
+  .fni-admin-security-view h3, .fni-admin-security-view h4,
+  .fni-admin-security-view label, .fni-admin-ministry-settings-view h1,
+  .fni-admin-ministry-settings-view h2, .fni-admin-ministry-settings-view h3,
+  .fni-admin-ministry-settings-view label,
+  .fni-account-settings-dialog h1, .fni-account-settings-dialog h2,
+  .fni-account-settings-dialog h3
+) { color: #E8EDF5 !important; }
+html.dark #root :is(
+  .fni-admin-security-view p, .fni-admin-security-view small,
+  .fni-admin-ministry-settings-view p,
+  .fni-account-settings-dialog .fni-account-description,
+  .fni-account-settings-dialog .fni-account-management-row
+) { color: #A8B6C8 !important; }
+html.dark #root :is(
+  .fni-admin-security-view input, .fni-admin-ministry-settings-view input,
+  .fni-admin-ministry-settings-view textarea, .fni-admin-ministry-settings-view select,
+  .fni-account-settings-dialog input, .fni-account-settings-dialog textarea,
+  .fni-account-settings-dialog select
+) {
+  background: #0C1119 !important;
+  border-color: #2E3B4E !important;
+  color: #E8EDF5 !important;
+}
+html.dark #root :is(
+  .fni-admin-security-view button[type="submit"],
+  .fni-admin-ministry-settings-view button[type="submit"]
+) {
+  background: #B4C8E9 !important;
+  border-color: #B4C8E9 !important;
+  color: #142842 !important;
+}
+html.dark #root .fni-admin-ministry-settings-view :is(
+  .fni-ministry-settings-tabs, .fni-ministry-foundation-form .rounded-xl
+) {
+  background: #1C2636 !important;
+  border-color: #2E3B4E !important;
+}
+html.dark #root .fni-admin-ministry-settings-view .fni-ministry-foundation-header {
+  background: #161E2B !important;
+  border-color: #2E3B4E !important;
+}
+html.dark #root .fni-admin-ministry-settings-view .fni-ministry-foundation-header :is(h2, p, .text-white, .text-slate-300, .text-slate-400) {
+  color: #E8EDF5 !important;
+}
+
+/* Keep charts on the official soft-blue/gold accents and dark grid. */
+html.dark #root .fni-analytics-stitch-page .recharts-area path {
+  stroke: #B4C8E9 !important;
+}
+html.dark #root .fni-analytics-stitch-page .recharts-area-area {
+  fill: #B4C8E9 !important;
+  fill-opacity: .14 !important;
+}
+html.dark #root .fni-analytics-stitch-page .recharts-cartesian-grid line {
+  stroke: #2E3B4E !important;
+}
+html.dark #root .fni-analytics-stitch-page .recharts-cartesian-axis-tick-value {
+  fill: #A8B6C8 !important;
+}
+
 /* Normalize navigation icons, including Material Symbols and custom SVGs. */
 html.dark #root .fni-glass-sidebar .material-symbols-outlined,
 html.dark #root .fni-glass-header .material-symbols-outlined,
