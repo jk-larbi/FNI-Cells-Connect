@@ -337,7 +337,7 @@ export class UserSettingsService {
             try { localStorage.removeItem(`${DEACT_CACHE_PREFIX}${userId}`); } catch {}
             return {
               success: false,
-              error: 'You already have a pending deactivation request under administrator review.',
+              error: 'You already have a pending account deletion request under administrator review.',
             };
           }
           console.warn('Account deletion request could not be saved:', error.message);
