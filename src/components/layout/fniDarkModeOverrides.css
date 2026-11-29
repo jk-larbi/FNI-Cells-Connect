@@ -4,15 +4,20 @@
 
 html.dark {
   color-scheme: dark;
-  --fni-primary: #8BB5DC;
+  --fni-primary: #B4C8E9;
   --fni-on-primary: #142842;
+  --fni-on-primary-container: #D4E3FF;
   --fni-primary-container: #1E314C;
   --fni-on-primary-container: #DCEAF6;
-  --fni-secondary: #D9BD7B;
-  --fni-on-secondary: #354454;
+  --fni-secondary: #EEC068;
+  --fni-on-secondary: #412D00;
+  --fni-on-secondary-container: #FFEFD7;
   --fni-secondary-container: #5D4200;
   --fni-on-secondary-container: #F5EDD9;
-  --fni-tertiary: #6596C5;
+  --fni-tertiary: #99ACCC;
+  --fni-on-tertiary: #061C35;
+  --fni-tertiary-container: #354863;
+  --fni-on-tertiary-container: #EBF1FF;
   --fni-background: #101620;
   --fni-on-background: #E8EDF5;
   --fni-surface: #101620;
@@ -25,13 +30,14 @@ html.dark {
   --fni-muted: #A8B6C8;
   --fni-outline: #788695;
   --fni-border: #2E3B4E;
-  --fni-focus: #D9BD7B;
+  --fni-focus: #EEC068;
   --fni-success: #7BC99A;
   --fni-success-container: #163D2A;
-  --fni-warning: #D9BD7B;
+  --fni-warning: #EEC068;
   --fni-warning-container: #5D4200;
   --fni-danger: #FFB4AB;
   --fni-danger-container: #93000A;
+  --fni-on-danger-container: #FFDAD6;
   --fni-sidebar: #161E2B;
   --fni-header: #161E2B;
   --fni-card-shadow: none;
@@ -107,7 +113,7 @@ html.dark #root :is(
   [class~="text-[#C6A45A]"], [class~="text-[#A88743]"],
   [class~="text-[#84672D]"]
 ) {
-  color: #D9BD7B !important;
+  color: #EEC068 !important;
 }
 
 /* Light brand fills become Stitch's soft-blue primary in dark mode. */
@@ -116,8 +122,8 @@ html.dark #root :is(
   [class~="bg-[#203D63]"], [class~="bg-navy-900"],
   [class~="bg-navy-800"]
 ) {
-  background-color: #8BB5DC !important;
-  border-color: #8BB5DC !important;
+  background-color: #B4C8E9 !important;
+  border-color: #B4C8E9 !important;
   color: #142842 !important;
 }
 html.dark #root :is(
@@ -156,7 +162,7 @@ html.dark #root select option {
   color: #E8EDF5 !important;
 }
 html.dark #root :is(input, select, textarea):focus {
-  border-color: #D9BD7B !important;
+  border-color: #EEC068 !important;
   box-shadow: 0 0 0 3px rgb(217 189 123 / 14%) !important;
 }
 
@@ -294,7 +300,7 @@ html.dark #root :is(.text-slate-300, .text-slate-400, .text-gray-300, .text-gray
   color: #A8B6C8 !important;
 }
 html.dark #root :is(.text-emerald-300, .text-green-300) { color: #9BE2B8 !important; }
-html.dark #root :is(.text-amber-300, .text-yellow-300) { color: #D9BD7B !important; }
+html.dark #root :is(.text-amber-300, .text-yellow-300) { color: #EEC068 !important; }
 html.dark #root :is(.text-rose-300, .text-red-300) { color: #FFB4AB !important; }
 html.dark #root :is(.bg-blue-50, .bg-indigo-50, .bg-violet-50) {
   background-color: #1E314C !important;
@@ -308,7 +314,7 @@ html.dark #root :is(.text-blue-800, .text-indigo-800, .text-violet-800) {
    backgrounds, so give these screens their own explicit Stitch surfaces. */
 html.dark #root .fni-offering-ledger-stitch { color: #E8EDF5 !important; }
 html.dark #root .fni-offering-header { border-color: #2E3B4E !important; }
-html.dark #root .fni-offering-eyebrow { color: #D9BD7B !important; }
+html.dark #root .fni-offering-eyebrow { color: #EEC068 !important; }
 html.dark #root .fni-offering-title { color: #E8EDF5 !important; }
 html.dark #root .fni-offering-subtitle { color: #A8B6C8 !important; }
 html.dark #root .fni-offering-currency {
@@ -363,6 +369,120 @@ html.dark #root .fni-audit-mobile-search-field input {
   color: #E8EDF5 !important;
 }
 html.dark #root .fni-audit-mobile-search-field input::placeholder { color: #A8B6C8 !important; }
+
+
+/* Exact dark palette from the committed Stitch design-system specification. */
+html.dark #root {
+  font-family: "Source Sans 3", system-ui, sans-serif !important;
+}
+html.dark #root :is(h1, h2, h3, h4, h5, h6, [data-stitch-heading]) {
+  font-family: "Libre Franklin", sans-serif;
+}
+html.dark #root :is(code, pre, kbd, samp, [data-stitch-mono]) {
+  font-family: "Source Code Pro", ui-monospace, monospace;
+}
+
+/* Convert legacy light-theme brand colours to Stitch dark primary/secondary. */
+html.dark #root :is(
+  [class~="text-[#C6A45A]"], [class~="text-[#8E6C23]"],
+  [class~="text-[#A88743]"], [class~="text-[#785A1B]"],
+  [class~="text-[#84672D]"], [class~="text-[#E6CA86]"],
+  [class~="text-[#EEC068]"]
+) { color: #EEC068 !important; }
+html.dark #root :is(
+  [class~="text-[#00A3E0]"], [class~="text-[#38BDF8]"],
+  [class~="text-[#315F87]"], [class~="text-[#426A94]"],
+  [class~="text-[#8BB5DC]"]
+) { color: #B4C8E9 !important; }
+html.dark #root :is(
+  [class~="bg-[#142B4A]"], [class~="bg-[#142842]"],
+  [class~="bg-[#203D63]"], [class~="bg-[#315F87]"],
+  [class~="bg-navy-950"], [class~="bg-navy-900"], [class~="bg-navy-800"]
+) {
+  background-color: #B4C8E9 !important;
+  border-color: #B4C8E9 !important;
+  color: #142842 !important;
+}
+html.dark #root :is(
+  [class~="bg-[#DCEAF6]"], [class~="bg-[#E4ECF7]"],
+  [class~="bg-[#EDF5FC]"], [class~="bg-[#EBF1FF]"],
+  [class~="bg-[#EAF1F8]"]
+) {
+  background-color: #1E314C !important;
+  border-color: #354863 !important;
+  color: #D4E3FF !important;
+}
+html.dark #root :is(
+  [class~="bg-[#FDF8E8]"], [class~="bg-[#F5EDD9]"],
+  [class~="bg-[#FFFCF5]"]
+) {
+  background-color: #5D4200 !important;
+  border-color: #785A1B !important;
+  color: #FFEFD7 !important;
+}
+
+/* Make iconography follow the same monochrome Stitch hierarchy instead of
+   retaining the older Telegram rainbow palette in navigation and settings. */
+html.dark #root :is(
+  .fni-more-icon, .fni-glass-sidebar, .fni-glass-header,
+  .mobile-bottom-nav, .fni-app-header, .fni-app-main nav
+) svg {
+  color: currentColor;
+}
+html.dark #root .fni-more-icon {
+  background: #1E314C !important;
+  color: #B4C8E9 !important;
+  border-color: #354863 !important;
+}
+html.dark #root .fni-more-icon svg :is(path, rect, circle, ellipse, polygon, line, polyline) {
+  fill: currentColor !important;
+  stroke: currentColor !important;
+}
+html.dark #root :is(.fni-glass-sidebar, .fni-glass-header, .mobile-bottom-nav) svg :is(path, rect, circle, ellipse, polygon, line, polyline)[fill]:not([fill="none"]) {
+  fill: currentColor !important;
+}
+html.dark #root :is(.fni-glass-sidebar, .fni-glass-header, .mobile-bottom-nav) svg :is(path, rect, circle, ellipse, polygon, line, polyline)[stroke]:not([stroke="none"]) {
+  stroke: currentColor !important;
+}
+html.dark #root :is(.fni-glass-sidebar, .fni-glass-header, .mobile-bottom-nav) :is(svg, [class*="icon"]) {
+  color: #99ACCC;
+}
+html.dark #root :is(.fni-glass-sidebar, .mobile-bottom-nav) [aria-current="page"] :is(svg, [class*="icon"]) {
+  color: #B4C8E9 !important;
+}
+
+/* Old custom CSS pages use these classes for their primary and accent actions. */
+html.dark #root :is(
+  .fni-discussion-compose-row button, .fni-discussion-reply-box button,
+  .fni-la-primary-action, .fni-lt-action-primary,
+  .fni-submission-review__panel button[type="submit"],
+  .fni-answer-assignment__panel button[type="submit"]
+) {
+  background: #B4C8E9 !important;
+  border-color: #B4C8E9 !important;
+  color: #142842 !important;
+}
+html.dark #root :is(
+  .fni-discussions-eyebrow, .fni-discussion-reply.admin-tag,
+  .fni-la-eyebrow, .fni-lt-eyebrow,
+  .fni-la-text-action, .fni-lt-panel-heading > button
+) { color: #EEC068 !important; }
+html.dark #root :is(
+  .fni-discussion-filters button.active,
+  .fni-discussion-status-tools button.active
+) {
+  background: #1E314C !important;
+  border-color: #354863 !important;
+  color: #D4E3FF !important;
+}
+
+/* Legacy chart axis/grid labels are deliberately muted in the dark theme. */
+html.dark #root :is(.recharts-cartesian-grid line, .recharts-cartesian-axis line) {
+  stroke: #2E3B4E !important;
+}
+html.dark #root :is(.recharts-cartesian-axis-tick-value, .recharts-label) {
+  fill: #A8B6C8 !important;
+}
 
 /* Preserve deliberate media canvases and chat wallpapers; they are user-facing
    content surfaces, not generic white cards. */
