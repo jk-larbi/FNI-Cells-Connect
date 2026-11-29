@@ -5586,7 +5586,10 @@ export const MessagingView: React.FC<MessagingViewProps> = ({
             <div
               ref={messageStreamRef}
               className="fni-private-chat-stream flex-1 overflow-y-auto overflow-x-hidden custom-scrollbar p-3 sm:p-4 space-y-3 fni-chat-wallpaper"
-              style={userWallpaperColor ? { backgroundColor: userWallpaperColor } : undefined}
+              style={userWallpaperColor ? {
+                backgroundColor: userWallpaperColor.startsWith('linear-gradient') || userWallpaperColor.startsWith('radial-gradient') ? undefined : userWallpaperColor,
+                backgroundImage: userWallpaperColor.startsWith('linear-gradient') || userWallpaperColor.startsWith('radial-gradient') ? userWallpaperColor : 'none',
+              } : undefined}
             >
               {selectedChatId === 'saved_messages' && (
                 <section aria-label="Saved group messages" className="mb-4 rounded-2xl border border-[#DCEAF6] dark:border-[#2E3B4E] bg-white/95 dark:bg-[#151F2D]/95 p-3 sm:p-4 space-y-3">
