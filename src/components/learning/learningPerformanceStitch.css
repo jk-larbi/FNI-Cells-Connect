@@ -1,32 +1,43 @@
-/* Stitch-aligned Learning Performance screens — scoped to grades/performance only */
-.fni-performance-view{color:var(--fni-text,#354454)}
+/* Stitch-aligned Learning Performance — responsive, role-aware and scoped */
+.fni-performance-view{color:var(--fni-text,#354454);gap:18px}
 .fni-performance-view>div:first-child{align-items:flex-start}
 .fni-performance-view>div:first-child>div:first-child>div:first-child{background:#DCEAF6!important;color:#354454!important;box-shadow:none!important}
-.fni-performance-view h2{letter-spacing:-.025em}
-.fni-performance-view .fni-glass-card{background:#fff;border:1px solid #E5EAF0;box-shadow:0 1px 3px rgba(30,55,80,.04)}
-.fni-performance-view .fni-glass-panel{background:#F5F8FB}
-.fni-performance-view .fni-glass-card>span:first-child{font-size:11px;letter-spacing:.015em;text-transform:none}
+.fni-performance-view h2,.fni-performance-view h3{letter-spacing:-.025em}
+.fni-performance-view .fni-glass-card{background:#fff;border:1px solid #E5EAF0;box-shadow:0 1px 3px rgba(30,55,80,.04);border-radius:16px}
+.fni-performance-view .fni-glass-panel{background:#F5F8FB;border-color:#E5EAF0}
+.fni-performance-view .fni-glass-card>span:first-child{font-size:11px;letter-spacing:.015em;text-transform:none;color:#536273}
 .fni-performance-view .fni-glass-card>div{font-variant-numeric:tabular-nums}
 .fni-performance-view button,.fni-performance-view input,.fni-performance-view select{transition:background-color .15s ease,border-color .15s ease,color .15s ease}
 .fni-performance-view button:focus-visible,.fni-performance-view input:focus-visible,.fni-performance-view select:focus-visible{outline:2px solid #8BB5DC;outline-offset:2px}
 .fni-performance-view table th{font-size:10px;letter-spacing:.06em}
+.fni-performance-view table tbody tr{border-color:#E9EDF1}
 .fni-performance-view .fni-glass-card .text-emerald-600{color:#1F6E43}
+.fni-performance-view>div:nth-of-type(3){border-radius:14px}
+.fni-performance-view>div:nth-of-type(4){border-radius:16px}
+.fni-performance-view input,.fni-performance-view select{min-height:40px;border-radius:10px}
 .dark .fni-performance-view{color:#E8EDF5}
 .dark .fni-performance-view .fni-glass-card{background:#161E2B;border-color:#2E3B4E;box-shadow:none}
 .dark .fni-performance-view .fni-glass-panel{background:#1C2636;border-color:#2E3B4E}
 .dark .fni-performance-view>div:first-child>div:first-child>div:first-child{background:#253145!important;color:#DCEAF6!important}
 .dark .fni-performance-view input,.dark .fni-performance-view select{background:#1C2636;color:#E8EDF5;border-color:#3A4A60}
+.dark .fni-performance-view input::placeholder{color:#A8B6C8}
 .dark .fni-performance-view table thead{background:#1C2636}
+.dark .fni-performance-view table tbody tr{border-color:#2E3B4E}
+.dark .fni-performance-view .bg-emerald-50{background:#153526;color:#A9E0BE}
+.dark .fni-performance-view .bg-rose-50{background:#3B2027;color:#FFC2C2}
 @media(max-width:640px){
- .fni-performance-view{gap:16px}
+ .fni-performance-view{gap:16px;padding-bottom:calc(24px + env(safe-area-inset-bottom))}
  .fni-performance-view>div:first-child h2{font-size:20px;line-height:1.25}
  .fni-performance-view>div:first-child p{font-size:12px;line-height:1.5}
  .fni-performance-view .grid.grid-cols-2.sm\:grid-cols-4{gap:9px}
  .fni-performance-view .grid.grid-cols-2.sm\:grid-cols-4>div{padding:13px;border-radius:14px}
  .fni-performance-view .grid.grid-cols-2.sm\:grid-cols-4>div>div{font-size:23px}
- .fni-performance-view>div:nth-of-type(3){width:100%;overflow-x:auto}
- .fni-performance-view>div:nth-of-type(3)>button{white-space:nowrap}
+ .fni-performance-view>div:nth-of-type(3){width:100%;overflow-x:auto;max-width:100%}
+ .fni-performance-view>div:nth-of-type(3)>button{white-space:nowrap;min-height:42px;padding-inline:12px}
  .fni-performance-view>div:nth-of-type(4)>div:first-child{align-items:stretch}
  .fni-performance-view>div:nth-of-type(4)>div:first-child>div{width:100%}
- .fni-performance-view input{width:100%}
+ .fni-performance-view input{width:100%;min-width:0}
+ .fni-performance-view>div:nth-of-type(4)>div:first-child{gap:10px}
+ .fni-performance-view .fixed.inset-0{align-items:flex-end;padding:0}
+ .fni-performance-view .fixed.inset-0>div{width:100%;max-width:none;max-height:88dvh;border-radius:20px 20px 0 0;padding:20px 16px calc(18px + env(safe-area-inset-bottom))}
 }
