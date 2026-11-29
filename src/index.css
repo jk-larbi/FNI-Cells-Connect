@@ -8604,3 +8604,219 @@ html:not(.dark) .fni-group-chat-input {
   border-color: #C9D8E5 !important;
 }
 html:not(.dark) .fni-group-chat-input::placeholder { color: #647789 !important; opacity: 1 !important; }
+
+
+/* FNI AUTH — clean, responsive sign-in and registration experience */
+.fni-auth-portal[data-auth-view="login-select"],
+.fni-auth-portal[data-auth-view="tutor-signup"],
+.fni-auth-portal[data-auth-view="tutor-login"],
+.fni-auth-portal[data-auth-view="admin-login"] {
+  position: relative !important;
+  display: flex !important;
+  flex-direction: column !important;
+  justify-content: flex-start !important;
+  align-items: center !important;
+  width: 100% !important;
+  min-height: 100vh !important;
+  min-height: 100svh !important;
+  height: auto !important;
+  max-height: none !important;
+  padding: max(22px, env(safe-area-inset-top)) 18px max(22px, env(safe-area-inset-bottom)) !important;
+  overflow-x: hidden !important;
+  overflow-y: auto !important;
+  -webkit-overflow-scrolling: touch !important;
+  overscroll-behavior-y: contain !important;
+  background: #F7F9FC !important;
+  color: #142842 !important;
+}
+.fni-auth-portal[data-auth-view="login-select"]::before,
+.fni-auth-portal[data-auth-view="tutor-signup"]::before,
+.fni-auth-portal[data-auth-view="tutor-login"]::before,
+.fni-auth-portal[data-auth-view="admin-login"]::before { display:none !important; }
+.fni-auth-portal[data-auth-view="login-select"] > *,
+.fni-auth-portal[data-auth-view="tutor-signup"] > *,
+.fni-auth-portal[data-auth-view="tutor-login"] > *,
+.fni-auth-portal[data-auth-view="admin-login"] > * { flex-shrink:0; }
+.fni-auth-portal .fni-auth-main {
+  flex: 0 0 auto !important;
+  width: min(100%, 440px) !important;
+  margin: 12px auto 18px !important;
+  text-align: left !important;
+  align-items: stretch !important;
+}
+.fni-auth-portal .fni-auth-logo {
+  align-self: center !important;
+  margin: 2px auto 18px !important;
+  animation: none !important;
+}
+.fni-auth-portal .fni-auth-logo > div:first-child,
+.fni-auth-portal .fni-auth-logo > div:nth-child(2) { display:none !important; }
+.fni-auth-portal .fni-auth-logo img {
+  width: 76px !important;
+  height: 76px !important;
+  border-radius: 18px !important;
+  object-fit: contain !important;
+  background: #FFFFFF !important;
+  border: 1px solid #E3E8EF !important;
+  box-shadow: 0 5px 18px rgba(20,40,66,.08) !important;
+}
+.fni-auth-portal .fni-auth-card {
+  width:100% !important;
+  padding:26px !important;
+  border-radius:20px !important;
+  border:1px solid #E1E7EF !important;
+  background:#FFFFFF !important;
+  box-shadow:0 12px 34px rgba(20,40,66,.07) !important;
+  backdrop-filter:none !important;
+  overflow:visible !important;
+}
+.fni-auth-portal .fni-auth-card h2 {
+  color:#142842 !important;
+  font-size:23px !important;
+  line-height:1.25 !important;
+  letter-spacing:-.035em !important;
+  font-weight:750 !important;
+}
+.fni-auth-portal .fni-auth-card p { line-height:1.55; }
+.fni-auth-portal .fni-auth-card form { display:grid; gap:15px !important; }
+.fni-auth-portal .fni-auth-card form > div { min-width:0; }
+.fni-auth-portal .fni-auth-card label {
+  display:block;
+  margin-bottom:6px !important;
+  color:#34465A !important;
+  font-size:13px !important;
+  font-weight:650 !important;
+}
+.fni-auth-portal .fni-auth-card input:not([type="checkbox"]),
+.fni-auth-portal .fni-auth-card select {
+  width:100% !important;
+  min-height:48px !important;
+  padding:12px 42px 12px 42px !important;
+  border:1px solid #D5DEE8 !important;
+  border-radius:11px !important;
+  background:#FFFFFF !important;
+  color:#182B3D !important;
+  font-size:15px !important;
+  line-height:1.35 !important;
+  outline:none !important;
+  box-shadow:none !important;
+  -webkit-appearance:none;
+}
+.fni-auth-portal .fni-auth-card input::placeholder { color:#8795A5 !important; opacity:1; }
+.fni-auth-portal .fni-auth-card input:focus,
+.fni-auth-portal .fni-auth-card select:focus {
+  border-color:#6D9BC5 !important;
+  box-shadow:0 0 0 3px rgba(109,155,197,.16) !important;
+}
+.fni-auth-portal .fni-auth-card button[type="submit"] {
+  min-height:50px !important;
+  border-radius:11px !important;
+  background:#183B63 !important;
+  border:1px solid #183B63 !important;
+  box-shadow:none !important;
+  font-size:13px !important;
+  letter-spacing:.035em !important;
+  text-transform:none !important;
+}
+.fni-auth-portal .fni-auth-card button[type="submit"]:hover { background:#214D7D !important; }
+.fni-auth-portal .fni-auth-card button[aria-label="Show password"],
+.fni-auth-portal .fni-auth-card button[aria-label="Hide password"] {
+  min-width:40px; min-height:40px; display:grid; place-items:center;
+}
+.fni-auth-portal .fni-auth-card [class*="border-b"] {
+  padding-bottom:16px !important;
+  margin-bottom:2px;
+}
+.fni-auth-portal .fni-auth-card [class*="uppercase"][class*="tracking"] {
+  letter-spacing:.07em !important;
+}
+.fni-auth-portal .fni-auth-footer-copy {
+  max-width:440px;
+  margin:0 auto;
+  color:#718096 !important;
+  font-size:10px !important;
+  letter-spacing:.055em !important;
+  line-height:1.5;
+}
+.fni-auth-portal .fni-signup-prompt {
+  display:flex;
+  flex-direction:column;
+  gap:12px;
+  margin-top:18px;
+  padding:16px;
+  border:1px solid #DCE5EE;
+  border-radius:13px;
+  background:#F7F9FC;
+  text-align:left;
+}
+.fni-auth-portal .fni-signup-prompt-copy { display:grid; gap:4px; }
+.fni-auth-portal .fni-signup-prompt-copy strong { color:#183B63; font-size:13px; }
+.fni-auth-portal .fni-signup-prompt-copy span { color:#647789; font-size:12px; }
+.fni-auth-portal .fni-signup-prompt-action {
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:9px;
+  min-height:46px;
+  width:100%;
+  padding:10px 14px;
+  border:1px solid #183B63;
+  border-radius:10px;
+  background:#183B63;
+  color:#FFFFFF;
+  font-size:13px;
+  font-weight:700;
+}
+.fni-auth-portal .fni-admin-signin-form h2,
+.fni-auth-portal .fni-admin-signin-brand>span:first-child {
+  background:none !important;
+  -webkit-text-fill-color:#142842 !important;
+  color:#142842 !important;
+}
+.fni-auth-portal .fni-admin-signin-mission {
+  background:#F5F7FA !important;
+  border-color:#E1E7EF !important;
+}
+.fni-auth-portal > header { flex:0 0 auto; }
+@media(max-width:520px) {
+  .fni-auth-portal[data-auth-view="login-select"],
+  .fni-auth-portal[data-auth-view="tutor-signup"],
+  .fni-auth-portal[data-auth-view="tutor-login"],
+  .fni-auth-portal[data-auth-view="admin-login"] {
+    padding-left:16px !important;
+    padding-right:16px !important;
+    padding-top:max(16px,env(safe-area-inset-top)) !important;
+    padding-bottom:max(20px,env(safe-area-inset-bottom)) !important;
+  }
+  .fni-auth-portal .fni-auth-main { margin:8px auto 16px !important; }
+  .fni-auth-portal .fni-auth-card { padding:21px 17px !important; border-radius:17px !important; }
+  .fni-auth-portal .fni-auth-card h2 { font-size:21px !important; }
+  .fni-auth-portal .fni-auth-card form { gap:13px !important; }
+  .fni-auth-portal .fni-auth-card input:not([type="checkbox"]),
+  .fni-auth-portal .fni-auth-card select { min-height:50px !important; font-size:16px !important; }
+  .fni-auth-portal .fni-auth-logo img { width:66px !important; height:66px !important; }
+  .fni-auth-portal .fni-auth-footer-copy { padding:0 8px; }
+}
+html.dark .fni-auth-portal[data-auth-view="login-select"],
+html.dark .fni-auth-portal[data-auth-view="tutor-signup"],
+html.dark .fni-auth-portal[data-auth-view="tutor-login"],
+html.dark .fni-auth-portal[data-auth-view="admin-login"] { background:#111B29 !important; color:#E8EEF5 !important; }
+html.dark .fni-auth-portal .fni-auth-card {
+  background:#1B2939 !important;
+  border-color:#34465A !important;
+  box-shadow:0 14px 38px rgba(0,0,0,.22) !important;
+}
+html.dark .fni-auth-portal .fni-auth-card h2,
+html.dark .fni-auth-portal .fni-auth-card label { color:#E7EDF4 !important; }
+html.dark .fni-auth-portal .fni-auth-card input:not([type="checkbox"]),
+html.dark .fni-auth-portal .fni-auth-card select {
+  background:#152233 !important;
+  border-color:#40536A !important;
+  color:#F1F5F9 !important;
+}
+html.dark .fni-auth-portal .fni-signup-prompt { background:#152233; border-color:#35495F; }
+html.dark .fni-auth-portal .fni-signup-prompt-copy strong { color:#E7EDF4; }
+html.dark .fni-auth-portal .fni-signup-prompt-copy span { color:#A8B6C6; }
+@media(prefers-reduced-motion:reduce) {
+  .fni-auth-portal *, .fni-auth-portal *::before, .fni-auth-portal *::after { animation:none !important; transition:none !important; }
+}
