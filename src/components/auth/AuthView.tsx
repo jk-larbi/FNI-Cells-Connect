@@ -43,6 +43,8 @@ export const AuthView: React.FC<AuthViewProps> = ({
 
   // Tutor Registration state (tutor enters full name, which automatically becomes username)
   const [regFullName, setRegFullName] = useState('');
+  const [regEmail, setRegEmail] = useState('');
+  const [tutorRecoveryEmail, setTutorRecoveryEmail] = useState('');
   const [regPassword, setRegPassword] = useState('');
   const [regConfirmPassword, setRegConfirmPassword] = useState('');
   const [showRegPassword, setShowRegPassword] = useState(false);
@@ -123,6 +125,11 @@ export const AuthView: React.FC<AuthViewProps> = ({
     setErrorMessage('');
     setSuccessNotice('');
 
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(regEmail.trim())) {
+      setErrorMessage('Enter a valid Gmail or email address that you can access.');
+      return;
+    }
+
     if (!signupCellId) {
       setErrorMessage('Please select your cell fellowship.');
       return;
@@ -154,6 +161,7 @@ export const AuthView: React.FC<AuthViewProps> = ({
       const cleanUsername = derivedUsername || cleanName.toLowerCase().replace(/[^a-z0-9]/g, '_').replace(/_+/g, '_').replace(/^_|_$/g, '').replace(/_(com|org|net)$/gi, '');
       const res = await registerTutor({
         fullName: cleanName,
+        email: regEmail.trim().toLowerCase(),
         username: cleanUsername,
         password: regPassword,
         confirmPassword: regConfirmPassword,
@@ -163,7 +171,7 @@ export const AuthView: React.FC<AuthViewProps> = ({
       if (!res.success) {
         setErrorMessage(res.error || 'Registration failed.');
       } else {
-        setSuccessNotice('Account created successfully! You are now signed in.');
+        setSuccessNotice(res.verificationNotice || 'Account created! You are signed in immediately. Verify your email to activate password recovery.');
         if (onSuccess) onSuccess();
       }
     } finally {
@@ -394,6 +402,16 @@ export const AuthView: React.FC<AuthViewProps> = ({
                   <p className="text-[10px] text-[#667085] mt-1">
                     Your full name will automatically be your username {derivedUsername ? `(@${derivedUsername})` : ''}. No .com or email required.
                   </p>
+                </div>
+
+
+                <div className="text-left">
+                  <label className="block text-xs font-semibold text-[#142B4A] mb-1">Gmail / Recovery Email <span className="text-[#C74646]">*</span></label>
+                  <div className="relative">
+                    <Mail className="w-4 h-4 text-[#C6A45A] absolute left-3 top-3 pointer-events-none" />
+                    <input type="email" required autoComplete="email" maxLength={254} value={regEmail} onChange={e => setRegEmail(e.target.value)} placeholder="you@gmail.com" className="w-full pl-9 pr-3 py-2.5 bg-white border border-[#E3E8EF] rounded-xl text-xs text-[#182230] placeholder-[#98A2B3] focus:ring-2 focus:ring-[#142B4A]/20 focus:outline-none" />
+                  </div>
+                  <p className="text-[10px] text-[#667085] mt-1">You can use FNI immediately. Verify this address to recover a forgotten password.</p>
                 </div>
 
                 {/* 3. Create Password */}
@@ -665,6 +683,14 @@ export const AuthView: React.FC<AuthViewProps> = ({
               </form>
 
 
+
+
+              <div className="mt-3 rounded-xl border border-[#E3E8EF] bg-[#F8FAFC] p-3 text-left space-y-2">
+                <label className="block text-xs font-semibold text-[#142B4A]">Forgot your password?</label>
+                <p className="text-[10px] text-[#667085]">Enter the verified email linked to your tutor account. A secure reset link will be sent if it is eligible.</p>
+                <input type="email" autoComplete="email" value={tutorRecoveryEmail} onChange={e => setTutorRecoveryEmail(e.target.value)} placeholder="Your verified Gmail address" className="w-full px-3 py-2.5 bg-white border border-[#E3E8EF] rounded-xl text-xs text-[#182230] placeholder-[#98A2B3] focus:outline-none focus:ring-2 focus:ring-[#142B4A]/20" />
+                <button type="button" disabled={isSendingReset || !tutorRecoveryEmail.trim()} onClick={() => handlePasswordReset(tutorRecoveryEmail)} className="text-xs font-bold text-[#142B4A] hover:text-[#C6A45A] underline disabled:opacity-50">{isSendingReset ? 'Sending reset link...' : 'Send password reset link'}</button>
+              </div>
 
               {/* New tutor link */}
               <div className="pt-3 border-t border-[#E3E8EF] text-center">

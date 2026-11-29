@@ -828,7 +828,7 @@ export interface TutorRegistrationInput {
   phoneNumber?: string;
   cellName?: string;
   coLeaderName?: string;
-  email?: string;
+  email: string;
   password?: string;
   confirmPassword?: string;
 }

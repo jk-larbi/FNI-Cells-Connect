@@ -321,15 +321,16 @@ export class AuthService {
     }
 
     const cellId = input.cellId?.trim();
+    const recoveryEmail = input.email?.trim().toLowerCase() || '';
     const password = input.password || '';
-    if (!fullName || !cellId || !password) return { profile: null, cell: null, error: 'Select your cell, enter your full name, and create a password.' };
+    if (!fullName || !cellId || !password || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(recoveryEmail)) return { profile: null, cell: null, error: 'Enter your full name, select your cell, provide a valid recovery email, and create a password.' };
     if (password.length < 6 || password.length > 128) return { profile: null, cell: null, error: 'Password must be between 6 and 128 characters.' };
     if (password !== input.confirmPassword) return { profile: null, cell: null, error: 'Passwords do not match.' };
     if (!isSupabaseConfigured || !supabase) return { profile: null, cell: null, error: 'Supabase authentication service is unavailable.' };
 
     try {
       const { data, error } = await supabase.functions.invoke('tutor-auth', {
-        body: { action: 'register', fullName, cellId, password, username },
+        body: { action: 'register', fullName, cellId, password, username, recoveryEmail },
       });
       if (error || !data?.session?.access_token || !data?.session?.refresh_token || !data?.user?.id) {
         const message = error
@@ -342,6 +343,14 @@ export class AuthService {
       });
       if (sessionError) return { profile: null, cell: null, error: 'Your account was created, but sign-in could not be completed. Please log in.' };
 
+      // Request a secondary email change. Supabase keeps the internal sign-in email
+      // active until the user verifies the new address, so access remains immediate.
+      const { error: emailChangeError } = await supabase.auth.updateUser(
+        { email: recoveryEmail },
+        { emailRedirectTo: `${window.location.origin}${import.meta.env.BASE_URL}` }
+      );
+      if (emailChangeError) console.warn('Tutor recovery email verification could not be started:', emailChangeError.message);
+
       const profile = await SupabaseService.getProfile(data.user.id);
       if (!profile || profile.role !== 'tutor' || profile.cell_id !== cellId) {
         await supabase.auth.signOut();
@@ -353,7 +362,7 @@ export class AuthService {
         action: 'TUTOR_REGISTERED_UNDER_CELL', entity_type: 'users', entity_id: profile.id,
         details: { tutor_name: profile.full_name, cell_id: cellId, cell_name: profile.cell_name },
       });
-      return { profile, cell, error: null, needsEmailVerification: false };
+      return { profile, cell, error: null, needsEmailVerification: false, verificationNotice: emailChangeError ? 'Your account is ready, but the verification email could not be sent. Add or verify your recovery email in Account Settings.' : 'Verification email sent. You can use FNI immediately; password recovery becomes available after verification.' };
     } catch (error: any) {
       return { profile: null, cell: null, error: error?.message || 'Registration failed. Please try again.' };
     }
@@ -527,11 +536,15 @@ export class AuthService {
           : undefined,
       });
       if (error) {
-        return { success: false, error: error.message };
+        console.warn('Password recovery request could not be completed:', error.message);
+        // 4xx responses are deliberately masked to prevent account enumeration.
+        if (error.status && error.status < 500) return { success: true };
+        return { success: false, error: 'The recovery service is temporarily unavailable. Please try again later.' };
       }
       return { success: true };
     } catch (e: any) {
-      return { success: false, error: e?.message || 'Password reset request failed.' };
+      console.warn('Password recovery request exception:', e);
+      return { success: false, error: 'The recovery service is temporarily unavailable. Please try again later.' };
     }
   }
 
@@ -684,38 +697,29 @@ export class AuthService {
       email: cleanEmail,
     };
 
-    // Keep local session aligned
-    this.setCurrentProfile(updatedProfile);
-
-    // Save to Supabase profiles table
-    if (isSupabaseConfigured && supabase) {
-      try {
-        const updatePayload: Record<string, any> = {
-          full_name: cleanName,
-          phone_number: cleanPhone || null,
-          email: cleanEmail,
-          updated_at: new Date().toISOString(),
-        };
-
-        const { error } = await supabase
-          .from('profiles')
-          .update(updatePayload)
-          .eq('id', userId);
-
-        if (error) {
-          console.warn('Supabase profile update warning:', error.message);
-        }
-
-        // If email changed, update in GoTrue Auth
-        if (cleanEmail && cleanEmail !== current.email) {
-          await supabase.auth.updateUser({ email: cleanEmail }).catch(() => {});
-        }
-      } catch (e: any) {
-        console.warn('Supabase profile update exception:', e);
+    if (!isSupabaseConfigured || !supabase) return { success: false, error: 'Supabase service is unavailable.' };
+    try {
+      // Supabase retains the existing sign-in email until the new address is verified.
+      if (cleanEmail && cleanEmail !== current.email) {
+        const { error: emailError } = await supabase.auth.updateUser(
+          { email: cleanEmail },
+          { emailRedirectTo: `${window.location.origin}${import.meta.env.BASE_URL}` }
+        );
+        if (emailError) return { success: false, error: emailError.message };
       }
+      const { error } = await supabase.from('profiles').update({
+        full_name: cleanName,
+        phone_number: cleanPhone || null,
+        email: cleanEmail,
+        updated_at: new Date().toISOString(),
+      }).eq('id', userId);
+      if (error) return { success: false, error: 'Your profile could not be saved. Please try again.' };
+      this.setCurrentProfile(updatedProfile);
+      return { success: true, profile: updatedProfile };
+    } catch (e: any) {
+      console.warn('Supabase profile update exception:', e);
+      return { success: false, error: e?.message || 'Profile update failed.' };
     }
-
-    return { success: true, profile: updatedProfile };
   }
 
   // --- 8C. SIGN OUT OF OTHER DEVICES ---
