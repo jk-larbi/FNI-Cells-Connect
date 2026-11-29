@@ -1365,7 +1365,7 @@ html.dark :is([role="dialog"], [role="menu"], [role="listbox"], [role="tree"])
   color: #E8EDF5;
 }
 html.dark :is([role="dialog"], [role="menu"], [role="listbox"], [role="tree"])
-  :is(button, a[role="menuitem"], [role="option"]):hover {
+  :is(button:not([class*="bg-"]), a[role="menuitem"], [role="option"]):hover {
   background-color: #243449 !important;
   color: #FFFFFF !important;
 }
