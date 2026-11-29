@@ -9153,7 +9153,8 @@ html.dark .fni-report-form .bg-rose-50 * {
 /* REPORT FORMS — complete dark-mode contrast pass for both meeting and
    evangelism submissions. Keep every nested surface and status chip legible. */
 html.dark .fni-report-form .bg-white,
-html.dark .fni-report-form [class~="bg-[#FFFFFF]"] {
+html.dark .fni-report-form [class~="bg-[#FFFFFF]"],
+html.dark .fni-report-form [class*="bg-[#FFFFFF]"] {
   background:#1C2636 !important;
   border-color:#354861 !important;
 }
@@ -9183,7 +9184,6 @@ html.dark .fni-report-form [class~="bg-[#203D63]"] * {
 html.dark .fni-report-form .text-white {
   color:#F1F5F9 !important;
 }
-html.dark .fni-report-form .bg-navy-900,
 html.dark .fni-report-form button.bg-navy-900,
 html.dark .fni-report-form button[class*="bg-[#142B4A]"],
 html.dark .fni-report-form button[class*="bg-[#203D63]"] {
