@@ -376,22 +376,25 @@ export const AppLayout: React.FC<{ viewportState: VisualViewportState }> = ({ vi
   return (
     <div className={`fni-app-shell ${isAdmin ? 'fni-admin-stitch-shell' : 'fni-tutor-stitch-shell'} min-h-screen bg-white dark:bg-[#0a111c] flex flex-col text-[#182230] dark:text-slate-100 overflow-x-hidden w-full max-w-full ${effectiveTab === 'messages' ? 'fni-messaging-route' : ''}`}>
       <div className="fni-app-body flex flex-1 min-h-0 w-full min-w-0">
-        {/* Navigation Sidebar */}
-        <Sidebar
-          currentTab={effectiveTab}
-          onSelectTab={tab => navigateToTab(tab)}
-          isOpen={isSidebarOpen}
-          onCloseMobile={() => setIsSidebarOpen(false)}
-          unreadCount={unreadCount}
-          onOpenNotifications={() => setIsNotifModalOpen(true)}
-          onOpenAccountSettings={() => { setAccountSettingsInitialSection('menu'); setIsAccountSettingsOpen(true); }}
-          isCollapsed={isSidebarCollapsed && !isSidebarOpen}
-          onToggleCollapse={handleToggleCollapse}
-          isOverlayMode={false}
-        />
+        {/* Keep the Communication Hub to two panes: conversation list + active chat.
+            The app-wide navigation sidebar is hidden while messaging is open. */}
+        {effectiveTab !== 'messages' && (
+          <Sidebar
+            currentTab={effectiveTab}
+            onSelectTab={tab => navigateToTab(tab)}
+            isOpen={isSidebarOpen}
+            onCloseMobile={() => setIsSidebarOpen(false)}
+            unreadCount={unreadCount}
+            onOpenNotifications={() => setIsNotifModalOpen(true)}
+            onOpenAccountSettings={() => { setAccountSettingsInitialSection('menu'); setIsAccountSettingsOpen(true); }}
+            isCollapsed={isSidebarCollapsed && !isSidebarOpen}
+            onToggleCollapse={handleToggleCollapse}
+            isOverlayMode={false}
+          />
+        )}
 
         {/* Main Application Area */}
-        <div className={`flex-1 flex flex-col ${isSidebarCollapsed ? 'md:pl-[76px]' : 'md:pl-64'} min-w-0 w-full overflow-x-hidden transition-all duration-300 ease-in-out`}>
+        <div className={`flex-1 flex flex-col ${effectiveTab === 'messages' ? '' : isSidebarCollapsed ? 'md:pl-[76px]' : 'md:pl-64'} min-w-0 w-full overflow-x-hidden transition-all duration-300 ease-in-out`}>
           <div className="block">
             <Header
               onToggleSidebar={() => setIsSidebarOpen(prev => !prev)}
@@ -499,7 +502,6 @@ export const AppLayout: React.FC<{ viewportState: VisualViewportState }> = ({ vi
                     initialConversationId={targetConversationId}
                     onBack={handleGoBack}
                     onMobileChatStateChange={setIsMobileChatOpen}
-                    onToggleSidebar={() => setIsSidebarOpen(prev => !prev)}
                   />
                 )}
                 {effectiveTab === 'call-history' && (
