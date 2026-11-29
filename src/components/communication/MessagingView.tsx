@@ -1742,23 +1742,6 @@ export const MessagingView: React.FC<MessagingViewProps> = ({
     };
 
     presenceChannel
-      .on('broadcast', { event: 'chat_activity' }, ({ payload }: any) => {
-        if (disposed || !payload || payload.recipientUid !== userId || payload.senderUid === userId) return;
-        if (remoteActivityTimeoutRef.current) clearTimeout(remoteActivityTimeoutRef.current);
-        if (payload.kind === 'stopped') {
-          setRemoteChatActivity(current => current?.senderUid === payload.senderUid ? null : current);
-          return;
-        }
-        if (payload.kind !== 'typing' && payload.kind !== 'uploading') return;
-        setRemoteChatActivity({
-          senderUid: String(payload.senderUid),
-          kind: payload.kind,
-          mediaType: payload.mediaType,
-        });
-        remoteActivityTimeoutRef.current = setTimeout(() => {
-          setRemoteChatActivity(current => current?.senderUid === payload.senderUid ? null : current);
-        }, payload.kind === 'typing' ? 2600 : 8000);
-      })
       .on('presence', { event: 'sync' }, syncPresence)
       .on('postgres_changes', {
         event: '*',
@@ -1773,7 +1756,6 @@ export const MessagingView: React.FC<MessagingViewProps> = ({
       .subscribe(async status => {
         if (status !== 'SUBSCRIBED' || disposed) return;
         subscribed = true;
-        chatActivityChannelRef.current = presenceChannel;
         await presenceChannel.track({
           userId,
           connectedAt: new Date().toISOString(),
@@ -1805,8 +1787,6 @@ export const MessagingView: React.FC<MessagingViewProps> = ({
 
     return () => {
       disposed = true;
-      if (chatActivityChannelRef.current === presenceChannel) chatActivityChannelRef.current = null;
-      if (remoteActivityTimeoutRef.current) clearTimeout(remoteActivityTimeoutRef.current);
       if (typingStopTimeoutRef.current) clearTimeout(typingStopTimeoutRef.current);
       window.clearInterval(heartbeat);
       document.removeEventListener('visibilitychange', handleVisibility);
@@ -1815,6 +1795,54 @@ export const MessagingView: React.FC<MessagingViewProps> = ({
       void supabase.removeChannel(presenceChannel);
     };
   }, [currentUser?.id]);
+
+  // Private per-conversation channel: only the two chat participants can see
+  // typing and upload activity. It never exposes activity to the whole member list.
+  useEffect(() => {
+    const userId = currentUser?.id;
+    const peerId = selectedChatId && selectedChatId !== 'community' && selectedChatId !== 'saved_messages'
+      ? selectedChatId : null;
+    if (!userId || !peerId || !supabase) {
+      chatActivityChannelRef.current = null;
+      setRemoteChatActivity(null);
+      if (remoteActivityTimeoutRef.current) clearTimeout(remoteActivityTimeoutRef.current);
+      return;
+    }
+
+    const topic = `fni-chat-activity:${[userId, peerId].sort().join(':')}`;
+    const channel = supabase.channel(topic, {
+      config: { private: true, broadcast: { self: false } },
+    });
+
+    channel
+      .on('broadcast', { event: 'chat_activity' }, ({ payload }: any) => {
+        if (!payload || payload.recipientUid !== userId || payload.senderUid !== peerId) return;
+        if (remoteActivityTimeoutRef.current) clearTimeout(remoteActivityTimeoutRef.current);
+        if (payload.kind === 'stopped') {
+          setRemoteChatActivity(current => current?.senderUid === peerId ? null : current);
+          return;
+        }
+        if (payload.kind !== 'typing' && payload.kind !== 'uploading') return;
+        setRemoteChatActivity({
+          senderUid: peerId,
+          kind: payload.kind,
+          mediaType: payload.mediaType,
+        });
+        remoteActivityTimeoutRef.current = setTimeout(() => {
+          setRemoteChatActivity(current => current?.senderUid === peerId ? null : current);
+        }, payload.kind === 'typing' ? 2600 : 8000);
+      })
+      .subscribe(status => {
+        if (status === 'SUBSCRIBED') chatActivityChannelRef.current = channel;
+      });
+
+    return () => {
+      if (chatActivityChannelRef.current === channel) chatActivityChannelRef.current = null;
+      if (remoteActivityTimeoutRef.current) clearTimeout(remoteActivityTimeoutRef.current);
+      setRemoteChatActivity(null);
+      void supabase.removeChannel(channel);
+    };
+  }, [currentUser?.id, selectedChatId]);
 
   useEffect(() => {
     let cancelled = false;
