@@ -9647,3 +9647,35 @@ html:not(.dark) .fni-admin-stitch-shell .fni-calls-blocked > div:last-child {
   border-radius:12px;
   color:#46534B;
 }
+
+
+html:not(.dark) .fni-admin-stitch-shell .fni-calls-metric-top svg {
+  box-sizing:content-box;
+  width:18px;
+  height:18px;
+  padding:8px;
+  border-radius:9px;
+}
+html:not(.dark) .fni-admin-stitch-shell .fni-calls-blocked > p:last-child {
+  display:flex;
+  min-height:84px;
+  align-items:center;
+  justify-content:center;
+  padding:18px;
+  margin-top:12px;
+  background:#F1F4F0;
+  border:1px solid #D8E1DA;
+  border-radius:12px;
+  color:#46534B !important;
+  text-align:center;
+}
+html:not(.dark) .fni-admin-stitch-shell .fni-calls-blocked > span {
+  display:inline-flex;
+  min-width:30px;
+  min-height:30px;
+  align-items:center;
+  justify-content:center;
+  border-radius:999px;
+  background:#EEF1ED;
+  color:#202722;
+}
