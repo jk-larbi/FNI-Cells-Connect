@@ -176,6 +176,7 @@ export const AnalyticsStitchDashboard: React.FC<AnalyticsStitchDashboardProps> =
   const [reportStatus, setReportStatus] = React.useState('all');
   const [activityCategory, setActivityCategory] = React.useState('all');
   const [mobileFiltersOpen, setMobileFiltersOpen] = React.useState(false);
+  const chartGradientId = `fniAnalyticsFill-${React.useId().replace(/:/g, '')}`;
 
   const now = new Date();
   const rangeStart = dateRange === 'custom' && customStart ? new Date(`${customStart}T00:00:00`)
@@ -301,7 +302,23 @@ export const AnalyticsStitchDashboard: React.FC<AnalyticsStitchDashboardProps> =
           <article className="fni-an-chart-panel">
             <div className="fni-an-chart-title"><div><h3>{chartTitle}</h3><p>{timeDimension === 'monthly' ? 'Monthly totals' : 'Recorded reporting periods'}</p></div><strong>{overviewMetric === 'attendance' ? number(displayAttendance) : number(displaySouls)}</strong></div>
             {chartData.length ? (
-              <div className="fni-an-chart"><ResponsiveContainer width="100%" height="100%"><AreaChart data={chartData} margin={{ top: 12, right: 8, left: -16, bottom: 0 }}><defs><linearGradient id="fniAnalyticsFill" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="#8E6C23" stopOpacity={0.25} /><stop offset="100%" stopColor="#8E6C23" stopOpacity={0.02} /></linearGradient></defs><CartesianGrid stroke="#DCE3EC" strokeDasharray="3 3" vertical={false} /><XAxis dataKey={timeDimension === 'monthly' ? 'month' : 'week'} tick={{ fill: '#68798B', fontSize: 10 }} axisLine={false} tickLine={false} /><YAxis tick={{ fill: '#68798B', fontSize: 10 }} axisLine={false} tickLine={false} /><Tooltip /><Area type="monotone" dataKey={chartValueKey} stroke="#8E6C23" strokeWidth={2.5} fill="url(#fniAnalyticsFill)" /></AreaChart></ResponsiveContainer></div>
+              <div className="fni-an-chart fni-data-chart">
+                <ResponsiveContainer width="100%" height="100%">
+                  <AreaChart data={chartData} margin={{ top: 12, right: 8, left: -16, bottom: 0 }}>
+                    <defs>
+                      <linearGradient id={chartGradientId} x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="0%" stopColor="var(--fni-chart-gold)" stopOpacity={0.32} />
+                        <stop offset="100%" stopColor="var(--fni-chart-gold)" stopOpacity={0.015} />
+                      </linearGradient>
+                    </defs>
+                    <CartesianGrid stroke="var(--fni-chart-grid)" strokeDasharray="3 4" vertical={false} />
+                    <XAxis dataKey={timeDimension === "monthly" ? "month" : "week"} tick={{ fill: "var(--fni-chart-axis)", fontSize: 10 }} axisLine={{ stroke: "var(--fni-chart-axis-line)" }} tickLine={false} />
+                    <YAxis tick={{ fill: "var(--fni-chart-axis)", fontSize: 10 }} axisLine={false} tickLine={false} />
+                    <Tooltip contentStyle={{ backgroundColor: "var(--fni-chart-tooltip-bg)", border: "1px solid var(--fni-chart-tooltip-border)", borderRadius: 12, color: "var(--fni-chart-tooltip-text)", fontSize: 12, boxShadow: "var(--fni-chart-tooltip-shadow)" }} />
+                    <Area type="monotone" dataKey={chartValueKey} stroke="var(--fni-chart-gold)" strokeWidth={3} fill={`url(#${chartGradientId})`} activeDot={{ r: 5, strokeWidth: 2, stroke: "var(--fni-chart-tooltip-bg)", fill: "var(--fni-chart-gold)" }} isAnimationActive animationDuration={1100} animationEasing="ease-out" />
+                  </AreaChart>
+                </ResponsiveContainer>
+              </div>
             ) : <div className="fni-an-empty">No attendance trend records are available for this period.</div>}
             {timeDimension === 'monthly' && (
               <div className="fni-an-month-pills">{waveChartData.map((item, index) => <button type="button" key={item.month} onClick={() => setSelectedMonthIdx(index)} className={selectedMonthIdx === index ? 'is-active' : ''}>{item.month}</button>)}</div>
