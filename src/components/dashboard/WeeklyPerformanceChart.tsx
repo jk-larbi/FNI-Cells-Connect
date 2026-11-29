@@ -34,11 +34,11 @@ export const WeeklyPerformanceChart: React.FC<WeeklyPerformanceChartProps> = ({
           {title}
         </h4>
         <div className="fni-chart-legend flex items-center gap-3 text-xs">
-          <span className="flex items-center gap-1.5 text-slate-600">
-            <span className="w-3 h-3 rounded-xs bg-[#0B1B3D]" /> Attendance
+          <span className="flex items-center gap-1.5">
+            <span className="fni-chart-legend-dot fni-chart-blue" /> Attendance
           </span>
-          <span className="flex items-center gap-1.5 text-slate-600">
-            <span className="w-3 h-3 rounded-xs bg-[#C59B27]" /> Visitors
+          <span className="flex items-center gap-1.5">
+            <span className="fni-chart-legend-dot fni-chart-gold" /> Visitors
           </span>
         </div>
       </div>
