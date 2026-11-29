@@ -679,14 +679,14 @@ export class AuthService {
     if (!current || !userId) return { success: false, error: 'Unauthenticated.' };
     if (userId !== current.id) return { success: false, error: 'You can only edit your own profile.' };
 
-    const cleanName = data.full_name ? data.full_name.trim().replace(/\\s+/g, ' ') : current.full_name;
+    const cleanName = data.full_name ? data.full_name.trim().replace(/\s+/g, ' ') : current.full_name;
     const cleanPhone = data.phone_number !== undefined ? data.phone_number.trim() : current.phone_number;
     const cleanEmail = data.email !== undefined ? data.email.trim().toLowerCase() : (current.email || '');
 
     if (!cleanName || cleanName.length < 2) {
       return { success: false, error: 'Please enter a valid full name (minimum 2 characters).' };
     }
-    if (cleanEmail && !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(cleanEmail)) {
+    if (cleanEmail && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
       return { success: false, error: 'Please enter a valid email address.' };
     }
 
