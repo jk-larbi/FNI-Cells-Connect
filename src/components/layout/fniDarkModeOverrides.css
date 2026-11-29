@@ -6,14 +6,12 @@ html.dark {
   color-scheme: dark;
   --fni-primary: #B4C8E9;
   --fni-on-primary: #142842;
-  --fni-on-primary-container: #D4E3FF;
   --fni-primary-container: #1E314C;
-  --fni-on-primary-container: #DCEAF6;
+  --fni-on-primary-container: #D4E3FF;
   --fni-secondary: #EEC068;
   --fni-on-secondary: #412D00;
-  --fni-on-secondary-container: #FFEFD7;
   --fni-secondary-container: #5D4200;
-  --fni-on-secondary-container: #F5EDD9;
+  --fni-on-secondary-container: #FFEFD7;
   --fni-tertiary: #99ACCC;
   --fni-on-tertiary: #061C35;
   --fni-tertiary-container: #354863;
@@ -120,7 +118,7 @@ html.dark #root :is(
 html.dark #root :is(
   [class~="text-[#785A1B]"], [class~="text-[#8E6C23]"],
   [class~="text-[#C6A45A]"], [class~="text-[#A88743]"],
-  [class~="text-[#84672D]"]
+  [class~="text-[#84672D]"], [class~="text-[#D9BD7B]"]
 ) {
   color: #EEC068 !important;
 }
@@ -172,7 +170,7 @@ html.dark #root select option {
 }
 html.dark #root :is(input, select, textarea):focus {
   border-color: #EEC068 !important;
-  box-shadow: 0 0 0 3px rgb(217 189 123 / 14%) !important;
+  box-shadow: 0 0 0 3px rgb(238 192 104 / 14%) !important;
 }
 
 /* Tables, segmented controls and nested panels. */
