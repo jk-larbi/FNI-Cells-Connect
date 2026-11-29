@@ -71,3 +71,19 @@ html.dark .fni-stitch-assignment {
   .fni-stitch-assignment > div:first-child button { width: 100%; justify-content: center; }
   .fni-stitch-assignment > div:nth-child(2) { padding: 10px !important; }
 }
+
+/* Admin submission review: compact, mobile-first Stitch layout */
+.fni-submission-review { padding: max(12px, env(safe-area-inset-top)) 12px max(12px, env(safe-area-inset-bottom)); }
+.fni-submission-review__panel { width: min(100%, 480px); max-height: min(90dvh, 760px); overflow-y: auto; border-radius: 20px; }
+.fni-submission-review__panel input,
+.fni-submission-review__panel textarea { width: 100%; min-height: 44px; color: #2B3947; background: #FFFFFF; border: 1px solid #D8E1E9; border-radius: 10px; }
+.fni-submission-review__panel textarea { min-height: 96px; resize: vertical; }
+.dark .fni-submission-review__panel input,
+.dark .fni-submission-review__panel textarea { color: #E8EDF5; background: #161E2B; border-color: #35465C; }
+.fni-submission-review__panel button[type="submit"] { background: #8BB5DC; color: #2B3947; border-radius: 999px; }
+@media (max-width: 640px) {
+  .fni-submission-review { align-items: flex-end; padding: 0; }
+  .fni-submission-review__panel { width: 100%; max-width: none; max-height: 92dvh; border-radius: 20px 20px 0 0; padding: 20px 16px max(20px, env(safe-area-inset-bottom)); }
+  .fni-submission-review__panel form > div:last-child { display: grid; grid-template-columns: 1fr 1.3fr; }
+  .fni-submission-review__panel form > div:last-child button { justify-content: center; min-height: 44px; }
+}
