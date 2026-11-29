@@ -26,6 +26,25 @@ const STORAGE_KEYS = {
   PROFILES_DIRECTORY: 'fni_profiles_directory_v6_strict',
 };
 
+// Supabase FunctionsHttpError stores the Edge Function Response in error.context.
+// Read its JSON body so normal credential rejections show the real message instead
+// of the SDK's generic "Edge Function returned a non-2xx status code" text.
+async function getEdgeFunctionErrorMessage(error: any, fallback: string): Promise<string> {
+  const response = error?.context;
+  if (response && typeof response.clone === 'function') {
+    try {
+      const payload = await response.clone().json();
+      if (typeof payload?.error === 'string' && payload.error.trim()) return payload.error;
+      if (typeof payload?.message === 'string' && payload.message.trim()) return payload.message;
+    } catch {
+      // Fall through to the SDK message when the response is not JSON.
+    }
+  }
+  const message = String(error?.message || '').trim();
+  if (message && !/edge function returned a non-2xx status code/i.test(message)) return message;
+  return fallback;
+}
+
 export class AuthService {
   // --- Persistent Storage Helpers ---
   static getAllProfiles(): Profile[] {
@@ -347,8 +366,12 @@ export class AuthService {
       const { data, error } = await supabase.functions.invoke('tutor-auth', {
         body: { action: 'login', cellId, fullName, password },
       });
-      if (error || !data?.session?.access_token || !data?.session?.refresh_token || !data?.user?.id) {
-        return { profile: null, error: data?.error || error?.message || 'Could not verify your tutor account.' };
+      if (error) {
+        return { profile: null, error: await getEdgeFunctionErrorMessage(error, 'Tutor sign-in is temporarily unavailable. Please try again.') };
+      }
+      if (data?.error) return { profile: null, error: data.error };
+      if (!data?.session?.access_token || !data?.session?.refresh_token || !data?.user?.id) {
+        return { profile: null, error: 'The sign-in service did not return a valid session. Please try again.' };
       }
       const { error: sessionError } = await supabase.auth.setSession({
         access_token: data.session.access_token, refresh_token: data.session.refresh_token,
@@ -380,8 +403,12 @@ export class AuthService {
       const { data, error } = await supabase.functions.invoke('tutor-auth', {
         body: { action: 'admin-login', username: identifier, password },
       });
-      if (error || !data?.session?.access_token || !data?.session?.refresh_token || !data?.user?.id) {
-        return { profile: null, error: data?.error || error?.message || 'Invalid administrator username or password.' };
+      if (error) {
+        return { profile: null, error: await getEdgeFunctionErrorMessage(error, 'Administrator sign-in is temporarily unavailable. Please try again.') };
+      }
+      if (data?.error) return { profile: null, error: data.error };
+      if (!data?.session?.access_token || !data?.session?.refresh_token || !data?.user?.id) {
+        return { profile: null, error: 'The administrator sign-in service did not return a valid session. Please try again.' };
       }
       const { error: sessionError } = await supabase.auth.setSession({
         access_token: data.session.access_token,
