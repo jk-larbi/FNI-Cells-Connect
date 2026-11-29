@@ -290,8 +290,8 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
           <span className="shrink-0 rounded-lg border border-[#DCE3EC] px-3 py-2 text-[10px] font-semibold text-[#142842]">Last 6 weeks</span>
         </div>
         {attendanceTrend.length > 0 && attendanceTrend.some(week => week.attendance > 0 || week.newMembers > 0) ? (
-          <div className="mt-5">
-            <div className="flex h-40 items-end justify-between gap-2 border-b border-[#DCE3EC] px-1">
+          <div className="fni-dashboard-chart mt-5">
+            <div className="fni-dashboard-chart-plot flex h-40 items-end justify-between gap-2 border-b border-[#DCE3EC] px-1">
               {attendanceTrend.map(week => {
                 const max = Math.max(1, ...attendanceTrend.map(item => item.attendance));
                 const height = week.attendance > 0 ? Math.max(5, (week.attendance / max) * 100) : 0;
