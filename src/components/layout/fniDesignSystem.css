@@ -1159,3 +1159,69 @@ html.dark #root :is(header, nav, aside, footer) {
     animation-iteration-count: 1 !important;
   }
 }
+
+
+/* Dark-mode navigation drawer contrast — applies to admin and tutor hamburger menus. */
+html.dark .fni-admin-stitch-shell .fni-glass-sidebar,
+html.dark .fni-tutor-stitch-shell .fni-glass-sidebar {
+  background: #161E2B !important;
+  color: #E8EDF5 !important;
+  border-right-color: #35465B !important;
+}
+html.dark .fni-admin-stitch-shell .fni-glass-sidebar .fni-sidebar-brand-header,
+html.dark .fni-tutor-stitch-shell .fni-glass-sidebar .fni-sidebar-brand-header {
+  border-bottom-color: #35465B !important;
+}
+html.dark .fni-glass-sidebar :is(p,small,label,strong),
+html.dark .fni-glass-sidebar [class*="text-slate-400"],
+html.dark .fni-glass-sidebar [class*="text-slate-500"],
+html.dark .fni-glass-sidebar [class*="text-slate-600"],
+html.dark .fni-glass-sidebar [class*="text-slate-700"],
+html.dark .fni-glass-sidebar [class*="text-gray-400"],
+html.dark .fni-glass-sidebar [class*="text-gray-500"],
+html.dark .fni-glass-sidebar [class*="text-gray-600"],
+html.dark .fni-glass-sidebar [class*="text-gray-700"] {
+  color: #B8C5D4 !important;
+}
+html.dark .fni-glass-sidebar nav button {
+  color: #D6E0EB;
+}
+html.dark .fni-glass-sidebar nav button:hover {
+  color: #FFFFFF !important;
+}
+html.dark .fni-glass-sidebar nav button span:not(.material-symbols-outlined) {
+  color: inherit;
+}
+html.dark .fni-glass-sidebar nav button[class*="bg-[#142B4A]"],
+html.dark .fni-glass-sidebar nav button[class*="bg-[#142B4A]"] :is(span,p,strong),
+html.dark .fni-glass-sidebar nav > div > div[class*="bg-[#142B4A]"],
+html.dark .fni-glass-sidebar nav > div > div[class*="bg-[#142B4A]"] :is(span,p,strong) {
+  color: #FFFFFF !important;
+}
+html.dark .fni-glass-sidebar nav button[class*="dark:text-white"],
+html.dark .fni-glass-sidebar nav button[class*="dark:text-white"] :is(span,strong) {
+  color: #FFFFFF !important;
+}
+html.dark .fni-glass-sidebar nav button[class*="text-slate-"],
+html.dark .fni-glass-sidebar nav button[class*="text-gray-"] {
+  color: #C2CEDB !important;
+}
+html.dark .fni-glass-sidebar nav button[class*="text-slate-"]:hover,
+html.dark .fni-glass-sidebar nav button[class*="text-gray-"]:hover {
+  color: #FFFFFF !important;
+}
+html.dark .fni-glass-sidebar .fni-sidebar-brand-header :is(span,p,strong) {
+  color: #D6E0EB;
+}
+html.dark .fni-glass-sidebar .fni-sidebar-tooltip {
+  background: #25364A !important;
+  border-color: #40536A !important;
+  color: #FFFFFF !important;
+}
+html.dark .fni-glass-sidebar button[aria-label="Close navigation menu"] {
+  color: #C2CEDB !important;
+}
+html.dark .fni-glass-sidebar button[aria-label="Close navigation menu"]:hover {
+  color: #FFFFFF !important;
+  background: #26364A !important;
+}
