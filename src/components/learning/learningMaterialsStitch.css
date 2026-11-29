@@ -1,0 +1,30 @@
+/* FNI Learning Materials — Stitch-aligned role-aware library */
+.fni-learning-materials{color:#354454;gap:18px}
+.fni-learning-materials>div:first-child>div:first-child>div:first-child{background:#DCEAF6!important;color:#354454!important;box-shadow:none!important}
+.fni-learning-materials h2,.fni-learning-materials h3{letter-spacing:-.02em}
+.fni-learning-materials .bg-white{border-color:#E9EDF1}
+.fni-learning-materials input,.fni-learning-materials textarea,.fni-learning-materials select{min-height:42px;border-radius:11px;outline-offset:2px}
+.fni-learning-materials input:focus,.fni-learning-materials textarea:focus,.fni-learning-materials select:focus{border-color:#8BB5DC;box-shadow:0 0 0 3px rgba(139,181,220,.2)}
+.fni-learning-materials button,.fni-learning-materials a{transition:background-color .15s ease,border-color .15s ease,color .15s ease}
+.fni-learning-materials button:focus-visible,.fni-learning-materials a:focus-visible{outline:2px solid #8BB5DC;outline-offset:2px}
+.fni-learning-materials .line-clamp-3{line-height:1.55}
+.dark .fni-learning-materials{color:#E8EDF5}
+.dark .fni-learning-materials .bg-white{background:#161E2B;border-color:#2E3B4E}
+.dark .fni-learning-materials input,.dark .fni-learning-materials textarea,.dark .fni-learning-materials select{background:#1C2636;color:#E8EDF5;border-color:#3A4A60}
+.dark .fni-learning-materials input::placeholder,.dark .fni-learning-materials textarea::placeholder{color:#A8B6C8}
+.dark .fni-learning-materials .bg-\[\#F5F7FA\]{background:#1C2636;border-color:#2E3B4E}
+.dark .fni-learning-materials .bg-\[\#DCEAF6\]{background:#253145;color:#E8EDF5}
+.dark .fni-learning-materials .text-\[\#667085\]{color:#A8B6C8}
+.dark .fni-learning-materials .text-\[\#142B4A\],.dark .fni-learning-materials .text-\[\#182230\]{color:#E8EDF5}
+@media(max-width:640px){
+ .fni-learning-materials{gap:16px;padding-bottom:calc(24px + env(safe-area-inset-bottom))}
+ .fni-learning-materials>div:first-child h2{font-size:20px;line-height:1.25}
+ .fni-learning-materials>div:first-child p{font-size:12px;line-height:1.5}
+ .fni-learning-materials .grid.grid-cols-1.md\:grid-cols-2{gap:12px}
+ .fni-learning-materials .grid.grid-cols-1.md\:grid-cols-2>div{padding:16px;border-radius:16px}
+ .fni-learning-materials .fixed.inset-0{align-items:flex-end;padding:0}
+ .fni-learning-materials .fixed.inset-0>div{width:100%;max-width:none;max-height:90dvh;border-radius:20px 20px 0 0;padding:20px 16px calc(18px + env(safe-area-inset-bottom));margin:0}
+ .fni-learning-materials .fixed.inset-0 form{padding-bottom:4px}
+ .fni-learning-materials .fixed.inset-0 button{min-height:42px}
+ .fni-learning-materials .mt-4.pt-3{flex-wrap:wrap}
+}
