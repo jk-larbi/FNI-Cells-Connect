@@ -8856,3 +8856,39 @@ html.dark .fni-auth-portal .fni-signup-prompt-copy span { color:#A8B6C6; }
     margin-bottom: 0 !important;
   }
 }
+
+
+/* Global touch-device keyboard behaviour.
+   Hide the fixed tab bar on every authenticated screen while an on-screen
+   keyboard is open, not only inside the messaging route. Reclaim its reserved
+   space and size the app shell to the live visual viewport on iOS and Android. */
+@media (max-width: 767px) {
+  html[data-fni-keyboard-visible="true"] .fni-app-shell {
+    height: var(--fni-visible-viewport-height, 100dvh) !important;
+    min-height: var(--fni-visible-viewport-height, 100dvh) !important;
+    max-height: var(--fni-visible-viewport-height, 100dvh) !important;
+    overflow: hidden !important;
+  }
+
+  html[data-fni-keyboard-visible="true"] .fni-app-shell > .fni-app-body {
+    flex: 1 1 0% !important;
+    min-height: 0 !important;
+    height: 0 !important;
+    overflow: hidden !important;
+  }
+
+  html[data-fni-keyboard-visible="true"] .fni-app-shell .mobile-bottom-nav {
+    display: none !important;
+    visibility: hidden !important;
+    pointer-events: none !important;
+  }
+
+  html[data-fni-keyboard-visible="true"] .fni-app-shell .fni-app-main:not(.fni-messaging-route-main) {
+    min-height: 0 !important;
+    padding-bottom: 12px !important;
+    overflow-x: hidden !important;
+    overflow-y: auto !important;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+  }
+}
