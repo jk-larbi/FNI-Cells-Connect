@@ -4,34 +4,47 @@
 
 html.dark {
   color-scheme: dark;
-  --fni-primary: #8BB5DC;
+  --fni-primary: #B4C8E9;
   --fni-on-primary: #142842;
   --fni-primary-container: #1E314C;
-  --fni-on-primary-container: #DCEAF6;
-  --fni-secondary: #D9BD7B;
-  --fni-on-secondary: #354454;
+  --fni-on-primary-container: #D4E3FF;
+  --fni-secondary: #EEC068;
+  --fni-on-secondary: #412D00;
   --fni-secondary-container: #5D4200;
-  --fni-on-secondary-container: #F5EDD9;
-  --fni-tertiary: #6596C5;
+  --fni-on-secondary-container: #FFEFD7;
+  --fni-tertiary: #99ACCC;
+  --fni-on-tertiary: #061C35;
+  --fni-tertiary-container: #354863;
+  --fni-on-tertiary-container: #EBF1FF;
   --fni-background: #101620;
   --fni-on-background: #E8EDF5;
   --fni-surface: #101620;
   --fni-surface-low: #0C1119;
+  --fni-surface-bright: #232D3D;
+  --fni-surface-container-lowest: #0C1119;
+  --fni-surface-container-low: #161E2B;
   --fni-surface-card: #161E2B;
   --fni-surface-container: #1C2636;
+  --fni-surface-variant: #253145;
+  --fni-on-surface-variant: #A8B6C8;
   --fni-surface-high: #253145;
   --fni-surface-highest: #303E54;
   --fni-on-surface: #E8EDF5;
   --fni-muted: #A8B6C8;
-  --fni-outline: #788695;
+  --fni-outline: #7E8FA4;
+  --fni-outline-variant: #2E3B4E;
   --fni-border: #2E3B4E;
-  --fni-focus: #D9BD7B;
+  --fni-inverse-surface: #E8EDF5;
+  --fni-inverse-on-surface: #142842;
+  --fni-inverse-primary: #142842;
+  --fni-focus: #EEC068;
   --fni-success: #7BC99A;
   --fni-success-container: #163D2A;
-  --fni-warning: #D9BD7B;
+  --fni-warning: #EEC068;
   --fni-warning-container: #5D4200;
   --fni-danger: #FFB4AB;
   --fni-danger-container: #93000A;
+  --fni-on-danger-container: #FFDAD6;
   --fni-sidebar: #161E2B;
   --fni-header: #161E2B;
   --fni-card-shadow: none;
@@ -105,9 +118,9 @@ html.dark #root :is(
 html.dark #root :is(
   [class~="text-[#785A1B]"], [class~="text-[#8E6C23]"],
   [class~="text-[#C6A45A]"], [class~="text-[#A88743]"],
-  [class~="text-[#84672D]"]
+  [class~="text-[#84672D]"], [class~="text-[#D9BD7B]"]
 ) {
-  color: #D9BD7B !important;
+  color: #EEC068 !important;
 }
 
 /* Light brand fills become Stitch's soft-blue primary in dark mode. */
@@ -116,8 +129,8 @@ html.dark #root :is(
   [class~="bg-[#203D63]"], [class~="bg-navy-900"],
   [class~="bg-navy-800"]
 ) {
-  background-color: #8BB5DC !important;
-  border-color: #8BB5DC !important;
+  background-color: #B4C8E9 !important;
+  border-color: #B4C8E9 !important;
   color: #142842 !important;
 }
 html.dark #root :is(
@@ -156,8 +169,8 @@ html.dark #root select option {
   color: #E8EDF5 !important;
 }
 html.dark #root :is(input, select, textarea):focus {
-  border-color: #D9BD7B !important;
-  box-shadow: 0 0 0 3px rgb(217 189 123 / 14%) !important;
+  border-color: #EEC068 !important;
+  box-shadow: 0 0 0 3px rgb(238 192 104 / 14%) !important;
 }
 
 /* Tables, segmented controls and nested panels. */
@@ -294,7 +307,7 @@ html.dark #root :is(.text-slate-300, .text-slate-400, .text-gray-300, .text-gray
   color: #A8B6C8 !important;
 }
 html.dark #root :is(.text-emerald-300, .text-green-300) { color: #9BE2B8 !important; }
-html.dark #root :is(.text-amber-300, .text-yellow-300) { color: #D9BD7B !important; }
+html.dark #root :is(.text-amber-300, .text-yellow-300) { color: #EEC068 !important; }
 html.dark #root :is(.text-rose-300, .text-red-300) { color: #FFB4AB !important; }
 html.dark #root :is(.bg-blue-50, .bg-indigo-50, .bg-violet-50) {
   background-color: #1E314C !important;
@@ -308,7 +321,7 @@ html.dark #root :is(.text-blue-800, .text-indigo-800, .text-violet-800) {
    backgrounds, so give these screens their own explicit Stitch surfaces. */
 html.dark #root .fni-offering-ledger-stitch { color: #E8EDF5 !important; }
 html.dark #root .fni-offering-header { border-color: #2E3B4E !important; }
-html.dark #root .fni-offering-eyebrow { color: #D9BD7B !important; }
+html.dark #root .fni-offering-eyebrow { color: #EEC068 !important; }
 html.dark #root .fni-offering-title { color: #E8EDF5 !important; }
 html.dark #root .fni-offering-subtitle { color: #A8B6C8 !important; }
 html.dark #root .fni-offering-currency {
@@ -363,6 +376,896 @@ html.dark #root .fni-audit-mobile-search-field input {
   color: #E8EDF5 !important;
 }
 html.dark #root .fni-audit-mobile-search-field input::placeholder { color: #A8B6C8 !important; }
+
+
+/* Exact dark palette from the committed Stitch design-system specification. */
+html.dark #root {
+  font-family: "Source Sans 3", system-ui, sans-serif !important;
+}
+html.dark #root :is(h1, h2, h3, h4, h5, h6, [data-stitch-heading]) {
+  font-family: "Libre Franklin", sans-serif;
+}
+html.dark #root :is(code, pre, kbd, samp, [data-stitch-mono]) {
+  font-family: "Source Code Pro", ui-monospace, monospace;
+}
+
+/* Convert legacy light-theme brand colours to Stitch dark primary/secondary. */
+html.dark #root :is(
+  [class~="text-[#C6A45A]"], [class~="text-[#8E6C23]"],
+  [class~="text-[#A88743]"], [class~="text-[#785A1B]"],
+  [class~="text-[#84672D]"], [class~="text-[#E6CA86]"],
+  [class~="text-[#EEC068]"]
+) { color: #EEC068 !important; }
+html.dark #root :is(
+  [class~="text-[#00A3E0]"], [class~="text-[#38BDF8]"],
+  [class~="text-[#315F87]"], [class~="text-[#426A94]"],
+  [class~="text-[#8BB5DC]"]
+) { color: #B4C8E9 !important; }
+html.dark #root :is(
+  [class~="bg-[#142B4A]"], [class~="bg-[#142842]"],
+  [class~="bg-[#203D63]"], [class~="bg-[#315F87]"],
+  [class~="bg-navy-950"], [class~="bg-navy-900"], [class~="bg-navy-800"]
+) {
+  background-color: #B4C8E9 !important;
+  border-color: #B4C8E9 !important;
+  color: #142842 !important;
+}
+html.dark #root :is(
+  [class~="bg-[#DCEAF6]"], [class~="bg-[#E4ECF7]"],
+  [class~="bg-[#EDF5FC]"], [class~="bg-[#EBF1FF]"],
+  [class~="bg-[#EAF1F8]"]
+) {
+  background-color: #1E314C !important;
+  border-color: #354863 !important;
+  color: #D4E3FF !important;
+}
+html.dark #root :is(
+  [class~="bg-[#FDF8E8]"], [class~="bg-[#F5EDD9]"],
+  [class~="bg-[#FFFCF5]"]
+) {
+  background-color: #5D4200 !important;
+  border-color: #785A1B !important;
+  color: #FFEFD7 !important;
+}
+
+/* Make iconography follow the same monochrome Stitch hierarchy instead of
+   retaining the older Telegram rainbow palette in navigation and settings. */
+html.dark #root :is(
+  .fni-more-icon, .fni-glass-sidebar, .fni-glass-header,
+  .mobile-bottom-nav, .fni-app-header, .fni-app-main nav
+) svg {
+  color: currentColor;
+}
+html.dark #root .fni-more-icon {
+  background: #1E314C !important;
+  color: #B4C8E9 !important;
+  border-color: #354863 !important;
+}
+html.dark #root .fni-more-icon svg :is(path, rect, circle, ellipse, polygon, line, polyline) {
+  fill: currentColor !important;
+  stroke: currentColor !important;
+}
+html.dark #root :is(.fni-glass-sidebar, .fni-glass-header, .mobile-bottom-nav) svg :is(path, rect, circle, ellipse, polygon, line, polyline)[fill]:not([fill="none"]) {
+  fill: currentColor !important;
+}
+html.dark #root :is(.fni-glass-sidebar, .fni-glass-header, .mobile-bottom-nav) svg :is(path, rect, circle, ellipse, polygon, line, polyline)[stroke]:not([stroke="none"]) {
+  stroke: currentColor !important;
+}
+html.dark #root :is(.fni-glass-sidebar, .fni-glass-header, .mobile-bottom-nav) :is(svg, [class*="icon"]) {
+  color: #99ACCC;
+}
+html.dark #root :is(.fni-glass-sidebar, .mobile-bottom-nav) [aria-current="page"] :is(svg, [class*="icon"]) {
+  color: #B4C8E9 !important;
+}
+
+/* Old custom CSS pages use these classes for their primary and accent actions. */
+html.dark #root :is(
+  .fni-discussion-compose-row button, .fni-discussion-reply-box button,
+  .fni-la-primary-action, .fni-lt-action-primary,
+  .fni-submission-review__panel button[type="submit"],
+  .fni-answer-assignment__panel button[type="submit"]
+) {
+  background: #B4C8E9 !important;
+  border-color: #B4C8E9 !important;
+  color: #142842 !important;
+}
+html.dark #root :is(
+  .fni-discussions-eyebrow, .fni-discussion-reply.admin-tag,
+  .fni-la-eyebrow, .fni-lt-eyebrow,
+  .fni-la-text-action, .fni-lt-panel-heading > button
+) { color: #EEC068 !important; }
+html.dark #root :is(
+  .fni-discussion-filters button.active,
+  .fni-discussion-status-tools button.active
+) {
+  background: #1E314C !important;
+  border-color: #354863 !important;
+  color: #D4E3FF !important;
+}
+
+/* Legacy chart axis/grid labels are deliberately muted in the dark theme. */
+html.dark #root :is(.recharts-cartesian-grid line, .recharts-cartesian-axis line) {
+  stroke: #2E3B4E !important;
+}
+html.dark #root :is(.recharts-cartesian-axis-tick-value, .recharts-label) {
+  fill: #A8B6C8 !important;
+}
+
+
+
+/* Legacy Tailwind accent backgrounds, borders and focus rings resolve to the
+   official dark-mode primary and secondary tokens. */
+html.dark #root :is([class~="bg-[#8BB5DC]"], [class~="bg-[#B4C8E9]"]) {
+  background-color: #B4C8E9 !important;
+  border-color: #B4C8E9 !important;
+  color: #142842 !important;
+}
+html.dark #root :is(
+  [class~="bg-[#DCEAF6]"], [class~="bg-[#E4ECF7]"]
+) {
+  background-color: #1E314C !important;
+  border-color: #354863 !important;
+  color: #D4E3FF !important;
+}
+html.dark #root :is(
+  [class~="border-[#8BB5DC]"], [class~="border-[#B4C8E9]"],
+  [class~="ring-[#8BB5DC]"], [class~="outline-[#8BB5DC]"]
+) { border-color: #B4C8E9 !important; }
+html.dark #root :is(
+  [class~="bg-[#D9BD7B]"], [class~="bg-[#EEC068]"],
+  [class~="bg-[#C6A45A]"]
+) {
+  background-color: #EEC068 !important;
+  border-color: #EEC068 !important;
+  color: #412D00 !important;
+}
+html.dark #root [class~="bg-[#8E6C23]"] {
+  background-color: #5D4200 !important;
+  border-color: #785A1B !important;
+  color: #FFEFD7 !important;
+}
+html.dark #root :is(
+  [class~="border-[#C6A45A]"], [class~="border-[#8E6C23]"],
+  [class~="border-[#D9BD7B]"], [class~="border-[#EEC068]"]
+) { border-color: #785A1B !important; }
+
+/* Final screen-specific alignment for modules with hand-authored CSS. */
+html.dark #root :is(.fni-learning-stitch, .fni-learning-workspace, .fni-learning-admin-overview, .fni-learning-tutor-overview) {
+  background: #101620 !important;
+  color: #E8EDF5 !important;
+}
+html.dark #root .fni-learning-stitch :is(
+  .fni-learning-topbar, .fni-la-kpi, .fni-la-alerts, .fni-la-analytics,
+  .fni-la-panel, .fni-la-events, .fni-lt-kpis article, .fni-lt-modules,
+  .fni-lt-panel, .fni-lt-reference-panels .fni-lt-panel
+) {
+  background: #161E2B !important;
+  border-color: #2E3B4E !important;
+  color: #E8EDF5 !important;
+  box-shadow: none !important;
+}
+html.dark #root .fni-learning-stitch :is(
+  .fni-la-alert, .fni-la-chart-card, .fni-la-trend-card,
+  .fni-la-policy-note, .fni-la-trend-summary>div,
+  .fni-la-cadence, .fni-lt-module-card, .fni-lt-action-secondary,
+  .fni-lt-list-icon, .fni-lt-module-icon, .fni-lt-panel-icon,
+  .fni-lt-module-count
+) {
+  background: #1C2636 !important;
+  border-color: #2E3B4E !important;
+  color: #A8B6C8 !important;
+}
+html.dark #root .fni-learning-stitch :is(
+  h1, h2, h3, h4, .fni-la-kpi>strong, .fni-lt-kpis article>strong,
+  .fni-lt-module-copy strong, .fni-lt-list-copy strong,
+  .fni-la-table-wrap td strong, .fni-la-policy-note h2
+) { color: #E8EDF5 !important; }
+html.dark #root .fni-learning-stitch :is(
+  p, small, time, .fni-la-kpi-label, .fni-la-kpi>small,
+  .fni-la-section-heading p, .fni-la-data-caption,
+  .fni-lt-section-heading p, .fni-lt-panel-heading p,
+  .fni-lt-module-copy small, .fni-lt-list-copy small,
+  .fni-la-table-wrap td, .fni-la-table-wrap td small
+) { color: #A8B6C8 !important; }
+html.dark #root .fni-learning-stitch :is(
+  .fni-la-eyebrow, .fni-lt-eyebrow, .fni-la-text-action,
+  .fni-lt-panel-heading>button, .fni-lt-resource-note>button
+) { color: #EEC068 !important; }
+html.dark #root .fni-learning-stitch :is(
+  .fni-la-primary-action, .fni-lt-action-primary,
+  .fni-learning-mobile-nav button.is-active,
+  .fni-la-cadence button.is-active
+) {
+  background: #B4C8E9 !important;
+  border-color: #B4C8E9 !important;
+  color: #142842 !important;
+}
+html.dark #root .fni-learning-stitch :is(
+  .fni-la-heading-icon, .fni-la-empty-icon, .fni-lt-progress-badge
+) {
+  background: #1E314C !important;
+  border-color: #354863 !important;
+  color: #D4E3FF !important;
+}
+html.dark #root .fni-learning-stitch :is(
+  .fni-la-table-wrap, .fni-la-filters label, .fni-la-filters>select,
+  .fni-la-heading-actions select, .fni-la-reports-panel select,
+  .fni-la-custom-range input, .fni-lt-action-secondary
+) { background: #1C2636 !important; border-color: #2E3B4E !important; color: #E8EDF5 !important; }
+html.dark #root .fni-learning-stitch :is(
+  .fni-la-table-wrap th, .fni-la-cadence button,
+  .fni-lt-list-date, .fni-lt-event-date
+) { color: #A8B6C8 !important; }
+
+/* Analytics charts, filters, toggles and KPI cards use the same dark surfaces. */
+html.dark #root .fni-analytics-stitch-page :is(
+  .fni-an-kpi, .fni-an-attendance, .fni-an-cell-performance,
+  .fni-an-panel, .fni-an-growth, .fni-an-insights, .fni-an-activity,
+  .fni-an-venue-strip, .fni-an-target-card, .fni-an-insight-wide,
+  .fni-an-header-actions button:not(.is-primary), .fni-an-filters
+) {
+  background: #161E2B !important;
+  border-color: #2E3B4E !important;
+  color: #E8EDF5 !important;
+  box-shadow: none !important;
+}
+html.dark #root .fni-analytics-stitch-page :is(
+  .fni-an-chart-panel, .fni-an-distribution-panel, .fni-an-filters input,
+  .fni-an-filters select, .fni-an-panel-heading select, .fni-an-date-select,
+  .fni-an-custom-range, .fni-an-toggle, .fni-an-activity-tabs
+) {
+  background: #1C2636 !important;
+  border-color: #2E3B4E !important;
+  color: #E8EDF5 !important;
+}
+html.dark #root .fni-analytics-stitch-page :is(
+  h1, h2, h3, strong, .fni-an-kpi>strong, .fni-an-table-wrap td strong
+) { color: #E8EDF5 !important; }
+html.dark #root .fni-analytics-stitch-page :is(
+  p, small, .fni-an-live-state, .fni-an-kpi-label, .fni-an-kpi>small,
+  .fni-an-distribution-list>div, .fni-an-chart-footer, .fni-an-table-wrap td,
+  .fni-an-month-pills button
+) { color: #A8B6C8 !important; }
+html.dark #root .fni-analytics-stitch-page :is(
+  .fni-an-eyebrow, .fni-an-link
+) { color: #EEC068 !important; }
+html.dark #root .fni-analytics-stitch-page .fni-an-month-pills button.is-active,
+html.dark #root .fni-analytics-stitch-page :is(.fni-an-toggle button.is-active, .fni-an-activity-tabs button.is-active) {
+  background: #B4C8E9 !important;
+  border-color: #B4C8E9 !important;
+  color: #142842 !important;
+}
+html.dark #root .fni-analytics-stitch-page .fni-an-icon {
+  background: #1E314C !important;
+  color: #D4E3FF !important;
+}
+
+/* Cell leadership and location-history screens had separate older navy values. */
+html.dark #root :is(.fni-cell-leaders-reference, .fni-cell-leadership-panel, .fni-cell-location-history, .fni-cell-location-map) {
+  color: #E8EDF5 !important;
+}
+html.dark #root :is(.fni-cell-leaders-reference .fni-cl-directory, .fni-cell-leaders-reference .fni-cl-mobile-summary article, .fni-cell-leadership-panel .fni-leadership-card, .fni-cell-leadership-panel .fni-leadership-history-item, .fni-location-history-row) {
+  background: #161E2B !important;
+  border-color: #2E3B4E !important;
+  color: #E8EDF5 !important;
+}
+html.dark #root :is(.fni-cell-leadership-panel .fni-leadership-card, .fni-cell-leadership-panel .fni-leadership-history-item, .fni-cell-location-history .bg-slate-50, .fni-cell-location-map .leaflet-popup-content-wrapper, .fni-cell-location-map .leaflet-popup-tip) {
+  background: #1C2636 !important;
+  border-color: #2E3B4E !important;
+}
+html.dark #root :is(.fni-cell-leadership-panel h4, .fni-cell-leadership-panel h5, .fni-cell-location-map h2, .fni-cell-leaders-reference strong) { color: #E8EDF5 !important; }
+html.dark #root :is(.fni-cell-leadership-panel p, .fni-cell-leadership-panel .fni-leadership-muted, .fni-cell-location-map p, .fni-cell-leaders-reference small, .fni-cell-location-history .text-slate-600) { color: #A8B6C8 !important; }
+html.dark #root :is(.fni-cell-location-history input, .fni-cell-location-history select, .fni-cell-location-history textarea, .fni-cell-leadership-panel select, .fni-cell-leadership-panel textarea) {
+  background: #0C1119 !important;
+  border-color: #2E3B4E !important;
+  color: #E8EDF5 !important;
+}
+html.dark #root .fni-cell-location-map .leaflet-popup-content a { color: #B4C8E9 !important; }
+
+/* Discussions and performance are separate learning sub-pages. */
+html.dark #root :is(.fni-discussions, .fni-performance-view) { color: #E8EDF5 !important; }
+html.dark #root :is(.fni-discussion-compose, .fni-discussion-detail, .fni-discussion-card, .fni-discussion-reply, .fni-performance-view .fni-glass-card) {
+  background: #161E2B !important;
+  border-color: #2E3B4E !important;
+  color: #E8EDF5 !important;
+  box-shadow: none !important;
+}
+html.dark #root :is(.fni-discussion-search, .fni-discussion-filters, .fni-discussion-status-tools, .fni-performance-view .fni-glass-panel) {
+  background: #1C2636 !important;
+  border-color: #2E3B4E !important;
+}
+html.dark #root :is(.fni-discussions-eyebrow, .fni-discussions .private, .fni-discussions .admin-tag) { color: #EEC068 !important; }
+html.dark #root :is(.fni-discussion-card>p, .fni-discussion-meta, .fni-discussion-author, .fni-discussion-card-foot, .fni-discussion-replies-heading span, .fni-discussion-reply time) { color: #A8B6C8 !important; }
+html.dark #root :is(.fni-discussion-compose-row button, .fni-discussion-reply-box button) {
+  background: #B4C8E9 !important;
+  color: #142842 !important;
+}
+html.dark #root :is(.fni-discussions .public, .fni-discussions .status.answered) { color: #9BE2B8 !important; }
+
+
+/* Administrator security, ministry settings and account controls. */
+html.dark #root :is(
+  .fni-admin-security-view .fni-admin-security-top-grid>div,
+  .fni-admin-security-view>div:not(.fni-admin-security-top-grid),
+  .fni-admin-security-view .fni-admin-security-app-update,
+  .fni-admin-ministry-settings-view .fni-ministry-profile-card,
+  .fni-admin-ministry-settings-view .fni-ministry-foundation-card,
+  .fni-account-settings-dialog .fni-account-management-group,
+  .fni-account-settings-dialog .fni-account-security-card
+) {
+  background: #161E2B !important;
+  border-color: #2E3B4E !important;
+  color: #E8EDF5 !important;
+  box-shadow: none !important;
+}
+html.dark #root :is(
+  .fni-admin-security-view h3, .fni-admin-security-view h4,
+  .fni-admin-security-view label, .fni-admin-ministry-settings-view h1,
+  .fni-admin-ministry-settings-view h2, .fni-admin-ministry-settings-view h3,
+  .fni-admin-ministry-settings-view label,
+  .fni-account-settings-dialog h1, .fni-account-settings-dialog h2,
+  .fni-account-settings-dialog h3
+) { color: #E8EDF5 !important; }
+html.dark #root :is(
+  .fni-admin-security-view p, .fni-admin-security-view small,
+  .fni-admin-ministry-settings-view p,
+  .fni-account-settings-dialog .fni-account-description,
+  .fni-account-settings-dialog .fni-account-management-row
+) { color: #A8B6C8 !important; }
+html.dark #root :is(
+  .fni-admin-security-view input, .fni-admin-ministry-settings-view input,
+  .fni-admin-ministry-settings-view textarea, .fni-admin-ministry-settings-view select,
+  .fni-account-settings-dialog input, .fni-account-settings-dialog textarea,
+  .fni-account-settings-dialog select
+) {
+  background: #0C1119 !important;
+  border-color: #2E3B4E !important;
+  color: #E8EDF5 !important;
+}
+html.dark #root :is(
+  .fni-admin-security-view button[type="submit"],
+  .fni-admin-ministry-settings-view button[type="submit"]
+) {
+  background: #B4C8E9 !important;
+  border-color: #B4C8E9 !important;
+  color: #142842 !important;
+}
+html.dark #root .fni-admin-ministry-settings-view :is(
+  .fni-ministry-settings-tabs, .fni-ministry-foundation-form .rounded-xl
+) {
+  background: #1C2636 !important;
+  border-color: #2E3B4E !important;
+}
+html.dark #root .fni-admin-ministry-settings-view .fni-ministry-foundation-header {
+  background: #161E2B !important;
+  border-color: #2E3B4E !important;
+}
+html.dark #root .fni-admin-ministry-settings-view .fni-ministry-foundation-header :is(h2, p, .text-white, .text-slate-300, .text-slate-400) {
+  color: #E8EDF5 !important;
+}
+
+
+
+/* Complete the older shared-shell and workflow screens that still had their
+   own pre-Stitch dark palettes in index.css. */
+html.dark #root .fni-simple-landing {
+  background: #101620 !important;
+  color: #E8EDF5 !important;
+}
+html.dark #root .fni-simple-landing :is(h1,h2,h3,h4,strong) { color: #E8EDF5 !important; }
+html.dark #root .fni-simple-landing :is(p,footer,small) { color: #A8B6C8 !important; }
+html.dark #root .fni-simple-landing :is(button[class*="bg-white"],a[class*="bg-white"]) {
+  background: #1C2636 !important;
+  border-color: #2E3B4E !important;
+  color: #E8EDF5 !important;
+}
+html.dark #root .fni-simple-landing :is(button[class*="bg-[#142B4A]"],a[class*="bg-[#142B4A]"]) {
+  background: #B4C8E9 !important;
+  border-color: #B4C8E9 !important;
+  color: #142842 !important;
+}
+
+/* Ministry overview: normalize its custom cards, totals and status summaries. */
+html.dark #root .fni-ministry-overview {
+  background: #101620 !important;
+  color: #E8EDF5 !important;
+}
+html.dark #root .fni-ministry-overview :is(
+  [class~="bg-white"], [class~="bg-slate-50"], [class~="bg-slate-100"],
+  [class~="bg-blue-50"], [class~="bg-emerald-50"], [class~="bg-rose-50"],
+  [class*="bg-[#F7F9FC]"], [class*="bg-[#F8FAFC]"], [class*="bg-[#FAFBFC]"]
+) {
+  background: #161E2B !important;
+  border-color: #2E3B4E !important;
+}
+html.dark #root .fni-ministry-overview :is(
+  [class*="bg-[#FDF8E8]"], [class*="bg-[#FAF6EE]"],
+  [class~="bg-amber-50"], [class~="bg-gold-50"]
+) {
+  background: #5D4200 !important;
+  border-color: #785A1B !important;
+}
+html.dark #root .fni-ministry-overview :is(
+  [class*="text-[#8E6C23]"], [class*="text-[#84672D]"],
+  [class~="text-gold-700"], [class~="text-gold-600"]
+) { color: #EEC068 !important; }
+html.dark #root .fni-ministry-overview [class*="bg-[#142842]"] {
+  background: #B4C8E9 !important;
+  color: #142842 !important;
+}
+html.dark #root .fni-ministry-overview :is(
+  input, select, textarea
+) {
+  background: #0C1119 !important;
+  border-color: #2E3B4E !important;
+  color: #E8EDF5 !important;
+}
+
+/* Notification centre follows the same canvas/card/control hierarchy. */
+html.dark #root .fni-notification-center {
+  background: #101620 !important;
+  color: #E8EDF5 !important;
+}
+html.dark #root .fni-notification-center :is(
+  .group.relative.rounded-2xl.border, .py-12.text-center
+) {
+  background: #161E2B !important;
+  border-color: #2E3B4E !important;
+  color: #E8EDF5 !important;
+  box-shadow: none !important;
+}
+html.dark #root .fni-notification-center :is(
+  [class*="bg-[#F1F4F8]"], [class*="bg-[#E2E8F0]"],
+  [class*="bg-[#EAF1FA]"], [class~="bg-slate-100"],
+  [class~="bg-slate-200"]
+) {
+  background: #1C2636 !important;
+  border-color: #2E3B4E !important;
+}
+html.dark #root .fni-notification-center :is(
+  input:not([type="checkbox"]), select, textarea
+) {
+  background: #0C1119 !important;
+  border-color: #2E3B4E !important;
+  color: #E8EDF5 !important;
+}
+html.dark #root .fni-notification-center button[class*="bg-[#142B4A]"] {
+  background: #B4C8E9 !important;
+  border-color: #B4C8E9 !important;
+  color: #142842 !important;
+}
+html.dark #root .fni-notification-center button[class*="bg-[#142B4A]"] * {
+  color: #142842 !important;
+}
+html.dark #root .fni-notification-center :is(p,span,label,small) { color: inherit; }
+
+/* Report creation, review and history panels. */
+html.dark #root :is(.fni-report-form, .fni-received-reports, .fni-my-reports) {
+  color: #E8EDF5 !important;
+}
+html.dark #root :is(.fni-report-form, .fni-received-reports, .fni-my-reports) [class*="bg-white"] {
+  background: #161E2B !important;
+  border-color: #2E3B4E !important;
+}
+html.dark #root :is(.fni-report-form, .fni-received-reports, .fni-my-reports) :is(
+  [class*="bg-slate-50"], [class*="bg-slate-100"],
+  [class*="bg-[#F5F7FA]"], [class*="bg-[#F8FAFC]"]
+) {
+  background: #1C2636 !important;
+  border-color: #2E3B4E !important;
+}
+html.dark #root :is(.fni-report-form, .fni-received-reports, .fni-my-reports) :is(
+  input:not([type="checkbox"]):not([type="radio"]), select, textarea
+) {
+  background: #0C1119 !important;
+  border-color: #2E3B4E !important;
+  color: #E8EDF5 !important;
+}
+html.dark #root :is(.fni-report-form, .fni-received-reports, .fni-my-reports) :is(
+  input::placeholder, textarea::placeholder
+) { color: #A8B6C8 !important; }
+
+/* Shared app chrome: flat Stitch surfaces, no glass blur in dark mode. */
+html.dark #root .fni-glass-sidebar {
+  background: #161E2B !important;
+  color: #E8EDF5 !important;
+  border-color: #2E3B4E !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+html.dark #root .fni-glass-sidebar > div:first-child {
+  background: #1C2636 !important;
+  border-color: #2E3B4E !important;
+}
+html.dark #root .fni-glass-header {
+  background: #161E2B !important;
+  border-color: #2E3B4E !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+html.dark #root :is(
+  .fni-admin-stitch-shell, .fni-tutor-stitch-shell,
+  .fni-admin-stitch-shell .fni-app-main, .fni-tutor-stitch-shell .fni-app-main
+) { background: #101620 !important; }
+html.dark #root .mobile-bottom-nav {
+  background: #161E2B !important;
+  border-color: #2E3B4E !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+html.dark #root .mobile-bottom-nav button { color: #A8B6C8 !important; }
+html.dark #root .mobile-bottom-nav button[aria-current="page"] {
+  color: #B4C8E9 !important;
+}
+
+/* Learning portal's own sidebar and bottom navigation use the same surfaces. */
+html.dark #root .fni-learning-stitch :is(
+  .fni-learning-sidebar, .fni-learning-sidebar-brand,
+  .fni-learning-sidebar-footer, .fni-learning-mobile-nav
+) {
+  background: #161E2B !important;
+  border-color: #2E3B4E !important;
+  color: #E8EDF5 !important;
+}
+html.dark #root .fni-learning-stitch .fni-learning-sidebar-nav button {
+  color: #A8B6C8 !important;
+}
+html.dark #root .fni-learning-stitch .fni-learning-sidebar-nav button.is-active,
+html.dark #root .fni-learning-stitch .fni-learning-mobile-nav button.is-active {
+  background: #B4C8E9 !important;
+  border-color: #B4C8E9 !important;
+  color: #142842 !important;
+}
+html.dark #root .fni-learning-stitch .fni-learning-sidebar-nav button.is-active svg,
+html.dark #root .fni-learning-stitch .fni-learning-mobile-nav button.is-active svg {
+  color: #142842 !important;
+}
+
+/* Messaging: standardize app chrome while preserving user-selected wallpapers
+   and outgoing bubble colours. */
+html.dark #root .fni-messages-stitch {
+  --fni-chat-canvas: #101620;
+  --fni-chat-surface: #161E2B;
+  --fni-chat-surface-low: #161E2B;
+  --fni-chat-outline: #2E3B4E;
+  --fni-chat-text: #E8EDF5;
+  --fni-chat-muted: #A8B6C8;
+  color: #E8EDF5 !important;
+}
+html.dark #root .fni-messages-stitch :is(
+  .fni-messages-list-pane, .fni-messages-list-header,
+  .fni-messages-conversation-list, .fni-private-chat-header
+) {
+  background: #161E2B !important;
+  border-color: #2E3B4E !important;
+  color: #E8EDF5 !important;
+}
+html.dark #root .fni-messages-stitch :is(
+  .fni-messages-search-input, .fni-messages-folder-tab,
+  .fni-private-chat-input, .fni-private-voice-recorder
+) {
+  background: #1C2636 !important;
+  border-color: #2E3B4E !important;
+  color: #E8EDF5 !important;
+}
+html.dark #root .fni-messages-stitch .fni-messages-folder-tab[class*="border-b-2"] {
+  background: #B4C8E9 !important;
+  border-color: #B4C8E9 !important;
+  color: #142842 !important;
+}
+html.dark #root .fni-messages-stitch .fni-message-row {
+  background: #161E2B !important;
+  border-color: #2E3B4E !important;
+}
+html.dark #root .fni-messages-stitch .fni-message-row:hover {
+  background: #1C2636 !important;
+}
+html.dark #root .fni-messages-stitch .fni-private-chat-header :is(h1,h2,h3,strong) {
+  color: #E8EDF5 !important;
+}
+html.dark #root .fni-messages-stitch .fni-private-chat-header :is(p,small,time) {
+  color: #A8B6C8 !important;
+}
+html.dark #root .fni-messages-stitch .fni-private-chat-stream .fni-bubble-incoming,
+html.dark #root .fni-messages-stitch .fni-bubble-incoming {
+  background: #1C2636 !important;
+  border-color: #2E3B4E !important;
+  color: #E8EDF5 !important;
+}
+html.dark #root .fni-messages-stitch .fni-private-chat-input textarea {
+  background: transparent !important;
+  color: #E8EDF5 !important;
+}
+html.dark #root .fni-messages-stitch .fni-private-chat-input :is(button,svg) {
+  color: #99ACCC;
+}
+html.dark #root .fni-group-chat-pinned-banner {
+  background: #5D4200 !important;
+  border-color: #785A1B !important;
+  color: #FFEFD7 !important;
+}
+
+/* Preserve semantic colors in ministry and cell-report status chips. */
+html.dark #root :is(.fni-cell-report-card, .fni-cell-report-details, .fni-cell-followup-card, .fni-cell-followup-details) {
+  background: #161E2B !important;
+  border-color: #2E3B4E !important;
+  color: #E8EDF5 !important;
+}
+html.dark #root :is(.fni-cell-report-toggle, .fni-cell-followup-toggle) {
+  background: #1C2636 !important;
+  border-color: #2E3B4E !important;
+  color: #E8EDF5 !important;
+}
+
+
+/* Stitch semantic accent mapping for legacy utility classes and icon glyphs. */
+html.dark #root :is(
+  .text-amber-300,.text-amber-400,.text-amber-500,.text-amber-600,.text-amber-700,
+  .text-yellow-300,.text-yellow-400,.text-yellow-500,.text-yellow-600,.text-yellow-700,
+  .text-orange-300,.text-orange-400,.text-orange-500,.text-gold-400,.text-gold-500,.text-gold-600,.text-gold-700
+) { color: #EEC068 !important; }
+html.dark #root :is(
+  .text-blue-300,.text-blue-400,.text-blue-500,.text-blue-600,.text-blue-700,
+  .text-sky-300,.text-sky-400,.text-sky-500,.text-cyan-300,.text-cyan-400,
+  .text-indigo-300,.text-indigo-400,.text-indigo-500
+) { color: #B4C8E9 !important; }
+html.dark #root :is(
+  .text-purple-300,.text-purple-400,.text-purple-500,.text-violet-300,
+  .text-violet-400,.text-violet-500
+) { color: #99ACCC !important; }
+html.dark #root :is(
+  .text-green-300,.text-green-400,.text-green-500,.text-green-600,
+  .text-emerald-300,.text-emerald-400,.text-emerald-500,.text-emerald-600
+) { color: #7BC99A !important; }
+html.dark #root :is(
+  .text-red-300,.text-red-400,.text-red-500,.text-red-600,
+  .text-rose-300,.text-rose-400,.text-rose-500,.text-rose-600
+) { color: #FFB4AB !important; }
+html.dark #root :is(.bg-amber-50,.bg-yellow-50,.bg-orange-50,.bg-gold-50) {
+  background: #5D4200 !important;
+  border-color: #785A1B !important;
+}
+html.dark #root :is(.bg-blue-50,.bg-indigo-50,.bg-sky-50) {
+  background: #1E314C !important;
+  border-color: #354863 !important;
+}
+html.dark #root :is(.bg-emerald-50,.bg-green-50) {
+  background: #163D2A !important;
+  border-color: #285B43 !important;
+}
+html.dark #root :is(.bg-rose-50,.bg-red-50) {
+  background: #93000A !important;
+  border-color: #BA1A1A !important;
+}
+
+/* Call history and meeting panels. */
+html.dark #root .fni-calls-meetings-stitch { color: #E8EDF5 !important; }
+html.dark #root .fni-calls-meetings-stitch :is(
+  .fni-calls-history, .fni-calls-upcoming, .fni-calls-toolbar,
+  .fni-calls-metric, .fni-calls-blocked
+) {
+  background: #161E2B !important;
+  border-color: #2E3B4E !important;
+  color: #E8EDF5 !important;
+  box-shadow: none !important;
+}
+html.dark #root .fni-calls-meetings-stitch :is(
+  .fni-calls-metric-top, .fni-calls-subtitle, .fni-calls-live-time
+) { color: #A8B6C8 !important; }
+html.dark #root .fni-calls-meetings-stitch :is(
+  .fni-calls-eyebrow, .fni-calls-title-accent
+) { color: #EEC068 !important; }
+
+/* Cell meeting dossier and evangelism follow-up pages. */
+html.dark #root .fni-cell-meeting-dossier {
+  background: #101620 !important;
+  border-color: #2E3B4E !important;
+  color: #E8EDF5 !important;
+  box-shadow: none !important;
+}
+html.dark #root .fni-cell-meeting-dossier > div:first-child {
+  background: #161E2B !important;
+  border-color: #2E3B4E !important;
+}
+html.dark #root .fni-cell-meeting-dossier > div:nth-child(2),
+html.dark #root .fni-cell-meeting-dossier > div:nth-child(4) > div {
+  background: #1C2636 !important;
+  border-color: #2E3B4E !important;
+  color: #E8EDF5 !important;
+}
+html.dark #root .fni-cell-meeting-dossier :is(h1,h2,h3,strong,b,label) { color: #E8EDF5 !important; }
+html.dark #root .fni-cell-meeting-dossier :is(p,small,.text-slate-500,.text-slate-600) { color: #A8B6C8 !important; }
+html.dark #root .fni-cell-meeting-dossier :is(input,textarea,select) {
+  background: #0C1119 !important;
+  border-color: #2E3B4E !important;
+  color: #E8EDF5 !important;
+}
+html.dark #root .fni-cell-meeting-dossier :is(.text-[#C6A45A],.text-[#8E6C23]) { color: #EEC068 !important; }
+
+html.dark #root .fni-evangelism-followups {
+  background: #101620 !important;
+  color: #E8EDF5 !important;
+}
+html.dark #root .fni-evangelism-followups>div:nth-child(2)>div,
+html.dark #root .fni-evangelism-followups>div:nth-child(3),
+html.dark #root .fni-evangelism-followups>div:nth-child(4) {
+  background: #161E2B !important;
+  border-color: #2E3B4E !important;
+}
+html.dark #root .fni-evangelism-followups :is(input,select,textarea) {
+  background: #0C1119 !important;
+  border-color: #2E3B4E !important;
+  color: #E8EDF5 !important;
+}
+html.dark #root .fni-evangelism-followups table thead tr {
+  background: #1C2636 !important;
+  color: #A8B6C8 !important;
+}
+html.dark #root .fni-evangelism-followups table tbody tr { background: #161E2B !important; }
+html.dark #root .fni-evangelism-followups table tbody tr:hover { background: #1C2636 !important; }
+
+/* Report approval and review queues. */
+html.dark #root .fni-report-approved-page {
+  background: #101620 !important;
+  color: #E8EDF5 !important;
+}
+html.dark #root .fni-report-approved-page :is(
+  .fni-report-approved-card, .fni-report-approved-summary,
+  .fni-report-approved-actions
+) {
+  background: #161E2B !important;
+  border-color: #2E3B4E !important;
+  color: #E8EDF5 !important;
+}
+html.dark #root .fni-report-review-stitch { color: #E8EDF5 !important; }
+html.dark #root .fni-report-review-stitch :is(
+  .fni-rr-queue-panel, .fni-rr-report-card, .fni-rr-empty-state,
+  .fni-rr-reason-list, .fni-rr-message-field textarea,
+  .fni-rr-approve-confirm textarea, .fni-rr-header-actions button,
+  .fni-rr-card-actions button, .fni-rr-return-actions button,
+  .fni-rr-preset-notes button
+) {
+  background: #161E2B !important;
+  border-color: #2E3B4E !important;
+  color: #E8EDF5 !important;
+  box-shadow: none !important;
+}
+html.dark #root .fni-report-review-stitch :is(
+  .fni-rr-filter-row>label, .fni-rr-status-tabs
+) {
+  background: #0C1119 !important;
+  border-color: #2E3B4E !important;
+  color: #A8B6C8 !important;
+}
+html.dark #root .fni-report-review-stitch .fni-rr-status-tabs button.is-active {
+  background: #B4C8E9 !important;
+  border-color: #B4C8E9 !important;
+  color: #142842 !important;
+}
+html.dark #root .fni-report-review-stitch :is(
+  .fni-rr-header h1, .fni-rr-card-identity h2,
+  .fni-rr-empty-state strong, .fni-rr-return-heading h3,
+  .fni-rr-approve-confirm h3, .fni-rr-message-field label
+) { color: #E8EDF5 !important; }
+html.dark #root .fni-report-review-stitch :is(
+  .fni-rr-header>div:first-child>p:last-child, .fni-rr-card-identity p,
+  .fni-rr-card-identity small, .fni-rr-card-metrics span,
+  .fni-rr-live-time, .fni-rr-secondary-metric, .fni-rr-list-toolbar,
+  .fni-rr-empty-state, .fni-rr-return-heading p:last-child
+) { color: #A8B6C8 !important; }
+html.dark #root .fni-report-review-stitch :is(
+  .fni-rr-approve-button, .fni-rr-send-approve
+) {
+  background: #B4C8E9 !important;
+  border-color: #B4C8E9 !important;
+  color: #142842 !important;
+}
+html.dark #root .fni-report-review-stitch :is(
+  .fni-rr-return-button, .fni-rr-send-return
+) {
+  background: #93000A !important;
+  border-color: #BA1A1A !important;
+  color: #FFDAD6 !important;
+}
+
+/* Private reply banner uses the standard nested surface. */
+html.dark #root .fni-messages-stitch .fni-private-reply-banner {
+  background: #1C2636 !important;
+  border-color: #2E3B4E !important;
+}
+html.dark #root .fni-messages-stitch .fni-private-reply-banner p { color: #A8B6C8 !important; }
+
+/* Tutor dashboard surfaces and the sign-in brand area. */
+html.dark #root .fni-tutor-dashboard :is(
+  .bg-white.rounded-3xl, .bg-white.rounded-2xl, .bg-white.rounded-xl
+) {
+  background: #161E2B !important;
+  border-color: #2E3B4E !important;
+  color: #E8EDF5 !important;
+  box-shadow: none !important;
+}
+html.dark #root .fni-tutor-dashboard .bg-\[\#F5F7FA\] {
+  background: #1C2636 !important;
+  border-color: #2E3B4E !important;
+}
+html.dark #root .fni-auth-portal :is(.fni-admin-signin-mission, .fni-signup-prompt) {
+  background: #1C2636 !important;
+  border-color: #2E3B4E !important;
+  color: #E8EDF5 !important;
+}
+html.dark #root .fni-auth-portal .fni-admin-signin-form h2,
+html.dark #root .fni-auth-portal .fni-admin-signin-brand>span:first-child {
+  color: #E8EDF5 !important;
+}
+html.dark #root .fni-auth-portal .fni-admin-signin-brand :is(span,small,p) {
+  color: #A8B6C8 !important;
+}
+
+/* Profile/account settings may render inline as well as in a modal. */
+html.dark #root .fni-profile-settings {
+  background: #161E2B !important;
+  border-color: #2E3B4E !important;
+  color: #E8EDF5 !important;
+}
+html.dark #root .fni-profile-settings :is(
+  .fni-account-page-intro h1, .fni-account-page-intro h2,
+  .fni-account-management-heading, .fni-account-security-card-heading
+) { color: #E8EDF5 !important; }
+html.dark #root .fni-profile-settings :is(
+  .fni-account-page-intro p, .fni-account-management-heading p,
+  .fni-account-management-row small, .fni-account-help-text
+) { color: #A8B6C8 !important; }
+html.dark #root .fni-profile-settings :is(
+  .fni-account-management-group, .fni-account-security-card,
+  .fni-account-notice, .fni-account-management-row
+) {
+  background: #161E2B !important;
+  border-color: #2E3B4E !important;
+}
+html.dark #root .fni-profile-settings :is(input, textarea, select) {
+  background: #0C1119 !important;
+  border-color: #2E3B4E !important;
+  color: #E8EDF5 !important;
+}
+
+/* Keep charts on the official soft-blue/gold accents and dark grid. */
+html.dark #root .fni-analytics-stitch-page .recharts-area path {
+  stroke: #B4C8E9 !important;
+}
+html.dark #root .fni-analytics-stitch-page .recharts-area-area {
+  fill: #B4C8E9 !important;
+  fill-opacity: .14 !important;
+}
+html.dark #root .fni-analytics-stitch-page .recharts-cartesian-grid line {
+  stroke: #2E3B4E !important;
+}
+html.dark #root .fni-analytics-stitch-page .recharts-cartesian-axis-tick-value {
+  fill: #A8B6C8 !important;
+}
+
+/* Normalize navigation icons, including Material Symbols and custom SVGs. */
+html.dark #root .fni-glass-sidebar .material-symbols-outlined,
+html.dark #root .fni-glass-header .material-symbols-outlined,
+html.dark #root .mobile-bottom-nav .material-symbols-outlined {
+  color: #99ACCC !important;
+}
+html.dark #root .fni-glass-sidebar nav > button[class*="bg-[#142B4A]"] .material-symbols-outlined,
+html.dark #root .fni-glass-sidebar nav > div > div:first-child[class*="bg-[#142B4A]"] .material-symbols-outlined {
+  color: #142842 !important;
+}
+html.dark #root .fni-glass-sidebar nav > button > span,
+html.dark #root .fni-glass-sidebar nav > div > div:first-child > button > span {
+  color: #99ACCC;
+}
+html.dark #root .fni-glass-sidebar nav > button[class*="bg-[#142B4A]"] > span,
+html.dark #root .fni-glass-sidebar nav > div > div:first-child[class*="bg-[#142B4A]"] > button > span {
+  color: #142842 !important;
+}
+html.dark #root .fni-glass-sidebar nav svg,
+html.dark #root .mobile-bottom-nav svg { color: inherit; }
 
 /* Preserve deliberate media canvases and chat wallpapers; they are user-facing
    content surfaces, not generic white cards. */
