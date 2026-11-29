@@ -290,8 +290,8 @@ export const Sidebar: React.FC<SidebarProps> = ({
                     <div className="fni-sidebar-tooltip bg-[#142B4A] dark:bg-blue-600 text-white font-bold text-xs py-1.5 px-3 rounded-xl shadow-2xl border border-white/10 flex items-center gap-1.5">
                       <span>{item.label}</span>
                       {item.badge && item.badge > 0 && (
-                        <span className="px-1.5 py-0.2 rounded-full bg-[#C74646] text-white text-[10px] font-extrabold">
-                          {item.badge}
+                        <span className="inline-flex min-w-5 h-5 px-1 items-center justify-center rounded-full bg-[#B42318] text-white text-[10px] leading-none font-extrabold tabular-nums ring-2 ring-white dark:ring-[#142B4A]" style={{ backgroundColor: '#B42318', color: '#FFFFFF', WebkitTextFillColor: '#FFFFFF' }}>
+                          {item.badge > 99 ? '99+' : item.badge}
                         </span>
                       )}
                     </div>
@@ -574,8 +574,8 @@ export const Sidebar: React.FC<SidebarProps> = ({
                     <span className="truncate">{item.label}</span>
                   </div>
                   {item.badge && item.badge > 0 ? (
-                    <span className="px-2 py-0.5 rounded-full bg-[#C74646] text-white text-[10px] font-extrabold shadow-2xs">
-                      {item.badge}
+                    <span className="inline-flex min-w-5 h-5 px-1 items-center justify-center rounded-full bg-[#B42318] text-white text-[10px] leading-none font-extrabold tabular-nums shadow-sm ring-1 ring-white/80 dark:ring-[#142B4A]" style={{ backgroundColor: '#B42318', color: '#FFFFFF', WebkitTextFillColor: '#FFFFFF' }}>
+                      {item.badge > 99 ? '99+' : item.badge}
                     </span>
                   ) : isActive ? (
                     <span className="w-1.5 h-1.5 rounded-full bg-[#C6A45A]" />
