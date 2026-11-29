@@ -2359,7 +2359,7 @@ export const ProfileSettingsModal: React.FC<ProfileSettingsProps> = ({
                 </div>
                 <div className="flex items-center justify-between">
                   <span className="text-slate-500">Support Email:</span>
-                  <a href="mailto:support@forerunnersnetwork.org" className="font-bold text-[#142B4A] dark:text-[#C6A45A] underline underline-offset-2 hover:opacity-80">support@forerunnersnetwork.org</a>
+                  <a href="mailto:theforerunnersnetwork.int@gmail.com" className="font-bold text-[#142B4A] dark:text-[#C6A45A] underline underline-offset-2 hover:opacity-80">theforerunnersnetwork.int@gmail.com</a>
                 </div>
                 <div className="flex items-center justify-between">
                   <span className="text-slate-500">Headquarters:</span>
@@ -2389,7 +2389,7 @@ export const ProfileSettingsModal: React.FC<ProfileSettingsProps> = ({
                 ].map((item) => (
                   <a
                     key={item.title}
-                    href={`mailto:support@forerunnersnetwork.org?subject=${encodeURIComponent(item.subject)}&body=${encodeURIComponent(
+                    href={`mailto:theforerunnersnetwork.int@gmail.com?subject=${encodeURIComponent(item.subject)}&body=${encodeURIComponent(
                       `Hello FNI Support Team,\\n\\nPlease help me with the following:\\n\\n\\nName: ${currentUser?.full_name || ''}\\nAccount: ${currentUser?.email || ''}\\nRole: ${roleDisplayTitle}\\nDevice: ${typeof navigator !== 'undefined' ? navigator.userAgent : 'Not available'}\\n\\nThank you.`
                     )}`}
                     className="group flex items-start gap-3 rounded-xl border border-slate-200 dark:border-[#26384d] bg-white dark:bg-[#152338] p-3.5 text-left transition-colors hover:border-[#C6A45A]/70 hover:bg-slate-50 dark:hover:bg-[#1b2c42] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C6A45A]"
@@ -2506,7 +2506,7 @@ export const ProfileSettingsModal: React.FC<ProfileSettingsProps> = ({
               <div>
                 <h4 className="font-bold text-[#142B4A] dark:text-white">6. Inquiries</h4>
                 <p className="text-[11px] mt-0.5">
-                  For questions regarding your account or cell data, contact FNI Administration at <span className="font-bold text-[#142B4A] dark:text-[#C6A45A]">support@forerunnersnetwork.org</span>.
+                  For questions regarding your account or cell data, contact FNI Administration at <span className="font-bold text-[#142B4A] dark:text-[#C6A45A]">theforerunnersnetwork.int@gmail.com</span>.
                 </p>
               </div>
             </div>
