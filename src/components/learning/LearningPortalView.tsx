@@ -127,14 +127,16 @@ export const LearningPortalView: React.FC<LearningPortalViewProps> = ({
   };
 
   // 8 Core Sub-sections matching user requirements
+  // Keep the same underlying learning routes while presenting role-appropriate
+  // names from the Admin and Tutor Stitch screen sets.
   const sections: { id: LearningPortalSection; label: string; icon: React.ComponentType<{ className?: string }> }[] = [
     { id: 'overview', label: 'Overview', icon: LayoutDashboard },
-    { id: 'assignments', label: 'Assignments', icon: BookOpen },
-    { id: 'quizzes', label: 'Quizzes', icon: FileCheck2 },
-    { id: 'participation', label: 'Participation', icon: Users },
-    { id: 'grades', label: 'Grades & Scores', icon: BarChart3 },
-    { id: 'events', label: 'Upcoming Events', icon: Calendar },
-    { id: 'materials', label: 'Learning Materials', icon: Library },
+    { id: 'assignments', label: isAdmin ? 'Set Assignment' : 'Assignments', icon: BookOpen },
+    { id: 'quizzes', label: isAdmin ? 'Set Quiz' : 'Quizzes', icon: FileCheck2 },
+    { id: 'participation', label: isAdmin ? 'Tutor Participation' : 'My Activity', icon: Users },
+    { id: 'grades', label: isAdmin ? 'Tutor Performance' : 'My Performance', icon: BarChart3 },
+    { id: 'events', label: 'Training Schedule', icon: Calendar },
+    { id: 'materials', label: isAdmin ? 'Manage Materials' : 'Learning Materials', icon: Library },
     { id: 'gallery', label: 'Media Gallery', icon: ImageIcon },
   ];
 
