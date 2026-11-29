@@ -171,7 +171,7 @@ export const AuthView: React.FC<AuthViewProps> = ({
       if (!res.success) {
         setErrorMessage(res.error || 'Registration failed.');
       } else {
-        setSuccessNotice('Account created! You are signed in immediately. Check your email and verify it to activate password recovery.');
+        setSuccessNotice(res.verificationNotice || 'Account created! You are signed in immediately. Verify your email to activate password recovery.');
         if (onSuccess) onSuccess();
       }
     } finally {
