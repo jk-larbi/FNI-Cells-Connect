@@ -423,7 +423,10 @@ export const LearningAdminOverview: React.FC<LearningAdminOverviewProps> = ({
               <div className="fni-la-score-bands">
                 {scoreBands.map(item => (
                   <div className="fni-la-score-band" key={item.label}>
-                    <span className={`fni-la-band-label band-${item.label.toLowerCase().replace(/\s/g, '-')}`}>{item.label}<small>{item.range}</small></span>
+                    <div className="fni-la-band-detail">
+                      <span className={`fni-la-band-label band-${item.label.toLowerCase().replace(/\s/g, '-')}`}>{item.label}<small>{item.range}</small></span>
+                      <span className="fni-la-band-track"><i style={{ width: `${(item.count / maxBand) * 100}%` }} /></span>
+                    </div>
                     <strong>{item.count}</strong>
                   </div>
                 ))}
