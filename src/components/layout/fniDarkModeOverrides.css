@@ -744,6 +744,34 @@ html.dark #root .fni-admin-ministry-settings-view .fni-ministry-foundation-heade
   color: #E8EDF5 !important;
 }
 
+
+/* Profile/account settings may render inline as well as in a modal. */
+html.dark #root .fni-profile-settings {
+  background: #161E2B !important;
+  border-color: #2E3B4E !important;
+  color: #E8EDF5 !important;
+}
+html.dark #root .fni-profile-settings :is(
+  .fni-account-page-intro h1, .fni-account-page-intro h2,
+  .fni-account-management-heading, .fni-account-security-card-heading
+) { color: #E8EDF5 !important; }
+html.dark #root .fni-profile-settings :is(
+  .fni-account-page-intro p, .fni-account-management-heading p,
+  .fni-account-management-row small, .fni-account-help-text
+) { color: #A8B6C8 !important; }
+html.dark #root .fni-profile-settings :is(
+  .fni-account-management-group, .fni-account-security-card,
+  .fni-account-notice, .fni-account-management-row
+) {
+  background: #161E2B !important;
+  border-color: #2E3B4E !important;
+}
+html.dark #root .fni-profile-settings :is(input, textarea, select) {
+  background: #0C1119 !important;
+  border-color: #2E3B4E !important;
+  color: #E8EDF5 !important;
+}
+
 /* Keep charts on the official soft-blue/gold accents and dark grid. */
 html.dark #root .fni-analytics-stitch-page .recharts-area path {
   stroke: #B4C8E9 !important;
