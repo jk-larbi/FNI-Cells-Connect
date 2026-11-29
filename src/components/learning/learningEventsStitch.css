@@ -1,0 +1,25 @@
+/* FNI Learning Training Schedule — Stitch-aligned */
+.fni-learning-events{color:#354454;gap:18px}
+.fni-learning-events h2,.fni-learning-events h3{letter-spacing:-.02em}
+.fni-learning-events>div:first-child>div:first-child>div:first-child{background:#DCEAF6!important;color:#354454!important;box-shadow:none!important}
+.fni-learning-events button,.fni-learning-events a{transition:background-color .15s ease,border-color .15s ease,color .15s ease}
+.fni-learning-events button:focus-visible,.fni-learning-events a:focus-visible{outline:2px solid #8BB5DC;outline-offset:2px}
+.fni-learning-events .bg-white{border-color:#E9EDF1}
+.dark .fni-learning-events{color:#E8EDF5}
+.dark .fni-learning-events .bg-white{background:#161E2B;border-color:#2E3B4E}
+.dark .fni-learning-events .bg-\[\#F5F7FA\]{background:#1C2636;border-color:#2E3B4E}
+.dark .fni-learning-events .text-\[\#667085\]{color:#A8B6C8}
+.dark .fni-learning-events .text-\[\#142B4A\],.dark .fni-learning-events .text-\[\#182230\]{color:#E8EDF5}
+.dark .fni-learning-events .bg-\[\#DCEAF6\]{background:#253145;color:#E8EDF5}
+@media(max-width:640px){
+ .fni-learning-events{gap:16px;padding-bottom:calc(24px + env(safe-area-inset-bottom))}
+ .fni-learning-events>div:first-child h2{font-size:20px;line-height:1.25}
+ .fni-learning-events>div:first-child p{font-size:12px;line-height:1.5}
+ .fni-learning-events>div:nth-of-type(2){width:100%;overflow-x:auto;max-width:100%}
+ .fni-learning-events>div:nth-of-type(2)>button{white-space:nowrap;min-height:42px;padding-inline:12px}
+ .fni-learning-events>div:nth-of-type(3)>div{padding:15px;border-radius:16px}
+ .fni-learning-events .fixed.inset-0{align-items:flex-end;padding:0}
+ .fni-learning-events .fixed.inset-0>div{width:100%;max-width:none;max-height:90dvh;border-radius:20px 20px 0 0;padding:20px 16px calc(18px + env(safe-area-inset-bottom));margin:0}
+ .fni-learning-events .fixed.inset-0 input,.fni-learning-events .fixed.inset-0 textarea,.fni-learning-events .fixed.inset-0 select{min-height:42px}
+ .fni-learning-events .fixed.inset-0 button{min-height:42px}
+}
