@@ -1212,15 +1212,15 @@ export const LearningAssignmentsView: React.FC<LearningAssignmentsViewProps> = (
       {/* 7. ADMIN GRADING & FEEDBACK MODAL                                         */}
       {/* ========================================================================= */}
       {gradingSubmission && (
-        <div className="fixed inset-0 z-50 bg-[#142B4A]/60 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
-          <div className="bg-white dark:bg-[#111c2d] rounded-3xl max-w-md w-full p-6 shadow-floating border border-[#E3E8EF] dark:border-[#26384d]">
+        <div className="fni-submission-review fixed inset-0 z-50 bg-[#142B4A]/60 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
+          <div className="fni-submission-review__panel bg-white dark:bg-[#111c2d] rounded-3xl max-w-md w-full p-6 shadow-floating border border-[#E3E8EF] dark:border-[#26384d]">
             <div className="flex items-center justify-between pb-3 border-b border-[#E3E8EF] dark:border-[#26384d]">
               <div>
                 <h3 className="font-bold text-[#142B4A] dark:text-white">
-                  Grade Submission #{gradingSubmission.attempt_number}
+                  Submission Review
                 </h3>
                 <p className="text-xs text-[#667085] mt-0.5">
-                  Tutor: {gradingSubmission.tutor_name}
+                  {gradingSubmission.tutor_name} · Attempt {gradingSubmission.attempt_number}
                 </p>
               </div>
               <button
@@ -1249,13 +1249,13 @@ export const LearningAssignmentsView: React.FC<LearningAssignmentsViewProps> = (
 
               <div>
                 <label className="block font-bold text-[#142B4A] dark:text-slate-200 mb-1">
-                  Constructive Pastoral Feedback & Remarks
+                  Private Feedback
                 </label>
                 <textarea
                   rows={4}
                   value={feedbackInput}
                   onChange={e => setFeedbackInput(e.target.value)}
-                  placeholder="Commend good observations and highlight areas for spiritual or leadership growth..."
+                  placeholder="Write clear, constructive feedback for this tutor..."
                   className="w-full p-3 rounded-xl border border-[#E3E8EF] dark:border-[#26384d] bg-white dark:bg-[#172437] text-[#182230] dark:text-white focus:outline-none focus:ring-2 focus:ring-[#C6A45A]"
                 />
               </div>
@@ -1274,7 +1274,7 @@ export const LearningAssignmentsView: React.FC<LearningAssignmentsViewProps> = (
                   className="px-5 py-2.5 rounded-xl bg-[#23845B] hover:bg-emerald-700 text-white font-bold transition-all shadow-xs flex items-center gap-1.5 cursor-pointer"
                 >
                   <CheckCircle2 className="w-4 h-4" />
-                  <span>{isSubmittingGrade ? 'Saving...' : 'Save & Release Grade'}</span>
+                  <span>{isSubmittingGrade ? 'Saving...' : 'Save Grade'}</span>
                 </button>
               </div>
             </form>
