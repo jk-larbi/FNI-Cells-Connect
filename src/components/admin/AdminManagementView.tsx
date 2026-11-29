@@ -868,7 +868,7 @@ export const AdminManagementView: React.FC = () => {
           </div>
         )}
 
-        {/* Deactivation Requests Tab */}
+        {/* Account Deletion Requests and decision history */}
         {activeTab === 'deactivations' && (
           <div className="space-y-4 sm:space-y-6">
             <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-200 bg-slate-50 p-2">
@@ -895,7 +895,7 @@ export const AdminManagementView: React.FC = () => {
               <StatCard
                 title="Approved"
                 value={deactivationRequests.filter(r => r.status === 'approved').length}
-                subtitle="Accounts deactivated"
+                subtitle="Accounts deleted"
                 icon={<UserX className="w-5 h-5 text-rose-500" />}
                 isActive={false}
               />
@@ -919,7 +919,7 @@ export const AdminManagementView: React.FC = () => {
               <AlertCircle className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
               <div>
                 <span className="font-bold">FNI Ministerial Record Preservation Policy:</span>{' '}
-                Approving an account deactivation safely sets the leader's account status to inactive. All historical cell reports, weekly attendance data, offering returns, and ministry records remain permanently archived and attributed.
+                Approving a deletion removes the member's sign-in account and personal profile. Historical cell reports, weekly attendance data, offering returns, and ministry audit records remain preserved.
               </div>
             </div>
 
