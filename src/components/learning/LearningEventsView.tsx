@@ -9,9 +9,7 @@ import {
   ExternalLink,
   Edit2,
   Trash2,
-  CheckCircle2,
   X,
-  Share2,
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { LearningEvent } from '../../types/learning';
