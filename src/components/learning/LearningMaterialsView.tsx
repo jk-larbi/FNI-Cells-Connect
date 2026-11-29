@@ -252,7 +252,7 @@ export const LearningMaterialsView: React.FC = () => {
                     <span className="truncate">{res.file_name}</span>
                   </div>
                   <span className="text-[10px] text-[#667085] uppercase font-bold shrink-0 ml-2">
-                    PDF DOC
+                    {(res.file_type || 'application/pdf').includes('pdf') ? 'PDF' : (res.file_type?.split('/').pop() || 'RESOURCE').toUpperCase()}
                   </span>
                 </div>
               </div>
@@ -381,6 +381,19 @@ export const LearningMaterialsView: React.FC = () => {
                     className="w-full p-2.5 rounded-xl border border-[#E3E8EF] dark:border-[#26384d] bg-white dark:bg-[#172437] text-[#182230] dark:text-white"
                   />
                 </div>
+              </div>
+
+              <div>
+                <label className="block font-bold text-[#142B4A] dark:text-slate-200 mb-1">Resource Link *</label>
+                <input
+                  type="url"
+                  required
+                  value={fileUrl}
+                  onChange={e => setFileUrl(e.target.value)}
+                  placeholder="https://drive.google.com/... or https://..."
+                  className="w-full p-3 rounded-xl border border-[#E3E8EF] dark:border-[#26384d] bg-white dark:bg-[#172437] text-[#182230] dark:text-white"
+                />
+                <p className="text-[11px] text-[#667085] mt-1">Use a shareable link tutors can open. Direct file upload is not enabled yet.</p>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
