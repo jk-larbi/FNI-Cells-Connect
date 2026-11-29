@@ -67,6 +67,13 @@ Deno.serve(async (req: Request) => {
         return json({ error: "Select an official cell and enter your full name." }, 400);
       }
 
+      // A recovery address must belong to only one FNI profile, including pending
+      // verification addresses, to prevent a reset link targeting another account.
+      const { data: emailMatches, error: emailLookupError } = await admin.from("profiles")
+        .select("id").ilike("email", recoveryEmail).limit(1);
+      if (emailLookupError) throw emailLookupError;
+      if (emailMatches?.length) return json({ error: "That email address is already linked to an FNI account. Use another address or contact FNI support." }, 409);
+
       const { data: cell, error: cellError } = await admin.from("cells")
         .select("id,name").eq("id", cellId).eq("is_active", true).eq("is_archived", false).maybeSingle();
       if (cellError) throw cellError;
