@@ -346,7 +346,7 @@ export const ProfileSettingsModal: React.FC<ProfileSettingsProps> = ({
   // Save Personal Profile
   const handleSaveProfile = async (e: React.FormEvent) => {
     e.preventDefault();
-    setProfileNotice(null);
+    setProfileNotice({ isError: false, text: 'Saving your profile changes…' });
     if (!fullName.trim() || fullName.trim().length < 2) {
       setProfileNotice({ isError: true, text: 'Please enter a valid full name (minimum 2 characters).' });
       return;
@@ -919,13 +919,6 @@ export const ProfileSettingsModal: React.FC<ProfileSettingsProps> = ({
               </span>
             </header>
 
-            {profileNotice && (
-              <div role="status" className={`fni-profile-feedback ${profileNotice.isError ? 'is-error' : 'is-success'}`}>
-                {profileNotice.isError ? <AlertCircle className="w-4 h-4 shrink-0" /> : <CheckCircle2 className="w-4 h-4 shrink-0" />}
-                <span>{profileNotice.text}</span>
-              </div>
-            )}
-
             <section aria-label="Profile identity and cover banner" className="fni-profile-identity-card">
               <div
                 className="fni-profile-cover-preview"
@@ -1065,9 +1058,15 @@ export const ProfileSettingsModal: React.FC<ProfileSettingsProps> = ({
                     <input id="fni-profile-email" type="email" autoComplete="email" value={email} onChange={e => setEmail(e.target.value)} placeholder="Enter your Gmail address" />
                     <p className="fni-profile-field-note"><Mail className="w-4 h-4" /> Your tutor username and password stay the same. Verify this Gmail address to enable password recovery.</p>
                   </div>
-                  <button type="submit" disabled={isSavingProfile} className="fni-profile-save-action">
+                  <button type="submit" disabled={isSavingProfile} aria-busy={isSavingProfile} className="fni-profile-save-action">
                     {isSavingProfile ? <><RefreshCw className="w-4 h-4 animate-spin" /> Saving profile…</> : <><Save className="w-4 h-4" /> Save Profile Changes</>}
                   </button>
+                  {profileNotice && (
+                    <div role="status" aria-live="polite" className={`fni-profile-feedback ${isSavingProfile ? 'is-neutral' : profileNotice.isError ? 'is-error' : 'is-success'}`}>
+                      {isSavingProfile ? <RefreshCw className="w-4 h-4 shrink-0 animate-spin" /> : profileNotice.isError ? <AlertCircle className="w-4 h-4 shrink-0" /> : <CheckCircle2 className="w-4 h-4 shrink-0" />}
+                      <span>{profileNotice.text}</span>
+                    </div>
+                  )}
                 </form>
               </section>
 
