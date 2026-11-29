@@ -59,6 +59,10 @@ Deno.serve(async (req: Request) => {
       rawFullName = rawFullName.replace(/\.(com|org|net|edu|gov|co|io|xyz|info|biz|me|online|live)\b/gi, '').replace(/\./g, ' ').replace(/\s+/g, ' ').trim();
       const fullName = rawFullName;
       const cellId = String(body.cellId || "").trim();
+      const recoveryEmail = String(body.recoveryEmail || "").trim().toLowerCase();
+      if (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(recoveryEmail) || recoveryEmail.length > 254) {
+        return json({ error: "Enter a valid email address for password recovery." }, 400);
+      }
       if (!fullName || fullName.length > 120 || !cellId) {
         return json({ error: "Select an official cell and enter your full name." }, 400);
       }
@@ -111,7 +115,7 @@ Deno.serve(async (req: Request) => {
 
       const userId = created.user.id;
       const { error: profileError } = await admin.from("profiles").upsert({
-        id: userId, supabase_user_id: userId, email: "", username,
+        id: userId, supabase_user_id: userId, email: recoveryEmail, username,
         full_name: fullName, cell_id: cellId, cell_name: cell.name,
         role: "tutor", is_active: true, is_onboarded: true,
         must_change_password: false, auth_provider: "credentials",
@@ -175,7 +179,9 @@ Deno.serve(async (req: Request) => {
       const profile = matches[0];
       const username = String(profile.username || "");
       if (!username) return json({ error: "This tutor account needs to be updated before it can sign in. Contact the administrator." }, 403);
-      const { data: signedIn, error: signInError } = await auth.auth.signInWithPassword({ email: internalEmail(username), password });
+      const { data: authUserData, error: authUserError } = await admin.auth.admin.getUserById(String(profile.supabase_user_id || profile.id));
+      if (authUserError || !authUserData?.user?.email) return json({ error: "Could not verify this tutor account. Please try again." }, 500);
+      const { data: signedIn, error: signInError } = await auth.auth.signInWithPassword({ email: authUserData.user.email, password });
       if (signInError || !signedIn.session || !signedIn.user || signedIn.user.id !== String(profile.supabase_user_id || profile.id)) {
         return json({ error: "Incorrect password. Please try again." }, 401);
       }
