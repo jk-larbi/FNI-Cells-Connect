@@ -500,6 +500,7 @@ export const AppLayout: React.FC<{ viewportState: VisualViewportState }> = ({ vi
                     onBack={handleGoBack}
                     onMobileChatStateChange={setIsMobileChatOpen}
                     onToggleSidebar={() => setIsSidebarOpen(prev => !prev)}
+                    viewportState={viewportState}
                   />
                 )}
                 {effectiveTab === 'call-history' && (
