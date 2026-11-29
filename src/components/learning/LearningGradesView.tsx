@@ -76,12 +76,12 @@ export const LearningGradesView: React.FC<LearningGradesViewProps> = ({ assignme
   // Only graded submissions for tutors, or released results
   const visibleSubmissions = submissions.filter(s => {
     if (s.grade === undefined || s.grade === null) return false;
-    if (!isAdmin && !s.results_released && s.status !== 'graded') return false;
+    if (!isAdmin && s.results_released !== true) return false;
     return true;
   });
 
   const visibleQuizAttempts = quizAttempts.filter(a => {
-    if (!isAdmin && !a.results_released && a.status !== 'graded') return false;
+    if (!isAdmin && a.results_released !== true) return false;
     return true;
   });
 
