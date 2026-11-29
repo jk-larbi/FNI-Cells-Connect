@@ -39,15 +39,15 @@
 }
 .learning-quizzes-stitch [class*="bg-white"] { background-color: var(--quiz-card); }
 .dark .learning-quizzes-stitch [class*="dark\\:bg-\\[\\#111c2d\\]"] { background-color: #161E2B; }
-.learning-quizzes-stitch [class*="text-\\[\\#142B4A\\]"],
-.learning-quizzes-stitch [class*="text-\\[\\#182230\\]"] { color: var(--quiz-ink); }
-.learning-quizzes-stitch [class*="text-\\[\\#667085\\]"] { color: var(--quiz-muted); }
-.learning-quizzes-stitch [class*="bg-\\[\\#142B4A\\]"] {
+.learning-quizzes-stitch [class*="text-[#142B4A]"],
+.learning-quizzes-stitch [class*="text-[#182230]"] { color: var(--quiz-ink); }
+.learning-quizzes-stitch [class*="text-[#667085]"] { color: var(--quiz-muted); }
+.learning-quizzes-stitch [class*="bg-[#142B4A]"] {
   background-color: var(--quiz-blue);
   color: #2B3947;
 }
-.learning-quizzes-stitch [class*="border-\\[\\#C6A45A\\]"] { border-color: var(--quiz-gold); }
-.learning-quizzes-stitch [class*="text-\\[\\#C6A45A\\]"] { color: var(--quiz-gold); }
+.learning-quizzes-stitch [class*="border-[#C6A45A]"] { border-color: var(--quiz-gold); }
+.learning-quizzes-stitch [class*="text-[#C6A45A]"] { color: var(--quiz-gold); }
 .learning-quizzes-stitch textarea,
 .learning-quizzes-stitch input,
 .learning-quizzes-stitch select {
