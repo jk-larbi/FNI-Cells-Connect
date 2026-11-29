@@ -500,18 +500,18 @@ export class CallSignalingService {
     const ctx = this.getAudioContext();
     if (!ctx) return;
 
-    const notes = [523.25, 659.25, 783.99, 1046.5]; // C5, E5, G5, C6
+    const notes = [659.25, 783.99, 987.77, 783.99, 659.25]; // Distinctive FNI incoming-call motif
     const playChime = () => {
       try {
         notes.forEach((freq, idx) => {
           const osc = ctx.createOscillator();
           const gain = ctx.createGain();
-          const startTime = ctx.currentTime + idx * 0.18;
+          const startTime = ctx.currentTime + idx * 0.14;
 
           osc.type = 'sine';
           osc.frequency.setValueAtTime(freq, startTime);
 
-          gain.gain.setValueAtTime(0.12, startTime);
+          gain.gain.setValueAtTime(0.16, startTime);
           gain.gain.exponentialRampToValueAtTime(0.001, startTime + 0.5);
 
           osc.connect(gain);
