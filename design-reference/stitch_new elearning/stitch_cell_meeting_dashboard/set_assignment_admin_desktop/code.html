@@ -1,0 +1,479 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Set Assignment — FNI Cells Connect (Admin Desktop)</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'success': '#1F6E43',
+        'on-success': '#FFFFFF',
+        'success-container': '#DCF2E5',
+        'on-success-container': '#0B3D22',
+        'warning': '#785A1B',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#F5EDD9',
+        'on-warning-container': '#354454',
+        'light-primary': '#8BB5DC',
+        'light-on-primary': '#2B3947',
+        'light-primary-container': '#DCEAF6',
+        'light-on-primary-container': '#354454',
+        'light-secondary': '#785A1B',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#F5EDD9',
+        'light-on-secondary-container': '#354454',
+        'light-tertiary': '#EDF5FC',
+        'light-on-tertiary': '#354454',
+        'light-tertiary-container': '#DCEAF6',
+        'light-on-tertiary-container': '#354454',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#FAFAF8',
+        'light-on-background': '#354454',
+        'light-surface': '#FAFAF8',
+        'light-surface-dim': '#E9EDF1',
+        'light-surface-bright': '#FFFFFF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#FFFFFF',
+        'light-surface-container': '#EDF5FC',
+        'light-surface-container-high': '#DCEAF6',
+        'light-surface-container-highest': '#E9EDF1',
+        'light-on-surface': '#354454',
+        'light-surface-variant': '#DCEAF6',
+        'light-on-surface-variant': '#536273',
+        'light-outline': '#788695',
+        'light-outline-variant': '#E9EDF1',
+        'light-inverse-surface': '#354454',
+        'light-inverse-on-surface': '#FFFFFF',
+        'light-inverse-primary': '#354454',
+        'dark-primary': '#8BB5DC',
+        'dark-on-primary': '#142842',
+        'dark-primary-container': '#1E314C',
+        'dark-on-primary-container': '#DCEAF6',
+        'dark-secondary': '#D9BD7B',
+        'dark-on-secondary': '#354454',
+        'dark-secondary-container': '#5D4200',
+        'dark-on-secondary-container': '#F5EDD9',
+        'dark-tertiary': '#6596C5',
+        'dark-on-tertiary': '#FFFFFF',
+        'dark-tertiary-container': '#354454',
+        'dark-on-tertiary-container': '#EDF5FC',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#101620',
+        'dark-on-background': '#E8EDF5',
+        'dark-surface': '#101620',
+        'dark-surface-dim': '#0C1119',
+        'dark-surface-bright': '#232D3D',
+        'dark-surface-container-lowest': '#0C1119',
+        'dark-surface-container-low': '#161E2B',
+        'dark-surface-container': '#1C2636',
+        'dark-surface-container-high': '#253145',
+        'dark-surface-container-highest': '#303E54',
+        'dark-on-surface': '#E8EDF5',
+        'dark-surface-variant': '#253145',
+        'dark-on-surface-variant': '#A8B6C8',
+        'dark-outline': '#788695',
+        'dark-outline-variant': '#2E3B4E',
+        'dark-inverse-surface': '#E8EDF5',
+        'dark-inverse-on-surface': '#354454',
+        'dark-inverse-primary': '#354454',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'display': ['"Libre Franklin"', 'sans-serif'],
+        'headline': ['"Libre Franklin"', 'sans-serif'],
+        'title': ['"Libre Franklin"', 'sans-serif'],
+        'body': ['"Source Sans 3"', 'sans-serif'],
+        'label': ['"Libre Franklin"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['28px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '-0.15px', fontWeight: '700' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.4px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.3px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@500;600;700&amp;family=Source+Code+Pro:wght@500&amp;family=Source+Sans+3:wght@400;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined {
+      display: inline-block; width: 1em; height: 1em; line-height: 1 !important;
+      box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-light-surface text-light-on-surface antialiased">
+  <div class="min-h-[1024px] flex bg-light-surface" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Sidebar Rail: Learning & Assessment Module -->
+    <aside class="hidden lg:flex w-64 shrink-0 min-h-[1024px] bg-light-primary text-light-on-primary flex-col justify-between p-4" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <div class="flex flex-col gap-6">
+        <div class="flex flex-col px-2 pt-1">
+          <span class="font-headline text-headline-md text-light-on-primary tracking-tight">FNI</span>
+          <span class="font-label text-label-sm text-light-on-primary uppercase">CELLS CONNECT</span>
+        </div>
+
+        <div class="flex flex-col gap-1.5">
+          <span class="px-3 font-label text-label-sm text-light-inverse-primary uppercase">Learning &amp; Assessment</span>
+          <nav aria-label="Learning administration menu">
+            <ul class="flex flex-col gap-1">
+              <li><a href="../learning-desktop/LearningDesktop.html" class="w-full text-left flex items-center gap-3 px-3 py-2 rounded-md text-light-inverse-primary hover:bg-light-tertiary hover:text-light-on-primary"><span class="material-symbols-outlined text-title-md" aria-hidden="true">dashboard</span><span class="font-label text-label-lg">Learning Overview</span></a></li>
+              <li><a href="../admin-set-quiz-desktop/AdminSetQuizDesktop.html" class="w-full text-left flex items-center gap-3 px-3 py-2 rounded-md text-light-inverse-primary hover:bg-light-tertiary hover:text-light-on-primary"><span class="material-symbols-outlined text-title-md" aria-hidden="true">quiz</span><span class="font-label text-label-lg">Quizzes</span></a></li>
+              <li><a href="./AdminSetAssignmentDesktop.html" aria-current="page" class="w-full text-left flex items-center gap-3 px-3 py-2 rounded-md bg-light-tertiary text-light-on-primary"><span class="material-symbols-outlined text-title-md" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">assignment</span><span class="font-label text-label-lg">Assignments</span></a></li>
+              <li><a href="../learning-desktop/LearningDesktop.html" class="w-full text-left flex items-center gap-3 px-3 py-2 rounded-md text-light-inverse-primary hover:bg-light-tertiary hover:text-light-on-primary"><span class="material-symbols-outlined text-title-md" aria-hidden="true">groups</span><span class="font-label text-label-lg">Participants</span></a></li>
+              <li><a href="../learning-desktop/LearningDesktop.html" class="w-full text-left flex items-center gap-3 px-3 py-2 rounded-md text-light-inverse-primary hover:bg-light-tertiary hover:text-light-on-primary"><span class="material-symbols-outlined text-title-md" aria-hidden="true">monitoring</span><span class="font-label text-label-lg">Performance Analytics</span></a></li>
+              <li><a href="../learning-desktop/LearningDesktop.html" class="w-full text-left flex items-center gap-3 px-3 py-2 rounded-md text-light-inverse-primary hover:bg-light-tertiary hover:text-light-on-primary"><span class="material-symbols-outlined text-title-md" aria-hidden="true">grading</span><span class="font-label text-label-lg">Results &amp; Grading</span></a></li>
+              <li><a href="../learning-desktop/LearningDesktop.html" class="w-full text-left flex items-center gap-3 px-3 py-2 rounded-md text-light-inverse-primary hover:bg-light-tertiary hover:text-light-on-primary"><span class="material-symbols-outlined text-title-md" aria-hidden="true">summarize</span><span class="font-label text-label-lg">Reports</span></a></li>
+            </ul>
+          </nav>
+        </div>
+
+        <div class="pt-3 border-t border-light-tertiary">
+          <a href="../overview-desktop/OverviewDesktop.html" class="flex items-center gap-2 px-3 py-2 rounded-md text-light-inverse-primary hover:bg-light-tertiary hover:text-light-on-primary font-label text-label-md">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">arrow_back</span>
+            <span>Back to Admin Portal</span>
+          </a>
+        </div>
+      </div>
+
+      <div class="flex flex-col gap-1 px-2">
+        <span class="font-label text-label-sm text-light-on-primary">Admin-Only Module</span>
+        <span class="font-label text-label-sm text-light-inverse-primary">Forerunners Network Int&#39;l</span>
+      </div>
+    </aside>
+
+    <!-- Main Column -->
+    <div class="flex-1 flex flex-col min-w-0">
+      <!-- Top Bar -->
+      <header class="sticky top-0 z-20 bg-light-surface-container-low border-b border-light-outline-variant px-4 lg:px-8 py-3.5 flex items-center justify-between gap-4">
+        <nav aria-label="Breadcrumb" class="flex items-center gap-2 font-label text-label-md text-light-on-surface-variant">
+          <a href="../overview-desktop/OverviewDesktop.html" class="hover:text-light-on-surface">Admin Portal</a>
+          <span aria-hidden="true">&gt;</span>
+          <a href="../learning-desktop/LearningDesktop.html" class="hover:text-light-on-surface">Learning &amp; Assessment</a>
+          <span aria-hidden="true">&gt;</span>
+          <span class="text-light-on-surface">Set Assignment</span>
+        </nav>
+        <div class="flex items-center gap-3">
+          <a href="../admin-set-quiz-desktop/AdminSetQuizDesktop.html" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-light-surface-container border border-light-outline-variant font-label text-label-md text-light-on-surface hover:bg-light-surface-container-high">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">quiz</span>
+            <span>Switch to Set Quiz</span>
+          </a>
+          <div class="hidden sm:flex flex-col text-right">
+            <span class="font-label text-label-lg text-light-on-surface">Administrator</span>
+            <span class="font-label text-label-sm text-light-on-surface-variant">Assessment permissions</span>
+          </div>
+        </div>
+      </header>
+
+      <main class="flex-1 px-4 lg:px-8 py-6 max-w-7xl w-full mx-auto flex flex-col gap-6">
+
+        <!-- Page Header -->
+        <section class="flex flex-wrap items-start justify-between gap-4">
+          <div class="flex flex-col gap-1">
+            <span class="font-label text-label-sm text-light-secondary uppercase">TYPED ASSESSMENT BUILDER · ADMIN PORTAL</span>
+            <h1 class="font-display text-display-lg-mobile lg:text-display-lg text-light-on-surface">Set Typed Assignment</h1>
+            <p class="font-body text-body-lg text-light-on-surface-variant">Create written assignments where members and tutors type their responses directly in the portal.</p>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2.5">
+            <button id="save-draft-btn" type="button" class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-full bg-light-surface-container-low border border-light-outline-variant text-light-on-surface hover:bg-light-surface-container">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">save</span>
+              <span class="font-label text-label-lg">Save Draft</span>
+            </button>
+            <button id="publish-assignment-btn" type="button" class="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-full bg-light-primary text-light-on-primary hover:bg-light-tertiary">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">publish</span>
+              <span class="font-label text-label-lg">Publish Assignment</span>
+            </button>
+          </div>
+        </section>
+
+        <!-- Publish / Draft Status Banner -->
+        <div id="assign-status-banner" hidden role="status" class="rounded-lg bg-success-container border border-light-outline-variant px-4 py-3 flex items-center justify-between gap-3">
+          <div class="flex items-center gap-2.5">
+            <span class="material-symbols-outlined text-title-lg text-on-success-container" aria-hidden="true">check_circle</span>
+            <span id="assign-status-text" class="font-body text-body-md text-on-success-container">Assignment published to selected cell participants.</span>
+          </div>
+          <button type="button" onclick="document.getElementById(&#39;assign-status-banner&#39;).hidden = true" class="font-label text-label-md text-on-success-container underline">Dismiss</button>
+        </div>
+
+        <!-- Two-Column Workspace -->
+        <div class="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
+
+          <!-- Left 7 Columns: Assignment Setup, Prompt & Rubric -->
+          <div class="xl:col-span-7 flex flex-col gap-6">
+
+            <!-- Card 1: Assignment Details -->
+            <section class="rounded-lg bg-light-surface-container-low border border-light-outline-variant p-6 flex flex-col gap-5">
+              <div class="flex items-center justify-between gap-3">
+                <div class="flex items-center gap-2.5">
+                  <span class="material-symbols-outlined text-title-lg text-light-secondary" aria-hidden="true">edit_document</span>
+                  <h2 class="font-title text-title-lg text-light-on-surface">Assignment Details</h2>
+                </div>
+                <span class="px-2.5 py-1 rounded-full bg-light-surface-container font-mono text-mono-sm text-light-on-surface-variant">ASG-2026-014</span>
+              </div>
+
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div class="md:col-span-2 flex flex-col gap-1.5">
+                  <label for="assign-title" class="font-label text-label-md text-light-on-surface">Assignment Title</label>
+                  <input id="assign-title" type="text" value="Foundations of Cell Ministry — Written Reflection" class="rounded-md border-light-outline-variant bg-light-surface text-body-md text-light-on-surface focus:border-light-primary focus:ring-light-primary">
+                </div>
+
+                <div class="flex flex-col gap-1.5">
+                  <label for="assign-module" class="font-label text-label-md text-light-on-surface">Course / Module</label>
+                  <select id="assign-module" class="rounded-md border-light-outline-variant bg-light-surface text-body-md text-light-on-surface">
+                    <option selected>Foundations of Cell Ministry</option>
+                    <option>Discipleship &amp; Evangelism</option>
+                    <option>Cell Leadership Track</option>
+                    <option>Scripture &amp; Doctrine</option>
+                  </select>
+                </div>
+
+                <div class="flex flex-col gap-1.5">
+                  <label for="assign-audience" class="font-label text-label-md text-light-on-surface">Target Audience</label>
+                  <select id="assign-audience" class="rounded-md border-light-outline-variant bg-light-surface text-body-md text-light-on-surface">
+                    <option selected>All Cell Members (248)</option>
+                    <option>Cell Tutors &amp; Leaders (34)</option>
+                    <option>New Converts Track (62)</option>
+                    <option>Zone A &amp; Zone B Cells (112)</option>
+                  </select>
+                </div>
+
+                <div class="flex flex-col gap-1.5">
+                  <label for="assign-due" class="font-label text-label-md text-light-on-surface">Due Date &amp; Time</label>
+                  <input id="assign-due" type="datetime-local" value="2026-12-06T23:59" class="rounded-md border-light-outline-variant bg-light-surface text-body-md text-light-on-surface">
+                </div>
+
+                <div class="flex flex-col gap-1.5">
+                  <label for="assign-max-score" class="font-label text-label-md text-light-on-surface">Maximum Score (Points)</label>
+                  <input id="assign-max-score" type="number" min="10" max="500" value="100" class="rounded-md border-light-outline-variant bg-light-surface text-body-md text-light-on-surface tabular-nums">
+                </div>
+              </div>
+            </section>
+
+            <!-- Card 2: Typed Prompt & Word Limits -->
+            <section class="rounded-lg bg-light-surface-container-low border border-light-outline-variant p-6 flex flex-col gap-5">
+              <div class="flex items-center justify-between gap-3">
+                <div class="flex items-center gap-2.5">
+                  <span class="material-symbols-outlined text-title-lg text-light-secondary" aria-hidden="true">keyboard</span>
+                  <h2 class="font-title text-title-lg text-light-on-surface">Typed Response Prompt &amp; Limits</h2>
+                </div>
+                <span class="px-2.5 py-1 rounded-full bg-light-primary-container text-light-on-primary-container font-label text-label-sm">Direct Typing Only</span>
+              </div>
+
+              <div class="flex flex-col gap-1.5">
+                <label for="assign-prompt" class="font-label text-label-md text-light-on-surface">Assignment Question / Prompt</label>
+                <textarea id="assign-prompt" rows="5" class="rounded-md border-light-outline-variant bg-light-surface text-body-md text-light-on-surface leading-relaxed">In your own words, explain how weekly cell fellowship strengthens discipleship and accountability in Forerunners Network International. Include at least two scripture references and one practical example from your cell group.</textarea>
+                <span class="font-body text-body-md text-light-on-surface-variant">Learners will see this prompt above a dedicated typing box—no file upload is required.</span>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div class="flex flex-col gap-1.5">
+                  <label for="assign-min-words" class="font-label text-label-md text-light-on-surface">Minimum Words</label>
+                  <input id="assign-min-words" type="number" min="0" value="250" class="rounded-md border-light-outline-variant bg-light-surface text-body-md text-light-on-surface tabular-nums">
+                </div>
+                <div class="flex flex-col gap-1.5">
+                  <label for="assign-max-words" class="font-label text-label-md text-light-on-surface">Maximum Words</label>
+                  <input id="assign-max-words" type="number" min="50" value="800" class="rounded-md border-light-outline-variant bg-light-surface text-body-md text-light-on-surface tabular-nums">
+                </div>
+              </div>
+
+              <!-- Typing & Submission Rules -->
+              <div class="rounded-md bg-light-surface-container p-4 flex flex-col gap-3">
+                <span class="font-label text-label-md text-light-on-surface">Typing &amp; Submission Rules</span>
+                <label class="flex items-center justify-between gap-3 cursor-pointer">
+                  <span class="font-body text-body-md text-light-on-surface">Enforce minimum word count before final submit</span>
+                  <input type="checkbox" checked class="rounded border-light-outline text-light-primary focus:ring-light-primary">
+                </label>
+                <label class="flex items-center justify-between gap-3 cursor-pointer">
+                  <span class="font-body text-body-md text-light-on-surface">Auto-save typed drafts every 15 seconds</span>
+                  <input type="checkbox" checked class="rounded border-light-outline text-light-primary focus:ring-light-primary">
+                </label>
+                <label class="flex items-center justify-between gap-3 cursor-pointer">
+                  <span class="font-body text-body-md text-light-on-surface">Allow tutor-requested resubmission if returned</span>
+                  <input type="checkbox" checked class="rounded border-light-outline text-light-primary focus:ring-light-primary">
+                </label>
+              </div>
+            </section>
+
+            <!-- Card 3: Grading Rubric -->
+            <section class="rounded-lg bg-light-surface-container-low border border-light-outline-variant p-6 flex flex-col gap-4">
+              <div class="flex items-center justify-between gap-3">
+                <div class="flex flex-col gap-0.5">
+                  <h2 class="font-title text-title-lg text-light-on-surface">Grading Rubric</h2>
+                  <p class="font-body text-body-md text-light-on-surface-variant">Criteria used by tutors and admins when scoring typed responses.</p>
+                </div>
+                <button id="add-rubric-btn" type="button" class="shrink-0 whitespace-nowrap inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-light-surface-container border border-light-outline-variant font-label text-label-md text-light-on-surface hover:bg-light-surface-container-high">
+                  <span class="material-symbols-outlined text-title-md" aria-hidden="true">add</span>
+                  <span>Add Criterion</span>
+                </button>
+              </div>
+
+              <div id="rubric-list" class="flex flex-col gap-2.5">
+                <div class="flex flex-wrap sm:flex-nowrap items-center gap-3 p-3 rounded-md border border-light-outline-variant bg-light-surface">
+                  <input type="text" value="Biblical Accuracy &amp; Scripture Use" aria-label="Criterion name" class="flex-1 rounded-md border-light-outline-variant bg-light-surface-container-low text-body-md text-light-on-surface">
+                  <div class="flex items-center gap-1.5">
+                    <input type="number" value="40" aria-label="Criterion points" class="w-20 rounded-md border-light-outline-variant bg-light-surface-container-low text-body-md text-light-on-surface tabular-nums">
+                    <span class="font-label text-label-sm text-light-on-surface-variant">pts</span>
+                  </div>
+                </div>
+                <div class="flex flex-wrap sm:flex-nowrap items-center gap-3 p-3 rounded-md border border-light-outline-variant bg-light-surface">
+                  <input type="text" value="Practical Cell Ministry Application" aria-label="Criterion name" class="flex-1 rounded-md border-light-outline-variant bg-light-surface-container-low text-body-md text-light-on-surface">
+                  <div class="flex items-center gap-1.5">
+                    <input type="number" value="35" aria-label="Criterion points" class="w-20 rounded-md border-light-outline-variant bg-light-surface-container-low text-body-md text-light-on-surface tabular-nums">
+                    <span class="font-label text-label-sm text-light-on-surface-variant">pts</span>
+                  </div>
+                </div>
+                <div class="flex flex-wrap sm:flex-nowrap items-center gap-3 p-3 rounded-md border border-light-outline-variant bg-light-surface">
+                  <input type="text" value="Clarity, Reflection &amp; Structure" aria-label="Criterion name" class="flex-1 rounded-md border-light-outline-variant bg-light-surface-container-low text-body-md text-light-on-surface">
+                  <div class="flex items-center gap-1.5">
+                    <input type="number" value="25" aria-label="Criterion points" class="w-20 rounded-md border-light-outline-variant bg-light-surface-container-low text-body-md text-light-on-surface tabular-nums">
+                    <span class="font-label text-label-sm text-light-on-surface-variant">pts</span>
+                  </div>
+                </div>
+              </div>
+            </section>
+          </div>
+
+          <!-- Right 5 Columns: Live Learner Typing Preview -->
+          <aside class="xl:col-span-5 flex flex-col gap-6 xl:sticky xl:top-20">
+            <section class="rounded-lg bg-light-surface-container-low border border-light-outline-variant p-6 flex flex-col gap-4">
+              <div class="flex items-center justify-between gap-2">
+                <span class="font-label text-label-sm text-light-secondary uppercase">LIVE LEARNER PREVIEW</span>
+                <span class="px-2.5 py-0.5 rounded-full bg-light-secondary-container text-light-on-secondary-container font-label text-label-sm tabular-nums">100 pts</span>
+              </div>
+
+              <div class="flex flex-col gap-1">
+                <h3 id="preview-title" class="font-title text-title-lg text-light-on-surface">Foundations of Cell Ministry — Written Reflection</h3>
+                <span class="font-label text-label-sm text-light-on-surface-variant">Due Dec 6, 2026 · 11:59 PM · Typed Response (250–800 words)</span>
+              </div>
+
+              <div class="rounded-md bg-light-surface-container p-3.5 border border-light-outline-variant">
+                <p id="preview-prompt" class="font-body text-body-md text-light-on-surface leading-relaxed text-balance">In your own words, explain how weekly cell fellowship strengthens discipleship and accountability in Forerunners Network International. Include at least two scripture references and one practical example from your cell group.</p>
+              </div>
+
+              <div class="flex flex-col gap-1.5">
+                <div class="flex items-center justify-between">
+                  <label for="learner-typing-preview" class="font-label text-label-md text-light-on-surface">Your Typed Answer</label>
+                  <span id="preview-word-count" class="font-mono text-mono-sm text-light-on-surface-variant tabular-nums">0 / 250–800 words</span>
+                </div>
+                <textarea id="learner-typing-preview" rows="8" placeholder="Type your response here to test the learner writing experience..." class="rounded-md border-light-outline-variant bg-light-surface text-body-md text-light-on-surface leading-relaxed focus:border-light-primary focus:ring-light-primary"></textarea>
+                <div class="flex items-center justify-between pt-1">
+                  <span class="font-label text-label-sm text-light-on-surface-variant">Auto-save enabled</span>
+                  <button type="button" disabled class="px-4 py-1.5 rounded-full bg-light-surface-container-highest text-light-on-surface-variant font-label text-label-md cursor-not-allowed">Submit Response</button>
+                </div>
+              </div>
+            </section>
+          </aside>
+
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script>
+    const titleInput = document.getElementById('assign-title');
+    const promptInput = document.getElementById('assign-prompt');
+    const previewTitle = document.getElementById('preview-title');
+    const previewPrompt = document.getElementById('preview-prompt');
+    const typingPreview = document.getElementById('learner-typing-preview');
+    const wordCountEl = document.getElementById('preview-word-count');
+    const minWordsInput = document.getElementById('assign-min-words');
+    const maxWordsInput = document.getElementById('assign-max-words');
+
+    titleInput.addEventListener('input', () => {
+      previewTitle.textContent = titleInput.value.trim() || 'Untitled Assignment';
+    });
+    promptInput.addEventListener('input', () => {
+      previewPrompt.textContent = promptInput.value.trim() || 'Assignment prompt will appear here.';
+    });
+
+    function updateWordCount() {
+      const words = typingPreview.value.trim() ? typingPreview.value.trim().split(/\s+/).length : 0;
+      const minW = minWordsInput.value || 0;
+      const maxW = maxWordsInput.value || 800;
+      wordCountEl.textContent = `${words} / ${minW}–${maxW} words`;
+    }
+    typingPreview.addEventListener('input', updateWordCount);
+    minWordsInput.addEventListener('input', updateWordCount);
+    maxWordsInput.addEventListener('input', updateWordCount);
+
+    document.getElementById('add-rubric-btn').addEventListener('click', () => {
+      const row = document.createElement('div');
+      row.className = 'flex flex-wrap sm:flex-nowrap items-center gap-3 p-3 rounded-md border border-light-outline-variant bg-light-surface';
+      row.innerHTML = `
+        <input type="text" placeholder="New rubric criterion" aria-label="Criterion name" class="flex-1 rounded-md border-light-outline-variant bg-light-surface-container-low text-body-md text-light-on-surface">
+        <div class="flex items-center gap-1.5">
+          <input type="number" value="10" aria-label="Criterion points" class="w-20 rounded-md border-light-outline-variant bg-light-surface-container-low text-body-md text-light-on-surface tabular-nums">
+          <span class="font-label text-label-sm text-light-on-surface-variant">pts</span>
+        </div>`;
+      document.getElementById('rubric-list').appendChild(row);
+    });
+
+    const banner = document.getElementById('assign-status-banner');
+    const bannerText = document.getElementById('assign-status-text');
+    document.getElementById('publish-assignment-btn').addEventListener('click', () => {
+      bannerText.textContent = `Published "${titleInput.value}" to ${document.getElementById('assign-audience').value}.`;
+      banner.hidden = false;
+    });
+    document.getElementById('save-draft-btn').addEventListener('click', () => {
+      bannerText.textContent = `Saved draft for "${titleInput.value}".`;
+      banner.hidden = false;
+    });
+  </script>
+
+
+</body></html>

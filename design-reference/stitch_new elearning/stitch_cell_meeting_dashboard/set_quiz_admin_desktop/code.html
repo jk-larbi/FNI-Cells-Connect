@@ -1,0 +1,575 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Set Quiz — FNI Cells Connect (Admin Desktop)</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'success': '#1F6E43',
+        'on-success': '#FFFFFF',
+        'success-container': '#DCF2E5',
+        'on-success-container': '#0B3D22',
+        'warning': '#785A1B',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#F5EDD9',
+        'on-warning-container': '#354454',
+        'light-primary': '#8BB5DC',
+        'light-on-primary': '#2B3947',
+        'light-primary-container': '#DCEAF6',
+        'light-on-primary-container': '#354454',
+        'light-secondary': '#785A1B',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#F5EDD9',
+        'light-on-secondary-container': '#354454',
+        'light-tertiary': '#EDF5FC',
+        'light-on-tertiary': '#354454',
+        'light-tertiary-container': '#DCEAF6',
+        'light-on-tertiary-container': '#354454',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#FAFAF8',
+        'light-on-background': '#354454',
+        'light-surface': '#FAFAF8',
+        'light-surface-dim': '#E9EDF1',
+        'light-surface-bright': '#FFFFFF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#FFFFFF',
+        'light-surface-container': '#EDF5FC',
+        'light-surface-container-high': '#DCEAF6',
+        'light-surface-container-highest': '#E9EDF1',
+        'light-on-surface': '#354454',
+        'light-surface-variant': '#DCEAF6',
+        'light-on-surface-variant': '#536273',
+        'light-outline': '#788695',
+        'light-outline-variant': '#E9EDF1',
+        'light-inverse-surface': '#354454',
+        'light-inverse-on-surface': '#FFFFFF',
+        'light-inverse-primary': '#354454',
+        'dark-primary': '#8BB5DC',
+        'dark-on-primary': '#142842',
+        'dark-primary-container': '#1E314C',
+        'dark-on-primary-container': '#DCEAF6',
+        'dark-secondary': '#D9BD7B',
+        'dark-on-secondary': '#354454',
+        'dark-secondary-container': '#5D4200',
+        'dark-on-secondary-container': '#F5EDD9',
+        'dark-tertiary': '#6596C5',
+        'dark-on-tertiary': '#FFFFFF',
+        'dark-tertiary-container': '#354454',
+        'dark-on-tertiary-container': '#EDF5FC',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#101620',
+        'dark-on-background': '#E8EDF5',
+        'dark-surface': '#101620',
+        'dark-surface-dim': '#0C1119',
+        'dark-surface-bright': '#232D3D',
+        'dark-surface-container-lowest': '#0C1119',
+        'dark-surface-container-low': '#161E2B',
+        'dark-surface-container': '#1C2636',
+        'dark-surface-container-high': '#253145',
+        'dark-surface-container-highest': '#303E54',
+        'dark-on-surface': '#E8EDF5',
+        'dark-surface-variant': '#253145',
+        'dark-on-surface-variant': '#A8B6C8',
+        'dark-outline': '#788695',
+        'dark-outline-variant': '#2E3B4E',
+        'dark-inverse-surface': '#E8EDF5',
+        'dark-inverse-on-surface': '#354454',
+        'dark-inverse-primary': '#354454',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'display': ['"Libre Franklin"', 'sans-serif'],
+        'headline': ['"Libre Franklin"', 'sans-serif'],
+        'title': ['"Libre Franklin"', 'sans-serif'],
+        'body': ['"Source Sans 3"', 'sans-serif'],
+        'label': ['"Libre Franklin"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['28px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '-0.15px', fontWeight: '700' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.4px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.3px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@500;600;700&amp;family=Source+Code+Pro:wght@500&amp;family=Source+Sans+3:wght@400;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined {
+      display: inline-block; width: 1em; height: 1em; line-height: 1 !important;
+      box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-light-surface text-light-on-surface antialiased">
+  <div class="min-h-[1024px] flex bg-light-surface" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Sidebar Rail: Learning & Assessment Module -->
+    <aside class="hidden lg:flex w-64 shrink-0 min-h-[1024px] bg-light-primary text-light-on-primary flex-col justify-between p-4" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <div class="flex flex-col gap-6">
+        <div class="flex flex-col px-2 pt-1">
+          <span class="font-headline text-headline-md text-light-on-primary tracking-tight">FNI</span>
+          <span class="font-label text-label-sm text-light-on-primary uppercase">CELLS CONNECT</span>
+        </div>
+
+        <div class="flex flex-col gap-1.5">
+          <span class="px-3 font-label text-label-sm text-light-inverse-primary uppercase">Learning &amp; Assessment</span>
+          <nav aria-label="Learning administration menu">
+            <ul class="flex flex-col gap-1">
+              <li><a href="../learning-desktop/LearningDesktop.html" class="w-full text-left flex items-center gap-3 px-3 py-2 rounded-md text-light-inverse-primary hover:bg-light-tertiary hover:text-light-on-primary"><span class="material-symbols-outlined text-title-md" aria-hidden="true">dashboard</span><span class="font-label text-label-lg">Learning Overview</span></a></li>
+              <li><a href="./AdminSetQuizDesktop.html" aria-current="page" class="w-full text-left flex items-center gap-3 px-3 py-2 rounded-md bg-light-tertiary text-light-on-primary"><span class="material-symbols-outlined text-title-md" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">quiz</span><span class="font-label text-label-lg">Quizzes</span></a></li>
+              <li><a href="../admin-set-assignment-desktop/AdminSetAssignmentDesktop.html" class="w-full text-left flex items-center gap-3 px-3 py-2 rounded-md text-light-inverse-primary hover:bg-light-tertiary hover:text-light-on-primary"><span class="material-symbols-outlined text-title-md" aria-hidden="true">assignment</span><span class="font-label text-label-lg">Assignments</span></a></li>
+              <li><a href="../learning-desktop/LearningDesktop.html" class="w-full text-left flex items-center gap-3 px-3 py-2 rounded-md text-light-inverse-primary hover:bg-light-tertiary hover:text-light-on-primary"><span class="material-symbols-outlined text-title-md" aria-hidden="true">groups</span><span class="font-label text-label-lg">Participants</span></a></li>
+              <li><a href="../learning-desktop/LearningDesktop.html" class="w-full text-left flex items-center gap-3 px-3 py-2 rounded-md text-light-inverse-primary hover:bg-light-tertiary hover:text-light-on-primary"><span class="material-symbols-outlined text-title-md" aria-hidden="true">monitoring</span><span class="font-label text-label-lg">Performance Analytics</span></a></li>
+              <li><a href="../learning-desktop/LearningDesktop.html" class="w-full text-left flex items-center gap-3 px-3 py-2 rounded-md text-light-inverse-primary hover:bg-light-tertiary hover:text-light-on-primary"><span class="material-symbols-outlined text-title-md" aria-hidden="true">grading</span><span class="font-label text-label-lg">Results &amp; Grading</span></a></li>
+              <li><a href="../learning-desktop/LearningDesktop.html" class="w-full text-left flex items-center gap-3 px-3 py-2 rounded-md text-light-inverse-primary hover:bg-light-tertiary hover:text-light-on-primary"><span class="material-symbols-outlined text-title-md" aria-hidden="true">summarize</span><span class="font-label text-label-lg">Reports</span></a></li>
+            </ul>
+          </nav>
+        </div>
+
+        <div class="pt-3 border-t border-light-tertiary">
+          <a href="../overview-desktop/OverviewDesktop.html" class="flex items-center gap-2 px-3 py-2 rounded-md text-light-inverse-primary hover:bg-light-tertiary hover:text-light-on-primary font-label text-label-md">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">arrow_back</span>
+            <span>Back to Admin Portal</span>
+          </a>
+        </div>
+      </div>
+
+      <div class="flex flex-col gap-1 px-2">
+        <span class="font-label text-label-sm text-light-on-primary">Admin-Only Module</span>
+        <span class="font-label text-label-sm text-light-inverse-primary">Forerunners Network Int&#39;l</span>
+      </div>
+    </aside>
+
+    <!-- Main Column -->
+    <div class="flex-1 flex flex-col min-w-0">
+      <!-- Top Bar -->
+      <header class="sticky top-0 z-20 bg-light-surface-container-low border-b border-light-outline-variant px-4 lg:px-8 py-3.5 flex items-center justify-between gap-4">
+        <nav aria-label="Breadcrumb" class="flex items-center gap-2 font-label text-label-md text-light-on-surface-variant">
+          <a href="../overview-desktop/OverviewDesktop.html" class="hover:text-light-on-surface">Admin Portal</a>
+          <span aria-hidden="true">&gt;</span>
+          <a href="../learning-desktop/LearningDesktop.html" class="hover:text-light-on-surface">Learning &amp; Assessment</a>
+          <span aria-hidden="true">&gt;</span>
+          <span class="text-light-on-surface">Set Quiz</span>
+        </nav>
+        <div class="flex items-center gap-3">
+          <a href="../admin-set-assignment-desktop/AdminSetAssignmentDesktop.html" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-light-surface-container border border-light-outline-variant font-label text-label-md text-light-on-surface hover:bg-light-surface-container-high">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">assignment</span>
+            <span>Switch to Set Assignment</span>
+          </a>
+          <div class="hidden sm:flex flex-col text-right">
+            <span class="font-label text-label-lg text-light-on-surface">Administrator</span>
+            <span class="font-label text-label-sm text-light-on-surface-variant">Assessment permissions</span>
+          </div>
+        </div>
+      </header>
+
+      <main class="flex-1 px-4 lg:px-8 py-6 max-w-7xl w-full mx-auto flex flex-col gap-6">
+
+        <!-- Page Header -->
+        <section class="flex flex-wrap items-start justify-between gap-4">
+          <div class="flex flex-col gap-1">
+            <span class="font-label text-label-sm text-light-secondary uppercase">HYBRID QUIZ BUILDER · MCQs + WRITTEN ANSWERS</span>
+            <h1 class="font-display text-display-lg-mobile lg:text-display-lg text-light-on-surface">Set Quiz</h1>
+            <p class="font-body text-body-lg text-light-on-surface-variant">Build quizzes with both multiple-choice questions and open-ended sections where learners write their own answers.</p>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2.5">
+            <button id="quiz-save-draft" type="button" class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-full bg-light-surface-container-low border border-light-outline-variant text-light-on-surface hover:bg-light-surface-container">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">save</span>
+              <span class="font-label text-label-lg">Save Draft</span>
+            </button>
+            <button id="quiz-publish-btn" type="button" class="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-full bg-light-primary text-light-on-primary hover:bg-light-tertiary">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">publish</span>
+              <span class="font-label text-label-lg">Publish Quiz</span>
+            </button>
+          </div>
+        </section>
+
+        <!-- Status Banner -->
+        <div id="quiz-status-banner" hidden role="status" class="rounded-lg bg-success-container border border-light-outline-variant px-4 py-3 flex items-center justify-between gap-3">
+          <div class="flex items-center gap-2.5">
+            <span class="material-symbols-outlined text-title-lg text-on-success-container" aria-hidden="true">check_circle</span>
+            <span id="quiz-status-text" class="font-body text-body-md text-on-success-container">Quiz published.</span>
+          </div>
+          <button type="button" onclick="document.getElementById(&#39;quiz-status-banner&#39;).hidden = true" class="font-label text-label-md text-on-success-container underline">Dismiss</button>
+        </div>
+
+        <!-- Quiz Settings & Summary Bar -->
+        <section class="rounded-lg bg-light-surface-container-low border border-light-outline-variant p-6 flex flex-col gap-5">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-2.5">
+              <span class="material-symbols-outlined text-title-lg text-light-secondary" aria-hidden="true">tune</span>
+              <h2 class="font-title text-title-lg text-light-on-surface">Quiz Details &amp; Settings</h2>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <span id="quiz-summary-badge" class="px-3 py-1 rounded-full bg-light-primary-container text-light-on-primary-container font-label text-label-sm tabular-nums">2 MCQs · 2 Written · 40 Total Pts</span>
+              <span class="px-2.5 py-1 rounded-full bg-light-surface-container font-mono text-mono-sm text-light-on-surface-variant">QZ-2026-009</span>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div class="md:col-span-2 flex flex-col gap-1.5">
+              <label for="quiz-title" class="font-label text-label-md text-light-on-surface">Quiz Title</label>
+              <input id="quiz-title" type="text" value="Cell Doctrine &amp; Pastoral Care — Mid-Term Quiz" class="rounded-md border-light-outline-variant bg-light-surface text-body-md text-light-on-surface">
+            </div>
+            <div class="flex flex-col gap-1.5">
+              <label for="quiz-module" class="font-label text-label-md text-light-on-surface">Module</label>
+              <select id="quiz-module" class="rounded-md border-light-outline-variant bg-light-surface text-body-md text-light-on-surface">
+                <option selected>Scripture &amp; Doctrine</option>
+                <option>Foundations of Cell Ministry</option>
+                <option>Discipleship &amp; Evangelism</option>
+              </select>
+            </div>
+            <div class="flex flex-col gap-1.5">
+              <label for="quiz-audience" class="font-label text-label-md text-light-on-surface">Target Audience</label>
+              <select id="quiz-audience" class="rounded-md border-light-outline-variant bg-light-surface text-body-md text-light-on-surface">
+                <option selected>All Cell Members (248)</option>
+                <option>Cell Tutors &amp; Leaders (34)</option>
+                <option>New Converts Track (62)</option>
+              </select>
+            </div>
+            <div class="flex flex-col gap-1.5">
+              <label for="quiz-time" class="font-label text-label-md text-light-on-surface">Time Limit (Minutes)</label>
+              <input id="quiz-time" type="number" value="45" class="rounded-md border-light-outline-variant bg-light-surface text-body-md text-light-on-surface tabular-nums">
+            </div>
+            <div class="flex flex-col gap-1.5">
+              <label for="quiz-pass" class="font-label text-label-md text-light-on-surface">Passing Score (%)</label>
+              <input id="quiz-pass" type="number" value="70" class="rounded-md border-light-outline-variant bg-light-surface text-body-md text-light-on-surface tabular-nums">
+            </div>
+            <div class="lg:col-span-2 flex flex-wrap items-center gap-6 pt-5">
+              <label class="flex items-center gap-2 cursor-pointer">
+                <input type="checkbox" checked class="rounded border-light-outline text-light-primary focus:ring-light-primary">
+                <span class="font-body text-body-md text-light-on-surface">Shuffle MCQ options</span>
+              </label>
+              <label class="flex items-center gap-2 cursor-pointer">
+                <input type="checkbox" checked class="rounded border-light-outline text-light-primary focus:ring-light-primary">
+                <span class="font-body text-body-md text-light-on-surface">Auto-grade MCQs on submit</span>
+              </label>
+            </div>
+          </div>
+        </section>
+
+        <!-- SECTION A: Multiple-Choice Questions (MCQs) -->
+        <section class="rounded-lg bg-light-surface-container-low border border-light-outline-variant p-6 flex flex-col gap-5">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div class="flex flex-col gap-0.5">
+              <div class="flex items-center gap-2.5">
+                <h2 class="font-title text-title-lg text-light-on-surface">Section A: Multiple-Choice Questions (MCQs)</h2>
+                <span class="px-2.5 py-0.5 rounded-full bg-success-container text-on-success-container font-label text-label-sm">Auto-graded</span>
+              </div>
+              <p class="font-body text-body-md text-light-on-surface-variant">Select the correct option for each question. Learners choose one answer from A–D.</p>
+            </div>
+            <button id="add-mcq-btn" type="button" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-light-primary text-light-on-primary font-label text-label-md hover:bg-light-tertiary">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">add</span>
+              <span>Add MCQ Question</span>
+            </button>
+          </div>
+
+          <div id="mcq-list" class="flex flex-col gap-4">
+            <!-- MCQ 1 -->
+            <article class="mcq-card rounded-lg border border-light-outline-variant bg-light-surface p-4 flex flex-col gap-3">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <span class="font-label text-label-md text-light-secondary uppercase">MCQ #1</span>
+                <div class="flex items-center gap-2">
+                  <label class="font-label text-label-sm text-light-on-surface-variant">Points:</label>
+                  <input type="number" value="5" min="1" class="mcq-pts w-16 rounded-md border-light-outline-variant bg-light-surface-container-low text-body-md text-light-on-surface tabular-nums">
+                </div>
+              </div>
+              <input type="text" value="What is the primary biblical model for weekly cell fellowship meetings?" aria-label="MCQ 1 question" class="rounded-md border-light-outline-variant bg-light-surface-container-low text-body-md text-light-on-surface font-semibold">
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+                <label class="flex items-center gap-2.5 p-2.5 rounded-md border border-light-outline-variant bg-light-surface-container-low">
+                  <input type="radio" name="mcq-1-correct" checked class="text-light-primary focus:ring-light-primary">
+                  <span class="font-label text-label-sm text-light-on-surface-variant">A.</span>
+                  <input type="text" value="House-to-house breaking of bread, prayer, and teaching (Acts 2:46)" class="flex-1 border-0 bg-transparent p-0 text-body-md text-light-on-surface focus:ring-0">
+                </label>
+                <label class="flex items-center gap-2.5 p-2.5 rounded-md border border-light-outline-variant bg-light-surface-container-low">
+                  <input type="radio" name="mcq-1-correct" class="text-light-primary focus:ring-light-primary">
+                  <span class="font-label text-label-sm text-light-on-surface-variant">B.</span>
+                  <input type="text" value="Annual regional conferences only" class="flex-1 border-0 bg-transparent p-0 text-body-md text-light-on-surface focus:ring-0">
+                </label>
+                <label class="flex items-center gap-2.5 p-2.5 rounded-md border border-light-outline-variant bg-light-surface-container-low">
+                  <input type="radio" name="mcq-1-correct" class="text-light-primary focus:ring-light-primary">
+                  <span class="font-label text-label-sm text-light-on-surface-variant">C.</span>
+                  <input type="text" value="Private individual study without community" class="flex-1 border-0 bg-transparent p-0 text-body-md text-light-on-surface focus:ring-0">
+                </label>
+                <label class="flex items-center gap-2.5 p-2.5 rounded-md border border-light-outline-variant bg-light-surface-container-low">
+                  <input type="radio" name="mcq-1-correct" class="text-light-primary focus:ring-light-primary">
+                  <span class="font-label text-label-sm text-light-on-surface-variant">D.</span>
+                  <input type="text" value="Administrative reporting without prayer" class="flex-1 border-0 bg-transparent p-0 text-body-md text-light-on-surface focus:ring-0">
+                </label>
+              </div>
+            </article>
+
+            <!-- MCQ 2 -->
+            <article class="mcq-card rounded-lg border border-light-outline-variant bg-light-surface p-4 flex flex-col gap-3">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <span class="font-label text-label-md text-light-secondary uppercase">MCQ #2</span>
+                <div class="flex items-center gap-2">
+                  <label class="font-label text-label-sm text-light-on-surface-variant">Points:</label>
+                  <input type="number" value="5" min="1" class="mcq-pts w-16 rounded-md border-light-outline-variant bg-light-surface-container-low text-body-md text-light-on-surface tabular-nums">
+                </div>
+              </div>
+              <input type="text" value="How soon should a first-time cell visitor receive a personal follow-up?" aria-label="MCQ 2 question" class="rounded-md border-light-outline-variant bg-light-surface-container-low text-body-md text-light-on-surface font-semibold">
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+                <label class="flex items-center gap-2.5 p-2.5 rounded-md border border-light-outline-variant bg-light-surface-container-low">
+                  <input type="radio" name="mcq-2-correct" class="text-light-primary focus:ring-light-primary">
+                  <span class="font-label text-label-sm text-light-on-surface-variant">A.</span>
+                  <input type="text" value="After 30 days" class="flex-1 border-0 bg-transparent p-0 text-body-md text-light-on-surface focus:ring-0">
+                </label>
+                <label class="flex items-center gap-2.5 p-2.5 rounded-md border border-light-outline-variant bg-light-surface-container-low">
+                  <input type="radio" name="mcq-2-correct" checked class="text-light-primary focus:ring-light-primary">
+                  <span class="font-label text-label-sm text-light-on-surface-variant">B.</span>
+                  <input type="text" value="Within 24 to 48 hours of their visit" class="flex-1 border-0 bg-transparent p-0 text-body-md text-light-on-surface focus:ring-0">
+                </label>
+                <label class="flex items-center gap-2.5 p-2.5 rounded-md border border-light-outline-variant bg-light-surface-container-low">
+                  <input type="radio" name="mcq-2-correct" class="text-light-primary focus:ring-light-primary">
+                  <span class="font-label text-label-sm text-light-on-surface-variant">C.</span>
+                  <input type="text" value="Only if they request a call" class="flex-1 border-0 bg-transparent p-0 text-body-md text-light-on-surface focus:ring-0">
+                </label>
+                <label class="flex items-center gap-2.5 p-2.5 rounded-md border border-light-outline-variant bg-light-surface-container-low">
+                  <input type="radio" name="mcq-2-correct" class="text-light-primary focus:ring-light-primary">
+                  <span class="font-label text-label-sm text-light-on-surface-variant">D.</span>
+                  <input type="text" value="At the end of the quarter" class="flex-1 border-0 bg-transparent p-0 text-body-md text-light-on-surface focus:ring-0">
+                </label>
+              </div>
+            </article>
+          </div>
+        </section>
+
+        <!-- SECTION B: Written / Own-Answer Questions -->
+        <section class="rounded-lg bg-light-surface-container-low border border-light-outline-variant p-6 flex flex-col gap-5">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div class="flex flex-col gap-0.5">
+              <div class="flex items-center gap-2.5">
+                <h2 class="font-title text-title-lg text-light-on-surface">Section B: Written Answers (Write Your Own Answer)</h2>
+                <span class="px-2.5 py-0.5 rounded-full bg-light-secondary-container text-light-on-secondary-container font-label text-label-sm">Typed · Tutor Graded</span>
+              </div>
+              <p class="font-body text-body-md text-light-on-surface-variant">Open-ended questions where learners type their own answers in full sentences.</p>
+            </div>
+            <button id="add-written-btn" type="button" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-light-surface-container border border-light-outline-variant font-label text-label-md text-light-on-surface hover:bg-light-surface-container-high">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">edit_note</span>
+              <span>Add Written Question</span>
+            </button>
+          </div>
+
+          <div id="written-list" class="flex flex-col gap-4">
+            <!-- Written 1 -->
+            <article class="written-card rounded-lg border border-light-outline-variant bg-light-surface p-4 flex flex-col gap-3">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <span class="font-label text-label-md text-light-secondary uppercase">Written Question #1</span>
+                <div class="flex items-center gap-3">
+                  <div class="flex items-center gap-1.5">
+                    <label class="font-label text-label-sm text-light-on-surface-variant">Suggested Words:</label>
+                    <input type="text" value="100–200" class="w-24 rounded-md border-light-outline-variant bg-light-surface-container-low text-body-md text-light-on-surface tabular-nums">
+                  </div>
+                  <div class="flex items-center gap-1.5">
+                    <label class="font-label text-label-sm text-light-on-surface-variant">Points:</label>
+                    <input type="number" value="15" min="1" class="written-pts w-16 rounded-md border-light-outline-variant bg-light-surface-container-low text-body-md text-light-on-surface tabular-nums">
+                  </div>
+                </div>
+              </div>
+
+              <div class="flex flex-col gap-1">
+                <label class="font-label text-label-sm text-light-on-surface-variant">Question Prompt</label>
+                <input type="text" value="Describe how you would pastorally care for a cell member who has missed three consecutive meetings." class="rounded-md border-light-outline-variant bg-light-surface-container-low text-body-md text-light-on-surface font-semibold">
+              </div>
+
+              <div class="flex flex-col gap-1">
+                <label class="font-label text-label-sm text-light-on-surface-variant">Expected Key Points / Marking Guide (Visible to Graders Only)</label>
+                <textarea rows="2" class="rounded-md border-light-outline-variant bg-light-surface-container-low text-body-md text-light-on-surface">Warm personal check-in without judgment, prayer support, identifying practical needs, and inviting them back into fellowship.</textarea>
+              </div>
+
+              <div class="rounded-md bg-light-surface-container p-3 border border-light-outline-variant flex flex-col gap-1.5">
+                <span class="font-label text-label-sm text-light-on-surface-variant">Learner Answer Box Preview (Where they write their own answer)</span>
+                <textarea rows="2" disabled placeholder="Learner types their own response here..." class="rounded-md border-light-outline-variant bg-light-surface-container-low text-body-md text-light-on-surface-variant cursor-not-allowed"></textarea>
+              </div>
+            </article>
+
+            <!-- Written 2 -->
+            <article class="written-card rounded-lg border border-light-outline-variant bg-light-surface p-4 flex flex-col gap-3">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <span class="font-label text-label-md text-light-secondary uppercase">Written Question #2</span>
+                <div class="flex items-center gap-3">
+                  <div class="flex items-center gap-1.5">
+                    <label class="font-label text-label-sm text-light-on-surface-variant">Suggested Words:</label>
+                    <input type="text" value="150–250" class="w-24 rounded-md border-light-outline-variant bg-light-surface-container-low text-body-md text-light-on-surface tabular-nums">
+                  </div>
+                  <div class="flex items-center gap-1.5">
+                    <label class="font-label text-label-sm text-light-on-surface-variant">Points:</label>
+                    <input type="number" value="15" min="1" class="written-pts w-16 rounded-md border-light-outline-variant bg-light-surface-container-low text-body-md text-light-on-surface tabular-nums">
+                  </div>
+                </div>
+              </div>
+
+              <div class="flex flex-col gap-1">
+                <label class="font-label text-label-sm text-light-on-surface-variant">Question Prompt</label>
+                <input type="text" value="Explain the relationship between evangelism outreach and discipleship retention in your cell group." class="rounded-md border-light-outline-variant bg-light-surface-container-low text-body-md text-light-on-surface font-semibold">
+              </div>
+
+              <div class="flex flex-col gap-1">
+                <label class="font-label text-label-sm text-light-on-surface-variant">Expected Key Points / Marking Guide (Visible to Graders Only)</label>
+                <textarea rows="2" class="rounded-md border-light-outline-variant bg-light-surface-container-low text-body-md text-light-on-surface">Connecting soul-winning to intentional follow-up, foundational teaching, and cell integration.</textarea>
+              </div>
+
+              <div class="rounded-md bg-light-surface-container p-3 border border-light-outline-variant flex flex-col gap-1.5">
+                <span class="font-label text-label-sm text-light-on-surface-variant">Learner Answer Box Preview (Where they write their own answer)</span>
+                <textarea rows="2" disabled placeholder="Learner types their own response here..." class="rounded-md border-light-outline-variant bg-light-surface-container-low text-body-md text-light-on-surface-variant cursor-not-allowed"></textarea>
+              </div>
+            </article>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <script>
+    let mcqCount = 2;
+    let writtenCount = 2;
+
+    function updateQuizSummary() {
+      const mcqs = document.querySelectorAll('.mcq-card').length;
+      const writtens = document.querySelectorAll('.written-card').length;
+      let pts = 0;
+      document.querySelectorAll('.mcq-pts, .written-pts').forEach(el => {
+        pts += parseInt(el.value || '0', 10);
+      });
+      document.getElementById('quiz-summary-badge').textContent = `${mcqs} MCQs · ${writtens} Written · ${pts} Total Pts`;
+    }
+
+    document.addEventListener('input', (e) => {
+      if (e.target.classList.contains('mcq-pts') || e.target.classList.contains('written-pts')) {
+        updateQuizSummary();
+      }
+    });
+
+    document.getElementById('add-mcq-btn').addEventListener('click', () => {
+      mcqCount += 1;
+      const card = document.createElement('article');
+      card.className = 'mcq-card rounded-lg border border-light-outline-variant bg-light-surface p-4 flex flex-col gap-3';
+      card.innerHTML = `
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <span class="font-label text-label-md text-light-secondary uppercase">MCQ #${mcqCount}</span>
+          <div class="flex items-center gap-2">
+            <label class="font-label text-label-sm text-light-on-surface-variant">Points:</label>
+            <input type="number" value="5" min="1" class="mcq-pts w-16 rounded-md border-light-outline-variant bg-light-surface-container-low text-body-md text-light-on-surface tabular-nums">
+          </div>
+        </div>
+        <input type="text" placeholder="Enter multiple-choice question..." class="rounded-md border-light-outline-variant bg-light-surface-container-low text-body-md text-light-on-surface font-semibold">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+          ${['A', 'B', 'C', 'D'].map((opt, idx) => `
+            <label class="flex items-center gap-2.5 p-2.5 rounded-md border border-light-outline-variant bg-light-surface-container-low">
+              <input type="radio" name="mcq-${mcqCount}-correct" ${idx === 0 ? 'checked' : ''} class="text-light-primary focus:ring-light-primary">
+              <span class="font-label text-label-sm text-light-on-surface-variant">${opt}.</span>
+              <input type="text" placeholder="Option ${opt}" class="flex-1 border-0 bg-transparent p-0 text-body-md text-light-on-surface focus:ring-0">
+            </label>
+          `).join('')}
+        </div>`;
+      document.getElementById('mcq-list').appendChild(card);
+      updateQuizSummary();
+    });
+
+    document.getElementById('add-written-btn').addEventListener('click', () => {
+      writtenCount += 1;
+      const card = document.createElement('article');
+      card.className = 'written-card rounded-lg border border-light-outline-variant bg-light-surface p-4 flex flex-col gap-3';
+      card.innerHTML = `
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <span class="font-label text-label-md text-light-secondary uppercase">Written Question #${writtenCount}</span>
+          <div class="flex items-center gap-3">
+            <div class="flex items-center gap-1.5">
+              <label class="font-label text-label-sm text-light-on-surface-variant">Suggested Words:</label>
+              <input type="text" value="100–200" class="w-24 rounded-md border-light-outline-variant bg-light-surface-container-low text-body-md text-light-on-surface tabular-nums">
+            </div>
+            <div class="flex items-center gap-1.5">
+              <label class="font-label text-label-sm text-light-on-surface-variant">Points:</label>
+              <input type="number" value="10" min="1" class="written-pts w-16 rounded-md border-light-outline-variant bg-light-surface-container-low text-body-md text-light-on-surface tabular-nums">
+            </div>
+          </div>
+        </div>
+        <div class="flex flex-col gap-1">
+          <label class="font-label text-label-sm text-light-on-surface-variant">Question Prompt</label>
+          <input type="text" placeholder="Enter open-ended question for learners to write their own answer..." class="rounded-md border-light-outline-variant bg-light-surface-container-low text-body-md text-light-on-surface font-semibold">
+        </div>
+        <div class="flex flex-col gap-1">
+          <label class="font-label text-label-sm text-light-on-surface-variant">Expected Key Points / Marking Guide</label>
+          <textarea rows="2" placeholder="Key points tutors should look for when grading..." class="rounded-md border-light-outline-variant bg-light-surface-container-low text-body-md text-light-on-surface"></textarea>
+        </div>
+        <div class="rounded-md bg-light-surface-container p-3 border border-light-outline-variant flex flex-col gap-1.5">
+          <span class="font-label text-label-sm text-light-on-surface-variant">Learner Answer Box Preview (Where they write their own answer)</span>
+          <textarea rows="2" disabled placeholder="Learner types their own response here..." class="rounded-md border-light-outline-variant bg-light-surface-container-low text-body-md text-light-on-surface-variant cursor-not-allowed"></textarea>
+        </div>`;
+      document.getElementById('written-list').appendChild(card);
+      updateQuizSummary();
+    });
+
+    const qBanner = document.getElementById('quiz-status-banner');
+    const qBannerText = document.getElementById('quiz-status-text');
+    document.getElementById('quiz-publish-btn').addEventListener('click', () => {
+      qBannerText.textContent = `Published "${document.getElementById('quiz-title').value}" (${document.getElementById('quiz-summary-badge').textContent}).`;
+      qBanner.hidden = false;
+    });
+    document.getElementById('quiz-save-draft').addEventListener('click', () => {
+      qBannerText.textContent = `Saved draft for "${document.getElementById('quiz-title').value}".`;
+      qBanner.hidden = false;
+    });
+  </script>
+
+
+</body></html>

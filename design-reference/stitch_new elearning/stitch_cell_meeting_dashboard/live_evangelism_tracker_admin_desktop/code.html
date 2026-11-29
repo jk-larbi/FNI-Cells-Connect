@@ -1,0 +1,559 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Live Evangelism Tracker — FNI Cells Connect (Admin Desktop)</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'success': '#1F6E43',
+        'on-success': '#FFFFFF',
+        'success-container': '#DCF2E5',
+        'on-success-container': '#0B3D22',
+        'warning': '#785A1B',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#F5EDD9',
+        'on-warning-container': '#354454',
+        'light-primary': '#8BB5DC',
+        'light-on-primary': '#2B3947',
+        'light-primary-container': '#DCEAF6',
+        'light-on-primary-container': '#354454',
+        'light-secondary': '#785A1B',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#F5EDD9',
+        'light-on-secondary-container': '#354454',
+        'light-tertiary': '#EDF5FC',
+        'light-on-tertiary': '#354454',
+        'light-tertiary-container': '#DCEAF6',
+        'light-on-tertiary-container': '#354454',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#FAFAF8',
+        'light-on-background': '#354454',
+        'light-surface': '#FAFAF8',
+        'light-surface-dim': '#E9EDF1',
+        'light-surface-bright': '#FFFFFF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#FFFFFF',
+        'light-surface-container': '#EDF5FC',
+        'light-surface-container-high': '#DCEAF6',
+        'light-surface-container-highest': '#E9EDF1',
+        'light-on-surface': '#354454',
+        'light-surface-variant': '#DCEAF6',
+        'light-on-surface-variant': '#536273',
+        'light-outline': '#788695',
+        'light-outline-variant': '#E9EDF1',
+        'light-inverse-surface': '#354454',
+        'light-inverse-on-surface': '#FFFFFF',
+        'light-inverse-primary': '#354454',
+        'dark-primary': '#8BB5DC',
+        'dark-on-primary': '#142842',
+        'dark-primary-container': '#1E314C',
+        'dark-on-primary-container': '#DCEAF6',
+        'dark-secondary': '#D9BD7B',
+        'dark-on-secondary': '#354454',
+        'dark-secondary-container': '#5D4200',
+        'dark-on-secondary-container': '#F5EDD9',
+        'dark-tertiary': '#6596C5',
+        'dark-on-tertiary': '#FFFFFF',
+        'dark-tertiary-container': '#354454',
+        'dark-on-tertiary-container': '#EDF5FC',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#101620',
+        'dark-on-background': '#E8EDF5',
+        'dark-surface': '#101620',
+        'dark-surface-dim': '#0C1119',
+        'dark-surface-bright': '#232D3D',
+        'dark-surface-container-lowest': '#0C1119',
+        'dark-surface-container-low': '#161E2B',
+        'dark-surface-container': '#1C2636',
+        'dark-surface-container-high': '#253145',
+        'dark-surface-container-highest': '#303E54',
+        'dark-on-surface': '#E8EDF5',
+        'dark-surface-variant': '#253145',
+        'dark-on-surface-variant': '#A8B6C8',
+        'dark-outline': '#788695',
+        'dark-outline-variant': '#2E3B4E',
+        'dark-inverse-surface': '#E8EDF5',
+        'dark-inverse-on-surface': '#354454',
+        'dark-inverse-primary': '#354454',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'display': ['"Libre Franklin"', 'sans-serif'],
+        'headline': ['"Libre Franklin"', 'sans-serif'],
+        'title': ['"Libre Franklin"', 'sans-serif'],
+        'body': ['"Source Sans 3"', 'sans-serif'],
+        'label': ['"Libre Franklin"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['28px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '-0.15px', fontWeight: '700' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.4px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.3px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@500;600;700&amp;family=Source+Code+Pro:wght@500&amp;family=Source+Sans+3:wght@400;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined {
+      display: inline-block; width: 1em; height: 1em; line-height: 1 !important;
+      box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-light-surface text-light-on-surface antialiased">
+  <div class="min-h-[1024px] flex bg-light-surface" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Admin Sidebar Rail -->
+    <aside class="hidden lg:flex w-64 shrink-0 min-h-[1024px] bg-light-primary text-light-on-primary flex-col justify-between p-4" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <div class="flex flex-col gap-6">
+        <div class="flex flex-col px-2 pt-1">
+          <span class="font-headline text-headline-md text-light-on-primary tracking-tight">FNI</span>
+          <span class="font-label text-label-sm text-light-on-primary uppercase">CELLS CONNECT</span>
+        </div>
+
+        <div class="flex flex-col gap-1.5">
+          <span class="px-3 font-label text-label-sm text-light-inverse-primary uppercase">Workspace</span>
+          <nav aria-label="Workspace menu">
+            <ul class="flex flex-col gap-1">
+              <li>
+                <a href="../overview-desktop/OverviewDesktop.html" class="flex items-center gap-3 px-3 py-2 rounded-md text-light-inverse-primary hover:bg-light-tertiary hover:text-light-on-primary">
+                  <span class="material-symbols-outlined text-title-md" aria-hidden="true">grid_view</span>
+                  <span class="font-label text-label-lg">Overview</span>
+                </a>
+              </li>
+              <li>
+                <a href="../reports-desktop/ReportsDesktop.html" class="flex items-center justify-between gap-3 px-3 py-2 rounded-md text-light-inverse-primary hover:bg-light-tertiary hover:text-light-on-primary">
+                  <span class="flex items-center gap-3">
+                    <span class="material-symbols-outlined text-title-md" aria-hidden="true">description</span>
+                    <span class="font-label text-label-lg">Report review</span>
+                  </span>
+                  <span class="px-2 py-0.5 rounded-sm bg-dark-secondary text-dark-on-secondary font-label text-label-sm tabular-nums">12</span>
+                </a>
+              </li>
+              <li>
+                <a href="../cell-groups-desktop/CellGroupsDesktop.html" class="flex items-center gap-3 px-3 py-2 rounded-md text-light-inverse-primary hover:bg-light-tertiary hover:text-light-on-primary">
+                  <span class="material-symbols-outlined text-title-md" aria-hidden="true">group</span>
+                  <span class="font-label text-label-lg">Cell groups</span>
+                </a>
+              </li>
+              <li>
+                <a href="../leaders-desktop/LeadersDesktop.html" class="flex items-center gap-3 px-3 py-2 rounded-md text-light-inverse-primary hover:bg-light-tertiary hover:text-light-on-primary">
+                  <span class="material-symbols-outlined text-title-md" aria-hidden="true">supervisor_account</span>
+                  <span class="font-label text-label-lg">Cell leaders</span>
+                </a>
+              </li>
+              <li>
+                <a href="../evangelism-desktop/EvangelismDesktop.html" class="flex items-center gap-3 px-3 py-2 rounded-md text-light-inverse-primary hover:bg-light-tertiary hover:text-light-on-primary">
+                  <span class="material-symbols-outlined text-title-md" aria-hidden="true">favorite</span>
+                  <span class="font-label text-label-lg">Evangelism</span>
+                </a>
+              </li>
+              <li>
+                <a href="./AdminLiveEvangelismDesktop.html" aria-current="page" class="flex items-center justify-between gap-2 px-3 py-2 rounded-md bg-light-tertiary text-light-on-primary">
+                  <span class="flex items-center gap-3">
+                    <span class="material-symbols-outlined text-title-md" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">my_location</span>
+                    <span class="font-label text-label-lg">Live Tracker</span>
+                  </span>
+                  <span class="px-2 py-0.5 rounded-full bg-success text-on-success font-label text-label-sm tabular-nums">4</span>
+                </a>
+              </li>
+              <li>
+                <a href="../comms-desktop/CommsDesktop.html" class="flex items-center gap-3 px-3 py-2 rounded-md text-light-inverse-primary hover:bg-light-tertiary hover:text-light-on-primary">
+                  <span class="material-symbols-outlined text-title-md" aria-hidden="true">chat_bubble_outline</span>
+                  <span class="font-label text-label-lg">Follow-ups</span>
+                </a>
+              </li>
+            </ul>
+          </nav>
+        </div>
+
+        <div class="flex flex-col gap-1.5">
+          <span class="px-3 font-label text-label-sm text-light-inverse-primary uppercase">Ministry</span>
+          <nav aria-label="Ministry menu">
+            <ul class="flex flex-col gap-1">
+              <li>
+                <a href="../offering-desktop/OfferingDesktop.html" class="flex items-center gap-3 px-3 py-2 rounded-md text-light-inverse-primary hover:bg-light-tertiary hover:text-light-on-primary">
+                  <span class="material-symbols-outlined text-title-md" aria-hidden="true">account_balance_wallet</span>
+                  <span class="font-label text-label-lg">Offering</span>
+                </a>
+              </li>
+              <li>
+                <a href="../learning-desktop/LearningDesktop.html" class="flex items-center gap-3 px-3 py-2 rounded-md text-light-inverse-primary hover:bg-light-tertiary hover:text-light-on-primary">
+                  <span class="material-symbols-outlined text-title-md" aria-hidden="true">school</span>
+                  <span class="font-label text-label-lg">Learning</span>
+                </a>
+              </li>
+            </ul>
+          </nav>
+        </div>
+      </div>
+
+      <div class="flex flex-col gap-1 px-2">
+        <span class="font-label text-label-sm text-light-on-primary">Admin-Only Telemetry</span>
+        <span class="font-label text-label-sm text-light-inverse-primary">Forerunners Network Int&#39;l</span>
+      </div>
+    </aside>
+
+    <!-- Main Column -->
+    <div class="flex-1 flex flex-col min-w-0">
+
+      <!-- Sticky Top Bar -->
+      <header class="sticky top-0 z-20 bg-light-surface-container-low border-b border-light-outline-variant px-4 lg:px-8 py-3.5 flex items-center justify-between gap-4">
+        <nav aria-label="Breadcrumb" class="flex items-center gap-2 font-label text-label-md text-light-on-surface-variant flex-wrap">
+          <a href="../overview-desktop/OverviewDesktop.html" class="hover:text-light-on-surface">Admin Portal</a>
+          <span aria-hidden="true">&gt;</span>
+          <a href="../evangelism-desktop/EvangelismDesktop.html" class="hover:text-light-on-surface">Evangelism</a>
+          <span aria-hidden="true">&gt;</span>
+          <span class="text-light-on-surface">Live Outreach Tracker</span>
+        </nav>
+
+        <div class="flex items-center gap-3 shrink-0">
+          <!-- State Preview Toggle -->
+          <div class="flex items-center gap-1 rounded-full bg-light-surface-container border border-light-outline-variant p-1" role="group" aria-label="Tracker feed state">
+            <button id="btn-state-active" type="button" class="px-3 py-1 rounded-full bg-light-primary text-light-on-primary font-label text-label-sm whitespace-nowrap">Tutors Live (4)</button>
+            <button id="btn-state-waiting" type="button" class="px-3 py-1 rounded-full text-light-on-surface-variant hover:text-light-on-surface font-label text-label-sm whitespace-nowrap">Tracker Off (0)</button>
+          </div>
+          <div class="hidden sm:flex flex-col text-right">
+            <span class="font-label text-label-lg text-light-on-surface">Administrator</span>
+            <span class="font-label text-label-sm text-light-on-surface-variant">Live telemetry access</span>
+          </div>
+        </div>
+      </header>
+
+      <main class="flex-1 px-4 lg:px-8 py-6 max-w-7xl w-full mx-auto flex flex-col gap-6">
+
+        <!-- Page Header -->
+        <section class="flex flex-wrap items-start justify-between gap-4">
+          <div class="flex flex-col gap-1">
+            <div class="flex items-center gap-2">
+              <span class="font-label text-label-sm text-light-secondary uppercase">ADMIN-ONLY · TUTOR OPT-IN TELEMETRY</span>
+              <span id="live-pill" class="px-2.5 py-0.5 rounded-full bg-success-container text-on-success-container font-label text-label-sm">Receiving Live Feed</span>
+            </div>
+            <h1 class="font-display text-display-lg-mobile lg:text-display-lg text-light-on-surface">Live Evangelism Tracker</h1>
+            <p class="font-body text-body-lg text-light-on-surface-variant text-pretty">Monitor active cell outreach in real time. Tutors only appear here while their Live Tracker toggle is turned on in their Evangelism page.</p>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2.5">
+            <a href="../evangelism-desktop/EvangelismDesktop.html" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-light-surface-container-low border border-light-outline-variant text-light-on-surface hover:bg-light-surface-container font-label text-label-lg whitespace-nowrap">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">summarize</span>
+              <span>Evangelism Reports</span>
+            </a>
+          </div>
+        </section>
+
+        <!-- Empty / Waiting State (When no tutor has turned on Live Tracker) -->
+        <section id="tracker-waiting-state" hidden class="rounded-lg bg-light-surface-container-low border border-light-outline-variant p-10 flex flex-col items-center text-center gap-4">
+          <div class="w-14 h-14 rounded-full bg-light-surface-container flex items-center justify-center text-light-on-surface-variant">
+            <span class="material-symbols-outlined text-headline-lg" aria-hidden="true">location_off</span>
+          </div>
+          <div class="flex flex-col gap-1 max-w-lg">
+            <h2 class="font-title text-title-lg text-light-on-surface">No Tutors Are Currently Broadcasting</h2>
+            <p class="font-body text-body-md text-light-on-surface-variant text-pretty">This Admin-only tracker automatically activates when one or more cell tutors switch on <strong>Live Evangelism Tracker</strong> on their Evangelism page.</p>
+          </div>
+          <div class="flex items-center gap-3 pt-1">
+            <span class="px-3 py-1.5 rounded-full bg-light-surface-container font-label text-label-sm text-light-on-surface-variant">0 of 12 Tutors Broadcasting</span>
+            <button id="btn-simulate-live" type="button" class="px-4 py-2 rounded-full bg-light-primary text-light-on-primary font-label text-label-md">Preview Active Tutors</button>
+          </div>
+        </section>
+
+        <!-- Active Live Tracker Content -->
+        <div id="tracker-active-state" class="flex flex-col gap-6">
+
+          <!-- 4 Live KPIs -->
+          <section aria-label="Live evangelism metrics" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <article class="rounded-lg bg-light-surface-container-low border border-light-outline-variant p-4 flex flex-col gap-1.5">
+              <span class="font-label text-label-md text-light-on-surface-variant">Tutors Broadcasting Now</span>
+              <div class="flex items-baseline gap-2">
+                <span class="font-headline text-headline-lg text-light-on-surface tabular-nums">4</span>
+                <span class="font-label text-label-sm text-success">of 12 cells</span>
+              </div>
+              <span class="font-label text-label-sm text-light-on-surface-variant">Live tracker enabled</span>
+            </article>
+
+            <article class="rounded-lg bg-light-surface-container-low border border-light-outline-variant p-4 flex flex-col gap-1.5">
+              <span class="font-label text-label-md text-light-on-surface-variant">Live Contacts Logged</span>
+              <span class="font-headline text-headline-lg text-light-on-surface tabular-nums">19</span>
+              <span class="font-label text-label-sm text-light-on-surface-variant">Synced in current sessions</span>
+            </article>
+
+            <article class="rounded-lg bg-success-container border border-light-outline-variant p-4 flex flex-col gap-1.5">
+              <span class="font-label text-label-md text-on-success-container">Souls Won (Live)</span>
+              <span class="font-headline text-headline-lg text-on-success-container tabular-nums">7</span>
+              <span class="font-label text-label-sm text-on-success-container">Recorded across 3 zones</span>
+            </article>
+
+            <article class="rounded-lg bg-light-secondary-container border border-light-outline-variant p-4 flex flex-col gap-1.5">
+              <span class="font-label text-label-md text-light-on-secondary-container">Active Outreach Zones</span>
+              <span class="font-headline text-headline-lg text-light-on-secondary-container tabular-nums">3</span>
+              <span class="font-label text-label-sm text-light-on-secondary-container">Osu · East Legon · Madina</span>
+            </article>
+          </section>
+
+          <!-- Main 2-Column Live Grid -->
+          <div class="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
+
+            <!-- Left 7 Columns: Live Field Map & Zone Coverage -->
+            <section class="xl:col-span-7 rounded-lg bg-light-surface-container-low border border-light-outline-variant p-5 flex flex-col gap-4">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="flex items-center gap-2">
+                  <span class="material-symbols-outlined text-title-lg text-light-secondary" aria-hidden="true">map</span>
+                  <h2 class="font-title text-title-lg text-light-on-surface">Live Field Coverage Map</h2>
+                </div>
+                <span class="font-mono text-mono-sm text-light-on-surface-variant">Updated 8s ago · Accra Metro</span>
+              </div>
+
+              <!-- Stylized Clean Field Map Surface -->
+              <div class="relative rounded-lg bg-light-surface-container border border-light-outline-variant h-80 overflow-hidden p-4">
+                <!-- Subtle Map Grid Lines -->
+                <svg class="absolute inset-0 w-full h-full opacity-40" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                  <defs>
+                    <pattern id="grid" width="48" height="48" patternUnits="userSpaceOnUse">
+                      <path d="M 48 0 L 0 0 0 48" fill="none" stroke="#788695" stroke-width="0.5"></path>
+                    </pattern>
+                  </defs>
+                  <rect width="100%" height="100%" fill="url(#grid)"></rect>
+                </svg>
+
+                <!-- Zone Pin 1: Osu -->
+                <div class="absolute top-12 left-10 flex items-center gap-2 rounded-full bg-light-surface-container-low border border-light-outline-variant px-3 py-1.5 shadow-sm">
+                  <span class="w-2.5 h-2.5 rounded-full bg-success" aria-hidden="true"></span>
+                  <div class="flex flex-col">
+                    <span class="font-label text-label-sm text-light-on-surface">Grace Cell · Kofi M.</span>
+                    <span class="font-label text-label-sm text-light-on-surface-variant">Oxford St, Osu · 2 souls</span>
+                  </div>
+                </div>
+
+                <!-- Zone Pin 2: East Legon -->
+                <div class="absolute top-20 right-12 flex items-center gap-2 rounded-full bg-light-surface-container-low border border-light-outline-variant px-3 py-1.5 shadow-sm">
+                  <span class="w-2.5 h-2.5 rounded-full bg-success" aria-hidden="true"></span>
+                  <div class="flex flex-col">
+                    <span class="font-label text-label-sm text-light-on-surface">Faith Cell · Abena B.</span>
+                    <span class="font-label text-label-sm text-light-on-surface-variant">East Legon · 3 souls</span>
+                  </div>
+                </div>
+
+                <!-- Zone Pin 3: Madina -->
+                <div class="absolute bottom-14 left-1/3 flex items-center gap-2 rounded-full bg-light-surface-container-low border border-light-outline-variant px-3 py-1.5 shadow-sm">
+                  <span class="w-2.5 h-2.5 rounded-full bg-success" aria-hidden="true"></span>
+                  <div class="flex flex-col">
+                    <span class="font-label text-label-sm text-light-on-surface">Victory &amp; Hope Cells</span>
+                    <span class="font-label text-label-sm text-light-on-surface-variant">Madina Market · 2 tutors</span>
+                  </div>
+                </div>
+
+                <!-- Legend -->
+                <div class="absolute bottom-3 right-3 rounded-md bg-light-surface-container-low border border-light-outline-variant px-3 py-1.5 flex items-center gap-3">
+                  <span class="flex items-center gap-1.5 font-label text-label-sm text-light-on-surface">
+                    <span class="w-2 h-2 rounded-full bg-success" aria-hidden="true"></span>
+                    Tracker ON
+                  </span>
+                  <span class="flex items-center gap-1.5 font-label text-label-sm text-light-on-surface-variant">
+                    <span class="w-2 h-2 rounded-full bg-light-outline" aria-hidden="true"></span>
+                    Hidden (Tracker OFF)
+                  </span>
+                </div>
+              </div>
+
+              <!-- Live Activity Stream Ticker -->
+              <div class="flex flex-col gap-2 pt-1">
+                <h3 class="font-title text-title-md text-light-on-surface">Real-Time Outreach Stream</h3>
+                <ul class="flex flex-col gap-2">
+                  <li class="flex items-center justify-between gap-3 rounded-md bg-light-surface p-3 border border-light-outline-variant">
+                    <div class="flex items-center gap-2.5">
+                      <span class="w-2 h-2 rounded-full bg-success shrink-0" aria-hidden="true"></span>
+                      <span class="font-body text-body-md text-light-on-surface"><strong>Kofi Mensah</strong> logged a new soul won: <em>Daniel Tetteh</em> (Oxford St, Osu)</span>
+                    </div>
+                    <span class="font-mono text-mono-sm text-light-on-surface-variant shrink-0">2m ago</span>
+                  </li>
+                  <li class="flex items-center justify-between gap-3 rounded-md bg-light-surface p-3 border border-light-outline-variant">
+                    <div class="flex items-center gap-2.5">
+                      <span class="w-2 h-2 rounded-full bg-success shrink-0" aria-hidden="true"></span>
+                      <span class="font-body text-body-md text-light-on-surface"><strong>Abena Boateng</strong> added 2 follow-up contacts near A&amp;C Mall</span>
+                    </div>
+                    <span class="font-mono text-mono-sm text-light-on-surface-variant shrink-0">6m ago</span>
+                  </li>
+                  <li class="flex items-center justify-between gap-3 rounded-md bg-light-surface p-3 border border-light-outline-variant">
+                    <div class="flex items-center gap-2.5">
+                      <span class="w-2 h-2 rounded-full bg-warning shrink-0" aria-hidden="true"></span>
+                      <span class="font-body text-body-md text-light-on-surface"><strong>Samuel Osei</strong> turned on Live Evangelism Tracker (Madina Zone)</span>
+                    </div>
+                    <span class="font-mono text-mono-sm text-light-on-surface-variant shrink-0">14m ago</span>
+                  </li>
+                </ul>
+              </div>
+            </section>
+
+            <!-- Right 5 Columns: Broadcasting Tutors -->
+            <section class="xl:col-span-5 flex flex-col gap-4">
+              <div class="rounded-lg bg-light-surface-container-low border border-light-outline-variant p-5 flex flex-col gap-4">
+                <div class="flex items-center justify-between gap-2">
+                  <h2 class="font-title text-title-lg text-light-on-surface">Active Tutors (Live ON)</h2>
+                  <span class="px-2.5 py-0.5 rounded-full bg-success-container text-on-success-container font-label text-label-sm">4 Streaming</span>
+                </div>
+
+                <div class="flex flex-col gap-3">
+                  <!-- Tutor 1 -->
+                  <article class="rounded-md border border-light-outline-variant bg-light-surface p-3.5 flex flex-col gap-2">
+                    <div class="flex items-center justify-between gap-2">
+                      <div class="flex flex-col">
+                        <span class="font-title text-title-md text-light-on-surface">Kofi Mensah · Grace Cell</span>
+                        <span class="font-body text-body-md text-light-on-surface-variant">Oxford Street, Osu</span>
+                      </div>
+                      <span class="px-2 py-0.5 rounded-full bg-success-container text-on-success-container font-mono text-mono-sm tabular-nums">LIVE · 01:24:15</span>
+                    </div>
+                    <div class="flex items-center justify-between text-light-on-surface-variant pt-1 border-t border-light-outline-variant">
+                      <span class="font-label text-label-sm tabular-nums">14 spoken · 6 contacts · 2 souls</span>
+                      <a href="../comms-desktop/CommsDesktop.html" class="font-label text-label-sm text-light-secondary hover:underline">Message</a>
+                    </div>
+                  </article>
+
+                  <!-- Tutor 2 -->
+                  <article class="rounded-md border border-light-outline-variant bg-light-surface p-3.5 flex flex-col gap-2">
+                    <div class="flex items-center justify-between gap-2">
+                      <div class="flex flex-col">
+                        <span class="font-title text-title-md text-light-on-surface">Abena Boateng · Faith Cell</span>
+                        <span class="font-body text-body-md text-light-on-surface-variant">A&amp;C Mall, East Legon</span>
+                      </div>
+                      <span class="px-2 py-0.5 rounded-full bg-success-container text-on-success-container font-mono text-mono-sm tabular-nums">LIVE · 00:52:40</span>
+                    </div>
+                    <div class="flex items-center justify-between text-light-on-surface-variant pt-1 border-t border-light-outline-variant">
+                      <span class="font-label text-label-sm tabular-nums">18 spoken · 7 contacts · 3 souls</span>
+                      <a href="../comms-desktop/CommsDesktop.html" class="font-label text-label-sm text-light-secondary hover:underline">Message</a>
+                    </div>
+                  </article>
+
+                  <!-- Tutor 3 -->
+                  <article class="rounded-md border border-light-outline-variant bg-light-surface p-3.5 flex flex-col gap-2">
+                    <div class="flex items-center justify-between gap-2">
+                      <div class="flex flex-col">
+                        <span class="font-title text-title-md text-light-on-surface">Samuel Osei · Victory Cell</span>
+                        <span class="font-body text-body-md text-light-on-surface-variant">Madina Zongo Junction</span>
+                      </div>
+                      <span class="px-2 py-0.5 rounded-full bg-success-container text-on-success-container font-mono text-mono-sm tabular-nums">LIVE · 00:14:08</span>
+                    </div>
+                    <div class="flex items-center justify-between text-light-on-surface-variant pt-1 border-t border-light-outline-variant">
+                      <span class="font-label text-label-sm tabular-nums">9 spoken · 4 contacts · 1 soul</span>
+                      <a href="../comms-desktop/CommsDesktop.html" class="font-label text-label-sm text-light-secondary hover:underline">Message</a>
+                    </div>
+                  </article>
+
+                  <!-- Tutor 4 -->
+                  <article class="rounded-md border border-light-outline-variant bg-light-surface p-3.5 flex flex-col gap-2">
+                    <div class="flex items-center justify-between gap-2">
+                      <div class="flex flex-col">
+                        <span class="font-title text-title-md text-light-on-surface">Priscilla Mensah · Hope Cell</span>
+                        <span class="font-body text-body-md text-light-on-surface-variant">Madina Market Road</span>
+                      </div>
+                      <span class="px-2 py-0.5 rounded-full bg-success-container text-on-success-container font-mono text-mono-sm tabular-nums">LIVE · 00:38:12</span>
+                    </div>
+                    <div class="flex items-center justify-between text-light-on-surface-variant pt-1 border-t border-light-outline-variant">
+                      <span class="font-label text-label-sm tabular-nums">11 spoken · 2 contacts · 1 soul</span>
+                      <a href="../comms-desktop/CommsDesktop.html" class="font-label text-label-sm text-light-secondary hover:underline">Message</a>
+                    </div>
+                  </article>
+                </div>
+              </div>
+
+              <!-- Tutors With Tracker OFF -->
+              <div class="rounded-lg bg-light-surface-container-low border border-light-outline-variant p-4 flex items-center justify-between gap-3">
+                <div class="flex flex-col">
+                  <span class="font-title text-title-md text-light-on-surface">8 Tutors Have Tracker Off</span>
+                  <span class="font-body text-body-md text-light-on-surface-variant">Their locations remain private until they enable Live Tracker.</span>
+                </div>
+                <span class="px-2.5 py-1 rounded-full bg-light-surface-container font-label text-label-sm text-light-on-surface-variant shrink-0">Private</span>
+              </div>
+            </section>
+          </div>
+        </div>
+
+      </main>
+    </div>
+  </div>
+
+  <script>
+    const btnActive = document.getElementById('btn-state-active');
+    const btnWaiting = document.getElementById('btn-state-waiting');
+    const btnSim = document.getElementById('btn-simulate-live');
+    const activeState = document.getElementById('tracker-active-state');
+    const waitingState = document.getElementById('tracker-waiting-state');
+    const livePill = document.getElementById('live-pill');
+
+    function setMode(isLive) {
+      activeState.hidden = !isLive;
+      waitingState.hidden = isLive;
+      if (isLive) {
+        btnActive.className = 'px-3 py-1 rounded-full bg-light-primary text-light-on-primary font-label text-label-sm whitespace-nowrap';
+        btnWaiting.className = 'px-3 py-1 rounded-full text-light-on-surface-variant hover:text-light-on-surface font-label text-label-sm whitespace-nowrap';
+        livePill.textContent = 'Receiving Live Feed';
+        livePill.className = 'px-2.5 py-0.5 rounded-full bg-success-container text-on-success-container font-label text-label-sm';
+      } else {
+        btnWaiting.className = 'px-3 py-1 rounded-full bg-light-primary text-light-on-primary font-label text-label-sm whitespace-nowrap';
+        btnActive.className = 'px-3 py-1 rounded-full text-light-on-surface-variant hover:text-light-on-surface font-label text-label-sm whitespace-nowrap';
+        livePill.textContent = 'Waiting for Tutors';
+        livePill.className = 'px-2.5 py-0.5 rounded-full bg-light-secondary-container text-light-on-secondary-container font-label text-label-sm';
+      }
+    }
+
+    btnActive.addEventListener('click', () => setMode(true));
+    btnWaiting.addEventListener('click', () => setMode(false));
+    btnSim.addEventListener('click', () => setMode(true));
+  </script>
+
+
+</body></html>
