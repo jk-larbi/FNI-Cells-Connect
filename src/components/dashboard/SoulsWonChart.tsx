@@ -24,22 +24,23 @@ export const SoulsWonChart: React.FC<SoulsWonChartProps> = ({
   title = 'Souls Won Across Cycles',
 }) => {
   const hasData = data.some(d => d.soulsWon > 0);
+  const gradientId = `soulsGradient-${React.useId().replace(/:/g, '')}`;
 
   return (
-    <div className="w-full h-72 flex flex-col justify-between">
+    <div className="fni-data-chart fni-souls-chart w-full h-72 flex flex-col justify-between">
       <div className="flex items-center justify-between mb-2">
         <h4 className="text-xs font-bold uppercase tracking-wider text-slate-500">
           {title}
         </h4>
-        <div className="flex items-center gap-2 text-xs text-slate-600">
-          <span className="w-3 h-3 rounded-xs bg-gold-500" /> Conversions Recorded
+        <div className="fni-chart-legend flex items-center gap-2 text-xs">
+          <span className="fni-chart-legend-dot fni-chart-gold" /> Conversions Recorded
         </div>
       </div>
 
       {!hasData ? (
-        <div className="flex-1 flex flex-col items-center justify-center border border-dashed border-slate-200 rounded-2xl bg-slate-50/50 p-6 text-center">
-          <span className="text-xs font-bold text-navy-950">Awaiting Evangelism Returns</span>
-          <p className="text-[11px] text-slate-400 mt-1">
+        <div className="flex-1 flex flex-col items-center justify-center fni-chart-empty border border-dashed border-slate-200 rounded-2xl bg-slate-50/50 p-6 text-center">
+          <span className="fni-chart-empty-title text-xs font-bold text-navy-950">Awaiting Evangelism Returns</span>
+          <p className="fni-chart-empty-copy text-[11px] text-slate-400 mt-1">
             Real salvation harvest curves will plot dynamically as cell leaders submit soul counts.
           </p>
         </div>
@@ -47,29 +48,29 @@ export const SoulsWonChart: React.FC<SoulsWonChartProps> = ({
         <ResponsiveContainer width="100%" height="85%">
           <AreaChart data={data} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
             <defs>
-              <linearGradient id="soulsGradient" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="5%" stopColor="#C59B27" stopOpacity={0.4} />
-                <stop offset="95%" stopColor="#C59B27" stopOpacity={0.0} />
+              <linearGradient id={gradientId} x1="0" y1="0" x2="0" y2="1">
+                <stop offset="5%" stopColor="var(--fni-chart-gold)" stopOpacity={0.4} />
+                <stop offset="95%" stopColor="var(--fni-chart-gold)" stopOpacity={0.0} />
               </linearGradient>
             </defs>
-            <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#E2E8F0" />
+            <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="var(--fni-chart-grid)" />
             <XAxis
               dataKey="week"
-              tick={{ fill: '#64748B', fontSize: 11 }}
-              axisLine={{ stroke: '#CBD5E1' }}
+              tick={{ fill: 'var(--fni-chart-axis)', fontSize: 11 }}
+              axisLine={{ stroke: 'var(--fni-chart-axis-line)' }}
               tickLine={false}
             />
             <YAxis
-              tick={{ fill: '#64748B', fontSize: 11 }}
+              tick={{ fill: 'var(--fni-chart-axis)', fontSize: 11 }}
               axisLine={false}
               tickLine={false}
             />
             <Tooltip
               contentStyle={{
-                backgroundColor: '#071228',
+                backgroundColor: 'var(--fni-chart-tooltip-bg)',
                 borderRadius: '8px',
-                border: '1px solid #1E293B',
-                color: '#F8FAFC',
+                border: '1px solid var(--fni-chart-tooltip-border)',
+                color: 'var(--fni-chart-tooltip-text)',
                 fontSize: '12px',
               }}
             />
@@ -77,10 +78,13 @@ export const SoulsWonChart: React.FC<SoulsWonChartProps> = ({
               type="monotone"
               dataKey="soulsWon"
               name="Souls Won"
-              stroke="#C59B27"
+              stroke="var(--fni-chart-gold)"
               strokeWidth={2.5}
               fillOpacity={1}
-              fill="url(#soulsGradient)"
+              fill={`url(#${gradientId})`}
+              isAnimationActive
+              animationDuration={1100}
+              animationEasing="ease-out"
             />
           </AreaChart>
         </ResponsiveContainer>

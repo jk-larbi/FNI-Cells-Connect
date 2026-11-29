@@ -266,3 +266,22 @@ html.dark .fni-analytics-stitch-page .fni-an-status.is-danger{background:#4B252B
 html.dark .fni-analytics-stitch-page .fni-an-status.is-neutral{background:#29394B;color:#C2CEDB}
 html.dark .fni-analytics-stitch-page input::placeholder{color:#9EADBE}
 html.dark .fni-analytics-stitch-page select option{background:#1C2636;color:#E8EDF5}
+
+
+/* Chart polish: smooth reveals, clean grid and theme-aware active states. */
+.fni-analytics-stitch-page .fni-an-chart-panel,
+.fni-analytics-stitch-page .fni-an-distribution-panel {
+  overflow:hidden;
+  background:linear-gradient(145deg,#FFFFFF 0%,#F7F9FC 100%);
+}
+.fni-analytics-stitch-page .fni-an-chart .recharts-area,
+.fni-analytics-stitch-page .fni-an-chart .recharts-line { filter:drop-shadow(0 3px 4px rgba(198,164,90,.18)); }
+.fni-analytics-stitch-page .fni-an-chart .recharts-active-dot { filter:drop-shadow(0 2px 4px rgba(20,40,66,.2)); }
+.fni-analytics-stitch-page .fni-an-distribution-list>div>div { overflow:hidden; }
+.fni-analytics-stitch-page .fni-an-distribution-list i { transition:width .85s cubic-bezier(.2,.75,.25,1); }
+html.dark .fni-analytics-stitch-page .fni-an-chart-panel,
+html.dark .fni-analytics-stitch-page .fni-an-distribution-panel {
+  background:linear-gradient(145deg,#1C2636 0%,#161E2B 100%);
+}
+html.dark .fni-analytics-stitch-page .fni-an-chart .recharts-area,
+html.dark .fni-analytics-stitch-page .fni-an-chart .recharts-line { filter:drop-shadow(0 3px 5px rgba(238,192,104,.13)); }

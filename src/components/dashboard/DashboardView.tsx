@@ -290,16 +290,16 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
           <span className="shrink-0 rounded-lg border border-[#DCE3EC] px-3 py-2 text-[10px] font-semibold text-[#142842]">Last 6 weeks</span>
         </div>
         {attendanceTrend.length > 0 && attendanceTrend.some(week => week.attendance > 0 || week.newMembers > 0) ? (
-          <div className="mt-5">
-            <div className="flex h-40 items-end justify-between gap-2 border-b border-[#DCE3EC] px-1">
+          <div className="fni-dashboard-chart mt-5">
+            <div className="fni-dashboard-chart-plot flex h-40 items-end justify-between gap-2 border-b border-[#DCE3EC] px-1">
               {attendanceTrend.map(week => {
                 const max = Math.max(1, ...attendanceTrend.map(item => item.attendance));
                 const height = week.attendance > 0 ? Math.max(5, (week.attendance / max) * 100) : 0;
                 return (
                   <div key={week.label} className="flex h-full min-w-0 flex-1 flex-col items-center justify-end gap-2">
                     <div className="flex h-full w-full items-end justify-center gap-1">
-                      <div title={`Attendance: ${week.attendance}`} className="w-5 max-w-[48%] rounded-t bg-[#142842] transition-all duration-500" style={{ height: `${height}%` }} />
-                      <div title={`New members: ${week.newMembers}`} className="w-2 max-w-[20%] rounded-t bg-[#8E6C23] transition-all duration-500" style={{ height: `${week.newMembers > 0 ? Math.max(4, (week.newMembers / Math.max(1, ...attendanceTrend.map(item => item.newMembers))) * 35) : 0}%` }} />
+                      <div title={`Attendance: ${week.attendance}`} className="fni-dashboard-chart-bar fni-dashboard-chart-bar-attendance w-5 max-w-[48%] rounded-t transition-all duration-500" style={{ height: `${height}%` }} />
+                      <div title={`New members: ${week.newMembers}`} className="fni-dashboard-chart-bar fni-dashboard-chart-bar-members w-2 max-w-[20%] rounded-t transition-all duration-500" style={{ height: `${week.newMembers > 0 ? Math.max(4, (week.newMembers / Math.max(1, ...attendanceTrend.map(item => item.newMembers))) * 35) : 0}%` }} />
                     </div>
                     <span className="whitespace-nowrap text-[9px] text-[#5A6B7C]">{week.label}</span>
                   </div>
@@ -307,8 +307,8 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
               })}
             </div>
             <div className="mt-3 flex flex-wrap items-center gap-4 text-[10px] text-[#5A6B7C]">
-              <span className="inline-flex items-center gap-1.5"><span className="h-2 w-2 rounded-sm bg-[#142842]" /> Attendance</span>
-              <span className="inline-flex items-center gap-1.5"><span className="h-2 w-2 rounded-sm bg-[#8E6C23]" /> New members</span>
+              <span className="inline-flex items-center gap-1.5"><span className="fni-dashboard-chart-key fni-dashboard-chart-key-attendance h-2 w-2 rounded-sm" /> Attendance</span>
+              <span className="inline-flex items-center gap-1.5"><span className="fni-dashboard-chart-key fni-dashboard-chart-key-members h-2 w-2 rounded-sm" /> New members</span>
             </div>
           </div>
         ) : (
@@ -327,8 +327,8 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
             <span className="block text-3xl font-bold tabular-nums text-[#142842]">{currentSoulsWon.toLocaleString()}</span>
             <span className="mt-1 block text-xs text-[#5A6B7C]">of {soulTarget.toLocaleString()} approved souls</span>
           </span>
-          <span className="flex h-[68px] w-[68px] shrink-0 items-center justify-center rounded-full border-[5px] border-[#E8EDF2] text-sm font-bold tabular-nums text-[#142842]" style={{ background: `conic-gradient(#8E6C23 ${targetPercent * 3.6}deg, transparent 0deg)` }}>
-            <span className="flex h-[54px] w-[54px] items-center justify-center rounded-full bg-white">{targetPercent}%</span>
+          <span className="flex h-[68px] w-[68px] shrink-0 items-center justify-center rounded-full border-[5px] border-[#E8EDF2] text-sm font-bold tabular-nums text-[#142842]" style={{ background: `conic-gradient(var(--fni-chart-gold) ${targetPercent * 3.6}deg, var(--fni-chart-grid) 0deg)` }}>
+            <span className="fni-dashboard-chart-ring-inner flex h-[54px] w-[54px] items-center justify-center rounded-full bg-white">{targetPercent}%</span>
           </span>
         </span>
         <span className="mt-3 block h-2 overflow-hidden rounded-full bg-[#E9EDF2]" role="progressbar" aria-label="Annual soul-winning target progress" aria-valuemin={0} aria-valuemax={100} aria-valuenow={targetPercent}>
