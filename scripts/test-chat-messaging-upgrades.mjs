@@ -522,7 +522,7 @@ assert.match(linkPreview, /rel="noopener noreferrer nofollow"/, 'external links 
 assert.match(linkPreview, /api\.microlink\.io/, 'link previews must request Open Graph metadata');
 assert.ok(linkPreview.includes('[a-z0-9-]+') && linkPreview.includes('[a-z]{2,}'), 'bare domains must also be detected as links');
 assert.match(linkPreview, /line-clamp-2/, 'link preview titles must use a compact Telegram-style card');
-assert.match(linkPreview, /metadata\.image/, 'link previews must display a site thumbnail when available');
+assert.match(linkPreview, /metadata\?\.image/, 'link previews must display a site thumbnail when available');
 console.log('Telegram-style clickable links and rich preview regression checks passed.');
 
 const composerStyles = read('../src/index.css');
