@@ -171,6 +171,7 @@ export interface UserSettings {
   notificationPreferences?: UserNotificationPreferences;
   chatWallpapers?: Record<string, string>;
   bubbleColor?: string;
+  incomingBubbleColor?: string;
   generalPreferences?: UserGeneralPreferences;
   themePreference?: 'light' | 'dark' | 'system';
   updatedAt?: string;
