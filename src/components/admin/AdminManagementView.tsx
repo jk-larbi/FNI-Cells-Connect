@@ -157,7 +157,7 @@ export const AdminManagementView: React.FC = () => {
     const verb = decision === 'approved' ? 'approve' : 'decline';
     const confirmation = window.confirm(
       decision === 'approved'
-        ? 'Are you sure you want to approve permanent deletion of this member's sign-in account and personal profile? This cannot be undone. Ministry reports and audit records will remain preserved.'
+        ? "Are you sure you want to approve permanent deletion of this member's sign-in account and personal profile? This cannot be undone. Ministry reports and audit records will remain preserved."
         : 'Are you sure you want to decline this account deletion request?'
     );
     if (!confirmation) return;
