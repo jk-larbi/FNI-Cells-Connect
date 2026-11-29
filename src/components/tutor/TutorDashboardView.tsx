@@ -240,554 +240,187 @@ export const TutorDashboardView: React.FC<TutorDashboardViewProps> = ({
   const completedSteps = Object.values(checklist).filter(Boolean).length;
   const checklistPercent = Math.round((completedSteps / 4) * 100);
 
+  const followUpsDue = contacts.filter(contact =>
+    contact.followUpStatus === 'New Contact' ||
+    contact.followUpStatus === 'Follow-up Pending' ||
+    contact.followUpStatus === 'Follow-up required' ||
+    contact.followUpStatus === 'Not contacted'
+  ).length;
+  const registeredMembers = Number(cell.total_members) || totalRoster;
+  const activeMembers = Number(cell.active_members) || 0;
+  const targetAttendance = Number(cell.target_attendance) || registeredMembers;
+
   return (
-    <div className="fni-tutor-dashboard space-y-6">
-      {/* 1. FELLOWSHIP PASTORAL SANCTUARY HEADER */}
-      <div className="fni-tutor-sanctuary-header bg-gradient-to-r from-[#142B4A] via-[#1A365D] to-[#203D63] text-white rounded-3xl p-6 sm:p-7 shadow-sm relative overflow-hidden border border-[#142B4A]">
-        {/* Subtle decorative gold glow */}
-        <div className="absolute -right-16 -top-16 w-56 h-56 rounded-full bg-[#C6A45A]/10 blur-3xl pointer-events-none" />
-        <div className="absolute -left-12 -bottom-12 w-48 h-48 rounded-full bg-emerald-500/10 blur-2xl pointer-events-none" />
-
-        <div className="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
-          <div className="space-y-2.5">
-            <div className="flex items-center gap-2 flex-wrap">
-              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 text-[#C6A45A] text-xs font-bold uppercase tracking-wider backdrop-blur-xs border border-white/15">
-                {currentUser?.avatar_url ? (
-                  <img src={currentUser.avatar_url} alt="" className="w-4 h-4 rounded-full object-cover -ml-0.5" />
-                ) : (
-                  greetingIcon
-                )}
-                <span>{greetingText}, Tutor {currentUser.full_name?.split(' ')[0]}</span>
-              </span>
-              <span className="px-3 py-1 rounded-full bg-[#C6A45A] text-[#142B4A] text-xs font-black uppercase tracking-wider shadow-2xs">
-                Cell Sanctuary
-              </span>
+    <div className="fni-tutor-dashboard space-y-5 sm:space-y-6 text-[#354454] dark:text-[#E8EDF5]">
+      <section className="rounded-2xl border border-[#E9EDF1] dark:border-[#2E3B4E] bg-white dark:bg-[#161E2B] p-4 sm:p-6">
+        <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+          <div className="min-w-0">
+            <div className="flex flex-wrap items-center gap-2 text-xs font-semibold uppercase tracking-[0.12em] text-[#785A1B] dark:text-[#D9BD7B]">
+              {greetingIcon}
+              <span>FNI Tutor Portal</span>
+              <span className="text-[#A8B6C8]">•</span>
+              <span>{cell?.name || currentUser.cell_name || 'My Cell'}</span>
             </div>
-
-            <div>
-              <h1 className="text-2xl sm:text-3xl font-black text-white tracking-tight flex items-center gap-2 flex-wrap">
-                <span>{cell?.name || currentUser.cell_name}</span>
-                <span className="text-[#C6A45A] text-xl font-bold font-serif italic">Fellowship</span>
-              </h1>
-              <div className="flex items-center gap-3 text-xs sm:text-sm text-slate-200 mt-1.5 flex-wrap">
-                <span className="flex items-center gap-1.5 font-medium">
-                  <MapPin className="w-4 h-4 text-[#C6A45A] shrink-0" />
-                  {cell?.location || 'Campus Center'}
-                </span>
-                <span className="text-slate-400">&bull;</span>
-                <span className="flex items-center gap-1.5 font-medium">
-                  <Calendar className="w-4 h-4 text-[#C6A45A] shrink-0" />
-                  {cell?.meeting_day || 'Wednesday'}s @ {cell?.meeting_time || '6:30 PM'}
-                </span>
-                <span className="text-slate-400">&bull;</span>
-                <span className="text-slate-200">
-                  Theme: <strong className="text-white font-bold">Year of Supernatural Harvest</strong>
-                </span>
-              </div>
-            </div>
-
-            <p className="text-xs sm:text-sm text-slate-200 italic pt-1 max-w-xl leading-relaxed">
-              &ldquo;Preach the word; be prepared in season and out of season; correct, rebuke and encourage with great patience and careful instruction.&rdquo; &mdash; 2 Timothy 4:2
+            <h1 className="mt-2 text-2xl sm:text-3xl font-bold tracking-tight text-[#354454] dark:text-white">
+              {greetingText}, {currentUser.full_name?.split(' ')[0] || 'Tutor'}
+            </h1>
+            <p className="mt-1 text-sm sm:text-base text-[#536273] dark:text-[#A8B6C8]">
+              Here is what is happening in {cell?.name || currentUser.cell_name || 'your cell'}.
             </p>
+            <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2 text-xs sm:text-sm text-[#536273] dark:text-[#A8B6C8]">
+              <span className="inline-flex items-center gap-1.5"><MapPin className="h-4 w-4 text-[#785A1B] dark:text-[#D9BD7B]" />{cell?.location || 'Location not set'}</span>
+              <span className="inline-flex items-center gap-1.5"><Calendar className="h-4 w-4 text-[#785A1B] dark:text-[#D9BD7B]" />{cell?.meeting_day || 'Meeting day not set'}</span>
+              <span className="inline-flex items-center gap-1.5"><Clock className="h-4 w-4 text-[#785A1B] dark:text-[#D9BD7B]" />{cell?.meeting_time || 'Time not set'}</span>
+            </div>
           </div>
-
-          {/* Quick Filing Actions */}
-          <div className="flex flex-col sm:flex-row items-stretch lg:items-center gap-2.5 shrink-0">
-            <button
-              onClick={() => onNavigateToTab('submit-cell-meeting-report')}
-              className="h-10 sm:h-11 px-4 sm:px-4.5 rounded-2xl bg-[#C6A45A] hover:bg-[#B59349] text-[#142B4A] text-xs sm:text-sm font-black transition-all shadow-sm flex items-center justify-center gap-2 cursor-pointer active:scale-95"
-            >
-              <FileText className="w-4 h-4 text-[#142B4A] shrink-0" />
-              <span>Submit Meeting Return</span>
+          <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap">
+            <button type="button" onClick={() => onNavigateToTab('submit-cell-meeting-report')} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-[#8BB5DC] px-4 py-2.5 text-sm font-bold text-[#2B3947] transition hover:bg-[#78A8D4] focus:outline-none focus:ring-2 focus:ring-[#8BB5DC] focus:ring-offset-2 dark:focus:ring-offset-[#161E2B]">
+              <FileText className="h-4 w-4" /> Submit Meeting Report
             </button>
-            <button
-              onClick={() => onNavigateToTab('submit-evangelism-report')}
-              className="h-10 sm:h-11 px-4 sm:px-4.5 rounded-2xl bg-white/10 hover:bg-white/20 text-white text-xs sm:text-sm font-bold transition-all border border-white/20 backdrop-blur-xs flex items-center justify-center gap-2 cursor-pointer active:scale-95"
-            >
-              <Flame className="w-4 h-4 text-[#C6A45A] shrink-0" />
-              <span>Submit Evangelism</span>
+            <button type="button" onClick={() => onNavigateToTab('submit-evangelism-report')} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-[#E9EDF1] bg-[#FAFAF8] px-4 py-2.5 text-sm font-bold text-[#354454] transition hover:bg-[#EDF5FC] dark:border-[#2E3B4E] dark:bg-[#1C2636] dark:text-[#E8EDF5] dark:hover:bg-[#253145]">
+              <Flame className="h-4 w-4 text-[#785A1B] dark:text-[#D9BD7B]" /> Evangelism Report
             </button>
           </div>
         </div>
-      </div>
+      </section>
 
       <LocationSharingPanel mode="tutor" cellId={cell?.id || null} />
 
-      {/* 2. WEEKLY REPORTING CYCLE & CELEBRATION CARD */}
-      <div className="bg-white rounded-3xl border border-[#E3E8EF] p-5 sm:p-6 shadow-xs">
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-5">
-          <div className="flex items-start gap-4">
-            <div className={`w-12 h-12 rounded-2xl flex items-center justify-center shrink-0 shadow-xs self-start sm:self-center ${
-              hasSubmittedCurrentCycle
-                ? 'bg-emerald-50 text-emerald-600 border border-emerald-100'
-                : 'bg-[#142B4A] text-[#C6A45A]'
-            }`}>
-              {hasSubmittedCurrentCycle ? (
-                <CheckCircle2 className="w-6 h-6" />
-              ) : (
-                <Clock className="w-6 h-6" />
-              )}
-            </div>
-            <div>
-              <div className="flex items-center gap-2.5 flex-wrap">
-                <span className="text-xs font-bold uppercase tracking-wider text-[#667085]">
-                  Fellowship Cycle &bull; {deadlineInfo.periodName}
-                </span>
-                <span className="text-xs px-2.5 py-0.5 rounded-full font-bold bg-[#F5F7FA] text-[#142B4A] border border-[#E3E8EF]">
-                  Sunday 6:00 PM GMT Deadline
-                </span>
-              </div>
-              <h2 className="text-base sm:text-lg font-black text-[#142B4A] mt-1">
-                {hasSubmittedCurrentCycle
-                  ? isLateSubmission
-                    ? 'Fellowship Return Filed (Late Submission)'
-                    : 'Fellowship Return Verified & Filed On-Time! 🙌'
-                  : 'Weekly Fellowship Report Pending Submission'}
-              </h2>
-              <p className="text-xs sm:text-sm text-[#667085] mt-1 leading-relaxed">
-                {hasSubmittedCurrentCycle
-                  ? 'Your fellowship return is recorded and queued for pastoral review. Excellent diligence in shepherding God’s flock!'
-                  : `Please file your fellowship attendance before Sunday at 6:00 PM GMT (${deadlineInfo.deadlineFormatted}).`}
-              </p>
-            </div>
-          </div>
+      <section className="grid grid-cols-2 gap-3 xl:grid-cols-4">
+        <article className="rounded-2xl border border-[#E9EDF1] bg-white p-4 dark:border-[#2E3B4E] dark:bg-[#161E2B]">
+          <div className="flex items-center justify-between gap-2"><span className="text-xs font-semibold text-[#536273] dark:text-[#A8B6C8]">Registered members</span><Users className="h-4 w-4 text-[#6596C5]" /></div>
+          <p className="mt-3 text-2xl font-bold tabular-nums">{registeredMembers}</p>
+          <p className="mt-1 text-xs text-[#788695] dark:text-[#A8B6C8]">{activeMembers} active members</p>
+        </article>
+        <article className="rounded-2xl border border-[#E9EDF1] bg-white p-4 dark:border-[#2E3B4E] dark:bg-[#161E2B]">
+          <div className="flex items-center justify-between gap-2"><span className="text-xs font-semibold text-[#536273] dark:text-[#A8B6C8]">Latest attendance</span><UserCheck className="h-4 w-4 text-[#1F6E43]" /></div>
+          <p className="mt-3 text-2xl font-bold tabular-nums">{latestAttendance}</p>
+          <p className="mt-1 text-xs text-[#788695] dark:text-[#A8B6C8]">Target: {targetAttendance}</p>
+        </article>
+        <article className="rounded-2xl border border-[#E9EDF1] bg-white p-4 dark:border-[#2E3B4E] dark:bg-[#161E2B]">
+          <div className="flex items-center justify-between gap-2"><span className="text-xs font-semibold text-[#536273] dark:text-[#A8B6C8]">Evangelism contacts</span><Heart className="h-4 w-4 text-[#785A1B] dark:text-[#D9BD7B]" /></div>
+          <p className="mt-3 text-2xl font-bold tabular-nums">{contacts.length}</p>
+          <p className="mt-1 text-xs text-[#788695] dark:text-[#A8B6C8]">{myCellContribution} souls recorded</p>
+        </article>
+        <article className="rounded-2xl border border-[#E9EDF1] bg-white p-4 dark:border-[#2E3B4E] dark:bg-[#161E2B]">
+          <div className="flex items-center justify-between gap-2"><span className="text-xs font-semibold text-[#536273] dark:text-[#A8B6C8]">Follow-ups due</span><Bell className="h-4 w-4 text-[#BA1A1A] dark:text-[#FFB4AB]" /></div>
+          <p className="mt-3 text-2xl font-bold tabular-nums">{followUpsDue}</p>
+          <p className="mt-1 text-xs text-[#788695] dark:text-[#A8B6C8]">Members needing attention</p>
+        </article>
+      </section>
 
-          <div className="shrink-0 flex items-center gap-2.5">
-            {hasSubmittedCurrentCycle ? (
-              <button
-                onClick={() => onNavigateToTab('my-reports')}
-                className="h-10 px-4 rounded-xl bg-[#F5F7FA] hover:bg-[#E3E8EF] text-[#142B4A] text-xs sm:text-sm font-bold transition-all border border-[#E3E8EF] flex items-center justify-center gap-2 cursor-pointer"
-              >
-                <span>View Submitted Returns</span>
-                <ChevronRight className="w-4 h-4 text-[#667085]" />
-              </button>
-            ) : (
-              <button
-                onClick={() => onNavigateToTab('submit-cell-meeting-report')}
-                className="h-10 px-4 sm:px-4.5 rounded-xl bg-[#142B4A] hover:bg-[#203D63] text-white text-xs sm:text-sm font-bold transition-all shadow-sm flex items-center justify-center gap-2 cursor-pointer whitespace-nowrap"
-              >
-                <span>File Return Now</span>
-                <ChevronRight className="w-4 h-4 text-[#C6A45A]" />
-              </button>
-            )}
-          </div>
-        </div>
-      </div>
-
-      {/* 3. TWO-COLUMN CREATIVE SHEPHERD PANELS */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-        {/* Left Column: Vitality Health & Shepherd Checklist (7 cols) */}
-        <div className="lg:col-span-7 space-y-6">
-          {/* CELL VITALITY & FELLOWSHIP HEALTH SCORECARD */}
-          <div className="bg-white rounded-3xl border border-[#E3E8EF] p-5 sm:p-6 shadow-xs space-y-5">
-            <div className="flex items-center justify-between pb-3.5 border-b border-[#E3E8EF]">
-              <div className="flex items-center gap-3">
-                <div className="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center border border-emerald-100 shrink-0">
-                  <TrendingUp className="w-5 h-5" />
+      <section className="grid grid-cols-1 gap-4 xl:grid-cols-5">
+        <div className="space-y-4 xl:col-span-3">
+          <article className="rounded-2xl border border-[#E9EDF1] bg-white p-4 sm:p-5 dark:border-[#2E3B4E] dark:bg-[#161E2B]">
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+              <div className="flex items-start gap-3">
+                <div className={hasSubmittedCurrentCycle ? "flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#DCF2E5] text-[#1F6E43] dark:bg-[#173B2A] dark:text-[#8AD5A6]" : "flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#F5EDD9] text-[#785A1B] dark:bg-[#5D4200]/40 dark:text-[#D9BD7B]"}>
+                  {hasSubmittedCurrentCycle ? <CheckCircle2 className="h-5 w-5" /> : <Clock className="h-5 w-5" />}
                 </div>
                 <div>
-                  <h3 className="text-sm sm:text-base font-black text-[#142B4A]">Cell Spiritual Health & Vitality</h3>
-                  <p className="text-xs text-[#667085]">Live attendance retention from latest fellowship</p>
+                  <h2 className="font-bold text-base">Weekly meeting report</h2>
+                  <p className="mt-1 text-sm text-[#536273] dark:text-[#A8B6C8]">{hasSubmittedCurrentCycle ? (isLateSubmission ? 'Your latest report was submitted late.' : 'Your latest report has been submitted.') : 'Your weekly fellowship report is still awaiting submission.'}</p>
+                  <p className="mt-1 text-xs text-[#788695] dark:text-[#A8B6C8]">Deadline: Sunday, 6:00 PM · Ghana time</p>
                 </div>
               </div>
-
-              <div className={`px-3 py-1 rounded-full text-xs font-bold border flex items-center gap-1.5 shrink-0 ${vitalityStatus.badgeClass}`}>
-                <span className={`w-2 h-2 rounded-full ${vitalityStatus.dotClass} animate-pulse`} />
-                <span>{vitalityStatus.label}</span>
-              </div>
+              <button type="button" onClick={() => onNavigateToTab(hasSubmittedCurrentCycle ? 'my-reports' : 'submit-cell-meeting-report')} className="inline-flex min-h-10 items-center justify-center gap-2 rounded-xl bg-[#8BB5DC] px-4 py-2 text-sm font-bold text-[#2B3947] hover:bg-[#78A8D4]">
+                {hasSubmittedCurrentCycle ? 'View my reports' : 'Submit report'} <ChevronRight className="h-4 w-4" />
+              </button>
             </div>
+          </article>
 
-            <div className="space-y-5">
-              {/* Big Vitality Gauge Box */}
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-4 sm:p-5 rounded-2xl bg-[#F5F7FA] border border-[#E3E8EF]">
-                <div className="space-y-1">
-                  <div className="text-xs font-bold uppercase tracking-wider text-[#667085]">
-                    Attendance Retention Rate
-                  </div>
-                  <div className="text-3xl sm:text-4xl font-black text-[#142B4A] flex items-baseline gap-2">
-                    <span>{attendanceRate}%</span>
-                    <span className="text-xs sm:text-sm font-semibold text-[#667085]">
-                      ({latestAttendance} of {totalRoster} members gathered)
-                    </span>
-                  </div>
-                  <p className="text-xs sm:text-sm text-[#667085] leading-normal">{vitalityStatus.description}</p>
-                </div>
-
-                {/* Equal-width Present and Absent boxes */}
-                <div className="flex items-center gap-3 shrink-0">
-                  <div className="min-w-[88px] text-center px-4 py-2.5 rounded-xl bg-white border border-[#E3E8EF] shadow-2xs">
-                    <div className="text-xs font-bold text-emerald-600 uppercase tracking-wide">Present</div>
-                    <div className="text-xl font-black text-[#182230] mt-0.5">{latestAttendance}</div>
-                  </div>
-                  <div className="min-w-[88px] text-center px-4 py-2.5 rounded-xl bg-white border border-[#E3E8EF] shadow-2xs">
-                    <div className="text-xs font-bold text-amber-600 uppercase tracking-wide">Absent</div>
-                    <div className="text-xl font-black text-[#182230] mt-0.5">{latestAbsent}</div>
-                  </div>
-                </div>
+          <article className="rounded-2xl border border-[#E9EDF1] bg-white p-4 sm:p-5 dark:border-[#2E3B4E] dark:bg-[#161E2B]">
+            <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+              <div>
+                <div className="flex flex-wrap items-center gap-2"><h2 className="font-bold text-base">Cell attendance</h2><span className={vitalityStatus.badgeClass + " rounded-full border px-2.5 py-1 text-xs font-semibold"}>{vitalityStatus.label}</span></div>
+                <p className="mt-1 text-sm text-[#536273] dark:text-[#A8B6C8]">{vitalityStatus.description}</p>
               </div>
-
-              {/* Attendance Visual Bar */}
-              <div className="space-y-2">
-                <div className="flex items-center justify-between text-xs sm:text-sm text-[#667085]">
-                  <span className="font-medium">Fellowship Attendance Ratio</span>
-                  <span className="font-bold text-[#142B4A]">
-                    {latestAttendance} Present &bull; {latestAbsent} Absent
-                  </span>
-                </div>
-                <div className="w-full bg-[#E3E8EF] h-3 rounded-full overflow-hidden flex">
-                  <div
-                    style={{ width: `${attendanceRate}%` }}
-                    className="bg-emerald-500 h-full rounded-l-full transition-all duration-500"
-                    title={`Present: ${latestAttendance}`}
-                  />
-                  <div
-                    style={{ width: `${100 - attendanceRate}%` }}
-                    className="bg-amber-400 h-full rounded-r-full transition-all duration-500"
-                    title={`Absent: ${latestAbsent}`}
-                  />
-                </div>
-              </div>
-
-              {/* Pastoral Insight note */}
-              <div className="p-4 rounded-2xl bg-amber-50/70 border border-amber-200 text-xs sm:text-sm text-amber-950 flex items-start gap-3">
-                <Heart className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
-                <div className="leading-relaxed">
-                  <strong className="font-bold text-amber-950">Shepherd's Note: </strong>
-                  {latestAbsent > 0 ? (
-                    <span>
-                      You have <strong>{latestAbsent} {latestAbsent === 1 ? 'member' : 'members'}</strong> who missed the last meeting. A quick check-in call or WhatsApp message brings immense warmth and encouragement to their hearts!
-                    </span>
-                  ) : (
-                    <span>
-                      Glory to God! Every single member on the roster was present in fellowship. Keep watering the flock with prayer and brotherly love!
-                    </span>
-                  )}
-                </div>
-              </div>
+              <div className="text-left sm:text-right"><p className="text-3xl font-bold tabular-nums">{attendanceRate}%</p><p className="text-xs text-[#788695] dark:text-[#A8B6C8]">{latestAttendance} present · {latestAbsent} absent</p></div>
             </div>
-          </div>
-
-          {/* TUTOR WEEKLY SHEPHERD CHECKLIST (Interactive & Saved) */}
-          <div className="bg-white rounded-3xl border border-[#E3E8EF] p-5 sm:p-6 shadow-xs space-y-4">
-            <div className="flex items-center justify-between pb-3.5 border-b border-[#E3E8EF]">
-              <div className="flex items-center gap-3">
-                <div className="w-9 h-9 rounded-xl bg-[#142B4A] text-[#C6A45A] flex items-center justify-center shrink-0">
-                  <CheckSquare className="w-5 h-5" />
-                </div>
-                <div>
-                  <h3 className="text-sm sm:text-base font-black text-[#142B4A]">Tutor Shepherd Checklist</h3>
-                  <p className="text-xs text-[#667085]">Your weekly fellowship ministry journey</p>
-                </div>
-              </div>
-
-              <div className="text-right">
-                <span className="text-xs sm:text-sm font-black text-[#142B4A]">{completedSteps} of 4 Completed</span>
-                <div className="text-xs text-[#667085]">{checklistPercent}% this cycle</div>
-              </div>
+            <div className="mt-4 h-2 overflow-hidden rounded-full bg-[#E9EDF1] dark:bg-[#253145]"><div className="h-full rounded-full bg-[#6596C5] transition-all" style={{ width: attendanceRate + '%' }} /></div>
+            <div className="mt-4 grid grid-cols-2 gap-3">
+              <div className="rounded-xl bg-[#EDF5FC] p-3 dark:bg-[#1C2636]"><p className="text-xs text-[#536273] dark:text-[#A8B6C8]">Present</p><p className="mt-1 text-xl font-bold">{latestAttendance}</p></div>
+              <div className="rounded-xl bg-[#FAFAF8] p-3 dark:bg-[#1C2636]"><p className="text-xs text-[#536273] dark:text-[#A8B6C8]">Absent</p><p className="mt-1 text-xl font-bold">{latestAbsent}</p></div>
             </div>
+          </article>
 
-            {/* Progress bar */}
-            <div className="w-full bg-[#E3E8EF] h-2.5 rounded-full overflow-hidden">
-              <div
-                style={{ width: `${checklistPercent}%` }}
-                className="bg-[#142B4A] h-full rounded-full transition-all duration-300"
-              />
-            </div>
-
-            {/* Checklist Items */}
-            <div className="space-y-3 pt-1">
+          <article className="rounded-2xl border border-[#E9EDF1] bg-white p-4 sm:p-5 dark:border-[#2E3B4E] dark:bg-[#161E2B]">
+            <div className="flex items-center justify-between gap-3"><div><h2 className="font-bold text-base">Shepherd's checklist</h2><p className="mt-1 text-sm text-[#536273] dark:text-[#A8B6C8]">{completedSteps} of 4 completed this cycle</p></div><span className="text-lg font-bold text-[#785A1B] dark:text-[#D9BD7B]">{checklistPercent}%</span></div>
+            <div className="mt-3 h-2 overflow-hidden rounded-full bg-[#E9EDF1] dark:bg-[#253145]"><div className="h-full rounded-full bg-[#D9A72E] transition-all" style={{ width: checklistPercent + '%' }} /></div>
+            <div className="mt-4 space-y-2">
               {[
-                {
-                  key: 'outline',
-                  title: '1. Study Weekly Teaching Outline',
-                  desc: 'Review the official sermon outline & prepare discussion scriptures.',
-                  navTab: 'materials',
-                  actionText: 'View Outlines',
-                },
-                {
-                  key: 'care',
-                  title: '2. Mid-Week Pastoral Reach-Out',
-                  desc: 'Check in on absent members & encourage new converts with prayers.',
-                  navTab: 'follow-ups',
-                  actionText: 'Open Care Pipeline',
-                },
-                {
-                  key: 'fellowship',
-                  title: '3. Lead Cell Fellowship Meeting',
-                  desc: 'Gather the flock in love: Word, prayer, fellowship & offering.',
-                  navTab: null,
-                  actionText: null,
-                },
-                {
-                  key: 'report',
-                  title: '4. File Fellowship Return on Time',
-                  desc: 'Submit attendance (present & absent) before Sunday 6:00 PM GMT.',
-                  navTab: 'submit-cell-meeting-report',
-                  actionText: 'File Return',
-                },
-              ].map(item => {
-                const isChecked = !!checklist[item.key];
-                return (
-                  <div
-                    key={item.key}
-                    className={`p-3.5 sm:p-4 rounded-2xl border transition-all flex items-center justify-between gap-3.5 ${
-                      isChecked
-                        ? 'bg-emerald-50/50 border-emerald-200 text-[#182230]'
-                        : 'bg-[#F5F7FA] border-[#E3E8EF] hover:border-[#142B4A]'
-                    }`}
-                  >
-                    <div
-                      onClick={() => toggleChecklistItem(item.key)}
-                      className="flex items-center gap-3 cursor-pointer flex-1 min-w-0"
-                    >
-                      <button
-                        type="button"
-                        className="shrink-0 text-[#142B4A] hover:scale-110 transition-transform cursor-pointer"
-                        aria-label={isChecked ? `Uncheck ${item.title}` : `Check ${item.title}`}
-                      >
-                        {isChecked ? (
-                          <CheckCircle2 className="w-5 h-5 text-emerald-600 fill-emerald-100" />
-                        ) : (
-                          <Square className="w-5 h-5 text-[#667085]" />
-                        )}
-                      </button>
-                      <div className="min-w-0">
-                        <div className={`text-xs sm:text-sm font-bold truncate ${isChecked ? 'line-through text-slate-500' : 'text-[#182230]'}`}>
-                          {item.title}
-                        </div>
-                        <div className="text-xs text-[#667085] mt-0.5 leading-normal">{item.desc}</div>
-                      </div>
-                    </div>
+                { key: 'outline', title: 'Prepare the meeting outline', navTab: 'materials', action: 'Open materials' },
+                { key: 'care', title: 'Check on members', navTab: 'follow-ups', action: 'View follow-ups' },
+                { key: 'fellowship', title: 'Lead the cell fellowship', navTab: null, action: null },
+                { key: 'report', title: 'Submit the weekly report', navTab: 'submit-cell-meeting-report', action: 'Submit report' },
+              ].map(item => (
+                <div key={item.key} className="flex items-center gap-3 rounded-xl border border-[#E9EDF1] p-3 dark:border-[#2E3B4E]">
+                  <button type="button" aria-label={"Mark " + item.title + (checklist[item.key] ? " incomplete" : " complete")} onClick={() => toggleChecklistItem(item.key)} className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#EDF5FC] text-[#354454] dark:bg-[#253145] dark:text-[#E8EDF5]">
+                    {checklist[item.key] ? <CheckSquare className="h-5 w-5 text-[#1F6E43] dark:text-[#8AD5A6]" /> : <Square className="h-5 w-5" />}
+                  </button>
+                  <span className={checklist[item.key] ? "min-w-0 flex-1 text-sm text-[#788695] line-through dark:text-[#A8B6C8]" : "min-w-0 flex-1 text-sm font-medium"}>{item.title}</span>
+                  {item.navTab && <button type="button" onClick={() => onNavigateToTab(item.navTab)} className="shrink-0 text-xs font-semibold text-[#486F96] hover:underline dark:text-[#8BB5DC]">{item.action}</button>}
+                </div>
+              ))}
+            </div>
+          </article>
+        </div>
 
-                    {item.navTab && item.actionText && (
-                      <button
-                        onClick={() => onNavigateToTab(item.navTab)}
-                        className="shrink-0 text-xs font-bold text-[#142B4A] hover:bg-[#F5F7FA] px-3 py-1.5 rounded-xl bg-white border border-[#E3E8EF] shadow-2xs transition-colors flex items-center gap-1 cursor-pointer"
-                      >
-                        <span>{item.actionText}</span>
-                        <span>&rarr;</span>
-                      </button>
-                    )}
+        <div className="space-y-4 xl:col-span-2">
+          <article className="rounded-2xl border border-[#E9EDF1] bg-white p-4 sm:p-5 dark:border-[#2E3B4E] dark:bg-[#161E2B]">
+            <div className="flex items-center justify-between gap-3"><div><h2 className="font-bold text-base">Soul-winning progress</h2><p className="mt-1 text-sm text-[#536273] dark:text-[#A8B6C8]">Your cell's contribution to the FNI harvest</p></div><Target className="h-5 w-5 text-[#785A1B] dark:text-[#D9BD7B]" /></div>
+            <p className="mt-4 text-3xl font-bold tabular-nums">{myCellContribution}</p>
+            <p className="text-xs text-[#788695] dark:text-[#A8B6C8]">Souls recorded for {cell?.name || 'your cell'}</p>
+            <div className="mt-4 rounded-xl bg-[#F5EDD9] p-3 text-sm text-[#785A1B] dark:bg-[#5D4200]/30 dark:text-[#F5EDD9]">FNI ministry-wide target: 5,000 souls. Live verified total: {soulMetrics ? soulMetrics.verifiedSoulsWon.toLocaleString() : '—'}.</div>
+            <button type="button" onClick={() => onNavigateToTab('submit-evangelism-report')} className="mt-4 inline-flex min-h-10 w-full items-center justify-center gap-2 rounded-xl border border-[#D9BD7B] px-4 py-2 text-sm font-bold text-[#785A1B] hover:bg-[#F5EDD9] dark:text-[#D9BD7B] dark:hover:bg-[#5D4200]/30">Record outreach report <ChevronRight className="h-4 w-4" /></button>
+          </article>
+
+          <article className="rounded-2xl border border-[#E9EDF1] bg-white p-4 sm:p-5 dark:border-[#2E3B4E] dark:bg-[#161E2B]">
+            <div className="flex items-center justify-between gap-3"><div><h2 className="font-bold text-base">Pastoral care radar</h2><p className="mt-1 text-sm text-[#536273] dark:text-[#A8B6C8]">{followUpsDue} contacts need attention</p></div><button type="button" onClick={() => onNavigateToTab('follow-ups')} className="text-xs font-semibold text-[#486F96] hover:underline dark:text-[#8BB5DC]">View all</button></div>
+            <div className="mt-3 space-y-2">
+              {careContacts.length === 0 ? <p className="rounded-xl bg-[#EDF5FC] p-3 text-sm text-[#536273] dark:bg-[#1C2636] dark:text-[#A8B6C8]">No pending follow-ups at the moment.</p> : careContacts.map((contact, index) => {
+                const name = contact.contactName || contact.name || 'Fellowship Member';
+                const phone = contact.phone || '';
+                const cleanPhone = phone.replace(/[^0-9]/g, '');
+                const waText = encodeURIComponent('Hello ' + name + '! Thinking of you and praying for you. We missed you at fellowship and look forward to seeing you soon! - Tutor ' + currentUser.full_name);
+                return (
+                  <div key={name + '-' + index} className="flex items-center gap-3 rounded-xl border border-[#E9EDF1] p-3 dark:border-[#2E3B4E]">
+                    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#DCEAF6] text-sm font-bold text-[#354454] dark:bg-[#253145] dark:text-[#E8EDF5]">{name.charAt(0).toUpperCase()}</div>
+                    <div className="min-w-0 flex-1"><p className="truncate text-sm font-semibold">{name}</p><p className="truncate text-xs text-[#788695] dark:text-[#A8B6C8]">{contact.followUpStatus}</p></div>
+                    {cleanPhone && <a href={"https://wa.me/" + cleanPhone + "?text=" + waText} target="_blank" rel="noreferrer" aria-label={"Message " + name + " on WhatsApp"} className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#DCF2E5] text-[#1F6E43] hover:bg-[#C7EBD5] dark:bg-[#173B2A] dark:text-[#8AD5A6]"><MessageCircle className="h-4 w-4" /></a>}
                   </div>
                 );
               })}
             </div>
+          </article>
+
+          <article className="rounded-2xl border border-[#E9EDF1] bg-white p-4 sm:p-5 dark:border-[#2E3B4E] dark:bg-[#161E2B]">
+            <h2 className="font-bold text-base">Recent reports</h2>
+            <p className="mt-1 text-sm text-[#536273] dark:text-[#A8B6C8]">{meetingReports.length + evangReports.length} reports in your history</p>
+            <div className="mt-3 space-y-2">
+              <div className="flex items-center justify-between gap-3 rounded-xl bg-[#FAFAF8] p-3 dark:bg-[#1C2636]"><span className="text-sm font-medium">Meeting reports</span><span className="text-sm font-bold tabular-nums">{meetingReports.length}</span></div>
+              <div className="flex items-center justify-between gap-3 rounded-xl bg-[#FAFAF8] p-3 dark:bg-[#1C2636]"><span className="text-sm font-medium">Evangelism reports</span><span className="text-sm font-bold tabular-nums">{evangReports.length}</span></div>
+            </div>
+            <button type="button" onClick={() => onNavigateToTab('my-reports')} className="mt-3 inline-flex min-h-10 w-full items-center justify-center gap-2 rounded-xl border border-[#E9EDF1] px-4 py-2 text-sm font-bold hover:bg-[#EDF5FC] dark:border-[#2E3B4E] dark:hover:bg-[#253145]">Open report history <ChevronRight className="h-4 w-4" /></button>
+          </article>
+        </div>
+      </section>
+
+      <section className="rounded-2xl border border-[#E9EDF1] bg-white p-4 sm:p-5 dark:border-[#2E3B4E] dark:bg-[#161E2B]">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex items-start gap-3">
+            <div className={isPushEnabled ? "flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#DCF2E5] text-[#1F6E43] dark:bg-[#173B2A] dark:text-[#8AD5A6]" : "flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#F5EDD9] text-[#785A1B] dark:bg-[#5D4200]/30 dark:text-[#D9BD7B]"}><Bell className="h-5 w-5" /></div>
+            <div>
+              <div className="flex flex-wrap items-center gap-2"><h2 className="font-bold text-base">Tutor notifications</h2><span className={isPushEnabled ? "rounded-full bg-[#DCF2E5] px-2.5 py-1 text-xs font-semibold text-[#1F6E43] dark:bg-[#173B2A] dark:text-[#8AD5A6]" : "rounded-full bg-[#F5EDD9] px-2.5 py-1 text-xs font-semibold text-[#785A1B] dark:bg-[#5D4200]/30 dark:text-[#D9BD7B]"}>{isPushEnabled ? 'Enabled on this device' : 'Not enabled'}</span></div>
+              <p className="mt-1 text-sm text-[#536273] dark:text-[#A8B6C8]">{isPushEnabled ? 'You can receive report feedback and announcements on this device.' : !isPushSupported ? (PushNotificationService.getSupportMessage() || 'Device notifications are unavailable here. In-app alerts remain available.') : pushPermission === 'denied' ? 'Notifications are blocked in your browser settings.' : 'Enable device alerts for report feedback, reminders and announcements.'}</p>
+              {pushStatusMsg && <p className="mt-2 rounded-lg bg-[#EDF5FC] px-3 py-2 text-xs text-[#354454] dark:bg-[#1C2636] dark:text-[#E8EDF5]">{pushStatusMsg}</p>}
+            </div>
+          </div>
+          <div className="flex shrink-0 gap-2">
+            {isPushEnabled ? <button type="button" onClick={handleTestPush} className="inline-flex min-h-10 items-center gap-2 rounded-xl border border-[#E9EDF1] px-4 py-2 text-sm font-semibold hover:bg-[#EDF5FC] dark:border-[#2E3B4E] dark:hover:bg-[#253145]"><Bell className="h-4 w-4" /> Test alert</button> : isPushSupported && pushPermission !== 'denied' ? <button type="button" onClick={handleEnablePush} disabled={isRequestingPush} className="inline-flex min-h-10 items-center gap-2 rounded-xl bg-[#8BB5DC] px-4 py-2 text-sm font-bold text-[#2B3947] hover:bg-[#78A8D4] disabled:opacity-60"><Bell className="h-4 w-4" /> {isRequestingPush ? 'Enabling…' : 'Enable alerts'}</button> : null}
           </div>
         </div>
-
-        {/* Right Column: Inspiration, Testimonies, Pastoral Care & Souls Target (5 cols) */}
-        <div className="lg:col-span-5 space-y-6">
-          {/* PASTORAL WORD & DEVOTIONAL INSPIRATION */}
-          <div className="bg-gradient-to-br from-[#142B4A] to-[#203D63] text-white rounded-3xl p-5 sm:p-6 shadow-xs border border-[#142B4A] relative overflow-hidden">
-            <div className="flex items-center gap-2 text-[#C6A45A] text-xs font-bold uppercase tracking-wider">
-              <span className="p-1 rounded-lg bg-[#C6A45A]/15 text-[#C6A45A] flex items-center justify-center shrink-0">
-                <BookOpen className="w-4 h-4" />
-              </span>
-              <span>Word of the Week for Tutors</span>
-            </div>
-
-            <div className="mt-3 relative z-10">
-              <h3 className="text-lg sm:text-xl font-black tracking-tight text-white mb-2">Your Labour Is Not in Vain</h3>
-              <p className="text-sm sm:text-base font-serif italic text-slate-100 leading-relaxed">
-                &ldquo;For God is not unjust to forget your work and labor of love which you have shown toward His name, in that you have ministered to the saints, and do minister.&rdquo;
-              </p>
-              <div className="text-right text-xs font-bold text-[#C6A45A] mt-2 flex items-center justify-end gap-1.5">
-                <BookOpen className="w-3.5 h-3.5" aria-hidden="true" />
-                <span>Hebrews 6:10</span>
-              </div>
-            </div>
-
-            <div className="mt-4 pt-3.5 border-t border-white/10 text-xs sm:text-sm text-slate-200 leading-relaxed">
-              <strong className="text-white block font-bold mb-1">Shepherd’s Encouragement:</strong>
-              Leading a cell is raising kingdom giants. No prayer whispered, no follow-up call made, and no seat set in fellowship is in vain. God is expanding your territory!
-            </div>
-          </div>
-
-          {/* 2026 KINGDOM SOUL-WINNING HARVEST */}
-          <div className="bg-white rounded-3xl border border-[#E3E8EF] p-5 sm:p-6 shadow-xs space-y-4">
-            <div className="flex items-center justify-between pb-3.5 border-b border-[#E3E8EF]">
-              <div className="flex items-center gap-3">
-                <div className="w-9 h-9 rounded-xl bg-amber-50 text-[#C6A45A] flex items-center justify-center border border-amber-100 shrink-0">
-                  <Wheat className="w-5 h-5" aria-hidden="true" />
-                </div>
-                <div>
-                  <h3 className="text-sm sm:text-base font-black text-[#142B4A]">2026 Kingdom Soul Harvest</h3>
-                  <p className="text-xs text-[#667085]">Ministry-wide 5,000 Souls Target</p>
-                </div>
-              </div>
-              <span className="px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 text-xs font-black border border-emerald-200 shrink-0">
-                Live Harvest
-              </span>
-            </div>
-
-            <div className="space-y-3">
-              <div className="flex items-baseline justify-between">
-                <span className="text-2xl sm:text-3xl font-black text-[#142B4A]">
-                  {soulMetrics ? soulMetrics.verifiedSoulsWon.toLocaleString() : '0'} Souls
-                </span>
-                <span className="text-xs sm:text-sm font-bold text-[#C6A45A]">
-                  {soulMetrics?.percentageAchieved || 0}% of 5,000 Goal
-                </span>
-              </div>
-
-              <div className="w-full bg-[#E3E8EF] h-2.5 rounded-full overflow-hidden">
-                <div
-                  style={{ width: `${soulMetrics?.percentageAchieved || 0}%` }}
-                  className="bg-gradient-to-r from-[#C6A45A] to-emerald-500 h-full rounded-full transition-all duration-700"
-                />
-              </div>
-
-              <div className="p-3.5 bg-[#F5F7FA] rounded-2xl border border-[#E3E8EF] flex items-center justify-between text-xs sm:text-sm">
-                <span className="text-[#667085] font-medium">Your Cell Contribution:</span>
-                <span className="font-bold text-emerald-600">+{myCellContribution} souls harvested</span>
-              </div>
-            </div>
-          </div>
-
-          {/* IMMEDIATE PASTORAL CARE RADAR (Touchpoint with 1-tap WhatsApp) */}
-          <div className="bg-white rounded-3xl border border-[#E3E8EF] p-5 sm:p-6 shadow-xs space-y-3.5">
-            <div className="flex items-center justify-between pb-3.5 border-b border-[#E3E8EF]">
-              <div className="flex items-center gap-2">
-                <Heart className="w-4 h-4 text-rose-500 shrink-0" />
-                <h3 className="text-xs sm:text-sm font-bold text-[#142B4A] uppercase tracking-wider">
-                  Pastoral Care Radar
-                </h3>
-              </div>
-              <button
-                onClick={() => onNavigateToTab('follow-ups')}
-                className="text-xs font-bold text-[#142B4A] hover:underline flex items-center gap-1 cursor-pointer"
-              >
-                <span>View Pipeline</span>
-                <span>&rarr;</span>
-              </button>
-            </div>
-
-            <div className="space-y-3">
-              {careContacts.length === 0 ? (
-                <div className="p-4 rounded-2xl bg-emerald-50/50 border border-emerald-200/60 text-center text-xs sm:text-sm text-emerald-800 space-y-1">
-                  <Smile className="w-5 h-5 mx-auto text-emerald-600 mb-1" />
-                  <div className="font-bold">All Members in Good Pastoral Care!</div>
-                  <div className="text-xs text-emerald-700">
-                    No pending follow-ups or unattended absentees.
-                  </div>
-                </div>
-              ) : (
-                careContacts.map(contact => {
-                  const name = contact.contactName || contact.name || 'Fellowship Member';
-                  const phone = contact.phone || '';
-                  const cleanPhone = phone.replace(/[^0-9]/g, '');
-                  const waText = encodeURIComponent(
-                    `Hello ${name}! Thinking of you and praying for you. We missed you at fellowship and look forward to seeing you soon! - Tutor ${currentUser.full_name}`
-                  );
-
-                  return (
-                    <div
-                      key={contact.id}
-                      className="p-3.5 rounded-2xl bg-[#F5F7FA] border border-[#E3E8EF] flex items-center justify-between gap-3 text-xs sm:text-sm"
-                    >
-                      <div className="min-w-0 space-y-0.5">
-                        <div className="font-bold text-[#182230] truncate">{name}</div>
-                        <div className="text-xs text-[#667085] flex items-center gap-1.5">
-                          <span className="w-1.5 h-1.5 rounded-full bg-amber-500 shrink-0" />
-                          <span>{contact.followUpStatus}</span>
-                        </div>
-                      </div>
-
-                      <div className="flex items-center gap-2 shrink-0">
-                        {cleanPhone ? (
-                          <>
-                            <a
-                              href={`https://wa.me/${cleanPhone}?text=${waText}`}
-                              target="_blank"
-                              rel="noreferrer"
-                              className="w-9 h-9 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white flex items-center justify-center transition-transform hover:scale-105 shadow-2xs"
-                              title="Send WhatsApp message"
-                            >
-                              <MessageCircle className="w-4 h-4" />
-                            </a>
-                            <a
-                              href={`tel:${cleanPhone}`}
-                              className="w-9 h-9 rounded-xl bg-[#142B4A] hover:bg-[#203D63] text-white flex items-center justify-center transition-transform hover:scale-105 shadow-2xs"
-                              title="Make a phone call"
-                            >
-                              <Phone className="w-4 h-4" />
-                            </a>
-                          </>
-                        ) : (
-                          <span className="text-xs text-[#667085] italic">No phone logged</span>
-                        )}
-                      </div>
-                    </div>
-                  );
-                })
-              )}
-            </div>
-          </div>
-        </div>
-      </div>
-
-      {/* 4. PUSH NOTIFICATION ALERT STATUS */}
-      <div className="bg-white rounded-3xl border border-[#E3E8EF] p-4 sm:p-5 shadow-xs flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-        <div className="flex items-center gap-3.5">
-          <div className="w-10 h-10 rounded-2xl bg-[#142B4A]/5 border border-[#142B4A]/10 flex items-center justify-center text-[#C6A45A] shrink-0">
-            <Bell className="w-5 h-5" />
-          </div>
-          <div>
-            <div className="flex items-center gap-2.5">
-              <span className="text-sm font-bold text-[#142B4A]">
-                Tutor Real-Time Notifications
-              </span>
-              {isPushEnabled ? (
-                <span className="px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-bold flex items-center gap-1.5">
-                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
-                  Active on this device
-                </span>
-              ) : (
-                <span className="px-2.5 py-0.5 rounded-full bg-amber-50 text-amber-700 border border-amber-200 text-xs font-bold">
-                  Device Alerts Inactive
-                </span>
-              )}
-            </div>
-            <p className="text-xs sm:text-sm text-[#667085] mt-1 leading-normal">
-              {isPushEnabled
-                ? 'Your device receives alerts when administrators review your reports or send pastoral announcements.'
-                : !isPushSupported
-                  ? PushNotificationService.getSupportMessage() || 'System notifications are unavailable here. You can still receive alerts inside FNI while the portal is open.'
-                  : pushPermission === 'denied'
-                    ? 'Notifications are blocked by your browser. Change this site’s notification permission in browser settings, then reload FNI.'
-                    : 'Enable device alerts to receive report feedback, corrections, and weekly announcements even when FNI is not open.'}
-            </p>
-            {pushStatusMsg && (
-              <p className="text-xs text-[#203D63] bg-blue-50 px-2.5 py-1 rounded-md mt-1.5 border border-blue-100">
-                {pushStatusMsg}
-              </p>
-            )}
-          </div>
-        </div>
-
-        <div className="shrink-0">
-          {isPushEnabled ? (
-            <button
-              type="button"
-              onClick={handleTestPush}
-              className="h-10 px-4 rounded-xl bg-[#F5F7FA] hover:bg-[#E3E8EF] text-[#142B4A] text-xs sm:text-sm font-bold transition-colors border border-[#E3E8EF] flex items-center gap-2 cursor-pointer"
-            >
-              <Bell className="w-4 h-4 text-[#C6A45A]" />
-              <span>Test Alert</span>
-            </button>
-          ) : isPushSupported && pushPermission !== 'denied' ? (
-            <button
-              type="button"
-              onClick={handleEnablePush}
-              disabled={isRequestingPush}
-              className="h-10 px-4 rounded-xl bg-[#142B4A] hover:bg-[#203D63] text-white text-xs sm:text-sm font-bold transition-colors shadow-2xs flex items-center gap-2 cursor-pointer disabled:opacity-60"
-            >
-              <Bell className="w-4 h-4 text-[#C6A45A]" />
-              <span>{isRequestingPush ? 'Enabling...' : 'Enable Alerts'}</span>
-            </button>
-          ) : null}
-        </div>
-      </div>
+      </section>
     </div>
   );
 };
