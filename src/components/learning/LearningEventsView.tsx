@@ -9,13 +9,12 @@ import {
   ExternalLink,
   Edit2,
   Trash2,
-  CheckCircle2,
   X,
-  Share2,
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { LearningEvent } from '../../types/learning';
 import { LearningService } from '../../services/learningService';
+import './learningEventsStitch.css';
 
 interface LearningEventsViewProps {
   events: LearningEvent[];
@@ -43,6 +42,10 @@ export const LearningEventsView: React.FC<LearningEventsViewProps> = ({
   const [isSaving, setIsSaving] = useState(false);
 
   const [activeFilter, setActiveFilter] = useState<'all' | 'upcoming' | 'past'>('upcoming');
+  const isHttpUrl = (value?: string) => {
+    if (!value) return false;
+    try { return ['http:', 'https:'].includes(new URL(value).protocol); } catch { return false; }
+  };
 
   const handleOpenModal = (evt?: LearningEvent) => {
     if (evt) {
@@ -128,7 +131,7 @@ export const LearningEventsView: React.FC<LearningEventsViewProps> = ({
   });
 
   return (
-    <div className="space-y-6 animate-fade-in">
+    <div className="fni-learning-events space-y-6 animate-fade-in">
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div className="flex items-center gap-2.5">
@@ -137,10 +140,10 @@ export const LearningEventsView: React.FC<LearningEventsViewProps> = ({
           </div>
           <div>
             <h2 className="text-xl font-black text-[#142B4A] dark:text-white">
-              Upcoming Training Sessions & Ministry Events
+              {isAdmin ? 'Manage Training Schedule' : 'Training Schedule'}
             </h2>
             <p className="text-xs text-[#667085] dark:text-slate-400 mt-0.5">
-              Leadership webinars, apostolic masterclasses, and cell conferences.
+              {isAdmin ? 'Schedule and manage upcoming tutor training sessions.' : 'Stay up to date with FNI training sessions and ministry events.'}
             </p>
           </div>
         </div>
@@ -294,14 +297,19 @@ export const LearningEventsView: React.FC<LearningEventsViewProps> = ({
                       </button>
                     </>
                   ) : (
-                    <button
-                      type="button"
-                      onClick={() => alert(`RSVP recorded! Reminder set for ${evt.title} on ${evt.event_date}.`)}
-                      className="px-4 py-2 rounded-xl bg-[#142B4A] hover:bg-[#203D63] text-white text-xs font-bold transition-all shadow-2xs flex items-center gap-1.5 cursor-pointer"
-                    >
-                      <CheckCircle2 className="w-3.5 h-3.5 text-[#C6A45A]" />
-                      <span>RSVP / Attend</span>
-                    </button>
+                    isHttpUrl(evt.location_or_link) ? (
+                      <a
+                        href={evt.location_or_link}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="px-4 py-2 rounded-xl bg-[#DCEAF6] hover:bg-[#C9DFF0] text-[#354454] text-xs font-bold transition-all flex items-center gap-1.5"
+                      >
+                        <ExternalLink className="w-3.5 h-3.5" />
+                        <span>Join Meeting</span>
+                      </a>
+                    ) : (
+                      <span className="text-[11px] text-[#667085] dark:text-slate-400">See event location above</span>
+                    )
                   )}
                 </div>
               </div>
