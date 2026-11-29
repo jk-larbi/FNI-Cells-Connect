@@ -44,8 +44,8 @@ export class UserSettingsService {
             userId: data.user_id,
             notificationPreferences: data.notification_preferences || DEFAULT_NOTIFICATION_PREFERENCES,
             chatWallpapers: data.chat_wallpapers || {},
-            bubbleColor: data.bubble_color || undefined,
-            incomingBubbleColor: data.incoming_bubble_color || undefined,
+            bubbleColor: data.chat_wallpapers?.__bubbleColor || undefined,
+            incomingBubbleColor: data.chat_wallpapers?.__incomingBubbleColor || undefined,
             generalPreferences: data.general_preferences || undefined,
             themePreference: (data.theme_preference as any) || 'system',
             updatedAt: data.updated_at,
@@ -84,8 +84,6 @@ export class UserSettingsService {
             user_id: userId,
             notification_preferences: cached.notificationPreferences || DEFAULT_NOTIFICATION_PREFERENCES,
             chat_wallpapers: cached.chatWallpapers || {},
-            bubble_color: cached.bubbleColor || null,
-            incoming_bubble_color: cached.incomingBubbleColor || null,
             general_preferences: cached.generalPreferences || {},
             theme_preference: ['light', 'dark', 'system'].includes(cached.themePreference as string) ? cached.themePreference : 'system',
             updated_at: new Date().toISOString(),
@@ -121,8 +119,12 @@ export class UserSettingsService {
       if (updates.notificationPreferences) {
         localStorage.setItem(`fni_user_notification_prefs_${userId}`, JSON.stringify(updates.notificationPreferences));
       }
-      if (updates.chatWallpapers) {
-        localStorage.setItem(`fni-chat-wallpapers:${userId}`, JSON.stringify(updates.chatWallpapers));
+      if (updates.chatWallpapers || updates.bubbleColor !== undefined || updates.incomingBubbleColor !== undefined) {
+        const existing = (JSON.parse(localStorage.getItem(`${USER_SETTINGS_CACHE_PREFIX}${userId}`) || '{}') as UserSettings).chatWallpapers || {};
+        const appearanceMap = { ...existing, ...(updates.chatWallpapers || {}) };
+        if (updates.bubbleColor !== undefined) appearanceMap.__bubbleColor = updates.bubbleColor;
+        if (updates.incomingBubbleColor !== undefined) appearanceMap.__incomingBubbleColor = updates.incomingBubbleColor;
+        localStorage.setItem(`fni-chat-wallpapers:${userId}`, JSON.stringify(appearanceMap));
       }
       if (updates.themePreference) {
         localStorage.setItem('fni-theme-preference', updates.themePreference);
@@ -140,14 +142,15 @@ export class UserSettingsService {
         if (updates.notificationPreferences !== undefined) {
           payload.notification_preferences = updates.notificationPreferences;
         }
-        if (updates.chatWallpapers !== undefined) {
-          payload.chat_wallpapers = updates.chatWallpapers;
-        }
-        if (updates.bubbleColor !== undefined) {
-          payload.bubble_color = updates.bubbleColor;
-        }
-        if (updates.incomingBubbleColor !== undefined) {
-          payload.incoming_bubble_color = updates.incomingBubbleColor;
+        if (updates.chatWallpapers !== undefined || updates.bubbleColor !== undefined || updates.incomingBubbleColor !== undefined) {
+          const existingSettings = (await this.getUserSettings(userId)) || { userId };
+          const appearanceMap = {
+            ...(existingSettings.chatWallpapers || {}),
+            ...(updates.chatWallpapers || {}),
+          };
+          if (updates.bubbleColor !== undefined) appearanceMap.__bubbleColor = updates.bubbleColor;
+          if (updates.incomingBubbleColor !== undefined) appearanceMap.__incomingBubbleColor = updates.incomingBubbleColor;
+          payload.chat_wallpapers = appearanceMap;
         }
         if (updates.generalPreferences !== undefined) {
           payload.general_preferences = updates.generalPreferences;
@@ -212,8 +215,8 @@ export class UserSettingsService {
             userId: row.user_id,
             notificationPreferences: row.notification_preferences || DEFAULT_NOTIFICATION_PREFERENCES,
             chatWallpapers: row.chat_wallpapers || {},
-            bubbleColor: row.bubble_color || undefined,
-            incomingBubbleColor: row.incoming_bubble_color || undefined,
+            bubbleColor: row.chat_wallpapers?.__bubbleColor || undefined,
+            incomingBubbleColor: row.chat_wallpapers?.__incomingBubbleColor || undefined,
             generalPreferences: row.general_preferences || undefined,
             themePreference: (row.theme_preference as any) || 'system',
             updatedAt: row.updated_at,
