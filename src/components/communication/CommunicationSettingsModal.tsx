@@ -31,6 +31,7 @@ import {
   BUILT_IN_WALLPAPERS,
 } from '../../constants/chatThemeConstants';
 import { getContrastingTextColor } from '../../utils/imageUtils';
+import { UserSettingsService } from '../../services/userSettingsService';
 
 export interface CommunicationSettingsModalProps {
   isOpen: boolean;
@@ -70,35 +71,84 @@ export const CommunicationSettingsModal: React.FC<CommunicationSettingsModalProp
     }
   }, [isOpen, initialTab]);
 
-  // Chat Bubble Color & Wallpaper State
-  const [bubbleColor, setBubbleColor] = useState<string>(() => {
-    return localStorage.getItem('fni_bubble_color') || '#1b5e3f';
-  });
-  const [chatWallpaper, setChatWallpaper] = useState<string>(() => {
-    return localStorage.getItem('fni_chat_wallpaper_color') || '';
-  });
+  // Chat appearance is stored against the signed-in account, never shared with recipients.
+  const accountAppearanceKey = currentUser?.id || 'guest';
+  const [bubbleColor, setBubbleColor] = useState<string>(() =>
+    localStorage.getItem(`fni_bubble_color:${accountAppearanceKey}`) || '#1b5e3f'
+  );
+  const [incomingBubbleColor, setIncomingBubbleColor] = useState<string>(() =>
+    localStorage.getItem(`fni_incoming_bubble_color:${accountAppearanceKey}`) || '#ffffff'
+  );
+  const [chatWallpaper, setChatWallpaper] = useState<string>(() =>
+    localStorage.getItem(`fni_chat_wallpaper_color:${accountAppearanceKey}`) || ''
+  );
+
+  useEffect(() => {
+    if (!isOpen || !currentUser?.id) return;
+    let active = true;
+    UserSettingsService.getUserSettings(currentUser.id).then(settings => {
+      if (!active || !settings) return;
+      const outgoing = settings.bubbleColor || bubbleColor;
+      const incoming = settings.incomingBubbleColor || incomingBubbleColor;
+      const wallpaper = settings.chatWallpapers?.default_general || settings.chatWallpapers?.community || chatWallpaper;
+      setBubbleColor(outgoing);
+      setIncomingBubbleColor(incoming);
+      setChatWallpaper(wallpaper);
+      localStorage.setItem(`fni_bubble_color:${currentUser.id}`, outgoing);
+      localStorage.setItem(`fni_incoming_bubble_color:${currentUser.id}`, incoming);
+      if (wallpaper) localStorage.setItem(`fni_chat_wallpaper_color:${currentUser.id}`, wallpaper);
+      window.dispatchEvent(new CustomEvent('fni-chat-appearance-updated', { detail: { userId: currentUser.id, bubbleColor: outgoing, incomingBubbleColor: incoming, wallpaper } }));
+    });
+    return () => { active = false; };
+  }, [isOpen, currentUser?.id]);
+
+  const persistAppearance = (updates: { bubbleColor?: string; incomingBubbleColor?: string; wallpaper?: string }) => {
+    if (!currentUser?.id) return;
+    const wallpapers = chatWallpaper ? { default_general: chatWallpaper, community: chatWallpaper } : {};
+    if (updates.wallpaper !== undefined) {
+      const next = updates.wallpaper ? { default_general: updates.wallpaper, community: updates.wallpaper } : {};
+      void UserSettingsService.saveUserSettings(currentUser.id, { chatWallpapers: next });
+    }
+    if (updates.bubbleColor !== undefined) void UserSettingsService.saveUserSettings(currentUser.id, { bubbleColor: updates.bubbleColor });
+    if (updates.incomingBubbleColor !== undefined) void UserSettingsService.saveUserSettings(currentUser.id, { incomingBubbleColor: updates.incomingBubbleColor });
+  };
 
   const handleSelectBubbleColor = (color: string) => {
     setBubbleColor(color);
-    localStorage.setItem('fni_bubble_color', color);
-    window.dispatchEvent(new CustomEvent('fni-bubble-color-updated', { detail: { color } }));
+    if (currentUser?.id) localStorage.setItem(`fni_bubble_color:${currentUser.id}`, color);
+    persistAppearance({ bubbleColor: color });
+    window.dispatchEvent(new CustomEvent('fni-chat-appearance-updated', { detail: { userId: currentUser?.id, bubbleColor: color } }));
+  };
+
+  const handleSelectIncomingBubbleColor = (color: string) => {
+    setIncomingBubbleColor(color);
+    if (currentUser?.id) localStorage.setItem(`fni_incoming_bubble_color:${currentUser.id}`, color);
+    persistAppearance({ incomingBubbleColor: color });
+    window.dispatchEvent(new CustomEvent('fni-chat-appearance-updated', { detail: { userId: currentUser?.id, incomingBubbleColor: color } }));
   };
 
   const handleSelectWallpaper = (color: string) => {
     setChatWallpaper(color);
-    localStorage.setItem('fni_chat_wallpaper_color', color);
-    window.dispatchEvent(new CustomEvent('fni-chat-wallpaper-updated', { detail: { color } }));
+    if (currentUser?.id) localStorage.setItem(`fni_chat_wallpaper_color:${currentUser.id}`, color);
+    persistAppearance({ wallpaper: color });
+    window.dispatchEvent(new CustomEvent('fni-chat-appearance-updated', { detail: { userId: currentUser?.id, wallpaper: color } }));
   };
 
   const handleResetColors = () => {
-    const defaultBubble = '#1b5e3f';
-    setBubbleColor(defaultBubble);
-    localStorage.setItem('fni_bubble_color', defaultBubble);
-    window.dispatchEvent(new CustomEvent('fni-bubble-color-updated', { detail: { color: defaultBubble } }));
-
+    setBubbleColor('#1b5e3f');
+    setIncomingBubbleColor('#ffffff');
     setChatWallpaper('');
-    localStorage.removeItem('fni_chat_wallpaper_color');
-    window.dispatchEvent(new CustomEvent('fni-chat-wallpaper-updated', { detail: { color: '' } }));
+    if (currentUser?.id) {
+      localStorage.setItem(`fni_bubble_color:${currentUser.id}`, '#1b5e3f');
+      localStorage.setItem(`fni_incoming_bubble_color:${currentUser.id}`, '#ffffff');
+      localStorage.removeItem(`fni_chat_wallpaper_color:${currentUser.id}`);
+      void UserSettingsService.saveUserSettings(currentUser.id, {
+        bubbleColor: '#1b5e3f',
+        incomingBubbleColor: '#ffffff',
+        chatWallpapers: {},
+      });
+    }
+    window.dispatchEvent(new CustomEvent('fni-chat-appearance-updated', { detail: { userId: currentUser?.id, bubbleColor: '#1b5e3f', incomingBubbleColor: '#ffffff', wallpaper: '' } }));
   };
 
   // Directory search
@@ -752,12 +802,12 @@ export const CommunicationSettingsModal: React.FC<CommunicationSettingsModalProp
                     <div className="w-7 h-7 rounded-full bg-blue-500 text-white font-bold text-[10px] flex items-center justify-center shrink-0">
                       F
                     </div>
-                    <div className="rounded-2xl rounded-bl-xs bg-[#182533] text-white p-3 shadow-md border border-white/5 text-xs">
-                      <p className="font-bold text-[11px] text-cyan-400 mb-0.5">Franka (Fellowship Tutor)</p>
-                      <p className="text-slate-200 leading-relaxed">
+                    <div className="rounded-2xl rounded-bl-xs p-3 shadow-md border border-black/5 text-xs" style={{ backgroundColor: incomingBubbleColor, color: getContrastingTextColor(incomingBubbleColor).text }}>
+                      <p className="font-bold text-[11px] mb-0.5 opacity-80">Franka (Fellowship Tutor)</p>
+                      <p className="leading-relaxed opacity-90">
                         Push notifications and video calls work now! How does the chat styling look?
                       </p>
-                      <div className="flex items-center justify-end gap-1 mt-1 text-[10px] text-slate-400">
+                      <div className="flex items-center justify-end gap-1 mt-1 text-[10px] opacity-70">
                         <span>19:41</span>
                         <span>✓</span>
                       </div>
@@ -861,6 +911,26 @@ export const CommunicationSettingsModal: React.FC<CommunicationSettingsModalProp
                       </button>
                     );
                   })}
+                </div>
+              </div>
+
+              {/* Incoming Message Bubble Colors */}
+              <div className="p-5 rounded-3xl bg-white dark:bg-[#182533] border border-slate-200/80 dark:border-white/5 space-y-3">
+                <div>
+                  <h4 className="font-bold text-sm text-slate-900 dark:text-white">Incoming Message Bubble Color</h4>
+                  <p className="text-xs text-slate-500 dark:text-slate-400">This changes how messages from other people look on your account only.</p>
+                </div>
+                <div className="flex flex-wrap items-center gap-2">
+                  <label className="flex items-center gap-2 px-3 py-2 rounded-xl bg-slate-100 dark:bg-white/10 text-xs font-semibold cursor-pointer">
+                    <span className="w-5 h-5 rounded-full border border-black/20" style={{ backgroundColor: incomingBubbleColor }} />
+                    <span className="font-mono">{incomingBubbleColor.toUpperCase()}</span>
+                    <input type="color" value={incomingBubbleColor} onChange={e => handleSelectIncomingBubbleColor(e.target.value)} className="sr-only" />
+                  </label>
+                  {OUTGOING_BUBBLE_COLORS.map(item => (
+                    <button key={item.id} type="button" onClick={() => handleSelectIncomingBubbleColor(item.color)} title={item.name}
+                      className={`w-8 h-8 rounded-full border-2 ${incomingBubbleColor.toLowerCase() === item.color.toLowerCase() ? 'border-[#C6A45A] ring-2 ring-blue-500' : 'border-slate-200 dark:border-slate-700'}`}
+                      style={{ backgroundColor: item.color }} aria-label={`Use ${item.name} for incoming messages`} />
+                  ))}
                 </div>
               </div>
 
