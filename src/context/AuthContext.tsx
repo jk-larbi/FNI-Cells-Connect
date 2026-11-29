@@ -128,6 +128,11 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
               return;
             }
           }
+          // USER_UPDATED is emitted when a tutor requests a recovery-email change.
+          // That event can race the profile-table write and reload the previous email.
+          // The save operation updates AuthContext with the confirmed database row.
+          if (event === 'USER_UPDATED') return;
+
           const profile = await AuthService.fetchProfileById(session.user.id);
           if (profile && profile.is_active) {
             setCurrentUser(profile);
