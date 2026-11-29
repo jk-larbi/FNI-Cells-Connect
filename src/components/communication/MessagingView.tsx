@@ -1659,6 +1659,8 @@ export const MessagingView: React.FC<MessagingViewProps> = ({
 
   // Contacts / Directory
   const [allMembers, setAllMembers] = useState<any[]>([]);
+  const allMembersRef = useRef<any[]>([]);
+  allMembersRef.current = allMembers;
   const [tutorList, setTutorList] = useState<any[]>([]);
   const [onlineMemberIds, setOnlineMemberIds] = useState<Set<string>>(new Set());
   const [memberLastSeen, setMemberLastSeen] = useState<Record<string, string>>({});
@@ -2552,7 +2554,7 @@ export const MessagingView: React.FC<MessagingViewProps> = ({
             groupId: row.group_id || undefined,
           };
           if (!message.id || message.deletedForEveryoneAt) return;
-          if (message.senderUid !== viewerId && !allMembers.some(member => member.id === message.senderUid)) return;
+          if (message.senderUid !== viewerId && !allMembersRef.current.some(member => member.id === message.senderUid)) return;
           if (MessagingService.getDeletedForSelfIds(viewerId).has(message.id)) return;
           // A Realtime pin/reaction/edit event must not resurrect a post that this
           // member already cleared from their own community history.
@@ -2659,14 +2661,14 @@ export const MessagingView: React.FC<MessagingViewProps> = ({
       if (selectedChatId) {
         loadActiveMessages(selectedChatId);
       }
-    }, 15000);
+    }, 45000);
 
     return () => {
       if (channel && supabase) supabase.removeChannel(channel);
       window.removeEventListener('focus', handleFocus);
       clearInterval(pollTimer);
     };
-  }, [selectedChatId, currentUser?.id, isAdmin, allMembers]);
+  }, [selectedChatId, currentUser?.id, isAdmin]);
 
   // Auto-scroll on new message
   useEffect(() => {
@@ -3591,6 +3593,7 @@ export const MessagingView: React.FC<MessagingViewProps> = ({
         senderName: currentUser.full_name || 'FNI Leader',
         senderRole: currentUser.role,
         recipientUid: dest.id,
+        recipientRole: allMembers.find(member => member.id === dest.id)?.role,
         recipientName: dest.name,
         cellId: currentUser.cell_id,
         cellName: currentUser.cell_name,
@@ -3704,6 +3707,7 @@ export const MessagingView: React.FC<MessagingViewProps> = ({
           senderName: currentUser.full_name || 'FNI Leader',
           senderRole: currentUser.role,
           recipientUid,
+          recipientRole: recipient?.role || (recipientUid === currentUser.id ? currentUser.role : undefined),
           recipientName: recipient?.full_name || (selectedChatId === 'saved_messages' ? 'Saved Messages' : 'FNI Member'),
           cellId: currentUser.cell_id,
           cellName: currentUser.cell_name,
@@ -3754,6 +3758,7 @@ export const MessagingView: React.FC<MessagingViewProps> = ({
           senderName: currentUser.full_name || 'FNI Leader',
           senderRole: currentUser.role,
           recipientUid,
+          recipientRole: recipient?.role || (recipientUid === currentUser.id ? currentUser.role : undefined),
           recipientName: recipient?.full_name || (selectedChatId === 'saved_messages' ? 'Saved Messages' : 'FNI Member'),
           cellId: currentUser.cell_id,
           cellName: currentUser.cell_name,
@@ -3831,6 +3836,7 @@ export const MessagingView: React.FC<MessagingViewProps> = ({
         senderName: currentUser.full_name || 'FNI Leader',
         senderRole: currentUser.role,
         recipientUid,
+        recipientRole: recipient?.role || (recipientUid === currentUser.id ? currentUser.role : undefined),
         recipientName: recipient?.full_name || 'FNI Member',
         content,
       });
@@ -3863,6 +3869,7 @@ export const MessagingView: React.FC<MessagingViewProps> = ({
         senderName: currentUser.full_name || 'FNI Leader',
         senderRole: currentUser.role,
         recipientUid,
+        recipientRole: recipient?.role || (recipientUid === currentUser.id ? currentUser.role : undefined),
         recipientName: recipient?.full_name || 'FNI Member',
         content,
       });
@@ -3969,6 +3976,7 @@ export const MessagingView: React.FC<MessagingViewProps> = ({
         senderName: currentUser.full_name || 'FNI Leader',
         senderRole: currentUser.role,
         recipientUid,
+        recipientRole: recipient?.role || (recipientUid === currentUser.id ? currentUser.role : undefined),
         recipientName: recipient?.full_name || 'FNI Member',
         content,
       });
