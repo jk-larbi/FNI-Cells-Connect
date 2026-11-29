@@ -293,7 +293,7 @@ export class UserSettingsService {
     if (existing && existing.status === 'pending') {
       return {
         success: false,
-        error: 'You already have a pending deactivation request under administrator review.',
+        error: 'You already have a pending account deletion request under administrator review.',
       };
     }
 
@@ -334,12 +334,14 @@ export class UserSettingsService {
         if (error) {
           // If conflict due to partial unique index
           if (error.code === '23505') {
+            try { localStorage.removeItem(`${DEACT_CACHE_PREFIX}${userId}`); } catch {}
             return {
               success: false,
               error: 'You already have a pending deactivation request under administrator review.',
             };
           }
           console.warn('Account deletion request could not be saved:', error.message);
+          try { localStorage.removeItem(`${DEACT_CACHE_PREFIX}${userId}`); } catch {}
           return { success: false, error: error.message || 'Your account deletion request could not be submitted. Please try again.' };
         } else if (data) {
           newRequest.id = data.id;
@@ -351,6 +353,7 @@ export class UserSettingsService {
         }
       } catch (err: any) {
         console.warn('Exception submitting account deletion request to Supabase:', err);
+        try { localStorage.removeItem(`${DEACT_CACHE_PREFIX}${userId}`); } catch {}
         return { success: false, error: err?.message || 'Your account deletion request could not be submitted. Please try again.' };
       }
     } else {
