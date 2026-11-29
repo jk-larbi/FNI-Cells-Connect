@@ -447,11 +447,11 @@ export const CellReportForm: React.FC<CellReportFormProps> = ({
                     Lesson Outline & Key Truths Taught (Optional)
                   </label>
                   <textarea
-                    rows={2}
+                    rows={5}
                     placeholder="Outline key scripture insights or spiritual message imparted to members during fellowship..."
                     value={tutorNotes}
                     onChange={e => setTutorNotes(e.target.value)}
-                    className="w-full text-xs sm:text-sm rounded-xl border border-slate-200 bg-slate-50 p-3 text-[#182230] focus:bg-white focus:ring-2 focus:ring-[#142B4A] leading-relaxed shadow-2xs"
+                    className="w-full text-xs sm:text-sm rounded-xl border border-slate-200 bg-slate-50 p-3 text-[#182230] focus:bg-white focus:ring-2 focus:ring-[#142B4A] leading-relaxed shadow-2xs resize-y min-h-[140px] leading-relaxed"
                   />
                 </div>
               </div>
@@ -463,11 +463,11 @@ export const CellReportForm: React.FC<CellReportFormProps> = ({
                   <span>Member Testimonies (Signs, Healings, Answered Prayers & Breakthroughs)</span>
                 </label>
                 <textarea
-                  rows={2}
+                  rows={5}
                   placeholder="Record specific testimonies shared by cell members during this meeting (e.g. divine healing, answered prayers, academic or career breakthroughs)..."
                   value={testimonies}
                   onChange={e => setTestimonies(e.target.value)}
-                  className="w-full text-xs sm:text-sm rounded-xl border border-slate-200 bg-slate-50 p-2.5 text-[#182230] focus:bg-white focus:ring-2 focus:ring-[#142B4A] leading-relaxed"
+                  className="w-full text-xs sm:text-sm rounded-xl border border-slate-200 bg-slate-50 p-2.5 text-[#182230] focus:bg-white focus:ring-2 focus:ring-[#142B4A] leading-relaxed resize-y min-h-[140px] leading-relaxed"
                 />
                 <span className="text-xs text-[#667085] mt-1 block">
                   Document answered prayers and miracles shared by members to celebrate God's goodness across the ministry.
@@ -517,11 +517,11 @@ export const CellReportForm: React.FC<CellReportFormProps> = ({
                   <span>Tutor's Personal Assessment & Experiences (Separate Field)</span>
                 </label>
                 <textarea
-                  rows={3}
+                  rows={6}
                   placeholder="Tutor's personal evaluation: spiritual atmosphere, member responsiveness, cell growth challenges, and leadership experiences during fellowship..."
                   value={tutorExperience}
                   onChange={e => setTutorExperience(e.target.value)}
-                  className="w-full text-xs sm:text-sm rounded-xl border border-slate-200 bg-slate-50 p-2.5 text-[#182230] focus:bg-white focus:ring-2 focus:ring-[#142B4A] leading-relaxed"
+                  className="w-full text-xs sm:text-sm rounded-xl border border-slate-200 bg-slate-50 p-2.5 text-[#182230] focus:bg-white focus:ring-2 focus:ring-[#142B4A] leading-relaxed resize-y min-h-[140px] leading-relaxed"
                 />
                 <span className="text-xs text-[#667085] mt-1 block">
                   Your confidential shepherd reflections help leadership provide targeted prayer, discipleship resources, and pastoral support.
