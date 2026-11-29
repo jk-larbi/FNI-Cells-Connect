@@ -104,13 +104,14 @@ export const CommunicationSettingsModal: React.FC<CommunicationSettingsModalProp
 
   const persistAppearance = (updates: { bubbleColor?: string; incomingBubbleColor?: string; wallpaper?: string }) => {
     if (!currentUser?.id) return;
-    const wallpapers = chatWallpaper ? { default_general: chatWallpaper, community: chatWallpaper } : {};
-    if (updates.wallpaper !== undefined) {
-      const next = updates.wallpaper ? { default_general: updates.wallpaper, community: updates.wallpaper } : {};
-      void UserSettingsService.saveUserSettings(currentUser.id, { chatWallpapers: next });
-    }
-    if (updates.bubbleColor !== undefined) void UserSettingsService.saveUserSettings(currentUser.id, { bubbleColor: updates.bubbleColor });
-    if (updates.incomingBubbleColor !== undefined) void UserSettingsService.saveUserSettings(currentUser.id, { incomingBubbleColor: updates.incomingBubbleColor });
+    const nextWallpapers = updates.wallpaper === undefined
+      ? undefined
+      : (updates.wallpaper ? { default_general: updates.wallpaper, community: updates.wallpaper } : {});
+    void UserSettingsService.saveUserSettings(currentUser.id, {
+      ...(nextWallpapers !== undefined ? { chatWallpapers: nextWallpapers } : {}),
+      ...(updates.bubbleColor !== undefined ? { bubbleColor: updates.bubbleColor } : {}),
+      ...(updates.incomingBubbleColor !== undefined ? { incomingBubbleColor: updates.incomingBubbleColor } : {}),
+    });
   };
 
   const handleSelectBubbleColor = (color: string) => {
