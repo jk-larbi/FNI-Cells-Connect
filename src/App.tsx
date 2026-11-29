@@ -17,7 +17,7 @@ import { useVisualViewport } from './hooks/useVisualViewport';
 
 const MainContent: React.FC = () => {
   // Keep viewport and keyboard measurements available to every authenticated and public screen.
-  useVisualViewport();
+  const viewportState = useVisualViewport();
   const { currentUser, mustChangePassword, isLoggedOut } = useAuth();
 
   // Navigation state for unauthenticated visitor flow:
@@ -103,7 +103,7 @@ const MainContent: React.FC = () => {
   }
 
   // 3. Authenticated: Full Portal Access (Tutor or Admin based on role)
-  return <AppLayout />;
+  return <AppLayout viewportState={viewportState} />;
 };
 
 export const App: React.FC = () => {
