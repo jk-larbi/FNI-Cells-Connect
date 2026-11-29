@@ -24,3 +24,12 @@ create policy "Authors and admins delete discussions" on public.learning_discuss
 create policy "Replies readable with parent discussion access" on public.learning_discussion_replies for select to authenticated using (exists (select 1 from public.learning_discussions d where d.id = discussion_id and (d.visibility = 'public' or d.author_id = (select auth.uid()) or (select public.is_admin()))));
 create policy "Replies inserted by thread participants" on public.learning_discussion_replies for insert to authenticated with check (author_id = (select auth.uid()) and exists (select 1 from public.learning_discussions d where d.id = discussion_id and (d.visibility = 'public' or d.author_id = (select auth.uid()) or (select public.is_admin()))));
 do $$ begin if exists (select 1 from pg_publication where pubname = 'supabase_realtime') then alter publication supabase_realtime add table public.learning_discussions; alter publication supabase_realtime add table public.learning_discussion_replies; end if; exception when duplicate_object then null; end $$;
+
+-- Prevent clients from impersonating administrator replies.
+drop policy if exists "Replies inserted by thread participants" on public.learning_discussion_replies;
+create policy "Replies inserted by thread participants" on public.learning_discussion_replies for insert to authenticated
+with check (
+  author_id = (select auth.uid())
+  and is_admin_reply = (select public.is_admin())
+  and exists (select 1 from public.learning_discussions d where d.id = discussion_id and (d.visibility = 'public' or d.author_id = (select auth.uid()) or (select public.is_admin())))
+);
