@@ -196,3 +196,73 @@
   .fni-an-custom-range input{width:100%;min-width:0}
 }
 @media(min-width:761px){.fni-an-filter-toggle{display:none}.fni-an-filters{display:grid}}
+
+
+/* Dark-mode contrast pass: Analytics dashboard */
+html.dark .fni-analytics-stitch-page{color:#E8EDF5}
+html.dark .fni-analytics-stitch-page .fni-an-header,
+html.dark .fni-analytics-stitch-page .fni-an-month-pills,
+html.dark .fni-analytics-stitch-page .fni-an-chart-footer{border-color:#35465B}
+html.dark .fni-analytics-stitch-page .fni-an-header h1,
+html.dark .fni-analytics-stitch-page .fni-an-section-heading h2,
+html.dark .fni-analytics-stitch-page .fni-an-chart-title h3,
+html.dark .fni-analytics-stitch-page .fni-an-panel-heading h3,
+html.dark .fni-analytics-stitch-page .fni-an-chart-title>strong,
+html.dark .fni-analytics-stitch-page .fni-an-kpi>strong,
+html.dark .fni-analytics-stitch-page .fni-an-table-wrap td strong,
+html.dark .fni-analytics-stitch-page .fni-an-chart-footer strong,
+html.dark .fni-analytics-stitch-page .fni-an-target-card strong{color:#F1F5F9}
+html.dark .fni-analytics-stitch-page .fni-an-header>div:first-child>p:last-child,
+html.dark .fni-analytics-stitch-page .fni-an-live-state,
+html.dark .fni-analytics-stitch-page .fni-an-kpi-label,
+html.dark .fni-analytics-stitch-page .fni-an-kpi>small,
+html.dark .fni-analytics-stitch-page .fni-an-section-heading p,
+html.dark .fni-analytics-stitch-page .fni-an-chart-title p,
+html.dark .fni-analytics-stitch-page .fni-an-distribution-list>div,
+html.dark .fni-analytics-stitch-page .fni-an-chart-footer,
+html.dark .fni-analytics-stitch-page .fni-an-table-wrap td,
+html.dark .fni-analytics-stitch-page .fni-an-table-wrap td small,
+html.dark .fni-analytics-stitch-page .fni-an-month-pills button,
+html.dark .fni-analytics-stitch-page .fni-an-empty{color:#B8C5D4}
+html.dark .fni-analytics-stitch-page .fni-an-header-actions button:not(.is-primary),
+html.dark .fni-analytics-stitch-page .fni-an-filters,
+html.dark .fni-analytics-stitch-page .fni-an-filters>label,
+html.dark .fni-analytics-stitch-page .fni-an-kpi,
+html.dark .fni-analytics-stitch-page .fni-an-attendance,
+html.dark .fni-analytics-stitch-page .fni-an-cell-performance,
+html.dark .fni-analytics-stitch-page .fni-an-panel,
+html.dark .fni-analytics-stitch-page .fni-an-growth,
+html.dark .fni-analytics-stitch-page .fni-an-insights,
+html.dark .fni-analytics-stitch-page .fni-an-activity,
+html.dark .fni-analytics-stitch-page .fni-an-venue-strip,
+html.dark .fni-analytics-stitch-page .fni-an-target-card,
+html.dark .fni-analytics-stitch-page .fni-an-insight-wide{background:#161E2B;border-color:#35465B;color:#E8EDF5}
+html.dark .fni-analytics-stitch-page .fni-an-chart-panel,
+html.dark .fni-analytics-stitch-page .fni-an-distribution-panel,
+html.dark .fni-analytics-stitch-page .fni-an-filters input,
+html.dark .fni-analytics-stitch-page .fni-an-filters select,
+html.dark .fni-analytics-stitch-page .fni-an-panel-heading select,
+html.dark .fni-analytics-stitch-page .fni-an-date-select,
+html.dark .fni-analytics-stitch-page .fni-an-custom-range{background:#1C2636;border-color:#40536A;color:#E8EDF5}
+html.dark .fni-analytics-stitch-page .fni-an-header-actions button:not(.is-primary):hover,
+html.dark .fni-analytics-stitch-page .fni-an-search button{background:#26364A;color:#E8EDF5}
+html.dark .fni-analytics-stitch-page .fni-an-icon{background:#253B55;color:#DCEAF6}
+html.dark .fni-analytics-stitch-page .fni-an-toggle,
+html.dark .fni-analytics-stitch-page .fni-an-activity-tabs{background:#253145}
+html.dark .fni-analytics-stitch-page .fni-an-toggle button,
+html.dark .fni-analytics-stitch-page .fni-an-activity-tabs button{color:#C2CEDB}
+html.dark .fni-analytics-stitch-page .fni-an-toggle button.is-active,
+html.dark .fni-analytics-stitch-page .fni-an-activity-tabs button.is-active{background:#3A506B;color:#FFFFFF}
+html.dark .fni-analytics-stitch-page .fni-an-table-wrap th{background:#1C2636;border-color:#35465B;color:#C2CEDB}
+html.dark .fni-analytics-stitch-page .fni-an-table-wrap td{border-color:#2B3A4D}
+html.dark .fni-analytics-stitch-page .fni-an-distribution-list>div>div,
+html.dark .fni-analytics-stitch-page .fni-an-target-track{background:#35465B}
+html.dark .fni-analytics-stitch-page .fni-an-month-pills button.is-active{background:#8BB5DC;color:#142842}
+html.dark .fni-analytics-stitch-page .fni-an-link,
+html.dark .fni-analytics-stitch-page .fni-an-eyebrow{color:#D9BD7B}
+html.dark .fni-analytics-stitch-page .fni-an-status.is-success{background:#173D30;color:#8BE0B3}
+html.dark .fni-analytics-stitch-page .fni-an-status.is-warning{background:#493A1D;color:#F2D28A}
+html.dark .fni-analytics-stitch-page .fni-an-status.is-danger{background:#4B252B;color:#FFB4B4}
+html.dark .fni-analytics-stitch-page .fni-an-status.is-neutral{background:#29394B;color:#C2CEDB}
+html.dark .fni-analytics-stitch-page input::placeholder{color:#9EADBE}
+html.dark .fni-analytics-stitch-page select option{background:#1C2636;color:#E8EDF5}
