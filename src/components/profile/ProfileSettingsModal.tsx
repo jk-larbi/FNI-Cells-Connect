@@ -626,7 +626,7 @@ export const ProfileSettingsModal: React.FC<ProfileSettingsProps> = ({
         setExistingDeactRequest(res.request || null);
         setDeactNotice({
           isError: false,
-          text: 'Your account deletion request has been submitted to FNI Administration. Your cell reports remain archived.',
+          text: 'Your account deletion request has been submitted. Your account remains active until an administrator approves it. Ministry reports and audit records may be retained.',
         });
         setDeactReason('');
         setDeactConfirmation(false);
