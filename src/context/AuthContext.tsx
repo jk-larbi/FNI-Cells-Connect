@@ -41,7 +41,7 @@ interface AuthContextType {
   updateAvatar: (avatarUrl: string) => Promise<{ success: boolean; error?: string }>;
   updateBanner: (bannerUrl: string) => Promise<{ success: boolean; error?: string }>;
   updateProfileDetails: (fullName: string, username: string) => Promise<{ success: boolean; error?: string }>;
-  updateUserProfile: (data: { full_name?: string; phone_number?: string; email?: string }) => Promise<{ success: boolean; error?: string }>;
+  updateUserProfile: (data: { full_name?: string; phone_number?: string; email?: string }) => Promise<{ success: boolean; error?: string; emailVerificationPending?: boolean; emailVerificationSent?: boolean; emailVerificationError?: string }>;
   signOutOtherDevices: () => Promise<{ success: boolean; error?: string }>;
   requestAccountDeactivation: (reason: string) => Promise<{ success: boolean; error?: string }>;
   logout: () => Promise<void>;
