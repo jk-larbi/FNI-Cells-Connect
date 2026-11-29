@@ -679,14 +679,14 @@ export class AuthService {
     if (!current || !userId) return { success: false, error: 'Unauthenticated.' };
     if (userId !== current.id) return { success: false, error: 'You can only edit your own profile.' };
 
-    const cleanName = data.full_name ? data.full_name.trim().replace(/\\s+/g, ' ') : current.full_name;
+    const cleanName = data.full_name ? data.full_name.trim().replace(/\s+/g, ' ') : current.full_name;
     const cleanPhone = data.phone_number !== undefined ? data.phone_number.trim() : current.phone_number;
     const cleanEmail = data.email !== undefined ? data.email.trim().toLowerCase() : (current.email || '');
 
     if (!cleanName || cleanName.length < 2) {
       return { success: false, error: 'Please enter a valid full name (minimum 2 characters).' };
     }
-    if (cleanEmail && !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(cleanEmail)) {
+    if (cleanEmail && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
       return { success: false, error: 'Please enter a valid email address.' };
     }
 
@@ -734,10 +734,29 @@ export class AuthService {
       const authEmail = String(authData.user.email || '').trim().toLowerCase();
       if (cleanEmail && authEmail !== cleanEmail) {
         try {
-          const { error: emailError } = await supabase.auth.updateUser(
-            { email: cleanEmail },
-            { emailRedirectTo: `${window.location.origin}${import.meta.env.BASE_URL}` }
-          );
+          // Do not let a slow SMTP/Auth email-change request leave the Save button
+          // spinning indefinitely. The profile address has already been persisted.
+          let verificationTimeout: number | undefined;
+          const verificationResult = await Promise.race([
+            supabase.auth.updateUser(
+              { email: cleanEmail },
+              { emailRedirectTo: `${window.location.origin}${import.meta.env.BASE_URL}` }
+            ).then(({ error: requestError }) => ({ timedOut: false as const, error: requestError })),
+            new Promise<{ timedOut: true; error: null }>(resolve => {
+              verificationTimeout = window.setTimeout(() => resolve({ timedOut: true, error: null }), 12000);
+            }),
+          ]);
+          if (verificationTimeout !== undefined) window.clearTimeout(verificationTimeout);
+          if (verificationResult.timedOut) {
+            return {
+              success: true,
+              profile: savedProfile,
+              emailVerificationPending: true,
+              emailVerificationSent: false,
+              emailVerificationError: 'The verification request timed out. Your Gmail is saved; please check your inbox and retry if no message arrives.',
+            };
+          }
+          const emailError = verificationResult.error;
           if (emailError) {
             console.warn('Recovery email saved, but verification request failed:', emailError.message);
             return {
