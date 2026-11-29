@@ -72,6 +72,7 @@ import { AccountSettingsModal } from '../auth/AccountSettingsModal';
 import { LearningPortalView } from '../learning/LearningPortalView';
 import { LearningPortalSection } from '../../types/learning';
 import { LatestAndroidUpdate } from '../common/LatestAndroidUpdate';
+import type { VisualViewportState } from '../../hooks/useVisualViewport';
 
 interface MobileNavItem {
   id: AppNavTab;
@@ -82,7 +83,7 @@ interface MobileNavItem {
   action?: () => void;
 }
 
-export const AppLayout: React.FC = () => {
+export const AppLayout: React.FC<{ viewportState: VisualViewportState }> = ({ viewportState }) => {
   const { currentUser, isAdmin } = useAuth();
   const { unreadCount, activeNavigationTarget, clearNavigationTarget } = useNotifications();
   const { activeSession, isCallMinimized } = useCall();
@@ -494,6 +495,7 @@ export const AppLayout: React.FC = () => {
                 )}
                 {effectiveTab === 'messages' && (
                   <MessagingView
+                    viewportState={viewportState}
                     initialConversationId={targetConversationId}
                     onBack={handleGoBack}
                     onMobileChatStateChange={setIsMobileChatOpen}
