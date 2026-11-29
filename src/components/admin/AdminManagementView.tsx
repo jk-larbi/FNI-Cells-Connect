@@ -972,7 +972,7 @@ export const AdminManagementView: React.FC = () => {
                           )}
                           {isApproved && (
                             <span className="px-2.5 py-1 rounded-full text-xs font-bold bg-rose-50 text-rose-700 border border-rose-200 flex items-center gap-1">
-                              <UserX className="w-3 h-3" /> Deactivated
+                              <UserX className="w-3 h-3" /> Deleted
                             </span>
                           )}
                           {isDeclined && (
