@@ -1,0 +1,73 @@
+/* Stitch-aligned assignment workspace. Scoped to this screen so dialogs and other
+   learning modules retain their existing behavior and styling. */
+.fni-stitch-assignment {
+  --la-bg: #FAFAF8;
+  --la-surface: #FFFFFF;
+  --la-ink: #354454;
+  --la-muted: #536273;
+  --la-border: #E9EDF1;
+  --la-blue: #8BB5DC;
+  --la-blue-soft: #DCEAF6;
+  --la-gold: #785A1B;
+  color: var(--la-ink);
+  min-width: 0;
+}
+html.dark .fni-stitch-assignment {
+  --la-bg: #101620;
+  --la-surface: #161E2B;
+  --la-ink: #E8EDF5;
+  --la-muted: #A8B6C8;
+  --la-border: #2E3B4E;
+  --la-blue: #8BB5DC;
+  --la-blue-soft: #1E314C;
+  --la-gold: #D9BD7B;
+}
+.fni-stitch-assignment > .flex.flex-col.sm\\:flex-row {
+  padding: 0 0 16px;
+  border-bottom: 1px solid var(--la-border);
+}
+.fni-stitch-assignment h2 {
+  color: var(--la-ink) !important;
+  font-family: "Libre Franklin", sans-serif;
+  font-size: clamp(22px, 2.3vw, 29px);
+  font-weight: 700;
+  letter-spacing: -.035em;
+}
+.fni-stitch-assignment h2 + p {
+  color: var(--la-muted) !important;
+  font-size: 13px;
+  line-height: 1.5;
+}
+.fni-stitch-assignment > .flex.flex-col.sm\\:flex-row button {
+  background: var(--la-blue) !important;
+  color: #2B3947 !important;
+  border-radius: 999px !important;
+  min-height: 42px;
+  padding-inline: 18px;
+  box-shadow: none !important;
+}
+.fni-stitch-assignment > .flex.flex-col.sm\\:flex-row button svg { color: #785A1B !important; }
+.fni-stitch-assignment > .bg-white.dark\\:bg-\\[\\#111c2d\\] {
+  background: var(--la-surface) !important;
+  border-color: var(--la-border) !important;
+  border-radius: 12px !important;
+  box-shadow: 0 1px 2px rgba(20,40,66,.035) !important;
+}
+.fni-stitch-assignment input {
+  color: var(--la-ink) !important;
+  background: var(--la-surface) !important;
+  border-color: var(--la-border) !important;
+  border-radius: 9px !important;
+  min-height: 40px;
+}
+.fni-stitch-assignment input::placeholder { color: var(--la-muted) !important; opacity: .85; }
+.fni-stitch-assignment input:focus {
+  border-color: var(--la-gold) !important;
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--la-gold) 18%, transparent) !important;
+}
+@media (max-width: 640px) {
+  .fni-stitch-assignment { gap: 16px; }
+  .fni-stitch-assignment > .flex.flex-col.sm\\:flex-row { align-items: stretch; }
+  .fni-stitch-assignment > .flex.flex-col.sm\\:flex-row button { width: 100%; justify-content: center; }
+  .fni-stitch-assignment > .bg-white.dark\\:bg-\\[\\#111c2d\\] { padding: 10px !important; }
+}
