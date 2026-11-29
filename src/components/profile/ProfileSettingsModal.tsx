@@ -370,6 +370,12 @@ export const ProfileSettingsModal: React.FC<ProfileSettingsProps> = ({
       } else {
         setProfileNotice({ isError: true, text: res.error || 'Failed to update profile.' });
       }
+    } catch (error: any) {
+      console.error('Profile save failed:', error);
+      setProfileNotice({
+        isError: true,
+        text: error?.message || 'We could not save your profile. Check your connection and try again.',
+      });
     } finally {
       setIsSavingProfile(false);
     }
