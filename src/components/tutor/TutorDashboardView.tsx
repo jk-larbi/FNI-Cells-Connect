@@ -598,7 +598,7 @@ export const TutorDashboardView: React.FC<TutorDashboardViewProps> = ({
             </div>
 
             <div className="mt-4 pt-3.5 border-t border-white/10 text-xs sm:text-sm text-slate-200 leading-relaxed">
-              <strong className="text-white block font-bold mb-1">Shepherd’s Encouragement:</strong>
+              <strong className="text-black block font-bold mb-1">Shepherd’s Encouragement:</strong>
               Leading a cell is raising kingdom giants. No prayer whispered, no follow-up call made, and no seat set in fellowship is in vain. God is expanding your territory!
             </div>
           </div>
