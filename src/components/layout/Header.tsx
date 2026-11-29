@@ -100,8 +100,12 @@ export const Header: React.FC<HeaderProps> = ({
         >
           <span className="material-symbols-outlined text-[20px]">notifications</span>
           {unreadCount > 0 && (
-            <span className="absolute top-1 right-1 w-4 h-4 rounded-full bg-[#C74646] text-[10px] font-bold text-white flex items-center justify-center shadow-xs">
-              {unreadCount > 9 ? '9+' : unreadCount}
+            <span
+              aria-label="Unread notifications"
+              className="absolute -top-0.5 -right-0.5 z-10 inline-flex min-w-5 h-5 px-1 rounded-full items-center justify-center border-2 border-white dark:border-[#152238] bg-[#B42318] text-white text-[10px] leading-none font-extrabold tabular-nums shadow-md"
+              style={{ backgroundColor: '#B42318', color: '#FFFFFF', WebkitTextFillColor: '#FFFFFF' }}
+            >
+              {unreadCount > 99 ? '99+' : unreadCount}
             </span>
           )}
         </button>
