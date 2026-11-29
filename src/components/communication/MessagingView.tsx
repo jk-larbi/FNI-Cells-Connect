@@ -3709,7 +3709,6 @@ export const MessagingView: React.FC<MessagingViewProps> = ({
           senderName: currentUser.full_name || 'FNI Leader',
           senderRole: currentUser.role,
           recipientUid,
-          recipientRole: recipient?.role || (recipientUid === currentUser.id ? currentUser.role : undefined),
           recipientName: recipient?.full_name || (selectedChatId === 'saved_messages' ? 'Saved Messages' : 'FNI Member'),
           cellId: currentUser.cell_id,
           cellName: currentUser.cell_name,
