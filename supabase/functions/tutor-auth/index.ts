@@ -60,7 +60,7 @@ Deno.serve(async (req: Request) => {
       const fullName = rawFullName;
       const cellId = String(body.cellId || "").trim();
       const recoveryEmail = String(body.recoveryEmail || "").trim().toLowerCase();
-      if (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(recoveryEmail) || recoveryEmail.length > 254) {
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(recoveryEmail) || recoveryEmail.length > 254) {
         return json({ error: "Enter a valid email address for password recovery." }, 400);
       }
       if (!fullName || fullName.length > 120 || !cellId) {
