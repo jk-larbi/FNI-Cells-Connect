@@ -86,17 +86,14 @@ export const TelegramLinkPreview: React.FC<TelegramLinkPreviewProps> = ({ text, 
     return match ? toSafeHttpUrl(cleanUrl(match[0])) : null;
   }, [text]);
   const [metadata, setMetadata] = useState<LinkMetadata | null>(null);
-  const [failed, setFailed] = useState(false);
 
   useEffect(() => {
     if (!firstUrl) {
       setMetadata(null);
-      setFailed(false);
       return;
     }
     const controller = new AbortController();
     setMetadata(null);
-    setFailed(false);
     const endpoint = `https://api.microlink.io/?url=${encodeURIComponent(firstUrl)}`;
     void fetch(endpoint, { signal: controller.signal })
       .then(response => {
@@ -116,16 +113,20 @@ export const TelegramLinkPreview: React.FC<TelegramLinkPreviewProps> = ({ text, 
         });
       })
       .catch(error => {
-        if (error?.name !== 'AbortError') setFailed(true);
+        if (error?.name !== 'AbortError') setMetadata(null);
       });
     return () => controller.abort();
   }, [firstUrl]);
 
-  if (!firstUrl || failed || !metadata || (!metadata.title && !metadata.description && !metadata.image)) return null;
+  if (!firstUrl) return null;
 
   const host = (() => {
     try { return new URL(firstUrl).hostname.replace(/^www\./, ''); } catch { return firstUrl; }
   })();
+
+  const previewTitle = metadata?.title || host;
+  const previewPublisher = metadata?.publisher || host;
+  const previewDescription = metadata?.description || 'Open this link in your browser';
 
   return (
     <a
@@ -134,11 +135,11 @@ export const TelegramLinkPreview: React.FC<TelegramLinkPreviewProps> = ({ text, 
       rel="noopener noreferrer nofollow"
       onClick={event => event.stopPropagation()}
       className={`mt-2 block overflow-hidden rounded-xl border transition-colors ${isMine
-        ? 'border-white/25 bg-black/10 hover:bg-black/15'
-        : 'border-[#DCE6EF] dark:border-[#344154] bg-[#F6FAFD] dark:bg-[#111B28] hover:bg-[#EDF5FC] dark:hover:bg-[#172638]'}`}
-      aria-label={`Open link preview: ${metadata.title || host}`}
+        ? 'border-white/25 bg-black/10 text-white hover:bg-black/15'
+        : 'border-[#DCE6EF] bg-[#F6FAFD] text-[#2B3947] hover:bg-[#EDF5FC] dark:border-[#344154] dark:bg-[#111B28] dark:text-[#E8EDF5] dark:hover:bg-[#172638]'}`}
+      aria-label={`Open link preview: ${previewTitle}`}
     >
-      {metadata.image && (
+      {metadata?.image && (
         <div className="max-h-48 overflow-hidden bg-black/5 dark:bg-white/5">
           <img src={metadata.image} alt="" loading="lazy" referrerPolicy="no-referrer" className="w-full max-h-48 object-cover" />
         </div>
@@ -148,11 +149,11 @@ export const TelegramLinkPreview: React.FC<TelegramLinkPreviewProps> = ({ text, 
         <div className="min-w-0 flex-1">
           <div className="flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-wide opacity-70">
             <Link2 className="h-3 w-3 shrink-0" />
-            <span className="truncate">{metadata.publisher || host}</span>
+            <span className="truncate">{previewPublisher}</span>
             <ExternalLink className="ml-auto h-3 w-3 shrink-0" />
           </div>
-          {metadata.title && <p className="mt-1 line-clamp-2 text-sm font-bold leading-snug">{metadata.title}</p>}
-          {metadata.description && <p className="mt-1 line-clamp-3 text-xs leading-relaxed opacity-75">{metadata.description}</p>}
+          <p className="mt-1 line-clamp-2 text-sm font-bold leading-snug">{previewTitle}</p>
+          <p className="mt-1 line-clamp-2 text-xs leading-relaxed opacity-80">{previewDescription}</p>
           <p className="mt-1 truncate text-[10px] opacity-60">{host}</p>
         </div>
       </div>
