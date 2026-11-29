@@ -386,7 +386,7 @@ html.dark .fni-analytics-stitch-page .fni-an-activity-tabs button.is-active { ba
 
 /* Page-level refinements for the Stitch tutor screen set. The existing React
    views continue to own their live Supabase data and all submit/edit handlers. */
-.fni-page-my-dashboard .fni-tutor-dashboard { max-width: 1240px; margin-inline: auto; }
+.fni-page-dashboard .fni-tutor-dashboard { max-width: 1240px; margin-inline: auto; }
 .fni-page-my-cell > .space-y-6,
 .fni-page-my-reports > .fni-my-reports,
 .fni-page-evangelism-contacts > .space-y-6,
@@ -1233,96 +1233,96 @@ html.dark .fni-glass-sidebar button[aria-label="Close navigation menu"]:hover {
    this layer only corrects surface, text, border and icon contrast.
    -------------------------------------------------------------------------- */
 
-html.dark .fni-tutor-stitch-shell .fni-page-my-dashboard .fni-tutor-dashboard {
+html.dark .fni-tutor-stitch-shell .fni-page-dashboard .fni-tutor-dashboard {
   color: #E8EDF5 !important;
 }
-html.dark .fni-tutor-stitch-shell .fni-page-my-dashboard .fni-tutor-dashboard
+html.dark .fni-tutor-stitch-shell .fni-page-dashboard .fni-tutor-dashboard
   :is(.bg-white, [class*="bg-white"], [class*="bg-[#F5F7FA]"], [class*="bg-[#F8FAFC]"], [class*="bg-[#FAFAF8]"]) {
   background-color: #161E2B !important;
   border-color: #2E3B4E !important;
 }
-html.dark .fni-tutor-stitch-shell .fni-page-my-dashboard .fni-tutor-dashboard
+html.dark .fni-tutor-stitch-shell .fni-page-dashboard .fni-tutor-dashboard
   :is([class*="bg-[#F5F7FA]"], [class*="bg-[#F8FAFC]"]) {
   background-color: #1C2636 !important;
 }
-html.dark .fni-tutor-stitch-shell .fni-page-my-dashboard .fni-tutor-dashboard
+html.dark .fni-tutor-stitch-shell .fni-page-dashboard .fni-tutor-dashboard
   :is([class*="text-[#142B4A]"], [class*="text-[#182230]"], [class*="text-[#101828]"]) {
   color: #E8EDF5 !important;
 }
-html.dark .fni-tutor-stitch-shell .fni-page-my-dashboard .fni-tutor-dashboard
+html.dark .fni-tutor-stitch-shell .fni-page-dashboard .fni-tutor-dashboard
   :is([class*="text-[#667085]"], [class*="text-[#98A2B3]"], .text-slate-500, .text-slate-600) {
   color: #B8C5D4 !important;
 }
-html.dark .fni-tutor-stitch-shell .fni-page-my-dashboard .fni-tutor-dashboard
+html.dark .fni-tutor-stitch-shell .fni-page-dashboard .fni-tutor-dashboard
   :is([class*="border-[#E3E8EF]"], [class*="border-[#E3E8EF]"]) {
   border-color: #35465B !important;
 }
-html.dark .fni-tutor-stitch-shell .fni-page-my-dashboard .fni-tutor-dashboard
+html.dark .fni-tutor-stitch-shell .fni-page-dashboard .fni-tutor-dashboard
   :is(button:not([class*="bg-[#142B4A]"]):not([class*="bg-[#C6A45A]"]), a[role="button"]) {
   color: #E8EDF5;
 }
-html.dark .fni-tutor-stitch-shell .fni-page-my-dashboard .fni-tutor-dashboard
+html.dark .fni-tutor-stitch-shell .fni-page-dashboard .fni-tutor-dashboard
   :is(button:not([class*="bg-[#142B4A]"]):not([class*="bg-[#C6A45A]"]), a[role="button"]):hover {
   border-color: #526984;
 }
-html.dark .fni-tutor-stitch-shell .fni-page-my-dashboard .fni-tutor-dashboard
+html.dark .fni-tutor-stitch-shell .fni-page-dashboard .fni-tutor-dashboard
   :is(input, select, textarea) {
   color: #F1F5FA !important;
   background-color: #0F1927 !important;
   border-color: #40536A !important;
 }
-html.dark .fni-tutor-stitch-shell .fni-page-my-dashboard .fni-tutor-dashboard
+html.dark .fni-tutor-stitch-shell .fni-page-dashboard .fni-tutor-dashboard
   :is(input, textarea)::placeholder {
   color: #A8B6C8 !important;
 }
-html.dark .fni-tutor-stitch-shell .fni-page-my-dashboard .fni-tutor-dashboard
+html.dark .fni-tutor-stitch-shell .fni-page-dashboard .fni-tutor-dashboard
   :is(.bg-amber-50, [class*="bg-amber-50"]) {
   background-color: #332A1A !important;
   border-color: #725A2B !important;
   color: #F0DDAF !important;
 }
-html.dark .fni-tutor-stitch-shell .fni-page-my-dashboard .fni-tutor-dashboard
+html.dark .fni-tutor-stitch-shell .fni-page-dashboard .fni-tutor-dashboard
   :is([class*="text-amber-950"], [class*="text-amber-900"], [class*="text-amber-800"]) {
   color: #F0DDAF !important;
 }
-html.dark .fni-tutor-stitch-shell .fni-page-my-dashboard .fni-tutor-dashboard
+html.dark .fni-tutor-stitch-shell .fni-page-dashboard .fni-tutor-dashboard
   :is(.bg-emerald-50, [class*="bg-emerald-50"]) {
   background-color: #123426 !important;
   border-color: #285B43 !important;
 }
-html.dark .fni-tutor-stitch-shell .fni-page-my-dashboard .fni-tutor-dashboard
+html.dark .fni-tutor-stitch-shell .fni-page-dashboard .fni-tutor-dashboard
   :is([class*="text-emerald-800"], [class*="text-emerald-700"]) {
   color: #9BE2B8 !important;
 }
-html.dark .fni-tutor-stitch-shell .fni-page-my-dashboard .fni-tutor-dashboard
+html.dark .fni-tutor-stitch-shell .fni-page-dashboard .fni-tutor-dashboard
   :is(.bg-blue-50, [class*="bg-blue-50"]) {
   background-color: #172D49 !important;
   border-color: #31527A !important;
 }
-html.dark .fni-tutor-stitch-shell .fni-page-my-dashboard .fni-tutor-dashboard
+html.dark .fni-tutor-stitch-shell .fni-page-dashboard .fni-tutor-dashboard
   :is([class*="text-blue-800"], [class*="text-blue-700"]) {
   color: #B9D8F7 !important;
 }
-html.dark .fni-tutor-stitch-shell .fni-page-my-dashboard .fni-tutor-dashboard
+html.dark .fni-tutor-stitch-shell .fni-page-dashboard .fni-tutor-dashboard
   :is(.bg-rose-50, [class*="bg-rose-50"]) {
   background-color: #3A2028 !important;
   border-color: #68404B !important;
 }
-html.dark .fni-tutor-stitch-shell .fni-page-my-dashboard .fni-tutor-dashboard
+html.dark .fni-tutor-stitch-shell .fni-page-dashboard .fni-tutor-dashboard
   :is([class*="text-rose-800"], [class*="text-rose-700"]) {
   color: #FFC4CE !important;
 }
 /* Preserve the dark navy/gold Stitch hero and devotional panels as designed. */
-html.dark .fni-tutor-stitch-shell .fni-page-my-dashboard .fni-tutor-dashboard
+html.dark .fni-tutor-stitch-shell .fni-page-dashboard .fni-tutor-dashboard
   :is(.fni-tutor-sanctuary-header, .bg-gradient-to-br, .bg-gradient-to-r) {
   color: #F8FAFC;
 }
-html.dark .fni-tutor-stitch-shell .fni-page-my-dashboard .fni-tutor-dashboard
+html.dark .fni-tutor-stitch-shell .fni-page-dashboard .fni-tutor-dashboard
   :is(.fni-tutor-sanctuary-header, .bg-gradient-to-br, .bg-gradient-to-r)
   :is(h1,h2,h3,h4,p,span,strong,small,svg) {
   color: inherit;
 }
-html.dark .fni-tutor-stitch-shell .fni-page-my-dashboard .fni-tutor-dashboard
+html.dark .fni-tutor-stitch-shell .fni-page-dashboard .fni-tutor-dashboard
   :is(.fni-tutor-sanctuary-header, .bg-gradient-to-br, .bg-gradient-to-r)
   :is(.text-slate-100,.text-slate-200,.text-white) {
   color: #F1F5FA !important;
@@ -1392,4 +1392,48 @@ html.dark :is(.fni-glass-card, .fni-account-settings-dialog, .fni-notification-c
   :is(button[aria-label], button[title]):hover {
   background-color: #2A3B51;
   color: #FFFFFF;
+}
+
+
+/* Tutor dashboard location-sharing panel — it sits beside the dashboard content,
+   so give it its own dark-mode contrast treatment. */
+html.dark .fni-tutor-stitch-shell .fni-page-dashboard .fni-location-panel {
+  background: #161E2B !important;
+  color: #E8EDF5 !important;
+  border-color: #35465B !important;
+}
+html.dark .fni-tutor-stitch-shell .fni-page-dashboard .fni-location-panel
+  :is(h1,h2,h3,h4,strong,label,button,a) {
+  color: #E8EDF5;
+}
+html.dark .fni-tutor-stitch-shell .fni-page-dashboard .fni-location-panel
+  :is(p,small,span:not(.material-symbols-outlined)) {
+  color: #B8C5D4;
+}
+html.dark .fni-tutor-stitch-shell .fni-page-dashboard .fni-location-panel
+  :is(select,input,textarea) {
+  background: #0F1927 !important;
+  color: #F1F5FA !important;
+  border-color: #40536A !important;
+}
+html.dark .fni-tutor-stitch-shell .fni-page-dashboard .fni-location-panel select option {
+  background: #161E2B;
+  color: #F1F5FA;
+}
+html.dark .fni-tutor-stitch-shell .fni-page-dashboard .fni-location-panel
+  :is(.bg-emerald-50, [class*="bg-emerald-50"]) {
+  background: #123426 !important;
+  border-color: #285B43 !important;
+}
+html.dark .fni-tutor-stitch-shell .fni-page-dashboard .fni-location-panel
+  :is(.text-emerald-900, .text-emerald-800, .text-emerald-700) {
+  color: #9BE2B8 !important;
+}
+html.dark .fni-tutor-stitch-shell .fni-page-dashboard .fni-location-panel
+  :is(.text-rose-700, .text-rose-600) {
+  color: #FFB4AB !important;
+}
+html.dark .fni-tutor-stitch-shell .fni-page-dashboard .fni-location-panel
+  :is(svg) {
+  flex-shrink: 0;
 }
