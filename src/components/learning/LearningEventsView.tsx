@@ -67,9 +67,9 @@ export const LearningEventsView: React.FC<LearningEventsViewProps> = ({
       setEventDate(d.toISOString().split('T')[0]);
       setStartTime('18:30');
       setEndTime('20:30');
-      setLocationOrLink('FNI Ministry Auditorium & Zoom Stream');
+      setLocationOrLink('');
       setMeetingType('hybrid');
-      setSpeaker('Apostolic Directorate');
+      setSpeaker('');
       setMaterialsLink('');
     }
     setIsModalOpen(true);
@@ -79,6 +79,14 @@ export const LearningEventsView: React.FC<LearningEventsViewProps> = ({
     e.preventDefault();
     if (!title.trim() || !eventDate) {
       alert('Please fill out the required event fields.');
+      return;
+    }
+    if (endTime <= startTime) {
+      alert('The end time must be later than the start time.');
+      return;
+    }
+    if (locationOrLink.trim() && /^https?:\/\//i.test(locationOrLink.trim()) && !isHttpUrl(locationOrLink.trim())) {
+      alert('Enter a valid meeting or resource link.');
       return;
     }
 
@@ -123,7 +131,7 @@ export const LearningEventsView: React.FC<LearningEventsViewProps> = ({
     }
   };
 
-  const todayStr = new Date().toISOString().split('T')[0];
+  const todayStr = new Intl.DateTimeFormat('en-CA', { timeZone: 'Africa/Accra', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
   const filteredEvents = events.filter(e => {
     if (activeFilter === 'upcoming') return e.event_date >= todayStr;
     if (activeFilter === 'past') return e.event_date < todayStr;
@@ -143,7 +151,7 @@ export const LearningEventsView: React.FC<LearningEventsViewProps> = ({
               {isAdmin ? 'Manage Training Schedule' : 'Training Schedule'}
             </h2>
             <p className="text-xs text-[#667085] dark:text-slate-400 mt-0.5">
-              {isAdmin ? 'Schedule and manage upcoming tutor training sessions.' : 'Stay up to date with FNI training sessions and ministry events.'}
+              {isAdmin ? 'Plan, update and announce training sessions for active tutors.' : 'See upcoming FNI training sessions, times and joining details.'}
             </p>
           </div>
         </div>
@@ -250,7 +258,7 @@ export const LearningEventsView: React.FC<LearningEventsViewProps> = ({
                     <div className="flex flex-wrap items-center gap-4 text-xs text-[#667085] dark:text-slate-400 mt-2">
                       <span className="flex items-center gap-1 font-semibold text-[#142B4A] dark:text-slate-200">
                         <Clock className="w-3.5 h-3.5 text-[#C6A45A]" />
-                        {evt.start_time} - {evt.end_time} GMT
+                        {evt.start_time} - {evt.end_time} Ghana time
                       </span>
                       <span className="flex items-center gap-1 truncate">
                         {isOnline ? (
@@ -328,7 +336,7 @@ export const LearningEventsView: React.FC<LearningEventsViewProps> = ({
                   {editingEvent ? 'Edit Ministry Event' : 'Schedule New Event'}
                 </h3>
                 <p className="text-xs text-[#667085] mt-0.5">
-                  Announced to all active cell tutors upon scheduling.
+                  Published events appear in the tutors’ Training Schedule.
                 </p>
               </div>
               <button
