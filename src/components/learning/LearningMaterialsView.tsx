@@ -16,6 +16,7 @@ import {
 import { useAuth } from '../../context/AuthContext';
 import { LearningResource } from '../../types/learning';
 import { LearningService } from '../../services/learningService';
+import './learningMaterialsStitch.css';
 
 export const LearningMaterialsView: React.FC = () => {
   const { currentUser, isAdmin } = useAuth();
@@ -31,6 +32,7 @@ export const LearningMaterialsView: React.FC = () => {
   const [category, setCategory] = useState<LearningResource['category']>('leadership');
   const [fileName, setFileName] = useState('');
   const [fileUrl, setFileUrl] = useState('');
+  const [fileType, setFileType] = useState('application/pdf');
   const [fileSize, setFileSize] = useState('2.4 MB');
   const [readingTime, setReadingTime] = useState('15');
   const [isSaving, setIsSaving] = useState(false);
@@ -66,6 +68,7 @@ export const LearningMaterialsView: React.FC = () => {
     setCategory('leadership');
     setFileName('');
     setFileUrl('');
+    setFileType('application/pdf');
     setFileSize('2.0 MB');
     setReadingTime('15');
     setIsModalOpen(true);
@@ -74,7 +77,18 @@ export const LearningMaterialsView: React.FC = () => {
   const handleSaveResource = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!title.trim()) {
-      alert('Please enter a document title.');
+      alert('Please enter a material title.');
+      return;
+    }
+    if (!fileUrl.trim()) {
+      alert('Add a valid resource link before publishing.');
+      return;
+    }
+    try {
+      const parsed = new URL(fileUrl.trim());
+      if (!['https:', 'http:'].includes(parsed.protocol)) throw new Error('Unsupported URL');
+    } catch {
+      alert('Enter a valid http:// or https:// resource link.');
       return;
     }
 
@@ -86,7 +100,8 @@ export const LearningMaterialsView: React.FC = () => {
           description: description.trim(),
           category,
           file_name: fileName.trim() || `${title.replace(/[^a-zA-Z0-9]/g, '_')}.pdf`,
-          file_url: fileUrl.trim() || '#',
+          file_url: fileUrl.trim(),
+          file_type: fileType,
           file_size: fileSize.trim() || '1.8 MB',
           reading_time_minutes: Number(readingTime) || 15,
           status: 'published',
@@ -127,7 +142,7 @@ export const LearningMaterialsView: React.FC = () => {
   });
 
   return (
-    <div className="space-y-6 animate-fade-in">
+    <div className="fni-learning-materials space-y-6 animate-fade-in">
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div className="flex items-center gap-2.5">
@@ -136,10 +151,10 @@ export const LearningMaterialsView: React.FC = () => {
           </div>
           <div>
             <h2 className="text-xl font-black text-[#142B4A] dark:text-white">
-              Official Learning Materials & Library
+              {isAdmin ? 'Manage Learning Materials' : 'Learning Materials'}
             </h2>
             <p className="text-xs text-[#667085] dark:text-slate-400 mt-0.5">
-              Approved cell multiplication manuals, evangelism handbooks, and discipleship guides.
+              {isAdmin ? 'Publish and manage official resources for all active tutors.' : 'Study guides, training resources and ministry materials from FNI.'}
             </p>
           </div>
         </div>
@@ -151,7 +166,7 @@ export const LearningMaterialsView: React.FC = () => {
             className="px-4 py-2.5 rounded-xl bg-[#142B4A] hover:bg-[#203D63] text-white text-xs font-bold transition-all shadow-xs flex items-center gap-2 cursor-pointer self-start sm:self-auto"
           >
             <Plus className="w-4 h-4 text-[#C6A45A]" />
-            <span>Upload Document</span>
+            <span>Add Material</span>
           </button>
         )}
       </div>
@@ -265,16 +280,19 @@ export const LearningMaterialsView: React.FC = () => {
                     </button>
                   )}
 
-                  <button
-                    type="button"
-                    onClick={() => {
-                      alert(`Initiating download for "${res.file_name}" (${res.file_size}).`);
-                    }}
-                    className="px-3.5 py-1.5 rounded-xl bg-[#142B4A] hover:bg-[#203D63] text-white text-xs font-bold transition-all shadow-2xs flex items-center gap-1.5 cursor-pointer"
-                  >
-                    <Download className="w-3.5 h-3.5 text-[#C6A45A]" />
-                    <span>Download Material</span>
-                  </button>
+                  {res.file_url && res.file_url !== '#' ? (
+                    <a
+                      href={res.file_url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="px-3.5 py-2 rounded-xl bg-[#DCEAF6] hover:bg-[#C9DFF0] text-[#354454] text-xs font-bold transition-all flex items-center gap-1.5"
+                    >
+                      <ExternalLink className="w-3.5 h-3.5" />
+                      <span>Open Resource</span>
+                    </a>
+                  ) : (
+                    <span className="text-[11px] text-amber-700 dark:text-amber-300">Resource link unavailable</span>
+                  )}
                 </div>
               </div>
             </div>
@@ -289,7 +307,7 @@ export const LearningMaterialsView: React.FC = () => {
             <div className="flex items-center justify-between pb-3 border-b border-[#E3E8EF] dark:border-[#26384d]">
               <div>
                 <h3 className="font-bold text-[#142B4A] dark:text-white">
-                  Upload Learning Material
+                  Add Learning Material
                 </h3>
                 <p className="text-xs text-[#667085] mt-0.5">
                   General distribution to all active cell tutors across fellowships.
@@ -368,7 +386,7 @@ export const LearningMaterialsView: React.FC = () => {
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                   <label className="block font-bold text-[#142B4A] dark:text-slate-200 mb-1">
-                    File Name
+                    Resource File Name
                   </label>
                   <input
                     type="text"
@@ -392,6 +410,18 @@ export const LearningMaterialsView: React.FC = () => {
                 </div>
               </div>
 
+              <div>
+                <label className="block font-bold text-[#142B4A] dark:text-slate-200 mb-1">Resource Type</label>
+                <select value={fileType} onChange={e => setFileType(e.target.value)} className="w-full p-2.5 rounded-xl border border-[#E3E8EF] dark:border-[#26384d] bg-white dark:bg-[#172437] text-[#182230] dark:text-white">
+                  <option value="application/pdf">PDF document</option>
+                  <option value="application/msword">Word document</option>
+                  <option value="application/vnd.ms-powerpoint">Presentation</option>
+                  <option value="video/link">Video teaching</option>
+                  <option value="audio/link">Audio teaching</option>
+                  <option value="text/link">External resource</option>
+                </select>
+              </div>
+
               <div className="pt-3 border-t border-[#E3E8EF] dark:border-[#26384d] flex items-center justify-end gap-2">
                 <button
                   type="button"
@@ -406,7 +436,7 @@ export const LearningMaterialsView: React.FC = () => {
                   className="px-5 py-2.5 rounded-xl bg-[#142B4A] hover:bg-[#203D63] text-white font-bold transition-all shadow-xs flex items-center gap-1.5 cursor-pointer"
                 >
                   <Download className="w-3.5 h-3.5 text-[#C6A45A]" />
-                  <span>{isSaving ? 'Publishing...' : 'Publish to Library'}</span>
+                  <span>{isSaving ? 'Publishing...' : 'Publish Material'}</span>
                 </button>
               </div>
             </form>
