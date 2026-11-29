@@ -674,50 +674,37 @@ export class AuthService {
   static async updateUserProfile(
     userId: string,
     data: { full_name?: string; phone_number?: string; email?: string; banner_url?: string }
-  ): Promise<{ success: boolean; profile?: Profile; error?: string }> {
+  ): Promise<{ success: boolean; profile?: Profile; error?: string; emailVerificationPending?: boolean; emailVerificationSent?: boolean; emailVerificationError?: string }> {
     const current = this.getCurrentProfile();
     if (!current || !userId) return { success: false, error: 'Unauthenticated.' };
     if (userId !== current.id) return { success: false, error: 'You can only edit your own profile.' };
 
-    const cleanName = data.full_name ? data.full_name.trim().replace(/\s+/g, ' ') : current.full_name;
+    const cleanName = data.full_name ? data.full_name.trim().replace(/\\s+/g, ' ') : current.full_name;
     const cleanPhone = data.phone_number !== undefined ? data.phone_number.trim() : current.phone_number;
-    const cleanEmail = data.email ? data.email.trim().toLowerCase() : current.email;
+    const cleanEmail = data.email !== undefined ? data.email.trim().toLowerCase() : (current.email || '');
 
     if (!cleanName || cleanName.length < 2) {
       return { success: false, error: 'Please enter a valid full name (minimum 2 characters).' };
     }
-    if (cleanEmail && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
+    if (cleanEmail && !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(cleanEmail)) {
       return { success: false, error: 'Please enter a valid email address.' };
     }
 
-    const updatedProfile: Profile = {
-      ...current,
-      full_name: cleanName,
-      phone_number: cleanPhone || undefined,
-      email: cleanEmail,
-    };
-
     if (!isSupabaseConfigured || !supabase) return { success: false, error: 'Supabase service is unavailable.' };
+
     try {
-      // Supabase retains the existing sign-in email until the new address is verified.
-      if (cleanEmail && cleanEmail !== current.email) {
-        const { error: emailError } = await supabase.auth.updateUser(
-          { email: cleanEmail },
-          { emailRedirectTo: `${window.location.origin}${import.meta.env.BASE_URL}` }
-        );
-        if (emailError) return { success: false, error: emailError.message };
-      }
       const { data: authData, error: authLookupError } = await supabase.auth.getUser();
       if (authLookupError || !authData.user) {
         return { success: false, error: 'Your session could not be verified. Please sign in again.' };
       }
 
-      // Match the profile by its legacy text ID or its linked Supabase Auth UUID.
-      // RLS still enforces that the row belongs to the signed-in user.
+      // Save the profile/recovery address FIRST. Supabase Auth may take several seconds
+      // to send an email-change verification message and can time out independently.
+      // A mail timeout must never discard the tutor's recovery address from the profile.
       const { data: savedRows, error } = await supabase.from('profiles').update({
         full_name: cleanName,
         phone_number: cleanPhone || null,
-        email: cleanEmail,
+        email: cleanEmail || null,
         updated_at: new Date().toISOString(),
       }).or(`id.eq.${userId},supabase_user_id.eq.${authData.user.id}`)
         .select('id,email,full_name,phone_number')
@@ -732,14 +719,54 @@ export class AuthService {
       }
 
       const savedProfile: Profile = {
-        ...updatedProfile,
+        ...current,
         id: savedRows[0].id,
         email: savedRows[0].email || '',
         full_name: savedRows[0].full_name || cleanName,
         phone_number: savedRows[0].phone_number || undefined,
       };
       this.setCurrentProfile(savedProfile);
-      return { success: true, profile: savedProfile };
+
+      // Tutor login continues to use the private username-based Auth identity.
+      // Gmail is requested as the Auth email only so Supabase can verify it and
+      // deliver password-reset links after confirmation. Never block profile save
+      // on this separate email-delivery step.
+      const authEmail = String(authData.user.email || '').trim().toLowerCase();
+      if (cleanEmail && authEmail !== cleanEmail) {
+        try {
+          const { error: emailError } = await supabase.auth.updateUser(
+            { email: cleanEmail },
+            { emailRedirectTo: `${window.location.origin}${import.meta.env.BASE_URL}` }
+          );
+          if (emailError) {
+            console.warn('Recovery email saved, but verification request failed:', emailError.message);
+            return {
+              success: true,
+              profile: savedProfile,
+              emailVerificationPending: true,
+              emailVerificationSent: false,
+              emailVerificationError: emailError.message,
+            };
+          }
+          return {
+            success: true,
+            profile: savedProfile,
+            emailVerificationPending: true,
+            emailVerificationSent: true,
+          };
+        } catch (emailError: any) {
+          console.warn('Recovery email saved, but verification request failed:', emailError);
+          return {
+            success: true,
+            profile: savedProfile,
+            emailVerificationPending: true,
+            emailVerificationSent: false,
+            emailVerificationError: emailError?.message || 'Email verification could not be requested.',
+          };
+        }
+      }
+
+      return { success: true, profile: savedProfile, emailVerificationPending: false };
     } catch (e: any) {
       console.warn('Supabase profile update exception:', e);
       return { success: false, error: e?.message || 'Profile update failed.' };

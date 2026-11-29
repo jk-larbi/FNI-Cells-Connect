@@ -360,13 +360,19 @@ export const ProfileSettingsModal: React.FC<ProfileSettingsProps> = ({
         email: email.trim(),
       });
       if (res.success) {
-        const isEmailChanged = email.trim().toLowerCase() !== (currentUser?.email || '').toLowerCase();
-        setProfileNotice({
-          isError: false,
-          text: isEmailChanged
-            ? 'Profile updated. A verification link has been sent to your new email address.'
-            : 'Profile information saved successfully.',
-        });
+        if (res.emailVerificationPending && res.emailVerificationSent) {
+          setProfileNotice({
+            isError: false,
+            text: 'Your Gmail has been saved. A verification link has been sent; open it to activate password recovery.',
+          });
+        } else if (res.emailVerificationPending) {
+          setProfileNotice({
+            isError: true,
+            text: 'Your Gmail has been saved, but the verification email could not be sent. Check your connection, sign in again if needed, then press Save Changes to retry. Password recovery stays unavailable until verification.',
+          });
+        } else {
+          setProfileNotice({ isError: false, text: 'Profile information saved successfully.' });
+        }
       } else {
         setProfileNotice({ isError: true, text: res.error || 'Failed to update profile.' });
       }
@@ -1055,9 +1061,9 @@ export const ProfileSettingsModal: React.FC<ProfileSettingsProps> = ({
                     <input id="fni-profile-phone" type="tel" value={phoneNumber} onChange={e => setPhoneNumber(e.target.value)} placeholder="Enter your phone number" />
                   </div>
                   <div>
-                    <label htmlFor="fni-profile-email">Email Address</label>
-                    <input id="fni-profile-email" type="email" value={email} onChange={e => setEmail(e.target.value)} placeholder="Enter your email address" />
-                    <p className="fni-profile-field-note"><Mail className="w-4 h-4" /> Changing your email address triggers a verification link through Supabase Auth.</p>
+                    <label htmlFor="fni-profile-email">Gmail / Recovery Email</label>
+                    <input id="fni-profile-email" type="email" autoComplete="email" value={email} onChange={e => setEmail(e.target.value)} placeholder="Enter your Gmail address" />
+                    <p className="fni-profile-field-note"><Mail className="w-4 h-4" /> Your tutor username and password stay the same. Verify this Gmail address to enable password recovery.</p>
                   </div>
                   <button type="submit" disabled={isSavingProfile} className="fni-profile-save-action">
                     {isSavingProfile ? <><RefreshCw className="w-4 h-4 animate-spin" /> Saving profile…</> : <><Save className="w-4 h-4" /> Save Profile Changes</>}
