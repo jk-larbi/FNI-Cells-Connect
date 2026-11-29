@@ -1061,9 +1061,9 @@ export const ProfileSettingsModal: React.FC<ProfileSettingsProps> = ({
                     <input id="fni-profile-phone" type="tel" value={phoneNumber} onChange={e => setPhoneNumber(e.target.value)} placeholder="Enter your phone number" />
                   </div>
                   <div>
-                    <label htmlFor="fni-profile-email">Email Address</label>
-                    <input id="fni-profile-email" type="email" value={email} onChange={e => setEmail(e.target.value)} placeholder="Enter your email address" />
-                    <p className="fni-profile-field-note"><Mail className="w-4 h-4" /> Changing your email address triggers a verification link through Supabase Auth.</p>
+                    <label htmlFor="fni-profile-email">Gmail / Recovery Email</label>
+                    <input id="fni-profile-email" type="email" autoComplete="email" value={email} onChange={e => setEmail(e.target.value)} placeholder="Enter your Gmail address" />
+                    <p className="fni-profile-field-note"><Mail className="w-4 h-4" /> Your tutor username and password stay the same. Verify this Gmail address to enable password recovery.</p>
                   </div>
                   <button type="submit" disabled={isSavingProfile} className="fni-profile-save-action">
                     {isSavingProfile ? <><RefreshCw className="w-4 h-4 animate-spin" /> Saving profile…</> : <><Save className="w-4 h-4" /> Save Profile Changes</>}
