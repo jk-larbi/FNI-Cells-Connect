@@ -492,6 +492,34 @@ html.dark #root :is(.recharts-cartesian-axis-tick-value, .recharts-label) {
 }
 
 
+
+/* Legacy Tailwind accent backgrounds, borders and focus rings resolve to the
+   official dark-mode primary and secondary tokens. */
+html.dark #root :is(
+  [class~="bg-[#8BB5DC]"], [class~="bg-[#B4C8E9]"],
+  [class~="bg-[#DCEAF6]"], [class~="bg-[#E4ECF7]"]
+) {
+  background-color: #1E314C !important;
+  border-color: #354863 !important;
+  color: #D4E3FF !important;
+}
+html.dark #root :is(
+  [class~="border-[#8BB5DC]"], [class~="border-[#B4C8E9]"],
+  [class~="ring-[#8BB5DC]"], [class~="outline-[#8BB5DC]"]
+) { border-color: #B4C8E9 !important; }
+html.dark #root :is(
+  [class~="bg-[#D9BD7B]"], [class~="bg-[#EEC068]"],
+  [class~="bg-[#C6A45A]"], [class~="bg-[#8E6C23]"]
+) {
+  background-color: #5D4200 !important;
+  border-color: #785A1B !important;
+  color: #FFEFD7 !important;
+}
+html.dark #root :is(
+  [class~="border-[#C6A45A]"], [class~="border-[#8E6C23]"],
+  [class~="border-[#D9BD7B]"], [class~="border-[#EEC068]"]
+) { border-color: #785A1B !important; }
+
 /* Final screen-specific alignment for modules with hand-authored CSS. */
 html.dark #root :is(.fni-learning-stitch, .fni-learning-workspace, .fni-learning-admin-overview, .fni-learning-tutor-overview) {
   background: #101620 !important;
