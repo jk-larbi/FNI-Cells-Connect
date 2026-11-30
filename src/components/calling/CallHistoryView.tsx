@@ -187,7 +187,7 @@ export const CallHistoryView: React.FC<CallHistoryViewProps> = ({ onBack }) => {
   return (
     <div className="fni-calls-meetings-stitch space-y-6 animate-fadeIn">
       {/* Top Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+      <div className="fni-calls-page-header flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
           <p className="fni-calls-eyebrow">FNI ADMIN · SUPABASE BACKED</p>
           <div className="flex flex-wrap items-center gap-2">
@@ -197,12 +197,12 @@ export const CallHistoryView: React.FC<CallHistoryViewProps> = ({ onBack }) => {
           <p className="fni-calls-subtitle">Manage ministry meetings, online calls and meeting activities.</p>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="fni-calls-actions flex items-center gap-2">
           {history.length > 0 && (
             <button
               type="button"
               onClick={() => setShowClearConfirm(true)}
-              className="px-3.5 py-2 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 text-rose-600 dark:text-rose-400 border border-rose-500/30 text-xs font-bold transition-all shadow-xs flex items-center gap-1.5 cursor-pointer"
+              className="fni-calls-action-clear px-3.5 py-2 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 text-rose-600 dark:text-rose-400 border border-rose-500/30 text-xs font-bold transition-all shadow-xs flex items-center gap-1.5 cursor-pointer"
               title="Clear all call history"
             >
               <Trash2 className="w-4 h-4 text-rose-500" />
@@ -215,7 +215,7 @@ export const CallHistoryView: React.FC<CallHistoryViewProps> = ({ onBack }) => {
               setMeetingModalMode('scheduled');
               setIsMeetingModalOpen(true);
             }}
-            className="px-3.5 py-2 rounded-xl bg-gradient-to-r from-emerald-600 to-[#142B4A] text-white text-xs font-bold hover:shadow-md transition-all shadow-sm flex items-center gap-1.5 cursor-pointer"
+            className="fni-calls-action-schedule px-3.5 py-2 rounded-xl bg-gradient-to-r from-emerald-600 to-[#142B4A] text-white text-xs font-bold hover:shadow-md transition-all shadow-sm flex items-center gap-1.5 cursor-pointer"
           >
             <Calendar className="w-4 h-4 text-emerald-300" />
             <span>Schedule Meeting</span>
@@ -226,7 +226,7 @@ export const CallHistoryView: React.FC<CallHistoryViewProps> = ({ onBack }) => {
               setMeetingModalMode('instant');
               setIsMeetingModalOpen(true);
             }}
-            className="px-4 py-2 rounded-xl bg-gradient-to-r from-[#142B4A] to-[#203D63] text-white text-xs font-bold hover:shadow-md transition-all shadow-sm flex items-center gap-1.5 cursor-pointer"
+            className="fni-calls-action-start px-4 py-2 rounded-xl bg-gradient-to-r from-[#142B4A] to-[#203D63] text-white text-xs font-bold hover:shadow-md transition-all shadow-sm flex items-center gap-1.5 cursor-pointer"
           >
             <Plus className="w-4 h-4 text-[#C6A45A]" />
             <span>Start Now</span>

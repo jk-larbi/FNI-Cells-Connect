@@ -9148,3 +9148,534 @@ html.dark .fni-report-form .bg-rose-50 * {
     padding: 18px !important;
   }
 }
+
+
+/* Calls & Meetings — complete visual refresh (admin light + dark) */
+.fni-admin-stitch-shell .fni-calls-meetings-stitch {
+  max-width: 1320px;
+  color: #25364B;
+  font-family: "Source Sans 3", Inter, system-ui, sans-serif;
+}
+.fni-admin-stitch-shell .fni-calls-page-header {
+  align-items: center;
+  padding: 4px 0 8px;
+}
+.fni-admin-stitch-shell .fni-calls-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  margin-bottom: 9px;
+  color: #8B6A27;
+  font-size: 10px;
+  letter-spacing: .14em;
+  font-weight: 700;
+}
+.fni-admin-stitch-shell .fni-calls-title {
+  color: #172D4B;
+  font-size: clamp(28px, 3vw, 35px);
+  letter-spacing: -.045em;
+  line-height: 1.12;
+}
+.fni-admin-stitch-shell .fni-calls-count {
+  border-color: #E4D7B8;
+  background: #FBF7EC;
+  color: #72551C;
+  padding: 5px 11px;
+}
+.fni-admin-stitch-shell .fni-calls-subtitle {
+  margin-top: 9px;
+  color: #69788B;
+  font-size: 14px;
+  line-height: 1.55;
+}
+.fni-admin-stitch-shell .fni-calls-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 9px;
+}
+.fni-admin-stitch-shell .fni-calls-actions button {
+  min-height: 42px;
+  padding: 0 15px;
+  border-radius: 11px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: -.01em;
+  box-shadow: none;
+}
+.fni-admin-stitch-shell .fni-calls-action-clear {
+  background: #FFF6F5;
+  border: 1px solid #F1D4D0;
+  color: #B33D37;
+}
+.fni-admin-stitch-shell .fni-calls-action-schedule {
+  background: #F8F4E9;
+  border: 1px solid #E8D9B8;
+  color: #72551C;
+}
+.fni-admin-stitch-shell .fni-calls-action-schedule svg { color: #9A762D; }
+.fni-admin-stitch-shell .fni-calls-action-start {
+  background: #173B67;
+  border: 1px solid #173B67;
+  color: #FFFFFF;
+}
+.fni-admin-stitch-shell .fni-calls-action-start svg { color: #E7C77E; }
+.fni-admin-stitch-shell .fni-calls-actions button:hover {
+  filter: brightness(.97);
+  transform: translateY(-1px);
+}
+.fni-admin-stitch-shell .fni-calls-metrics { gap: 13px; }
+.fni-admin-stitch-shell .fni-calls-metric {
+  position: relative;
+  overflow: hidden;
+  min-height: 128px;
+  padding: 18px 19px;
+  border: 1px solid #E2E8F0;
+  border-radius: 15px;
+  background: linear-gradient(145deg, #FFFFFF 0%, #FBFCFE 100%);
+  box-shadow: 0 5px 18px rgba(28, 48, 76, .035);
+}
+.fni-admin-stitch-shell .fni-calls-metric::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 3px;
+  background: #D8B96F;
+}
+.fni-admin-stitch-shell .fni-calls-metric-top {
+  color: #65758A;
+  font-size: 11px;
+  font-weight: 650;
+}
+.fni-admin-stitch-shell .fni-calls-metric-top svg {
+  width: 19px;
+  height: 19px;
+  color: #A17B2F;
+  stroke-width: 1.8;
+}
+.fni-admin-stitch-shell .fni-calls-metric strong {
+  margin-top: 13px;
+  color: #1A3455;
+  font-size: 29px;
+  line-height: 1;
+  letter-spacing: -.04em;
+}
+.fni-admin-stitch-shell .fni-calls-metric small {
+  margin-top: 7px;
+  color: #8A96A5;
+  font-size: 11px;
+}
+.fni-admin-stitch-shell .fni-calls-upcoming,
+.fni-admin-stitch-shell .fni-calls-toolbar,
+.fni-admin-stitch-shell .fni-calls-blocked,
+.fni-admin-stitch-shell .fni-calls-history {
+  border: 1px solid #E2E8F0;
+  border-radius: 15px;
+  background: #FFFFFF;
+  box-shadow: 0 5px 18px rgba(28, 48, 76, .025);
+}
+.fni-admin-stitch-shell .fni-calls-upcoming { padding: 19px; }
+.fni-admin-stitch-shell .fni-calls-upcoming h3,
+.fni-admin-stitch-shell .fni-calls-blocked h2 {
+  color: #1A3455;
+  font-size: 13px;
+  font-weight: 700;
+}
+.fni-admin-stitch-shell .fni-calls-toolbar {
+  padding: 13px;
+  align-items: center;
+}
+.fni-admin-stitch-shell .fni-calls-toolbar > div:first-child {
+  background: #F3F6FA;
+  border: 1px solid #E8EDF3;
+  border-radius: 11px;
+  padding: 4px;
+}
+.fni-admin-stitch-shell .fni-calls-toolbar > div:first-child button {
+  min-height: 34px;
+  padding: 7px 13px;
+  border-radius: 8px;
+  color: #68788C;
+  font-size: 11px;
+  font-weight: 650;
+}
+.fni-admin-stitch-shell .fni-calls-toolbar > div:first-child button[class*="bg-white"],
+.fni-admin-stitch-shell .fni-calls-toolbar > div:first-child button[class*="bg-rose-500"] {
+  box-shadow: 0 1px 4px rgba(26, 52, 85, .10);
+}
+.fni-admin-stitch-shell .fni-calls-toolbar input {
+  min-height: 42px;
+  border: 1px solid #E0E7EF !important;
+  border-radius: 10px !important;
+  background: #F8FAFC !important;
+  color: #1C3555 !important;
+  font-size: 12px !important;
+}
+.fni-admin-stitch-shell .fni-calls-toolbar input::placeholder { color: #94A0AE; }
+.fni-admin-stitch-shell .fni-calls-blocked { padding: 18px; }
+.fni-admin-stitch-shell .fni-calls-history { overflow: hidden; }
+.fni-admin-stitch-shell .fni-calls-history > div > div {
+  padding: 15px 18px;
+  border-color: #EDF1F5;
+}
+.fni-admin-stitch-shell .fni-calls-history > div > div:hover { background: #F8FAFC; }
+.fni-admin-stitch-shell .fni-calls-meetings-stitch button { transition: background-color 140ms ease, border-color 140ms ease, transform 140ms ease; }
+
+/* Dark theme: every surface and text layer stays readable. */
+.dark .fni-admin-stitch-shell .fni-calls-meetings-stitch,
+.fni-admin-stitch-shell.dark .fni-calls-meetings-stitch {
+  color: #E7EDF5;
+}
+.dark .fni-admin-stitch-shell .fni-calls-title,
+.fni-admin-stitch-shell.dark .fni-calls-title { color: #F1F5FA; }
+.dark .fni-admin-stitch-shell .fni-calls-eyebrow,
+.fni-admin-stitch-shell.dark .fni-calls-eyebrow { color: #E2C47D; }
+.dark .fni-admin-stitch-shell .fni-calls-count,
+.fni-admin-stitch-shell.dark .fni-calls-count {
+  background: #342D1D;
+  border-color: #5B4B2C;
+  color: #EBD49B;
+}
+.dark .fni-admin-stitch-shell .fni-calls-subtitle,
+.fni-admin-stitch-shell.dark .fni-calls-subtitle { color: #AAB7C7; }
+.dark .fni-admin-stitch-shell .fni-calls-metric,
+.fni-admin-stitch-shell.dark .fni-calls-metric {
+  background: linear-gradient(145deg, #1B2738 0%, #172233 100%);
+  border-color: #304158;
+  box-shadow: 0 8px 22px rgba(0,0,0,.13);
+}
+.dark .fni-admin-stitch-shell .fni-calls-metric-top,
+.fni-admin-stitch-shell.dark .fni-calls-metric-top { color: #B7C3D1; }
+.dark .fni-admin-stitch-shell .fni-calls-metric-top svg,
+.fni-admin-stitch-shell.dark .fni-calls-metric-top svg { color: #E0BD70; }
+.dark .fni-admin-stitch-shell .fni-calls-metric strong,
+.fni-admin-stitch-shell.dark .fni-calls-metric strong { color: #F0F4F9; }
+.dark .fni-admin-stitch-shell .fni-calls-metric small,
+.fni-admin-stitch-shell.dark .fni-calls-metric small { color: #A0AEC0; }
+.dark .fni-admin-stitch-shell .fni-calls-upcoming,
+.dark .fni-admin-stitch-shell .fni-calls-toolbar,
+.dark .fni-admin-stitch-shell .fni-calls-blocked,
+.dark .fni-admin-stitch-shell .fni-calls-history,
+.fni-admin-stitch-shell.dark .fni-calls-upcoming,
+.fni-admin-stitch-shell.dark .fni-calls-toolbar,
+.fni-admin-stitch-shell.dark .fni-calls-blocked,
+.fni-admin-stitch-shell.dark .fni-calls-history {
+  background: #192536;
+  border-color: #304158;
+  box-shadow: 0 8px 22px rgba(0,0,0,.10);
+}
+.dark .fni-admin-stitch-shell .fni-calls-upcoming h3,
+.dark .fni-admin-stitch-shell .fni-calls-blocked h2,
+.fni-admin-stitch-shell.dark .fni-calls-upcoming h3,
+.fni-admin-stitch-shell.dark .fni-calls-blocked h2 { color: #EDF2F8; }
+.dark .fni-admin-stitch-shell .fni-calls-toolbar > div:first-child,
+.fni-admin-stitch-shell.dark .fni-calls-toolbar > div:first-child {
+  background: #111C2A;
+  border-color: #304158;
+}
+.dark .fni-admin-stitch-shell .fni-calls-toolbar > div:first-child button,
+.fni-admin-stitch-shell.dark .fni-calls-toolbar > div:first-child button { color: #AAB8C9; }
+.dark .fni-admin-stitch-shell .fni-calls-toolbar > div:first-child button[class*="bg-white"],
+.fni-admin-stitch-shell.dark .fni-calls-toolbar > div:first-child button[class*="bg-white"] {
+  background: #2B3B52;
+  color: #F1F5FA;
+}
+.dark .fni-admin-stitch-shell .fni-calls-toolbar input,
+.fni-admin-stitch-shell.dark .fni-calls-toolbar input {
+  background: #111C2A !important;
+  border-color: #3A4B62 !important;
+  color: #EDF2F8 !important;
+}
+.dark .fni-admin-stitch-shell .fni-calls-toolbar input::placeholder,
+.fni-admin-stitch-shell.dark .fni-calls-toolbar input::placeholder { color: #8998AB; }
+.dark .fni-admin-stitch-shell .fni-calls-blocked p,
+.dark .fni-admin-stitch-shell .fni-calls-blocked span,
+.dark .fni-admin-stitch-shell .fni-calls-history p,
+.dark .fni-admin-stitch-shell .fni-calls-history span,
+.fni-admin-stitch-shell.dark .fni-calls-blocked p,
+.fni-admin-stitch-shell.dark .fni-calls-blocked span,
+.fni-admin-stitch-shell.dark .fni-calls-history p,
+.fni-admin-stitch-shell.dark .fni-calls-history span { color: #AAB8C9; }
+.dark .fni-admin-stitch-shell .fni-calls-history > div > div,
+.fni-admin-stitch-shell.dark .fni-calls-history > div > div { border-color: #2B3B50; }
+.dark .fni-admin-stitch-shell .fni-calls-history > div > div:hover,
+.fni-admin-stitch-shell.dark .fni-calls-history > div > div:hover { background: #202F43; }
+.dark .fni-admin-stitch-shell .fni-calls-history .text-slate-900,
+.dark .fni-admin-stitch-shell .fni-calls-history .text-slate-800,
+.fni-admin-stitch-shell.dark .fni-calls-history .text-slate-900,
+.fni-admin-stitch-shell.dark .fni-calls-history .text-slate-800 { color: #F0F4F9 !important; }
+.dark .fni-admin-stitch-shell .fni-calls-history .text-slate-400,
+.dark .fni-admin-stitch-shell .fni-calls-history .text-slate-500,
+.fni-admin-stitch-shell.dark .fni-calls-history .text-slate-400,
+.fni-admin-stitch-shell.dark .fni-calls-history .text-slate-500 { color: #AAB8C9 !important; }
+.dark .fni-admin-stitch-shell .fni-calls-upcoming .bg-slate-50,
+.fni-admin-stitch-shell.dark .fni-calls-upcoming .bg-slate-50 { background: #202F43 !important; }
+.dark .fni-admin-stitch-shell .fni-calls-upcoming .text-slate-900,
+.dark .fni-admin-stitch-shell .fni-calls-upcoming .text-slate-800,
+.fni-admin-stitch-shell.dark .fni-calls-upcoming .text-slate-900,
+.fni-admin-stitch-shell.dark .fni-calls-upcoming .text-slate-800 { color: #F0F4F9 !important; }
+.dark .fni-admin-stitch-shell .fni-calls-upcoming .text-slate-500,
+.dark .fni-admin-stitch-shell .fni-calls-upcoming .text-slate-400,
+.fni-admin-stitch-shell.dark .fni-calls-upcoming .text-slate-500,
+.fni-admin-stitch-shell.dark .fni-calls-upcoming .text-slate-400 { color: #AAB8C9 !important; }
+.dark .fni-admin-stitch-shell .fni-calls-upcoming .border-slate-200,
+.fni-admin-stitch-shell.dark .fni-calls-upcoming .border-slate-200 { border-color: #35475F !important; }
+.dark .fni-admin-stitch-shell .fni-calls-actions .fni-calls-action-clear,
+.fni-admin-stitch-shell.dark .fni-calls-actions .fni-calls-action-clear {
+  background: #382326;
+  border-color: #653A3F;
+  color: #FFB9B3;
+}
+.dark .fni-admin-stitch-shell .fni-calls-actions .fni-calls-action-schedule,
+.fni-admin-stitch-shell.dark .fni-calls-actions .fni-calls-action-schedule {
+  background: #3A321F;
+  border-color: #65532E;
+  color: #F0D99E;
+}
+.dark .fni-admin-stitch-shell .fni-calls-actions .fni-calls-action-start,
+.fni-admin-stitch-shell.dark .fni-calls-actions .fni-calls-action-start {
+  background: #B9D0EA;
+  border-color: #B9D0EA;
+  color: #142842;
+}
+.dark .fni-admin-stitch-shell .fni-calls-actions .fni-calls-action-start svg,
+.fni-admin-stitch-shell.dark .fni-calls-actions .fni-calls-action-start svg { color: #72551C; }
+.dark .fni-admin-stitch-shell .fni-calls-history .text-rose-600,
+.fni-admin-stitch-shell.dark .fni-calls-history .text-rose-600 { color: #FFAAA3 !important; }
+
+@media (max-width: 767px) {
+  .fni-admin-stitch-shell .fni-calls-page-header { gap: 15px; }
+  .fni-admin-stitch-shell .fni-calls-actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    width: 100%;
+  }
+  .fni-admin-stitch-shell .fni-calls-actions button {
+    width: 100%;
+    min-width: 0;
+    padding-inline: 9px;
+    justify-content: center;
+    font-size: 11px;
+  }
+  .fni-admin-stitch-shell .fni-calls-actions .fni-calls-action-clear {
+    grid-column: 1 / -1;
+  }
+  .fni-admin-stitch-shell .fni-calls-metrics { gap: 9px; }
+  .fni-admin-stitch-shell .fni-calls-metric { min-height: 116px; padding: 14px; }
+  .fni-admin-stitch-shell .fni-calls-metric-top { font-size: 10px; }
+  .fni-admin-stitch-shell .fni-calls-metric strong { font-size: 25px; }
+  .fni-admin-stitch-shell .fni-calls-upcoming,
+  .fni-admin-stitch-shell .fni-calls-blocked { padding: 14px; }
+  .fni-admin-stitch-shell .fni-calls-history > div > div { padding: 13px; }
+}
+@media (max-width: 380px) {
+  .fni-admin-stitch-shell .fni-calls-metrics { grid-template-columns: 1fr; }
+}
+
+
+/* Calls & Meetings — new FNI light palette from the supplied mobile/desktop
+   references. Deliberately light-mode only; dark mode will use the new
+   reference the user is preparing. */
+html:not(.dark) .fni-admin-stitch-shell .fni-calls-meetings-stitch {
+  --fni-page:#F8FAF6;
+  --fni-card:#FFFFFF;
+  --fni-soft:#F1F4F0;
+  --fni-border:#D8E1DA;
+  --fni-ink:#202722;
+  --fni-muted:#59645D;
+  --fni-green:#165B42;
+  --fni-mint:#CBE6D6;
+  --fni-blue:#DCE9FF;
+  --fni-red:#FFDEDC;
+  color:var(--fni-ink);
+  background:var(--fni-page);
+  border-radius:18px;
+  padding:2px 0 18px;
+}
+html:not(.dark) .fni-admin-stitch-shell .fni-calls-eyebrow {
+  color:#165B42;
+  letter-spacing:.08em;
+  font-size:11px;
+}
+html:not(.dark) .fni-admin-stitch-shell .fni-calls-title {
+  color:#202722;
+  font-size:clamp(29px,3vw,36px);
+  letter-spacing:-.04em;
+}
+html:not(.dark) .fni-admin-stitch-shell .fni-calls-count {
+  background:#CBE6D6;
+  border:0;
+  color:#3F5F4D;
+  border-radius:999px;
+  font-weight:600;
+}
+html:not(.dark) .fni-admin-stitch-shell .fni-calls-subtitle {
+  color:#59645D;
+}
+html:not(.dark) .fni-admin-stitch-shell .fni-calls-action-clear {
+  background:#FFDEDC;
+  border:1px solid #FFB8B3;
+  color:#A51620;
+}
+html:not(.dark) .fni-admin-stitch-shell .fni-calls-action-clear svg { color:#B4232D; }
+html:not(.dark) .fni-admin-stitch-shell .fni-calls-action-schedule {
+  background:#165B42;
+  border:1px solid #165B42;
+  color:#FFFFFF;
+}
+html:not(.dark) .fni-admin-stitch-shell .fni-calls-action-schedule svg { color:#FFFFFF; }
+html:not(.dark) .fni-admin-stitch-shell .fni-calls-action-start {
+  background:#FFFFFF;
+  border:1px solid #C9D3CC;
+  color:#202722;
+}
+html:not(.dark) .fni-admin-stitch-shell .fni-calls-action-start svg { color:#202722; }
+html:not(.dark) .fni-admin-stitch-shell .fni-calls-metric,
+html:not(.dark) .fni-admin-stitch-shell .fni-calls-upcoming,
+html:not(.dark) .fni-admin-stitch-shell .fni-calls-toolbar,
+html:not(.dark) .fni-admin-stitch-shell .fni-calls-blocked,
+html:not(.dark) .fni-admin-stitch-shell .fni-calls-history {
+  background:#FFFFFF;
+  border:1px solid #D8E1DA;
+  border-radius:15px;
+  box-shadow:none;
+}
+html:not(.dark) .fni-admin-stitch-shell .fni-calls-metric {
+  min-height:124px;
+  padding:17px 14px;
+}
+html:not(.dark) .fni-admin-stitch-shell .fni-calls-metric::before { display:none; }
+html:not(.dark) .fni-admin-stitch-shell .fni-calls-metric-top {
+  color:#46534B;
+  font-size:12px;
+  font-weight:600;
+}
+html:not(.dark) .fni-admin-stitch-shell .fni-calls-metric-top svg { color:#46534B; }
+html:not(.dark) .fni-admin-stitch-shell .fni-calls-metric:nth-child(1) .fni-calls-metric-top svg,
+html:not(.dark) .fni-admin-stitch-shell .fni-calls-metric:nth-child(4) .fni-calls-metric-top svg {
+  background:#EEF1ED;
+  color:#46534B;
+}
+html:not(.dark) .fni-admin-stitch-shell .fni-calls-metric:nth-child(2) .fni-calls-metric-top svg {
+  background:#CBE6D6;
+  color:#165B42;
+}
+html:not(.dark) .fni-admin-stitch-shell .fni-calls-metric:nth-child(3) .fni-calls-metric-top svg {
+  background:#DCE9FF;
+  color:#234A9A;
+}
+html:not(.dark) .fni-admin-stitch-shell .fni-calls-metric strong {
+  color:#202722;
+  font-size:27px;
+}
+html:not(.dark) .fni-admin-stitch-shell .fni-calls-metric small { color:#59645D; }
+html:not(.dark) .fni-admin-stitch-shell .fni-calls-upcoming h3,
+html:not(.dark) .fni-admin-stitch-shell .fni-calls-blocked h2 { color:#202722; }
+html:not(.dark) .fni-admin-stitch-shell .fni-calls-toolbar {
+  padding:13px;
+}
+html:not(.dark) .fni-admin-stitch-shell .fni-calls-toolbar > div:first-child {
+  background:#EEF1ED;
+  border:1px solid #D8E1DA;
+  border-radius:11px;
+}
+html:not(.dark) .fni-admin-stitch-shell .fni-calls-toolbar > div:first-child button {
+  color:#46534B;
+}
+html:not(.dark) .fni-admin-stitch-shell .fni-calls-toolbar > div:first-child button[class*="bg-white"] {
+  background:#FFFFFF;
+  color:#202722;
+  box-shadow:none;
+}
+html:not(.dark) .fni-admin-stitch-shell .fni-calls-toolbar > div:first-child button[class*="bg-rose-500"] {
+  background:#FFDEDC;
+  color:#A51620;
+  box-shadow:none;
+}
+html:not(.dark) .fni-admin-stitch-shell .fni-calls-toolbar input {
+  background:#F1F4F0 !important;
+  border:1px solid #D2DCD4 !important;
+  color:#202722 !important;
+}
+html:not(.dark) .fni-admin-stitch-shell .fni-calls-toolbar input::placeholder { color:#7B867E; }
+html:not(.dark) .fni-admin-stitch-shell .fni-calls-history > div > div {
+  border-color:#E1E7E2;
+}
+html:not(.dark) .fni-admin-stitch-shell .fni-calls-history > div > div:hover {
+  background:#F7F9F6;
+}
+html:not(.dark) .fni-admin-stitch-shell .fni-calls-blocked p,
+html:not(.dark) .fni-admin-stitch-shell .fni-calls-history .text-slate-500,
+html:not(.dark) .fni-admin-stitch-shell .fni-calls-history .text-slate-400 {
+  color:#59645D !important;
+}
+html:not(.dark) .fni-admin-stitch-shell .fni-calls-history .text-slate-900,
+html:not(.dark) .fni-admin-stitch-shell .fni-calls-history .text-slate-800 {
+  color:#202722 !important;
+}
+html:not(.dark) .fni-admin-stitch-shell .fni-calls-upcoming .bg-slate-50 {
+  background:#F1F4F0 !important;
+  border-color:#D8E1DA !important;
+}
+html:not(.dark) .fni-admin-stitch-shell .fni-calls-upcoming .text-slate-900,
+html:not(.dark) .fni-admin-stitch-shell .fni-calls-upcoming .text-slate-800 {
+  color:#202722 !important;
+}
+html:not(.dark) .fni-admin-stitch-shell .fni-calls-upcoming .text-slate-500,
+html:not(.dark) .fni-admin-stitch-shell .fni-calls-upcoming .text-slate-400 {
+  color:#59645D !important;
+}
+html:not(.dark) .fni-admin-stitch-shell .fni-calls-history .bg-blue-50 {
+  background:#DCE9FF !important;
+  color:#234A9A !important;
+}
+html:not(.dark) .fni-admin-stitch-shell .fni-calls-history .bg-emerald-50 {
+  background:#CBE6D6 !important;
+  color:#165B42 !important;
+}
+html:not(.dark) .fni-admin-stitch-shell .fni-calls-history .bg-rose-50 {
+  background:#FFDEDC !important;
+  color:#A51620 !important;
+}
+html:not(.dark) .fni-admin-stitch-shell .fni-calls-history .bg-slate-100 {
+  background:#EEF1ED !important;
+  color:#46534B !important;
+}
+html:not(.dark) .fni-admin-stitch-shell .fni-calls-blocked > div:last-child {
+  background:#F1F4F0;
+  border:1px solid #D8E1DA;
+  border-radius:12px;
+  color:#46534B;
+}
+
+
+html:not(.dark) .fni-admin-stitch-shell .fni-calls-metric-top svg {
+  box-sizing:content-box;
+  width:18px;
+  height:18px;
+  padding:8px;
+  border-radius:9px;
+}
+html:not(.dark) .fni-admin-stitch-shell .fni-calls-blocked > p:last-child {
+  display:flex;
+  min-height:84px;
+  align-items:center;
+  justify-content:center;
+  padding:18px;
+  margin-top:12px;
+  background:#F1F4F0;
+  border:1px solid #D8E1DA;
+  border-radius:12px;
+  color:#46534B !important;
+  text-align:center;
+}
+html:not(.dark) .fni-admin-stitch-shell .fni-calls-blocked > span {
+  display:inline-flex;
+  min-width:30px;
+  min-height:30px;
+  align-items:center;
+  justify-content:center;
+  border-radius:999px;
+  background:#EEF1ED;
+  color:#202722;
+}
