@@ -156,10 +156,7 @@ export const CallHistoryView: React.FC<CallHistoryViewProps> = ({ onBack }) => {
   const { startDirectCall, startCellMeeting } = useCall();
   const [history, setHistory] = useState<CallHistoryRecord[]>([]);
   const [isLoading, setIsLoading] = useState(true);
-  const [showClearConfirm, setShowClearConfirm] = useState(false);
-  const [filter, setFilter] = useState<'all' | 'missed' | 'incoming' | 'outgoing'>('all');
   const [activeCallsTab, setActiveCallsTab] = useState<'recent' | 'meetings'>('recent');
-  const [searchQuery, setSearchQuery] = useState('');
   const [isMeetingModalOpen, setIsMeetingModalOpen] = useState(false);
   const [meetingModalMode, setMeetingModalMode] = useState<'instant' | 'scheduled'>('instant');
   const [scheduledActivities, setScheduledActivities] = useState<ScheduledActivity[]>([]);
@@ -322,9 +319,9 @@ export const CallHistoryView: React.FC<CallHistoryViewProps> = ({ onBack }) => {
               </article>
             ))}
             {isLoading ? <div className="fni-calls-empty">Loading recent calls…</div> :
-              filteredHistory.length === 0 && scheduledActivities.length === 0 ? (
+              history.length === 0 && scheduledActivities.length === 0 ? (
                 <div className="fni-calls-empty">Your recent calls will appear here.</div>
-              ) : filteredHistory.map(record => (
+              ) : history.map(record => (
                 <article key={record.id} className="fni-calls-reference-card">
                   <h3>{record.peer_name || record.room_title || 'FNI call'}</h3>
                   <p>{new Date(record.created_at).toLocaleString('en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}</p>
