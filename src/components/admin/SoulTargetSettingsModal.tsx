@@ -156,7 +156,7 @@ export const SoulTargetSettingsModal: React.FC<SoulTargetSettingsModalProps> = (
                 value={ministryTarget}
                 onChange={e => setMinistryTarget(Math.max(1, Number(e.target.value)))}
                 required
-                className="w-full p-2.5 rounded-xl border border-slate-200 dark:border-navy-700 bg-white dark:bg-navy-900 text-navy-950 dark:text-white font-bold text-sm"
+                className="w-full p-2.5 rounded-xl border border-slate-200 dark:border-navy-700 bg-white dark:bg-navy-900 !text-slate-950 dark:!text-white font-bold text-sm [color-scheme:light] dark:[color-scheme:dark]"
               />
               <span className="text-[10px] text-slate-400 mt-1 block">
                 Total target souls to win across all field outreaches
@@ -237,7 +237,7 @@ export const SoulTargetSettingsModal: React.FC<SoulTargetSettingsModalProps> = (
                         min={0}
                         value={currentVal}
                         onChange={e => handleCellTargetChange(cell.id, Number(e.target.value))}
-                        className="w-full p-1.5 text-right rounded-lg border border-slate-200 dark:border-navy-700 bg-slate-50 dark:bg-navy-950 font-bold text-xs"
+                        className="w-full p-1.5 text-right rounded-lg border border-slate-200 dark:border-navy-700 bg-slate-50 dark:bg-navy-950 !text-slate-950 dark:!text-white caret-slate-900 dark:caret-white font-bold text-xs [color-scheme:light] dark:[color-scheme:dark]"
                       />
                     </div>
                   </div>
