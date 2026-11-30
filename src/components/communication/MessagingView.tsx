@@ -2000,6 +2000,18 @@ export const MessagingView: React.FC<MessagingViewProps> = ({
   const [favoriteStickers, setFavoriteStickers] = useState<CustomSticker[]>([]);
   const [recentStickers, setRecentStickers] = useState<CustomSticker[]>([]);
 
+  // Multi-message selection (WhatsApp-style)
+  const [selectedMessageIds, setSelectedMessageIds] = useState<string[]>([]);
+  const [isMessageSelectionMode, setIsMessageSelectionMode] = useState(false);
+  const toggleMessageSelection = (messageId: string) => {
+    setSelectedMessageIds(previous => {
+      const next = previous.includes(messageId) ? previous.filter(id => id !== messageId) : [...previous, messageId];
+      if (next.length === 0) setIsMessageSelectionMode(false);
+      return next;
+    });
+  };
+  const exitMessageSelection = () => { setSelectedMessageIds([]); setIsMessageSelectionMode(false); };
+
   // FNI Floating Context Menu
   const [contextMenu, setContextMenu] = useState<{
     msg: CommunityMessage | PrivateMessage;
@@ -2288,6 +2300,7 @@ export const MessagingView: React.FC<MessagingViewProps> = ({
 
   // Handle back from an open conversation
   const handleBackToHome = () => {
+    exitMessageSelection();
     setSelectedChatId(null);
     setMobileScreen('list');
     onMobileChatStateChange?.(false);
@@ -5431,6 +5444,32 @@ export const MessagingView: React.FC<MessagingViewProps> = ({
                 </div>
               </div>
 
+              {/* Chat selection and history controls */}
+              <div className="flex items-center gap-1 mr-1">
+                {isMessageSelectionMode ? <>
+                  <span className="text-xs font-semibold text-[#2A78B8] px-1">{selectedMessageIds.length} selected</span>
+                  <button type="button" onClick={async () => {
+                    if (!currentUser?.id || !selectedChatId || selectedMessageIds.length === 0) return;
+                    const ids = [...selectedMessageIds];
+                    const isCommunity = selectedChatId === 'community';
+                    setCommunityMessages(previous => isCommunity ? previous.filter(item => !ids.includes(item.id)) : previous);
+                    setPrivateMessages(previous => isCommunity ? previous : previous.filter(item => !ids.includes(item.id)));
+                    exitMessageSelection();
+                    try {
+                      for (const id of ids) await MessagingService.deleteMessageForSelf(currentUser.id, id, isCommunity ? 'community' : 'private');
+                      const conversationId = selectedChatId === 'saved_messages' ? currentUser.id : selectedChatId;
+                      ids.forEach(id => ConversationCacheService.removeMessage(currentUser.id, conversationId, id));
+                    } catch (error: any) {
+                      setSendError(error?.message || 'Some selected messages could not be deleted.');
+                      void loadActiveMessages(selectedChatId);
+                    }
+                  }} className="p-2 rounded-full hover:bg-rose-50 dark:hover:bg-rose-950/30 text-rose-600" title="Delete selected messages" aria-label="Delete selected messages"><Trash2 className="w-4 h-4" /></button>
+                  <button type="button" onClick={exitMessageSelection} className="p-2 rounded-full hover:bg-slate-100 dark:hover:bg-white/10" title="Cancel selection" aria-label="Cancel selection"><X className="w-4 h-4" /></button>
+                </> : <>
+                  <button type="button" onClick={() => { setChatToClear({ id: selectedChatId || 'community', name: activeContact?.name || 'FNI Community' }); setClearChatForEveryone(false); setShowClearChatModal(true); }} className="p-2 rounded-full hover:bg-rose-50 dark:hover:bg-rose-950/30 text-rose-600 dark:text-rose-400" title="Clear chat history" aria-label="Clear chat history"><Trash2 className="w-4 h-4" /></button>
+                  <button type="button" onClick={() => setIsMessageSelectionMode(true)} className="p-2 rounded-full hover:bg-slate-100 dark:hover:bg-white/10" title="Select messages" aria-label="Select messages"><CheckCircle2 className="w-4 h-4" /></button>
+                </>}
+              </div>
               {/* WhatsApp-style chat actions: voice, video, search only */}
               <div className="flex items-center gap-1 sm:gap-1.5 text-slate-600 dark:text-slate-300">
                 <button
@@ -5736,6 +5775,7 @@ export const MessagingView: React.FC<MessagingViewProps> = ({
                           {/* Chat Bubble (FNI styling) - Click or tap opens reactions and message options */}
                           <div
                             onClick={e => {
+                              if (isMessageSelectionMode) { e.preventDefault(); e.stopPropagation(); toggleMessageSelection(msg.id); return; }
                               // If text is being actively highlighted/selected with mouse, do not pop menu
                               const sel = window.getSelection();
                               if (sel && sel.toString().trim().length > 0) return;
@@ -5744,7 +5784,7 @@ export const MessagingView: React.FC<MessagingViewProps> = ({
                               }
                             }}
                             onContextMenu={e => handleMessageContextMenu(e, msg)}
-                            className={`p-3 text-xs transition-shadow text-left cursor-pointer active:scale-[0.99] select-text transition-transform ${
+                            className={`p-3 text-xs transition-shadow text-left cursor-pointer active:scale-[0.99] select-text transition-transform ${selectedMessageIds.includes(msg.id) ? 'ring-2 ring-[#2AABEE] ring-offset-2 ring-offset-white dark:ring-offset-[#101620]' : ''} ${
                               isMine ? 'fni-bubble-outgoing' : 'fni-bubble-incoming'
                             }`}
                             style={
@@ -6828,6 +6868,19 @@ export const MessagingView: React.FC<MessagingViewProps> = ({
                 </button>
               ))}
             </div>
+
+            <button
+              type="button"
+              onClick={() => {
+                setIsMessageSelectionMode(true);
+                setSelectedMessageIds([contextMenu.msg.id]);
+                setContextMenu(null);
+              }}
+              className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl hover:bg-slate-50 dark:hover:bg-white/5 text-left font-semibold cursor-pointer"
+            >
+              <CheckCircle2 className="w-4 h-4 text-blue-500" />
+              <span>Select message</span>
+            </button>
 
             <button
               type="button"
