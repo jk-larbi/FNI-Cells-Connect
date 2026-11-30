@@ -152,12 +152,12 @@ export const CallHistoryView: React.FC<CallHistoryViewProps> = ({ onBack }) => {
     <div className="fni-calls-meetings-stitch fni-calls-reference-page animate-fadeIn">
       <header className="fni-calls-reference-header">
         <div>
-          <p className="fni-calls-eyebrow">FNI COMMUNICATIONS</p>
+          <p className="fni-calls-eyebrow">FNI ADMIN · SUPABASE BACKED</p>
           <div className="fni-calls-heading-line">
             <h1 className="fni-calls-title">Calls &amp; Meetings</h1>
             <span className="fni-calls-count">{history.length} call records</span>
           </div>
-          <p className="fni-calls-subtitle">Manage your calls, meetings and blocked callers.</p>
+          <p className="fni-calls-subtitle">Manage ministry meetings, online calls and meeting activities.</p>
         </div>
         <div className="fni-calls-reference-actions">
           <button type="button" className="fni-calls-clear" onClick={handleClearHistory} disabled={!history.length || isClearing}>
@@ -177,19 +177,19 @@ export const CallHistoryView: React.FC<CallHistoryViewProps> = ({ onBack }) => {
       <section className="fni-calls-metrics" aria-label="Call and meeting summary">
         <article className="fni-calls-metric">
           <div className="fni-calls-metric-top"><span>Upcoming meetings</span><span className="fni-calls-metric-icon">▣</span></div>
-          <strong>{upcomingCount}</strong><small>Scheduled sessions</small>
+          <strong>{upcomingCount}</strong><small>Scheduled activities</small>
         </article>
         <article className="fni-calls-metric">
           <div className="fni-calls-metric-top"><span>Call records</span><span className="fni-calls-metric-icon">◷</span></div>
-          <strong>{history.length}</strong><small>Your recent call history</small>
+          <strong>{history.length}</strong><small>Recorded calls</small>
         </article>
         <article className="fni-calls-metric">
           <div className="fni-calls-metric-top"><span>Group meetings</span><span className="fni-calls-metric-icon">◎</span></div>
-          <strong>{groupCount}</strong><small>Group and cell call records</small>
+          <strong>{groupCount}</strong><small>Group and cell calls</small>
         </article>
         <article className="fni-calls-metric">
           <div className="fni-calls-metric-top"><span>Blocked callers</span><span className="fni-calls-metric-icon">⊘</span></div>
-          <strong>{blockedCallers.length}</strong><small>People you've blocked</small>
+          <strong>{blockedCallers.length}</strong><small>Current account blocks</small>
         </article>
       </section>
 
@@ -209,7 +209,7 @@ export const CallHistoryView: React.FC<CallHistoryViewProps> = ({ onBack }) => {
             </div>
             <label className="fni-calls-search">
               <span aria-hidden="true">⌕</span>
-              <input value={search} onChange={event => setSearch(event.target.value)} placeholder="Search calls..." aria-label="Search calls" />
+              <input value={search} onChange={event => setSearch(event.target.value)} placeholder="Search by name or cell..." aria-label="Search calls" />
             </label>
           </div>
 
