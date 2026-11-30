@@ -233,36 +233,67 @@ html.dark #root :is(
   border-color: #2E3B4E !important;
 }
 
-/* Public authentication pages use the same canvas and card surfaces as the
-   authenticated portals, rather than the older separate navy palette. */
+/* Public authentication pages use the canonical Stitch dark mode canvas,
+   with glowing emerald and gold celestial ambient animation and high-contrast readable elements. */
 html.dark #root .fni-auth-portal {
-  background: #101620 !important;
+  background:
+    radial-gradient(ellipse at 12% 12%, rgba(16, 185, 129, 0.16), transparent 38%),
+    radial-gradient(ellipse at 88% 82%, rgba(238, 192, 104, 0.12), transparent 34%),
+    radial-gradient(ellipse at 50% 50%, rgba(20, 43, 74, 0.45), transparent 70%),
+    linear-gradient(145deg, #0A111A, #0E1724 55%, #121C2B) !important;
   color: #E8EDF5 !important;
 }
 html.dark #root .fni-auth-portal .fni-auth-card {
-  background: #161E2B !important;
-  border-color: #2E3B4E !important;
-  box-shadow: none !important;
-  -webkit-backdrop-filter: none !important;
-  backdrop-filter: none !important;
+  background: #162030 !important;
+  border-color: #2E3F55 !important;
+  box-shadow: 0 16px 48px rgba(0, 0, 0, 0.45) !important;
+  -webkit-backdrop-filter: blur(12px) !important;
+  backdrop-filter: blur(12px) !important;
 }
-html.dark #root .fni-auth-portal .fni-auth-card :is(h1, h2, h3, label, p, small) {
-  color: #E8EDF5;
+html.dark #root .fni-auth-portal .fni-auth-card :is(h1, h2, h3, label, strong) {
+  color: #F8FAFC !important;
+}
+html.dark #root .fni-auth-portal .fni-auth-card :is(p, small, span.text-xs) {
+  color: #94A3B8 !important;
 }
 html.dark #root .fni-auth-portal .fni-auth-card :is(input, select, textarea) {
   background: #0C1119 !important;
-  border-color: #2E3B4E !important;
-  color: #E8EDF5 !important;
+  border-color: #334155 !important;
+  color: #F8FAFC !important;
+}
+html.dark #root .fni-auth-portal .fni-auth-card :is(input, select, textarea)::placeholder {
+  color: #94A3B8 !important;
+}
+html.dark #root .fni-auth-portal .fni-auth-card button[type="submit"] {
+  background: #10B981 !important;
+  border-color: #10B981 !important;
+  color: #FFFFFF !important;
+  box-shadow: 0 4px 18px rgba(16, 185, 129, 0.35) !important;
+}
+html.dark #root .fni-auth-portal .fni-auth-card button[type="submit"]:hover {
+  background: #059669 !important;
+  border-color: #059669 !important;
+  box-shadow: 0 8px 26px rgba(16, 185, 129, 0.45) !important;
 }
 html.dark #root .fni-auth-portal .fni-signup-prompt {
-  background: #1C2636 !important;
-  border-color: #2E3B4E !important;
+  background: #121E2E !important;
+  border-color: #2E3F55 !important;
 }
 html.dark #root .fni-auth-portal .fni-signup-prompt-copy strong {
-  color: #E8EDF5 !important;
+  color: #F8FAFC !important;
 }
 html.dark #root .fni-auth-portal .fni-signup-prompt-copy span {
-  color: #A8B6C8 !important;
+  color: #94A3B8 !important;
+}
+html.dark #root .fni-auth-portal .fni-signup-prompt-action {
+  background: #10B981 !important;
+  border-color: #10B981 !important;
+  color: #FFFFFF !important;
+  box-shadow: 0 4px 14px rgba(16, 185, 129, 0.35) !important;
+}
+html.dark #root .fni-auth-portal .fni-signup-prompt-action:hover {
+  background: #059669 !important;
+  border-color: #059669 !important;
 }
 
 /* Tutor dashboard greeting follows the Stitch screen's quiet, unboxed

@@ -20,46 +20,46 @@ export const SimpleLandingView: React.FC<SimpleLandingViewProps> = ({
   }, []);
 
   return (
-    <div className="fni-simple-landing min-h-screen bg-white text-[#182230] flex flex-col justify-between items-center px-4 py-8 sm:py-12 relative overflow-hidden font-sans selection:bg-[#C6A45A]/20 selection:text-[#142B4A]">
-      {/* Creative Background Celestial Radial Rings */}
+    <div className="fni-simple-landing min-h-screen bg-[#F8FAF7] dark:bg-[#0B1320] text-[#0F172A] dark:text-[#F8FAFC] flex flex-col justify-between items-center px-4 py-8 sm:py-12 relative overflow-hidden font-sans selection:bg-[#0F3E30]/20 dark:selection:bg-[#10B981]/30 selection:text-[#0F3E30] dark:selection:text-[#6EE7B7]">
+      {/* Creative Background Celestial Radial Rings with light & dark responsiveness */}
       <div className="absolute inset-0 pointer-events-none flex items-center justify-center overflow-hidden animate-circle-drift">
         {/* 1. Central Breathing Radiant Aura */}
-        <div className="w-[500px] h-[500px] sm:w-[750px] sm:h-[750px] rounded-full bg-gradient-to-tr from-[#142B4A]/8 via-[#C6A45A]/12 to-transparent blur-3xl animate-pulse-glow" />
+        <div className="w-[500px] h-[500px] sm:w-[750px] sm:h-[750px] rounded-full bg-gradient-to-tr from-[#0F3E30]/10 via-[#C6A45A]/15 to-transparent dark:from-[#10B981]/15 dark:via-[#EEC068]/15 blur-3xl animate-pulse-glow" />
 
         {/* 2. Expanding Concentric Ripple Wave Ring */}
-        <div className="absolute w-[400px] h-[400px] sm:w-[620px] sm:h-[620px] rounded-full border border-[#C6A45A]/30 animate-ripple-wave" />
+        <div className="absolute w-[400px] h-[400px] sm:w-[620px] sm:h-[620px] rounded-full border border-[#0F3E30]/15 dark:border-[#10B981]/25 animate-ripple-wave" />
 
         {/* 3. Inner Astrolabe Ring (Clockwise, 22s) with Orbiting Diamond Satellite */}
-        <div className="absolute w-[380px] h-[380px] sm:w-[560px] sm:h-[560px] rounded-full border-2 border-dashed border-[#C6A45A]/35 animate-spin-orbit">
+        <div className="absolute w-[380px] h-[380px] sm:w-[560px] sm:h-[560px] rounded-full border-2 border-dashed border-[#C6A45A]/35 dark:border-[#EEC068]/40 animate-spin-orbit">
           {/* Orbiting Satellite Node 1 (North) */}
           <div className="absolute -top-2 left-1/2 -translate-x-1/2 flex items-center justify-center">
-            <div className="w-3.5 h-3.5 rounded-full bg-[#C6A45A] shadow-[0_0_14px_#C6A45A] ring-4 ring-[#C6A45A]/20" />
+            <div className="w-3.5 h-3.5 rounded-full bg-[#0F3E30] dark:bg-[#10B981] shadow-[0_0_14px_rgba(15,62,48,0.5)] dark:shadow-[0_0_14px_rgba(16,185,129,0.7)] ring-4 ring-[#0F3E30]/20 dark:ring-[#10B981]/30" />
           </div>
           {/* Orbiting Satellite Node 2 (South) */}
           <div className="absolute -bottom-1.5 left-1/2 -translate-x-1/2 flex items-center justify-center">
-            <div className="w-2 h-2 rounded-full bg-[#142B4A]/50" />
+            <div className="w-2 h-2 rounded-full bg-[#C6A45A] dark:bg-[#EEC068]" />
           </div>
         </div>
 
         {/* 4. Middle Resonant Ring (Counter-Clockwise, 28s) with Orbiting Beacon */}
-        <div className="absolute w-[500px] h-[500px] sm:w-[740px] sm:h-[740px] rounded-full border border-dotted border-[#142B4A]/20 animate-spin-orbit-reverse">
+        <div className="absolute w-[500px] h-[500px] sm:w-[740px] sm:h-[740px] rounded-full border border-dotted border-[#0F3E30]/20 dark:border-[#10B981]/25 animate-spin-orbit-reverse">
           {/* Orbiting Satellite Node (East) */}
           <div className="absolute top-1/2 -right-2 -translate-y-1/2 flex items-center justify-center">
-            <div className="w-2.5 h-2.5 rounded-full bg-[#C6A45A] shadow-[0_0_10px_#C6A45A]" />
+            <div className="w-2.5 h-2.5 rounded-full bg-[#C6A45A] dark:bg-[#EEC068] shadow-[0_0_10px_#C6A45A]" />
           </div>
           {/* Orbiting Satellite Node (West) */}
           <div className="absolute top-1/2 -left-1.5 -translate-y-1/2 flex items-center justify-center">
-            <div className="w-2 h-2 rounded-full bg-[#142B4A]/40" />
+            <div className="w-2 h-2 rounded-full bg-[#0F3E30]/40 dark:bg-[#10B981]/50" />
           </div>
         </div>
 
         {/* 5. Outer Celestial Ring (Breathe & Harmonize, 14s) with Cardinal Compass Beacons */}
-        <div className="absolute w-[640px] h-[640px] sm:w-[920px] sm:h-[920px] rounded-full border border-[#C6A45A]/20 animate-orbit-breathe">
+        <div className="absolute w-[640px] h-[640px] sm:w-[920px] sm:h-[920px] rounded-full border border-[#0F3E30]/15 dark:border-[#10B981]/20 animate-orbit-breathe">
           {/* Cardinal Points (North, South, East, West) */}
-          <div className="absolute -top-1 left-1/2 -translate-x-1/2 w-2 h-2 bg-[#C6A45A] rotate-45 shadow-[0_0_6px_#C6A45A]" />
-          <div className="absolute -bottom-1 left-1/2 -translate-x-1/2 w-2 h-2 bg-[#C6A45A] rotate-45 shadow-[0_0_6px_#C6A45A]" />
-          <div className="absolute top-1/2 -left-1 -translate-y-1/2 w-2 h-2 bg-[#C6A45A] rotate-45 shadow-[0_0_6px_#C6A45A]" />
-          <div className="absolute top-1/2 -right-1 -translate-y-1/2 w-2 h-2 bg-[#C6A45A] rotate-45 shadow-[0_0_6px_#C6A45A]" />
+          <div className="absolute -top-1 left-1/2 -translate-x-1/2 w-2 h-2 bg-[#C6A45A] dark:bg-[#EEC068] rotate-45 shadow-[0_0_6px_#C6A45A]" />
+          <div className="absolute -bottom-1 left-1/2 -translate-x-1/2 w-2 h-2 bg-[#C6A45A] dark:bg-[#EEC068] rotate-45 shadow-[0_0_6px_#C6A45A]" />
+          <div className="absolute top-1/2 -left-1 -translate-y-1/2 w-2 h-2 bg-[#C6A45A] dark:bg-[#EEC068] rotate-45 shadow-[0_0_6px_#C6A45A]" />
+          <div className="absolute top-1/2 -right-1 -translate-y-1/2 w-2 h-2 bg-[#C6A45A] dark:bg-[#EEC068] rotate-45 shadow-[0_0_6px_#C6A45A]" />
         </div>
       </div>
 
@@ -73,16 +73,16 @@ export const SimpleLandingView: React.FC<SimpleLandingViewProps> = ({
           <button
             type="button"
             onClick={onBackToVision}
-            className="inline-flex shrink min-w-0 items-center gap-1 sm:gap-1.5 px-2.5 sm:px-3.5 py-1.5 rounded-full text-[10px] sm:text-xs font-bold text-[#142B4A] hover:text-[#C6A45A] bg-[#142B4A]/5 hover:bg-[#142B4A]/10 border border-[#C6A45A]/20 transition-all cursor-pointer group"
+            className="inline-flex shrink min-w-0 items-center gap-1 sm:gap-1.5 px-3 py-1.5 rounded-full text-[11px] font-bold text-[#0F3E30] dark:text-[#E2E8F0] hover:text-[#166534] dark:hover:text-[#34D399] bg-[#DCFCE7] dark:bg-[#064E3B]/70 border border-[#86EFAC] dark:border-[#059669]/60 transition-all cursor-pointer group shadow-xs"
           >
-            <ArrowLeft className="w-3.5 h-3.5 text-[#C6A45A] group-hover:-translate-x-1 transition-transform" />
+            <ArrowLeft className="w-3.5 h-3.5 text-[#166534] dark:text-[#34D399] group-hover:-translate-x-1 transition-transform" />
             <span className="whitespace-nowrap">Ministry Vision & Target</span>
           </button>
         ) : <div />}
 
-        <div className="flex shrink-0 items-center gap-1 sm:gap-1.5 px-2.5 sm:px-3 py-1 rounded-full bg-[#142B4A]/5 border border-[#142B4A]/10 whitespace-nowrap">
-          <ShieldCheck className="w-3.5 h-3.5 shrink-0 text-[#C6A45A]" />
-          <span className="text-[10px] font-bold text-[#142B4A] tracking-wider uppercase">
+        <div className="flex shrink-0 items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#DCFCE7] dark:bg-[#064E3B]/70 border border-[#86EFAC] dark:border-[#059669]/60 shadow-xs whitespace-nowrap">
+          <ShieldCheck className="w-3.5 h-3.5 shrink-0 text-[#166534] dark:text-[#34D399]" />
+          <span className="text-[11px] font-bold text-[#166534] dark:text-[#6EE7B7] tracking-wider uppercase">
             Official Portal
           </span>
         </div>
@@ -117,19 +117,19 @@ export const SimpleLandingView: React.FC<SimpleLandingViewProps> = ({
             isLoaded ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'
           }`}
         >
-          <h1 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-black text-[#142B4A] tracking-tight leading-none mb-3">
+          <h1 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-black text-[#0F172A] dark:text-[#F8FAFC] tracking-tight leading-none mb-3">
             FNI CELLS CONNECT
           </h1>
 
-          {/* Dynamic Gold Decorative Divider with Glowing Expanding Core */}
+          {/* Dynamic Gold/Emerald Decorative Divider */}
           <div className="flex items-center justify-center gap-2.5 w-44 sm:w-56 my-2.5 mx-auto">
-            <div className="h-[2px] bg-gradient-to-r from-transparent via-[#C6A45A]/60 to-[#C6A45A] flex-1" />
-            <div className="w-2.5 h-2.5 rounded-full bg-[#C6A45A] shadow-[0_0_8px_#C6A45A] ring-2 ring-white animate-pulse" />
-            <div className="h-[2px] bg-gradient-to-l from-transparent via-[#C6A45A]/60 to-[#C6A45A] flex-1" />
+            <div className="h-[2px] bg-gradient-to-r from-transparent via-[#0F3E30]/40 to-[#0F3E30] dark:via-[#10B981]/40 dark:to-[#10B981] flex-1" />
+            <div className="w-2.5 h-2.5 rounded-full bg-[#0F3E30] dark:bg-[#10B981] shadow-[0_0_8px_rgba(15,62,48,0.6)] dark:shadow-[0_0_8px_#10B981] ring-2 ring-white dark:ring-[#0B1320] animate-pulse" />
+            <div className="h-[2px] bg-gradient-to-l from-transparent via-[#0F3E30]/40 to-[#0F3E30] dark:via-[#10B981]/40 dark:to-[#10B981] flex-1" />
           </div>
 
           {/* 3. Short Elegant Tagline */}
-          <p className="text-base sm:text-lg text-[#667085] font-serif italic tracking-wide mt-1 mb-8 sm:mb-10 max-w-md mx-auto leading-relaxed">
+          <p className="text-base sm:text-lg text-[#475569] dark:text-[#94A3B8] font-serif italic tracking-wide mt-1 mb-8 sm:mb-10 max-w-md mx-auto leading-relaxed">
             “Connecting Cells. Strengthening Fellowship.”
           </p>
         </div>
@@ -140,24 +140,24 @@ export const SimpleLandingView: React.FC<SimpleLandingViewProps> = ({
             isLoaded ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-6'
           }`}
         >
-          {/* Sign Up Button: Deep Navy Blue with High-End Light Sweep Shimmer */}
+          {/* Sign Up Button: Deep Forest Green (matching screenshot) / Vibrant Emerald in Dark Mode */}
           <button
             type="button"
             onClick={onSignUp}
-            className="w-full sm:flex-1 py-4 px-7 rounded-2xl bg-gradient-to-r from-[#142B4A] to-[#203D63] hover:from-[#203D63] hover:to-[#142B4A] text-white font-bold text-xs uppercase tracking-widest shadow-[0_10px_25px_-5px_rgba(20,43,74,0.35)] hover:shadow-[0_15px_30px_-5px_rgba(20,43,74,0.5)] transition-all flex items-center justify-center gap-2 border border-[#C6A45A]/40 group cursor-pointer active:scale-[0.98] focus:outline-none focus:ring-2 focus:ring-[#C6A45A] shimmer-button"
+            className="w-full sm:flex-1 py-4 px-7 rounded-2xl bg-[#0F3E30] hover:bg-[#164E3D] dark:bg-[#10B981] dark:hover:bg-[#059669] text-white font-bold text-xs uppercase tracking-widest shadow-lg shadow-[#0F3E30]/25 dark:shadow-[#10B981]/30 hover:shadow-xl transition-all flex items-center justify-center gap-2 border border-[#0F3E30] dark:border-[#10B981] group cursor-pointer active:scale-[0.98] focus:outline-none focus:ring-2 focus:ring-[#0F3E30]/20 dark:focus:ring-[#10B981]/30 shimmer-button"
           >
-            <UserPlus className="w-4 h-4 text-[#C6A45A] group-hover:scale-110 transition-transform" />
+            <UserPlus className="w-4 h-4 text-[#86EFAC] dark:text-white group-hover:scale-110 transition-transform" />
             <span>Sign Up</span>
-            <ArrowRight className="w-4 h-4 text-[#C6A45A] group-hover:translate-x-1.5 transition-transform" />
+            <ArrowRight className="w-4 h-4 text-[#86EFAC] dark:text-white group-hover:translate-x-1.5 transition-transform" />
           </button>
 
-          {/* Log In Button: Pristine White with Blue Accent Border & Elevation Hover */}
+          {/* Log In Button: Pristine White with Forest Border / Elevated Dark in Dark Mode */}
           <button
             type="button"
             onClick={onLogIn}
-            className="w-full sm:flex-1 py-4 px-7 rounded-2xl bg-white hover:bg-slate-50 text-[#142B4A] hover:text-[#142B4A] border-2 border-[#142B4A] hover:border-[#C6A45A] font-bold text-xs uppercase tracking-widest transition-all shadow-md hover:shadow-xl flex items-center justify-center gap-2 cursor-pointer active:scale-[0.98] focus:outline-none focus:ring-2 focus:ring-[#142B4A]/20 group"
+            className="w-full sm:flex-1 py-4 px-7 rounded-2xl bg-white dark:bg-[#162030] hover:bg-[#F0FDF4] dark:hover:bg-[#1E293B] text-[#0F172A] dark:text-[#F8FAFC] border-2 border-[#CBD5E1] dark:border-[#334155] hover:border-[#0F3E30] dark:hover:border-[#10B981] font-bold text-xs uppercase tracking-widest transition-all shadow-md hover:shadow-xl flex items-center justify-center gap-2 cursor-pointer active:scale-[0.98] focus:outline-none focus:ring-2 focus:ring-[#0F3E30]/20 group"
           >
-            <LogIn className="w-4 h-4 text-[#142B4A] group-hover:scale-110 transition-transform" />
+            <LogIn className="w-4 h-4 text-[#0F3E30] dark:text-[#34D399] group-hover:scale-110 transition-transform" />
             <span>Log In</span>
           </button>
         </div>
@@ -165,7 +165,7 @@ export const SimpleLandingView: React.FC<SimpleLandingViewProps> = ({
 
       {/* Institutional Footer */}
       <footer
-        className={`w-full text-center text-[11px] text-[#667085] z-10 pt-4 transition-all duration-700 delay-500 ${
+        className={`w-full text-center text-[11px] text-[#64748B] dark:text-[#94A3B8] z-10 pt-4 transition-all duration-700 delay-500 ${
           isLoaded ? 'opacity-100' : 'opacity-0'
         }`}
       >

@@ -8117,9 +8117,9 @@ html.dark .fni-messages-stitch .fni-private-voice-recorder{border-color:rgba(120
 .fni-auth-portal[data-auth-view="admin-login"]{
   position:relative;isolation:isolate;min-height:100svh;
   background:
-    radial-gradient(ellipse at 12% 12%,rgba(89,91,180,.18),transparent 34%),
-    radial-gradient(ellipse at 88% 82%,rgba(198,164,90,.16),transparent 32%),
-    linear-gradient(145deg,#F4F7FC 0%,#EEF2F8 48%,#F8F6F1 100%);
+    radial-gradient(ellipse at 12% 12%,rgba(19,78,58,.08),transparent 36%),
+    radial-gradient(ellipse at 88% 82%,rgba(198,164,90,.12),transparent 34%),
+    linear-gradient(145deg,#F8FAF7 0%,#F1F5F2 48%,#FBFBFA 100%);
   overflow-x:hidden;
 }
 .fni-auth-portal[data-auth-view="login-select"]::before,
@@ -8127,8 +8127,8 @@ html.dark .fni-messages-stitch .fni-private-voice-recorder{border-color:rgba(120
 .fni-auth-portal[data-auth-view="tutor-login"]::before,
 .fni-auth-portal[data-auth-view="admin-login"]::before{
   content:"";position:fixed;z-index:-1;pointer-events:none;width:min(72vw,760px);aspect-ratio:1;
-  left:50%;top:46%;border:1px solid rgba(198,164,90,.24);border-radius:50%;
-  transform:translate(-50%,-50%);box-shadow:0 0 0 34px rgba(89,91,180,.025),0 0 0 82px rgba(20,43,74,.022);
+  left:50%;top:46%;border:1px solid rgba(19,78,58,.16);border-radius:50%;
+  transform:translate(-50%,-50%);box-shadow:0 0 0 34px rgba(19,78,58,.025),0 0 0 82px rgba(198,164,90,.03);
   animation:fni-auth-orbit 32s linear infinite;
 }
 .fni-auth-portal[data-auth-view="login-select"]::after,
@@ -8136,7 +8136,7 @@ html.dark .fni-messages-stitch .fni-private-voice-recorder{border-color:rgba(120
 .fni-auth-portal[data-auth-view="tutor-login"]::after,
 .fni-auth-portal[data-auth-view="admin-login"]::after{
   content:"";position:fixed;z-index:-1;pointer-events:none;inset:0;opacity:.36;
-  background-image:radial-gradient(rgba(20,43,74,.16) .65px,transparent .65px);
+  background-image:radial-gradient(rgba(19,78,58,.12) .65px,transparent .65px);
   background-size:22px 22px;mask-image:linear-gradient(135deg,#000,transparent 65%);
 }
 .fni-auth-portal[data-auth-view="login-select"] .fni-auth-main,
@@ -8147,9 +8147,9 @@ html.dark .fni-messages-stitch .fni-private-voice-recorder{border-color:rgba(120
 .fni-auth-portal[data-auth-view="tutor-signup"] .fni-auth-card,
 .fni-auth-portal[data-auth-view="tutor-login"] .fni-auth-card,
 .fni-auth-portal[data-auth-view="admin-login"] .fni-auth-card{
-  position:relative;overflow:hidden;border:1px solid rgba(255,255,255,.9);
-  border-radius:26px;background:rgba(255,255,255,.94);
-  box-shadow:0 24px 70px rgba(20,40,66,.12),0 3px 12px rgba(20,40,66,.045);
+  position:relative;overflow:hidden;border:1px solid rgba(226,232,240,.95);
+  border-radius:26px;background:rgba(255,255,255,.96);
+  box-shadow:0 20px 60px rgba(15,62,48,.08),0 3px 12px rgba(0,0,0,.035);
   animation:fni-auth-card-in .82s cubic-bezier(.2,.75,.25,1) both;
 }
 .fni-auth-portal[data-auth-view="login-select"] .fni-auth-card::before,
@@ -8157,7 +8157,7 @@ html.dark .fni-messages-stitch .fni-private-voice-recorder{border-color:rgba(120
 .fni-auth-portal[data-auth-view="tutor-login"] .fni-auth-card::before,
 .fni-auth-portal[data-auth-view="admin-login"] .fni-auth-card::before{
   content:"";position:absolute;left:0;right:0;top:0;height:4px;
-  background:linear-gradient(90deg,#263D74,#6C5BB5,#C6A45A,#E2C989);
+  background:linear-gradient(90deg,#0F3E30,#164E3D,#C6A45A,#E2C989);
 }
 .fni-auth-portal[data-auth-view="login-select"] .fni-auth-logo,
 .fni-auth-portal[data-auth-view="tutor-signup"] .fni-auth-logo,
@@ -8186,7 +8186,7 @@ html.dark .fni-messages-stitch .fni-private-voice-recorder{border-color:rgba(120
 .fni-auth-portal[data-auth-view="tutor-signup"] .fni-auth-card form > button:not(:disabled):hover,
 .fni-auth-portal[data-auth-view="tutor-login"] .fni-auth-card form > button:not(:disabled):hover,
 .fni-auth-portal[data-auth-view="admin-login"] .fni-admin-signin-form form > button:not(:disabled):hover{
-  transform:translateY(-2px);box-shadow:0 10px 22px rgba(20,40,66,.14);
+  transform:translateY(-2px);box-shadow:0 10px 22px rgba(15,62,48,.18);
 }
 .fni-auth-portal[data-auth-view="tutor-signup"] .fni-auth-card input,
 .fni-auth-portal[data-auth-view="tutor-signup"] .fni-auth-card select,
@@ -8200,7 +8200,7 @@ html.dark .fni-messages-stitch .fni-private-voice-recorder{border-color:rgba(120
 .fni-auth-portal[data-auth-view="tutor-login"] .fni-auth-card input:focus,
 .fni-auth-portal[data-auth-view="tutor-login"] .fni-auth-card select:focus,
 .fni-auth-portal[data-auth-view="admin-login"] .fni-admin-signin-form input:focus{
-  transform:translateY(-1px);box-shadow:0 0 0 4px rgba(108,91,181,.12),0 5px 16px rgba(20,40,66,.06);
+  transform:translateY(-1px);box-shadow:0 0 0 4px rgba(15,62,48,.12),0 5px 16px rgba(15,62,48,.08);
 }
 .fni-auth-portal[data-auth-view="login-select"] .fni-auth-card button:active,
 .fni-auth-portal[data-auth-view="tutor-signup"] .fni-auth-card button:active,
@@ -8208,33 +8208,62 @@ html.dark .fni-messages-stitch .fni-private-voice-recorder{border-color:rgba(120
 .fni-auth-portal[data-auth-view="admin-login"] .fni-auth-card button:active{transform:scale(.985)}
 .fni-auth-portal[data-auth-view="admin-login"] .fni-admin-signin-brand{padding-bottom:4px}
 .fni-auth-portal[data-auth-view="admin-login"] .fni-admin-signin-mission{
-  background:linear-gradient(120deg,#F3F5FB,#FBF8F0);border-color:#E2E6EF
+  background:linear-gradient(120deg,#F8FAF7,#F5F9F6);border-color:#E2E8F0
 }
 .fni-auth-portal[data-auth-view="admin-login"] .fni-admin-signin-form h2,
 .fni-auth-portal[data-auth-view="admin-login"] .fni-admin-signin-brand>span:first-child{
-  background:linear-gradient(105deg,#142842 10%,#514C91 65%,#92702C 100%);
-  -webkit-background-clip:text;background-clip:text;color:transparent
+  color:#0F172A;
 }
 html.dark .fni-auth-portal[data-auth-view="login-select"],
 html.dark .fni-auth-portal[data-auth-view="tutor-signup"],
 html.dark .fni-auth-portal[data-auth-view="tutor-login"],
 html.dark .fni-auth-portal[data-auth-view="admin-login"]{
-  background:radial-gradient(ellipse at 12% 12%,rgba(108,91,181,.2),transparent 36%),
-  radial-gradient(ellipse at 88% 82%,rgba(198,164,90,.1),transparent 32%),linear-gradient(145deg,#0D1727,#111F33 55%,#171C2B);
+  background:
+    radial-gradient(ellipse at 12% 12%,rgba(16,185,129,.16),transparent 38%),
+    radial-gradient(ellipse at 88% 82%,rgba(238,192,104,.12),transparent 34%),
+    radial-gradient(ellipse at 50% 50%,rgba(20,43,74,.45),transparent 70%),
+    linear-gradient(145deg,#0A111A,#0E1724 55%,#121C2B) !important;
+  color:#E8EEF5 !important;
+}
+html.dark .fni-auth-portal[data-auth-view="login-select"]::before,
+html.dark .fni-auth-portal[data-auth-view="tutor-signup"]::before,
+html.dark .fni-auth-portal[data-auth-view="tutor-login"]::before,
+html.dark .fni-auth-portal[data-auth-view="admin-login"]::before{
+  border:1px solid rgba(238,192,104,.28);
+  box-shadow:0 0 0 34px rgba(16,185,129,.04),0 0 0 82px rgba(238,192,104,.035),0 0 50px rgba(16,185,129,.1);
+}
+html.dark .fni-auth-portal[data-auth-view="login-select"]::after,
+html.dark .fni-auth-portal[data-auth-view="tutor-signup"]::after,
+html.dark .fni-auth-portal[data-auth-view="tutor-login"]::after,
+html.dark .fni-auth-portal[data-auth-view="admin-login"]::after{
+  background-image:radial-gradient(rgba(238,192,104,.22) .65px,transparent .65px);
 }
 html.dark .fni-auth-portal[data-auth-view="login-select"] .fni-auth-card,
 html.dark .fni-auth-portal[data-auth-view="tutor-signup"] .fni-auth-card,
 html.dark .fni-auth-portal[data-auth-view="tutor-login"] .fni-auth-card,
 html.dark .fni-auth-portal[data-auth-view="admin-login"] .fni-auth-card{
-  background:rgba(20,34,54,.96);border-color:#34445C;box-shadow:0 24px 70px rgba(0,0,0,.3)
+  background:rgba(22,32,48,.97) !important;border-color:#2E3F55 !important;
+  box-shadow:0 24px 70px rgba(0,0,0,.45),0 0 0 1px rgba(255,255,255,.05) !important;
+}
+html.dark .fni-auth-portal[data-auth-view="login-select"] .fni-auth-card::before,
+html.dark .fni-auth-portal[data-auth-view="tutor-signup"] .fni-auth-card::before,
+html.dark .fni-auth-portal[data-auth-view="tutor-login"] .fni-auth-card::before,
+html.dark .fni-auth-portal[data-auth-view="admin-login"] .fni-auth-card::before{
+  background:linear-gradient(90deg,#10B981,#059669,#EEC068,#FDE68A) !important;
 }
 html.dark .fni-auth-portal[data-auth-view="admin-login"] .fni-admin-signin-mission{
-  background:linear-gradient(120deg,#1B2B42,#29283A);border-color:#3A4B63
+  background:#121E2E !important;border-color:#2E3F55 !important;
 }
 html.dark .fni-auth-portal[data-auth-view="admin-login"] .fni-admin-signin-form h2,
 html.dark .fni-auth-portal[data-auth-view="admin-login"] .fni-admin-signin-brand>span:first-child{
-  background:linear-gradient(105deg,#F1F5F9 10%,#C4B8F0 65%,#E5C77F 100%);
-  -webkit-background-clip:text;background-clip:text;color:transparent
+  color:#F8FAFC !important;
+}
+html.dark .fni-auth-portal[data-auth-view="tutor-signup"] .fni-auth-card input:focus,
+html.dark .fni-auth-portal[data-auth-view="tutor-signup"] .fni-auth-card select:focus,
+html.dark .fni-auth-portal[data-auth-view="tutor-login"] .fni-auth-card input:focus,
+html.dark .fni-auth-portal[data-auth-view="tutor-login"] .fni-auth-card select:focus,
+html.dark .fni-auth-portal[data-auth-view="admin-login"] .fni-admin-signin-form input:focus{
+  transform:translateY(-1px);box-shadow:0 0 0 4px rgba(16,185,129,.25),0 5px 16px rgba(0,0,0,.35) !important;
 }
 @keyframes fni-auth-rise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
 @keyframes fni-auth-card-in{from{opacity:0;transform:translateY(24px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}
@@ -8705,20 +8734,45 @@ html:not(.dark) .fni-group-chat-input::placeholder { color: #647789 !important; 
 .fni-auth-portal .fni-auth-card input::placeholder { color:#8795A5 !important; opacity:1; }
 .fni-auth-portal .fni-auth-card input:focus,
 .fni-auth-portal .fni-auth-card select:focus {
-  border-color:#6D9BC5 !important;
-  box-shadow:0 0 0 3px rgba(109,155,197,.16) !important;
+  border-color:#0F3E30 !important;
+  box-shadow:0 0 0 3px rgba(15,62,48,.18) !important;
+}
+html.dark .fni-auth-portal .fni-auth-card input:focus,
+html.dark .fni-auth-portal .fni-auth-card select:focus {
+  border-color:#10B981 !important;
+  box-shadow:0 0 0 3px rgba(16,185,129,.25) !important;
 }
 .fni-auth-portal .fni-auth-card button[type="submit"] {
   min-height:50px !important;
-  border-radius:11px !important;
-  background:#183B63 !important;
-  border:1px solid #183B63 !important;
-  box-shadow:none !important;
+  border-radius:14px !important;
+  background:#0F3E30 !important;
+  border:1px solid #0F3E30 !important;
+  color:#FFFFFF !important;
+  box-shadow:0 4px 14px rgba(15,62,48,.25) !important;
   font-size:13px !important;
-  letter-spacing:.035em !important;
+  font-weight:700 !important;
+  letter-spacing:.04em !important;
   text-transform:none !important;
+  transition:all .2s ease !important;
 }
-.fni-auth-portal .fni-auth-card button[type="submit"]:hover { background:#214D7D !important; }
+.fni-auth-portal .fni-auth-card button[type="submit"]:hover {
+  background:#164E3D !important;
+  border-color:#164E3D !important;
+  transform:translateY(-1.5px) !important;
+  box-shadow:0 8px 22px rgba(15,62,48,.32) !important;
+}
+html.dark .fni-auth-portal .fni-auth-card button[type="submit"] {
+  background:#10B981 !important;
+  border:1px solid #10B981 !important;
+  color:#FFFFFF !important;
+  box-shadow:0 4px 18px rgba(16,185,129,.35) !important;
+}
+html.dark .fni-auth-portal .fni-auth-card button[type="submit"]:hover {
+  background:#059669 !important;
+  border-color:#059669 !important;
+  transform:translateY(-1.5px) !important;
+  box-shadow:0 8px 26px rgba(16,185,129,.45) !important;
+}
 .fni-auth-portal .fni-auth-card button[aria-label="Show password"],
 .fni-auth-portal .fni-auth-card button[aria-label="Hide password"] {
   min-width:40px; min-height:40px; display:grid; place-items:center;
@@ -8733,10 +8787,13 @@ html:not(.dark) .fni-group-chat-input::placeholder { color: #647789 !important; 
 .fni-auth-portal .fni-auth-footer-copy {
   max-width:440px;
   margin:0 auto;
-  color:#718096 !important;
+  color:#64748B !important;
   font-size:10px !important;
   letter-spacing:.055em !important;
   line-height:1.5;
+}
+html.dark .fni-auth-portal .fni-auth-footer-copy {
+  color:#94A3B8 !important;
 }
 .fni-auth-portal .fni-signup-prompt {
   display:flex;
@@ -8744,14 +8801,14 @@ html:not(.dark) .fni-group-chat-input::placeholder { color: #647789 !important; 
   gap:12px;
   margin-top:18px;
   padding:16px;
-  border:1px solid #DCE5EE;
-  border-radius:13px;
-  background:#F7F9FC;
+  border:1px solid #E2E8F0;
+  border-radius:16px;
+  background:#F8FAF7;
   text-align:left;
 }
 .fni-auth-portal .fni-signup-prompt-copy { display:grid; gap:4px; }
-.fni-auth-portal .fni-signup-prompt-copy strong { color:#183B63; font-size:13px; }
-.fni-auth-portal .fni-signup-prompt-copy span { color:#647789; font-size:12px; }
+.fni-auth-portal .fni-signup-prompt-copy strong { color:#0F172A; font-size:13px; }
+.fni-auth-portal .fni-signup-prompt-copy span { color:#475569; font-size:12px; }
 .fni-auth-portal .fni-signup-prompt-action {
   display:flex;
   align-items:center;
@@ -8760,22 +8817,27 @@ html:not(.dark) .fni-group-chat-input::placeholder { color: #647789 !important; 
   min-height:46px;
   width:100%;
   padding:10px 14px;
-  border:1px solid #183B63;
-  border-radius:10px;
-  background:#183B63;
+  border:1px solid #0F3E30;
+  border-radius:12px;
+  background:#0F3E30;
   color:#FFFFFF;
   font-size:13px;
   font-weight:700;
+  box-shadow:0 4px 12px rgba(15,62,48,.2);
+}
+.fni-auth-portal .fni-signup-prompt-action:hover {
+  background:#164E3D;
+  border-color:#164E3D;
 }
 .fni-auth-portal .fni-admin-signin-form h2,
 .fni-auth-portal .fni-admin-signin-brand>span:first-child {
   background:none !important;
-  -webkit-text-fill-color:#142842 !important;
-  color:#142842 !important;
+  -webkit-text-fill-color:#0F172A !important;
+  color:#0F172A !important;
 }
 .fni-auth-portal .fni-admin-signin-mission {
-  background:#F5F7FA !important;
-  border-color:#E1E7EF !important;
+  background:#F8FAF7 !important;
+  border-color:#E2E8F0 !important;
 }
 .fni-auth-portal > header { flex:0 0 auto; }
 @media(max-width:520px) {
@@ -8789,7 +8851,7 @@ html:not(.dark) .fni-group-chat-input::placeholder { color: #647789 !important; 
     padding-bottom:max(20px,env(safe-area-inset-bottom)) !important;
   }
   .fni-auth-portal .fni-auth-main { margin:8px auto 16px !important; }
-  .fni-auth-portal .fni-auth-card { padding:21px 17px !important; border-radius:17px !important; }
+  .fni-auth-portal .fni-auth-card { padding:21px 17px !important; border-radius:20px !important; }
   .fni-auth-portal .fni-auth-card h2 { font-size:21px !important; }
   .fni-auth-portal .fni-auth-card form { gap:13px !important; }
   .fni-auth-portal .fni-auth-card input:not([type="checkbox"]),
@@ -8800,23 +8862,58 @@ html:not(.dark) .fni-group-chat-input::placeholder { color: #647789 !important; 
 html.dark .fni-auth-portal[data-auth-view="login-select"],
 html.dark .fni-auth-portal[data-auth-view="tutor-signup"],
 html.dark .fni-auth-portal[data-auth-view="tutor-login"],
-html.dark .fni-auth-portal[data-auth-view="admin-login"] { background:#111B29 !important; color:#E8EEF5 !important; }
+html.dark .fni-auth-portal[data-auth-view="admin-login"] {
+  background:
+    radial-gradient(ellipse at 12% 12%,rgba(16,185,129,.16),transparent 38%),
+    radial-gradient(ellipse at 88% 82%,rgba(238,192,104,.12),transparent 34%),
+    radial-gradient(ellipse at 50% 50%,rgba(20,43,74,.45),transparent 70%),
+    linear-gradient(145deg,#0A111A,#0E1724 55%,#121C2B) !important;
+  color:#E8EEF5 !important;
+}
 html.dark .fni-auth-portal .fni-auth-card {
-  background:#1B2939 !important;
-  border-color:#34465A !important;
-  box-shadow:0 14px 38px rgba(0,0,0,.22) !important;
+  background:#162030 !important;
+  border-color:#2E3F55 !important;
+  box-shadow:0 14px 44px rgba(0,0,0,.45) !important;
 }
 html.dark .fni-auth-portal .fni-auth-card h2,
-html.dark .fni-auth-portal .fni-auth-card label { color:#E7EDF4 !important; }
+html.dark .fni-auth-portal .fni-auth-card label { color:#F8FAFC !important; }
 html.dark .fni-auth-portal .fni-auth-card input:not([type="checkbox"]),
 html.dark .fni-auth-portal .fni-auth-card select {
-  background:#152233 !important;
-  border-color:#40536A !important;
-  color:#F1F5F9 !important;
+  background:#0C1119 !important;
+  border-color:#334155 !important;
+  color:#F8FAFC !important;
 }
-html.dark .fni-auth-portal .fni-signup-prompt { background:#152233; border-color:#35495F; }
-html.dark .fni-auth-portal .fni-signup-prompt-copy strong { color:#E7EDF4; }
-html.dark .fni-auth-portal .fni-signup-prompt-copy span { color:#A8B6C6; }
+html.dark .fni-auth-portal .fni-signup-prompt {
+  background:#121E2E !important;
+  border-color:#2E3F55 !important;
+}
+html.dark .fni-auth-portal .fni-signup-prompt-copy strong { color:#F8FAFC !important; }
+html.dark .fni-auth-portal .fni-signup-prompt-copy span { color:#94A3B8 !important; }
+html.dark .fni-auth-portal .fni-signup-prompt-action {
+  background:#10B981 !important;
+  border-color:#10B981 !important;
+  color:#FFFFFF !important;
+  box-shadow:0 4px 14px rgba(16,185,129,.35) !important;
+}
+html.dark .fni-auth-portal .fni-signup-prompt-action:hover {
+  background:#059669 !important;
+  border-color:#059669 !important;
+}
+html.dark .fni-auth-portal .fni-admin-signin-form h2,
+html.dark .fni-auth-portal .fni-admin-signin-brand>span:first-child {
+  -webkit-text-fill-color:#F8FAFC !important;
+  color:#F8FAFC !important;
+}
+html.dark .fni-auth-portal .fni-admin-signin-mission {
+  background:#121E2E !important;
+  border-color:#2E3F55 !important;
+}
+html.dark .fni-auth-portal .fni-admin-signin-mission span:first-child {
+  color:#F8FAFC !important;
+}
+html.dark .fni-auth-portal .fni-admin-signin-mission span:last-child {
+  color:#94A3B8 !important;
+}
 @media(prefers-reduced-motion:reduce) {
   .fni-auth-portal *, .fni-auth-portal *::before, .fni-auth-portal *::after { animation:none !important; transition:none !important; }
 }
