@@ -38,6 +38,7 @@ export const CallHistoryView: React.FC<CallHistoryViewProps> = ({ onBack }) => {
   const [isLoading, setIsLoading] = useState(true);
   const [showClearConfirm, setShowClearConfirm] = useState(false);
   const [filter, setFilter] = useState<'all' | 'missed' | 'incoming' | 'outgoing'>('all');
+  const [activeCallsTab, setActiveCallsTab] = useState<'recent' | 'meetings'>('recent');
   const [searchQuery, setSearchQuery] = useState('');
   const [isMeetingModalOpen, setIsMeetingModalOpen] = useState(false);
   const [meetingModalMode, setMeetingModalMode] = useState<'instant' | 'scheduled'>('instant');
@@ -185,421 +186,115 @@ export const CallHistoryView: React.FC<CallHistoryViewProps> = ({ onBack }) => {
   };
 
   return (
-    <div className="fni-calls-meetings-stitch space-y-6 animate-fadeIn">
-      {/* Top Header */}
-      <div className="fni-calls-page-header flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-        <div>
-          <p className="fni-calls-eyebrow">FNI ADMIN · SUPABASE BACKED</p>
-          <div className="flex flex-wrap items-center gap-2">
-            <h1 className="fni-calls-title">Calls &amp; Meetings</h1>
-            <span className="fni-calls-count">{history.length} call records</span>
-          </div>
-          <p className="fni-calls-subtitle">Manage ministry meetings, online calls and meeting activities.</p>
-        </div>
-
-        <div className="fni-calls-actions flex items-center gap-2">
-          {history.length > 0 && (
-            <button
-              type="button"
-              onClick={() => setShowClearConfirm(true)}
-              className="fni-calls-action-clear px-3.5 py-2 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 text-rose-600 dark:text-rose-400 border border-rose-500/30 text-xs font-bold transition-all shadow-xs flex items-center gap-1.5 cursor-pointer"
-              title="Clear all call history"
-            >
-              <Trash2 className="w-4 h-4 text-rose-500" />
-              <span>Clear History</span>
-            </button>
-          )}
-          <button
-            type="button"
-            onClick={() => {
-              setMeetingModalMode('scheduled');
-              setIsMeetingModalOpen(true);
-            }}
-            className="fni-calls-action-schedule px-3.5 py-2 rounded-xl bg-gradient-to-r from-emerald-600 to-[#142B4A] text-white text-xs font-bold hover:shadow-md transition-all shadow-sm flex items-center gap-1.5 cursor-pointer"
-          >
-            <Calendar className="w-4 h-4 text-emerald-300" />
-            <span>Schedule Meeting</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => {
-              setMeetingModalMode('instant');
-              setIsMeetingModalOpen(true);
-            }}
-            className="fni-calls-action-start px-4 py-2 rounded-xl bg-gradient-to-r from-[#142B4A] to-[#203D63] text-white text-xs font-bold hover:shadow-md transition-all shadow-sm flex items-center gap-1.5 cursor-pointer"
-          >
-            <Plus className="w-4 h-4 text-[#C6A45A]" />
-            <span>Start Now</span>
-          </button>
-        </div>
+    <div className="fni-calls-meetings-stitch animate-fadeIn">
+      <div className="fni-calls-page-header">
+        <p className="fni-calls-eyebrow">ADMIN WORKSPACE · SAMPLE DATA</p>
+        <h1 className="fni-calls-title">Calls &amp; meetings</h1>
+        <p className="fni-calls-subtitle">A simple place for leadership conversations.</p>
       </div>
 
-      {/* Live summary cards — sourced only from the current Supabase-backed records */}
-      <section className="fni-calls-metrics" aria-label="Calls and meetings overview">
-        {[
-          { label: 'Upcoming meetings', value: scheduledActivities.length, note: 'Scheduled activities', icon: Calendar },
-          { label: 'Call records', value: history.length, note: 'Recorded calls', icon: Phone },
-          { label: 'Group meetings', value: history.filter(record => record.call_mode !== 'direct').length, note: 'Group and cell calls', icon: Users },
-          { label: 'Blocked callers', value: blockedCallers.length, note: 'Current account blocks', icon: Shield },
-        ].map(metric => {
-          const MetricIcon = metric.icon;
-          return (
-            <article key={metric.label} className="fni-calls-metric">
-              <div className="fni-calls-metric-top">
-                <span>{metric.label}</span>
-                <MetricIcon aria-hidden="true" />
-              </div>
-              <strong>{metric.value.toLocaleString()}</strong>
-              <small>{metric.note}</small>
-            </article>
-          );
-        })}
-      </section>
+      <div className="fni-calls-actions">
+        <button type="button" className="fni-calls-action-start" onClick={() => {
+          setMeetingModalMode('instant');
+          setIsMeetingModalOpen(true);
+        }}>
+          <span>Start a meeting</span>
+        </button>
+      </div>
 
-      {/* Upcoming Scheduled Fellowship Meetings */}
-      {scheduledActivities.length > 0 && (
-        <div className="fni-calls-upcoming space-y-3">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2">
-              <span className="p-1.5 rounded-lg bg-emerald-50 dark:bg-emerald-950/50 text-emerald-600 dark:text-emerald-400">
-                <Calendar className="w-4 h-4" />
-              </span>
-              <h3 className="text-sm font-bold text-[#142B4A] dark:text-white">Upcoming Scheduled Meetings</h3>
-              <span className="text-[10px] px-2 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-900/40 text-emerald-700 dark:text-emerald-300 font-bold">
-                {scheduledActivities.length}
-              </span>
+      <div className="fni-calls-segmented" role="tablist" aria-label="Calls and meetings">
+        <button type="button" role="tab" aria-selected={activeCallsTab === 'recent'} aria-pressed={activeCallsTab === 'recent'} onClick={() => setActiveCallsTab('recent')}>Recent calls</button>
+        <button type="button" role="tab" aria-selected={activeCallsTab === 'meetings'} aria-pressed={activeCallsTab === 'meetings'} onClick={() => setActiveCallsTab('meetings')}>Meetings</button>
+      </div>
+
+      <div className="fni-calls-reference-list">
+        {activeCallsTab === 'recent' ? (
+          <>
+            {scheduledActivities.slice(0, 1).map(act => (
+              <article key={act.id} className="fni-calls-reference-card">
+                <h3>{act.title}</h3>
+                <p>{new Date(act.scheduledStartTime).toLocaleString('en-GB', { timeZone:'Africa/Accra', day:'numeric', month:'short', year:'numeric', hour:'2-digit', minute:'2-digit', hour12:false })}</p>
+                <p className="fni-call-detail">{act.location ? `${act.location} · ` : 'Online meeting · '}{act.cellName || 'Leadership'}</p>
+                <p className="fni-call-status">Scheduled</p>
+                <div className="mt-3 flex items-center gap-3">
+                  <button type="button" onClick={() => startCellMeeting({cellId:act.cellId || 'general',cellName:act.cellName || act.title,callType:'video'})}>Join meeting</button>
+                  {(act.createdBy === currentUser?.id || isAdmin) && <button type="button" className="text-rose-600" onClick={async () => {
+                    if (confirm('Cancel this scheduled meeting?')) {
+                      await ActivityScheduleService.cancelScheduledActivity(act.id,{id:currentUser.id});
+                      loadScheduledActivities();
+                    }
+                  }}>Cancel</button>}
+                </div>
+              </article>
+            ))}
+            {isLoading ? <div className="fni-calls-empty">Loading recent calls…</div> :
+              filteredHistory.length === 0 && scheduledActivities.length === 0 ? (
+                <div className="fni-calls-empty">Your recent calls will appear here.</div>
+              ) : filteredHistory.map(record => (
+                <article key={record.id} className="fni-calls-reference-card">
+                  <h3>{record.peer_name || record.room_title || 'FNI call'}</h3>
+                  <p>{new Date(record.created_at).toLocaleString('en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}</p>
+                  <p className="fni-call-detail">{record.direction === 'missed' ? 'Missed' : record.direction === 'incoming' ? 'Incoming' : 'Outgoing'} {record.call_type} call · {formatDuration(record.duration_seconds || 0)}</p>
+                  <p className="fni-call-status">{record.direction === 'missed' ? 'Missed' : 'Completed'}</p>
+                  <div className="mt-3 flex items-center gap-3">
+                    {record.peer_id && <button type="button" onClick={() => handleRedial(record,'audio')}>Call again</button>}
+                    {record.peer_id && <button type="button" onClick={() => handleRedial(record,'video')}>Video</button>}
+                    <button type="button" className="text-rose-600" onClick={() => handleDeleteRecord(record.id)}>Delete</button>
+                  </div>
+                </article>
+              ))}
+          </>
+        ) : (
+          <>
+            {scheduledActivities.length === 0 ? <div className="fni-calls-empty">No meetings are scheduled yet.</div> :
+              scheduledActivities.map(act => (
+                <article key={act.id} className="fni-calls-reference-card">
+                  <h3>{act.title}</h3>
+                  <p>{new Date(act.scheduledStartTime).toLocaleString('en-GB',{timeZone:'Africa/Accra',day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit',hour12:false})}</p>
+                  <p className="fni-call-detail">{act.location ? `${act.location} · ` : 'Online meeting · '}{act.cellName || 'Leadership'}</p>
+                  <p className="fni-call-status">Scheduled</p>
+                  <div className="mt-3 flex items-center gap-3">
+                    <button type="button" onClick={() => startCellMeeting({cellId:act.cellId || 'general',cellName:act.cellName || act.title,callType:'video'})}>Join meeting</button>
+                    {(act.createdBy === currentUser?.id || isAdmin) && <button type="button" className="text-rose-600" onClick={async () => {
+                      if (confirm('Cancel this scheduled meeting?')) {
+                        await ActivityScheduleService.cancelScheduledActivity(act.id,{id:currentUser.id});
+                        loadScheduledActivities();
+                      }
+                    }}>Cancel</button>}
+                  </div>
+                </article>
+              ))}
+            <div className="fni-calls-reference-card">
+              <h3>Blocked callers</h3>
+              {isLoadingBlocked ? <p>Loading blocked callers…</p> : blockedCallers.length === 0 ? <p>You have no blocked callers.</p> :
+                blockedCallers.map(item => <div key={item.id} className="flex items-center justify-between gap-3 py-2">
+                  <div><p>{item.blocked_user_name || 'Blocked caller'}</p><p>Blocked {new Date(item.created_at).toLocaleDateString()}</p></div>
+                  <button type="button" onClick={() => handleUnblockCaller(item.blocked_user_id)}>Unblock</button>
+                </div>)}
             </div>
-            <span className="text-[10px] text-slate-400 font-medium hidden sm:inline">
-              Automatic 30m &amp; start offline reminders
-            </span>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-            {scheduledActivities.map(act => (
-              <div
-                key={act.id}
-                className="p-3 rounded-xl bg-slate-50 dark:bg-white/5 border border-slate-200/80 dark:border-white/5 flex flex-col justify-between gap-3"
-              >
-                <div>
-                  <div className="flex items-start justify-between gap-2">
-                    <h4 className="text-xs font-bold text-slate-900 dark:text-white line-clamp-1">{act.title}</h4>
-                    <span className="text-[9px] px-2 py-0.5 rounded-full bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-blue-400 font-bold shrink-0">
-                      {act.cellName || 'Fellowship'}
-                    </span>
-                  </div>
-                  <div className="mt-1.5 space-y-1 text-[11px] text-slate-500 dark:text-slate-400">
-                    <div className="flex items-center gap-1.5">
-                      <Clock className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
-                      <span>
-                        {new Date(act.scheduledStartTime).toLocaleString('en-GB', {
-                          timeZone: 'Africa/Accra',
-                          dateStyle: 'medium',
-                          timeStyle: 'short',
-                        })}{' '}
-                        GMT
-                      </span>
-                    </div>
-                    {act.location && (
-                      <div className="flex items-center gap-1.5">
-                        <MapPin className="w-3.5 h-3.5 text-blue-500 shrink-0" />
-                        <span className="truncate">{act.location}</span>
-                      </div>
-                    )}
-                  </div>
-                </div>
-
-                <div className="flex items-center justify-between pt-2 border-t border-slate-200/60 dark:border-white/5">
-                  <span className="text-[10px] text-emerald-600 dark:text-emerald-400 font-semibold flex items-center gap-1">
-                    <Bell className="w-3 h-3" />
-                    <span>Reminders active</span>
-                  </span>
-                  <div className="flex items-center gap-2">
-                    {(act.createdBy === currentUser?.id || isAdmin) && (
-                      <button
-                        type="button"
-                        onClick={async () => {
-                          if (confirm('Cancel this scheduled meeting?')) {
-                            await ActivityScheduleService.cancelScheduledActivity(act.id, { id: currentUser.id });
-                            loadScheduledActivities();
-                          }
-                        }}
-                        className="text-[10px] text-rose-600 hover:text-rose-700 font-semibold cursor-pointer"
-                      >
-                        Cancel
-                      </button>
-                    )}
-                    <button
-                      type="button"
-                      onClick={() => {
-                        startCellMeeting({
-                          cellId: act.cellId || 'general',
-                          cellName: act.cellName || act.title,
-                          callType: 'video',
-                        });
-                      }}
-                      className="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold cursor-pointer transition-colors shadow-xs"
-                    >
-                      Join / Start
-                    </button>
-                  </div>
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-      )}
-
-      {/* Filter Tabs & Search Bar */}
-      <div className="fni-calls-toolbar flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        {/* Filter Pills */}
-        <div className="flex items-center gap-1 bg-slate-100 dark:bg-white/5 p-1 rounded-xl text-xs font-bold text-slate-500 dark:text-slate-400">
-          <button
-            type="button"
-            onClick={() => setFilter('all')}
-            className={`px-3 py-1.5 rounded-lg transition-all ${
-              filter === 'all'
-                ? 'bg-white dark:bg-white/10 text-[#142B4A] dark:text-white shadow-xs'
-                : 'hover:text-slate-800 dark:hover:text-white'
-            }`}
-          >
-            All
-          </button>
-          <button
-            type="button"
-            onClick={() => setFilter('missed')}
-            className={`px-3 py-1.5 rounded-lg transition-all ${
-              filter === 'missed'
-                ? 'bg-rose-500 text-white shadow-xs'
-                : 'hover:text-slate-800 dark:hover:text-white'
-            }`}
-          >
-            Missed
-          </button>
-          <button
-            type="button"
-            onClick={() => setFilter('incoming')}
-            className={`px-3 py-1.5 rounded-lg transition-all ${
-              filter === 'incoming'
-                ? 'bg-white dark:bg-white/10 text-[#142B4A] dark:text-white shadow-xs'
-                : 'hover:text-slate-800 dark:hover:text-white'
-            }`}
-          >
-            Incoming
-          </button>
-          <button
-            type="button"
-            onClick={() => setFilter('outgoing')}
-            className={`px-3 py-1.5 rounded-lg transition-all ${
-              filter === 'outgoing'
-                ? 'bg-white dark:bg-white/10 text-[#142B4A] dark:text-white shadow-xs'
-                : 'hover:text-slate-800 dark:hover:text-white'
-            }`}
-          >
-            Outgoing
-          </button>
-        </div>
-
-        {/* Search Input */}
-        <div className="relative w-full sm:w-64">
-          <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
-          <input
-            type="text"
-            value={searchQuery}
-            onChange={e => setSearchQuery(e.target.value)}
-            placeholder="Search by name or cell..."
-            className="w-full pl-9 pr-3 py-1.5 rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-slate-900 text-xs text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-1 focus:ring-blue-600"
-          />
-        </div>
-      </div>
-
-      <section className="fni-calls-blocked p-4 space-y-3">
-        <div className="flex items-center justify-between gap-3">
-          <div>
-            <h2 className="text-sm font-bold text-[#142B4A] dark:text-white">Blocked callers</h2>
-            <p className="text-[11px] text-slate-500 dark:text-slate-400">People you have blocked cannot ring you on FNI.</p>
-          </div>
-          <span className="text-xs font-bold text-slate-500">{blockedCallers.length}</span>
-        </div>
-        {isLoadingBlocked ? (
-          <p className="text-xs text-slate-400">Loading blocked callers…</p>
-        ) : blockedCallers.length === 0 ? (
-          <p className="text-xs text-slate-400">You have not blocked anyone.</p>
-        ) : (
-          <div className="divide-y divide-slate-100 dark:divide-white/5">
-            {blockedCallers.map(item => (
-              <div key={item.id} className="py-2 flex items-center justify-between gap-3">
-                <div className="min-w-0">
-                  <p className="text-xs font-semibold text-slate-800 dark:text-slate-200 truncate">{item.blocked_user_name || 'Blocked caller'}</p>
-                  <p className="text-[10px] text-slate-400">Blocked {new Date(item.created_at).toLocaleDateString()}</p>
-                </div>
-                <button type="button" onClick={() => handleUnblockCaller(item.blocked_user_id)} className="shrink-0 text-xs font-bold text-[#142B4A] dark:text-blue-300 hover:underline">
-                  Unblock
-                </button>
-              </div>
-            ))}
-          </div>
-        )}
-      </section>
-
-      {/* History List */}
-      <div className="fni-calls-history overflow-hidden">
-        {isLoading ? (
-          <div className="py-16 text-center text-xs text-slate-400">Loading call history...</div>
-        ) : filteredHistory.length === 0 ? (
-          <div className="py-16 text-center text-xs text-slate-400 space-y-2">
-            <Phone className="w-8 h-8 text-slate-300 dark:text-slate-600 mx-auto" />
-            <p className="font-semibold">No call records found</p>
-            <p className="text-[11px] text-slate-400 max-w-sm mx-auto">
-              Calls made or received through FNI Cells Connect will be securely logged here.
-            </p>
-          </div>
-        ) : (
-          <div className="divide-y divide-slate-100 dark:divide-white/5">
-            {filteredHistory.map(record => {
-              const isMissed = record.direction === 'missed';
-              const isIncoming = record.direction === 'incoming';
-              const isOutgoing = record.direction === 'outgoing';
-              const isVideo = record.call_type === 'video';
-
-              return (
-                <div
-                  key={record.id}
-                  className="p-4 hover:bg-slate-50 dark:hover:bg-white/5 transition-colors flex items-center justify-between gap-4"
-                >
-                  {/* Left: Direction Icon & Peer Info */}
-                  <div className="flex items-center gap-3.5 min-w-0">
-                    {/* Direction Icon Badge */}
-                    <div
-                      className={`w-10 h-10 rounded-2xl flex items-center justify-center shrink-0 ${
-                        isMissed
-                          ? 'bg-rose-50 text-rose-600 dark:bg-rose-950/40 dark:text-rose-400'
-                          : isIncoming
-                          ? 'bg-emerald-50 text-emerald-600 dark:bg-emerald-950/40 dark:text-emerald-400'
-                          : 'bg-blue-50 text-blue-600 dark:bg-blue-950/40 dark:text-blue-400'
-                      }`}
-                    >
-                      {isMissed ? (
-                        <PhoneMissed className="w-5 h-5" />
-                      ) : isIncoming ? (
-                        <PhoneIncoming className="w-5 h-5" />
-                      ) : (
-                        <PhoneOutgoing className="w-5 h-5" />
-                      )}
-                    </div>
-
-                    {/* Peer Details */}
-                    <div className="min-w-0">
-                      <div className="flex items-center gap-2">
-                        <span
-                          className={`text-sm font-bold truncate ${
-                            isMissed
-                              ? 'text-rose-600 dark:text-rose-400'
-                              : 'text-slate-900 dark:text-white'
-                          }`}
-                        >
-                          {record.peer_name}
-                        </span>
-                        <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-slate-400 dark:text-slate-500 bg-slate-100 dark:bg-white/5 px-2 py-0.5 rounded">
-                          {isVideo ? <Video className="w-3 h-3" /> : <Phone className="w-3 h-3" />}
-                          <span className="capitalize">{record.call_type}</span>
-                        </span>
-                      </div>
-
-                      <div className="flex items-center gap-2 text-[11px] text-slate-400 mt-0.5">
-                        {record.peer_cell && (
-                          <>
-                            <span>{record.peer_cell}</span>
-                            <span>•</span>
-                          </>
-                        )}
-                        <span>{new Date(record.created_at).toLocaleString()}</span>
-                        <span>•</span>
-                        <span className="font-mono">
-                          {isMissed ? 'Missed' : formatDuration(record.duration_seconds)}
-                        </span>
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* Right: Quick Action Buttons (Redial & Delete) */}
-                  <div className="flex items-center gap-2 shrink-0">
-                    {record.peer_id && (
-                      <>
-                        <button
-                          type="button"
-                          onClick={() => handleRedial(record, 'voice')}
-                          className="p-2 rounded-xl bg-slate-100 dark:bg-white/5 hover:bg-emerald-50 dark:hover:bg-emerald-950/40 text-slate-600 dark:text-slate-300 hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors cursor-pointer"
-                          title="Call back (Voice)"
-                        >
-                          <Phone className="w-4 h-4" />
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => handleRedial(record, 'video')}
-                          className="p-2 rounded-xl bg-slate-100 dark:bg-white/5 hover:bg-blue-50 dark:hover:bg-blue-950/40 text-slate-600 dark:text-slate-300 hover:text-blue-600 dark:hover:text-blue-400 transition-colors cursor-pointer"
-                          title="Call back (Video)"
-                        >
-                          <Video className="w-4 h-4" />
-                        </button>
-                      </>
-                    )}
-                    <button
-                      type="button"
-                      onClick={() => handleDeleteRecord(record.id)}
-                      className="p-2 rounded-xl bg-slate-100 dark:bg-white/5 hover:bg-rose-50 dark:hover:bg-rose-950/40 text-slate-400 hover:text-rose-600 dark:hover:text-rose-400 transition-colors cursor-pointer"
-                      title="Delete call record"
-                    >
-                      <Trash2 className="w-4 h-4" />
-                    </button>
-                  </div>
-                </div>
-              );
-            })}
-          </div>
+          </>
         )}
       </div>
 
-      {/* Clear Call History Confirmation Modal */}
       {showClearConfirm && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-navy-950/70 backdrop-blur-sm animate-fadeIn">
-          <div className="relative w-full max-w-sm rounded-2xl bg-white dark:bg-[#162235] border border-slate-200 dark:border-white/10 shadow-2xl p-5 space-y-4">
-            <div className="w-12 h-12 rounded-2xl bg-rose-50 dark:bg-rose-950/50 text-rose-600 dark:text-rose-400 flex items-center justify-center mx-auto">
-              <Trash2 className="w-6 h-6" />
-            </div>
-            <div className="text-center space-y-1">
-              <h3 className="text-sm font-bold text-slate-900 dark:text-white">Clear Call History?</h3>
-              <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
-                This will remove all {history.length} call and meeting logs from your account. This action cannot be undone.
-              </p>
-            </div>
-            <div className="flex items-center gap-2 pt-2">
-              <button
-                type="button"
-                onClick={() => setShowClearConfirm(false)}
-                className="flex-1 py-2.5 rounded-xl border border-slate-200 dark:border-white/10 text-xs font-semibold text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-white/5 transition-colors cursor-pointer"
-              >
-                Cancel
-              </button>
-              <button
-                type="button"
-                onClick={handleClearAllHistory}
-                className="flex-1 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold transition-colors cursor-pointer"
-              >
-                Clear All
-              </button>
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/60">
+          <div className="w-full max-w-sm rounded-2xl bg-white p-5 space-y-4">
+            <h3 className="text-base font-bold text-[#172E4F]">Clear call history?</h3>
+            <p className="text-sm text-slate-600">This removes your recorded call history from this account.</p>
+            <div className="flex gap-2">
+              <button type="button" className="flex-1 rounded-xl border border-slate-200 py-2" onClick={() => setShowClearConfirm(false)}>Cancel</button>
+              <button type="button" className="flex-1 rounded-xl bg-rose-600 py-2 text-white" onClick={handleClearAllHistory}>Clear history</button>
             </div>
           </div>
         </div>
       )}
-
-      {/* New Meeting Modal */}
       {isMeetingModalOpen && (
         <CreateMeetingModal
           isOpen={isMeetingModalOpen}
-          initialTimingMode={meetingModalMode}
+          mode={meetingModalMode}
           onClose={() => setIsMeetingModalOpen(false)}
+          onSuccess={() => { setIsMeetingModalOpen(false); loadScheduledActivities(); }}
         />
       )}
     </div>
-  );
-};
+  );};
