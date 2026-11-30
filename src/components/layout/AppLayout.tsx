@@ -498,7 +498,7 @@ export const AppLayout: React.FC<{ viewportState: VisualViewportState }> = ({ vi
                   <MessagingView
                     viewportState={viewportState}
                     initialConversationId={targetConversationId}
-                    onBack={handleGoBack}
+                    onBack={() => navigateToTab(isAdmin ? 'dashboard' : 'my-dashboard')}
                     onMobileChatStateChange={setIsMobileChatOpen}
                   />
                 )}
