@@ -9822,3 +9822,252 @@ html:not(.dark) .fni-admin-stitch-shell .fni-tutor-dashboard > div:not(.fni-tuto
   html:not(.dark) .fni-admin-stitch-shell .fni-ministry-overview > header h1 {font-size:27px;}
   html:not(.dark) .fni-admin-stitch-shell .fni-ministry-overview > section[aria-label="Ministry totals"] {gap:10px;}
 }
+
+
+/* Admin.zip light-mode reference: Reports screens */
+html:not(.dark) .fni-report-review-stitch,
+html:not(.dark) .fni-my-reports {
+  color: #172E4F;
+}
+html:not(.dark) .fni-report-review-stitch .fni-rr-header {
+  align-items: flex-end;
+  gap: 18px;
+  margin-bottom: 20px;
+}
+html:not(.dark) .fni-report-review-stitch .fni-rr-eyebrow {
+  color: #738198;
+  letter-spacing: .08em;
+  font-size: 10px;
+  font-weight: 700;
+}
+html:not(.dark) .fni-report-review-stitch .fni-rr-header h1,
+html:not(.dark) .fni-my-reports h1 {
+  color: #172E4F;
+  font-size: clamp(1.45rem, 3vw, 1.9rem);
+  font-weight: 750;
+  letter-spacing: -.035em;
+}
+html:not(.dark) .fni-report-review-stitch .fni-rr-header p:not(.fni-rr-eyebrow) {
+  color: #738198;
+}
+html:not(.dark) .fni-report-review-stitch .fni-rr-header-actions button {
+  min-height: 42px;
+  border-radius: 13px;
+  border: 1px solid #DCE4EE;
+  background: #fff;
+  color: #172E4F;
+  box-shadow: none;
+}
+html:not(.dark) .fni-report-review-stitch .fni-rr-queue-panel {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
+html:not(.dark) .fni-report-review-stitch .fni-rr-status-tabs {
+  display: grid;
+  grid-template-columns: repeat(3,minmax(0,1fr));
+  gap: 4px;
+  padding: 4px;
+  border: 0;
+  border-radius: 16px;
+  background: #E8EDF4;
+  box-shadow: none;
+  margin-bottom: 14px;
+}
+html:not(.dark) .fni-report-review-stitch .fni-rr-status-tabs button {
+  min-height: 40px;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  color: #65748A;
+  font-weight: 650;
+}
+html:not(.dark) .fni-report-review-stitch .fni-rr-status-tabs button.is-active {
+  background: #fff;
+  color: #172E4F;
+  box-shadow: 0 1px 3px rgba(23,46,79,.08);
+}
+html:not(.dark) .fni-report-review-stitch .fni-rr-status-tabs button span {
+  color: inherit;
+}
+html:not(.dark) .fni-report-review-stitch .fni-rr-filter-row {
+  display: grid;
+  grid-template-columns: minmax(0,1.5fr) repeat(3,minmax(130px,1fr));
+  gap: 10px;
+  padding: 14px;
+  border: 1px solid #DFE6EF;
+  border-radius: 17px;
+  background: #fff;
+  box-shadow: none;
+  margin-bottom: 16px;
+}
+html:not(.dark) .fni-report-review-stitch .fni-rr-filter-row > label {
+  min-height: 42px;
+  border: 1px solid #E1E7EF;
+  border-radius: 11px;
+  background: #fff;
+  color: #738198;
+}
+html:not(.dark) .fni-report-review-stitch .fni-rr-filter-row input,
+html:not(.dark) .fni-report-review-stitch .fni-rr-filter-row select {
+  color: #172E4F;
+  background: transparent;
+}
+html:not(.dark) .fni-report-review-stitch .fni-rr-report-grid {
+  display: grid;
+  grid-template-columns: minmax(0,1fr);
+  gap: 12px;
+}
+html:not(.dark) .fni-report-review-stitch .fni-rr-report-card {
+  padding: 17px;
+  border: 1px solid #E8E2D4;
+  border-radius: 17px;
+  background: #FBF8F0;
+  box-shadow: none;
+  transition: border-color .18s ease, transform .18s ease;
+}
+html:not(.dark) .fni-report-review-stitch .fni-rr-report-card:hover {
+  border-color: #D9C99F;
+  transform: translateY(-1px);
+  box-shadow: none;
+}
+html:not(.dark) .fni-report-review-stitch .fni-rr-cell-avatar {
+  background: #E8EDF4;
+  color: #172E4F;
+  border: 0;
+}
+html:not(.dark) .fni-report-review-stitch .fni-rr-card-identity h2 {
+  color: #172E4F;
+  font-size: 15px;
+  font-weight: 700;
+}
+html:not(.dark) .fni-report-review-stitch .fni-rr-card-identity p,
+html:not(.dark) .fni-report-review-stitch .fni-rr-card-identity small,
+html:not(.dark) .fni-report-review-stitch .fni-rr-live-time {
+  color: #738198;
+}
+html:not(.dark) .fni-report-review-stitch .fni-rr-card-metrics {
+  border-top: 1px solid #E8E2D4;
+  border-bottom: 1px solid #E8E2D4;
+}
+html:not(.dark) .fni-report-review-stitch .fni-rr-card-metrics > div strong {
+  color: #172E4F;
+}
+html:not(.dark) .fni-report-review-stitch .fni-rr-review-button {
+  background: #172E4F;
+  color: #fff;
+  border: 1px solid #172E4F;
+  border-radius: 11px;
+}
+html:not(.dark) .fni-report-review-stitch .fni-rr-approve-button {
+  background: #E9F1EA;
+  color: #356448;
+  border: 1px solid #D4E4D7;
+  border-radius: 11px;
+}
+html:not(.dark) .fni-report-review-stitch .fni-rr-return-button {
+  background: #F8ECE8;
+  color: #A34F43;
+  border: 1px solid #EBD7D1;
+  border-radius: 11px;
+}
+html:not(.dark) .fni-my-reports .border,
+html:not(.dark) .fni-my-reports [class*="border-[#E3E8EF]"] {
+  border-color: #DFE6EF;
+}
+html:not(.dark) .fni-my-reports > .bg-white,
+html:not(.dark) .fni-my-reports .table-scroll-container {
+  background: transparent;
+}
+html:not(.dark) .fni-my-reports > div:nth-of-type(2) {
+  background: #E8EDF4;
+  border: 0;
+  border-radius: 16px;
+  padding: 4px;
+  box-shadow: none;
+}
+html:not(.dark) .fni-my-reports > div:nth-of-type(2) button {
+  border-radius: 12px;
+}
+html:not(.dark) .fni-my-reports > div:nth-of-type(2) button[class*="bg-[#142B4A]"] {
+  background: #fff;
+  color: #172E4F;
+  box-shadow: 0 1px 3px rgba(23,46,79,.08);
+}
+html:not(.dark) .fni-my-reports > div:nth-of-type(2) button[class*="bg-[#C6A45A]"] {
+  background: #fff;
+  color: #172E4F;
+}
+html:not(.dark) .fni-my-reports .table-scroll-container {
+  border-radius: 17px;
+}
+html:not(.dark) .fni-my-reports .table-scroll-container table {
+  background: #fff;
+}
+html:not(.dark) .fni-my-reports .table-scroll-container tbody tr {
+  background: #FBF8F0;
+}
+html:not(.dark) .fni-my-reports .table-scroll-container tbody tr:hover {
+  background: #F5F0E5;
+}
+html:not(.dark) .fni-my-reports .table-scroll-container tbody td {
+  color: #172E4F;
+  border-color: #E8E2D4;
+}
+@media (max-width: 760px) {
+  html:not(.dark) .fni-report-review-stitch .fni-rr-header {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+  html:not(.dark) .fni-report-review-stitch .fni-rr-header-actions {
+    width: 100%;
+    display: grid;
+    grid-template-columns: repeat(2,minmax(0,1fr));
+  }
+  html:not(.dark) .fni-report-review-stitch .fni-rr-filter-row {
+    grid-template-columns: minmax(0,1fr);
+    padding: 12px;
+  }
+  html:not(.dark) .fni-report-review-stitch .fni-rr-filter-row > label {
+    min-height: 44px;
+  }
+  html:not(.dark) .fni-report-review-stitch .fni-rr-report-card {
+    padding: 15px;
+  }
+  html:not(.dark) .fni-report-review-stitch .fni-rr-card-actions {
+    display: grid;
+    grid-template-columns: minmax(0,1fr) minmax(0,1fr);
+    gap: 8px;
+  }
+  html:not(.dark) .fni-report-review-stitch .fni-rr-card-actions .fni-rr-review-button {
+    grid-column: 1 / -1;
+    width: 100%;
+  }
+  html:not(.dark) .fni-my-reports .table-scroll-container table,
+  html:not(.dark) .fni-my-reports .table-scroll-container tbody,
+  html:not(.dark) .fni-my-reports .table-scroll-container tr,
+  html:not(.dark) .fni-my-reports .table-scroll-container td {
+    display: block;
+    width: 100%;
+  }
+  html:not(.dark) .fni-my-reports .table-scroll-container thead {
+    display: none;
+  }
+  html:not(.dark) .fni-my-reports .table-scroll-container tbody {
+    display: grid;
+    gap: 10px;
+    padding: 12px;
+  }
+  html:not(.dark) .fni-my-reports .table-scroll-container tbody tr {
+    border: 1px solid #E8E2D4;
+    border-radius: 15px;
+    overflow: hidden;
+    padding: 8px 12px;
+  }
+  html:not(.dark) .fni-my-reports .table-scroll-container tbody td {
+    padding: 8px 4px;
+    white-space: normal;
+    border: 0;
+  }
+}
