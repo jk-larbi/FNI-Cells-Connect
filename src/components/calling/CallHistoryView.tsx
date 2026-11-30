@@ -328,7 +328,7 @@ export const CallHistoryView: React.FC<CallHistoryViewProps> = ({ onBack }) => {
                   <p className="fni-call-detail">{record.direction === 'missed' ? 'Missed' : record.direction === 'incoming' ? 'Incoming' : 'Outgoing'} {record.call_type} call · {formatDuration(record.duration_seconds || 0)}</p>
                   <p className="fni-call-status">{record.direction === 'missed' ? 'Missed' : 'Completed'}</p>
                   <div className="mt-3 flex items-center gap-3">
-                    {record.peer_id && <button type="button" onClick={() => handleRedial(record,'audio')}>Call again</button>}
+                    {record.peer_id && <button type="button" onClick={() => handleRedial(record,'voice')}>Call again</button>}
                     {record.peer_id && <button type="button" onClick={() => handleRedial(record,'video')}>Video</button>}
                     <button type="button" className="text-rose-600" onClick={() => handleDeleteRecord(record.id)}>Delete</button>
                   </div>
