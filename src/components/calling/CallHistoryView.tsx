@@ -17,10 +17,7 @@ export const CallHistoryView: React.FC<CallHistoryViewProps> = ({ onBack }) => {
   const { startDirectCall, startCellMeeting } = useCall();
   const [history, setHistory] = useState<CallHistoryRecord[]>([]);
   const [isLoading, setIsLoading] = useState(true);
-  const [showClearConfirm, setShowClearConfirm] = useState(false);
-  const [filter, setFilter] = useState<'all' | 'missed' | 'incoming' | 'outgoing'>('all');
   const [activeCallsTab, setActiveCallsTab] = useState<'recent' | 'meetings'>('recent');
-  const [searchQuery, setSearchQuery] = useState('');
   const [isMeetingModalOpen, setIsMeetingModalOpen] = useState(false);
   const [meetingModalMode, setMeetingModalMode] = useState<'instant' | 'scheduled'>('instant');
   const [scheduledActivities, setScheduledActivities] = useState<ScheduledActivity[]>([]);
@@ -373,25 +370,13 @@ export const CallHistoryView: React.FC<CallHistoryViewProps> = ({ onBack }) => {
         )}
       </div>
 
-      {showClearConfirm && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/60">
-          <div className="w-full max-w-sm rounded-2xl bg-white p-5 space-y-4">
-            <h3 className="text-base font-bold text-[#172E4F]">Clear call history?</h3>
-            <p className="text-sm text-slate-600">This removes your recorded call history from this account.</p>
-            <div className="flex gap-2">
-              <button type="button" className="flex-1 rounded-xl border border-slate-200 py-2" onClick={() => setShowClearConfirm(false)}>Cancel</button>
-              <button type="button" className="flex-1 rounded-xl bg-rose-600 py-2 text-white" onClick={handleClearAllHistory}>Clear history</button>
-            </div>
-          </div>
-        </div>
-      )}
       {isMeetingModalOpen && (
         <CreateMeetingModal
           isOpen={isMeetingModalOpen}
-          mode={meetingModalMode}
-          onClose={() => setIsMeetingModalOpen(false)}
-          onSuccess={() => { setIsMeetingModalOpen(false); loadScheduledActivities(); }}
+          initialTimingMode={meetingModalMode}
+          onClose={() => { setIsMeetingModalOpen(false); loadScheduledActivities(); }}
         />
       )}
     </div>
-  );};
+  );
+};
