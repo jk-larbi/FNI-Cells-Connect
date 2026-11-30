@@ -9679,3 +9679,74 @@ html:not(.dark) .fni-admin-stitch-shell .fni-calls-blocked > span {
   background:#EEF1ED;
   color:#202722;
 }
+
+
+
+/* Calls & Meetings — matched to Admin.zip screen 18 (iOS + Android). */
+html:not(.dark) .fni-admin-stitch-shell .fni-calls-meetings-stitch {
+  display:flex;flex-direction:column;gap:16px !important;max-width:100%;
+  padding:18px 20px 28px;margin:0 auto;background:#F3F6FA;color:#172E4F;
+}
+html:not(.dark) .fni-admin-stitch-shell .fni-calls-page-header {
+  display:block;padding:0;border:0;
+}
+html:not(.dark) .fni-admin-stitch-shell .fni-calls-eyebrow {
+  margin:0 0 8px;color:#65758D;font-size:10px;font-weight:700;letter-spacing:.035em;
+}
+html:not(.dark) .fni-admin-stitch-shell .fni-calls-title {
+  color:#172E4F;font-size:27px;line-height:1.2;font-weight:750;letter-spacing:-.035em;
+}
+html:not(.dark) .fni-admin-stitch-shell .fni-calls-subtitle {
+  margin-top:7px;color:#738198;font-size:14px;line-height:1.45;
+}
+html:not(.dark) .fni-admin-stitch-shell .fni-calls-actions {
+  display:flex;width:100%;margin-top:0;
+}
+html:not(.dark) .fni-admin-stitch-shell .fni-calls-actions button {
+  width:100%;min-height:48px;justify-content:center;border:0;border-radius:13px;
+  background:#172E4F;color:#fff;font-size:13px;font-weight:700;box-shadow:none;
+}
+html:not(.dark) .fni-admin-stitch-shell .fni-calls-actions button svg {display:none;}
+html:not(.dark) .fni-admin-stitch-shell .fni-calls-actions .fni-calls-action-clear,
+html:not(.dark) .fni-admin-stitch-shell .fni-calls-actions .fni-calls-action-schedule {display:none;}
+html:not(.dark) .fni-admin-stitch-shell .fni-calls-segmented {
+  display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;
+  min-height:45px;border-radius:14px;background:#E7EDF4;
+}
+html:not(.dark) .fni-admin-stitch-shell .fni-calls-segmented button {
+  border:0;border-radius:11px;background:transparent;color:#687890;
+  font-size:12px;font-weight:600;
+}
+html:not(.dark) .fni-admin-stitch-shell .fni-calls-segmented button[aria-pressed="true"] {
+  background:#fff;color:#172E4F;box-shadow:0 1px 3px rgba(23,46,79,.06);
+}
+html:not(.dark) .fni-admin-stitch-shell .fni-calls-reference-list {display:flex;flex-direction:column;gap:16px;}
+html:not(.dark) .fni-admin-stitch-shell .fni-calls-reference-card {
+  padding:16px;border:1px solid #DFE6EF;border-radius:16px;background:#fff;
+  box-shadow:none;
+}
+html:not(.dark) .fni-admin-stitch-shell .fni-calls-reference-card h3 {
+  margin:0;color:#172E4F;font-size:15px;font-weight:700;line-height:1.35;
+}
+html:not(.dark) .fni-admin-stitch-shell .fni-calls-reference-card p {
+  margin-top:5px;color:#738198;font-size:13px;line-height:1.4;
+}
+html:not(.dark) .fni-admin-stitch-shell .fni-calls-reference-card .fni-call-detail {
+  color:#172E4F;font-size:12px;margin-top:6px;
+}
+html:not(.dark) .fni-admin-stitch-shell .fni-calls-reference-card .fni-call-status {
+  color:#16805B;font-size:11px;font-weight:500;margin-top:6px;
+}
+html:not(.dark) .fni-admin-stitch-shell .fni-calls-reference-card button {
+  color:#172E4F;font-size:12px;font-weight:650;
+}
+html:not(.dark) .fni-admin-stitch-shell .fni-calls-empty {
+  padding:34px 18px;text-align:center;border:1px solid #DFE6EF;border-radius:16px;background:#fff;
+  color:#738198;font-size:12px;
+}
+@media(max-width:640px) {
+  html:not(.dark) .fni-admin-stitch-shell .fni-calls-meetings-stitch {padding:16px 20px 24px;gap:16px !important;background:#F3F6FA;}
+  html:not(.dark) .fni-admin-stitch-shell .fni-calls-title {font-size:27px;}
+  html:not(.dark) .fni-admin-stitch-shell .fni-calls-actions button {min-height:48px;}
+  html:not(.dark) .fni-admin-stitch-shell .fni-calls-reference-card {padding:16px;border-radius:16px;}
+}
