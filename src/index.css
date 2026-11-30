@@ -9750,3 +9750,75 @@ html:not(.dark) .fni-admin-stitch-shell .fni-calls-empty {
   html:not(.dark) .fni-admin-stitch-shell .fni-calls-actions button {min-height:48px;}
   html:not(.dark) .fni-admin-stitch-shell .fni-calls-reference-card {padding:16px;border-radius:16px;}
 }
+
+
+/* Admin + Tutor dashboards — light-mode visual system from Admin.zip overview. */
+html:not(.dark) .fni-admin-stitch-shell .fni-ministry-overview {
+  max-width:100%; gap:18px !important; padding:16px 20px 28px;
+  background:#F3F6FA; color:#172E4F;
+}
+html:not(.dark) .fni-admin-stitch-shell .fni-ministry-overview > header {
+  border:0; padding:0 0 2px; align-items:flex-start;
+}
+html:not(.dark) .fni-admin-stitch-shell .fni-ministry-overview > header > div:first-child > p:first-child {display:none;}
+html:not(.dark) .fni-admin-stitch-shell .fni-ministry-overview > header h1 {
+  color:#172E4F; font-size:27px; font-weight:750; letter-spacing:-.035em; line-height:1.2;
+}
+html:not(.dark) .fni-admin-stitch-shell .fni-ministry-overview > header p:not(:first-child) {color:#738198;}
+html:not(.dark) .fni-admin-stitch-shell .fni-ministry-overview > header > div:last-child {color:#172E4F;}
+html:not(.dark) .fni-admin-stitch-shell .fni-ministry-overview > section:nth-of-type(1) {
+  display:block; border:0; border-radius:16px; background:#172E4F; color:#fff;
+  padding:16px; box-shadow:none;
+}
+html:not(.dark) .fni-admin-stitch-shell .fni-ministry-overview > section:nth-of-type(1) > p:first-child {color:#D2B36A;}
+html:not(.dark) .fni-admin-stitch-shell .fni-ministry-overview > section:nth-of-type(1) h2 {color:#fff;font-size:20px;}
+html:not(.dark) .fni-admin-stitch-shell .fni-ministry-overview > section:nth-of-type(1) p:not(:first-child) {color:#D8E0EA;}
+html:not(.dark) .fni-admin-stitch-shell .fni-ministry-overview > section:nth-of-type(1) button {
+  min-height:48px; width:100%; border:0; border-radius:11px; background:#CDAE63; color:#172E4F;
+}
+html:not(.dark) .fni-admin-stitch-shell .fni-ministry-overview > section[aria-label="Ministry totals"] > * {
+  border-color:#DFE6EF; border-radius:15px; background:#fff; box-shadow:none;
+}
+html:not(.dark) .fni-admin-stitch-shell .fni-ministry-overview > section[aria-label="Ministry totals"] span {color:#172E4F;}
+html:not(.dark) .fni-admin-stitch-shell .fni-ministry-overview > section[aria-label="Ministry totals"] span:first-child {color:#65758D;}
+html:not(.dark) .fni-admin-stitch-shell .fni-ministry-overview > section[aria-label="Attendance trend for the last six weeks"],
+html:not(.dark) .fni-admin-stitch-shell .fni-ministry-overview > button {
+  border-color:#DFE6EF; border-radius:16px; background:#fff; box-shadow:none;
+}
+html:not(.dark) .fni-admin-stitch-shell .fni-ministry-overview h2,
+html:not(.dark) .fni-admin-stitch-shell .fni-ministry-overview h3 {color:#172E4F;}
+html:not(.dark) .fni-admin-stitch-shell .fni-ministry-overview p {color:#738198;}
+html:not(.dark) .fni-admin-stitch-shell .fni-ministry-overview button:focus-visible {
+  outline:2px solid #CDAE63; outline-offset:2px;
+}
+
+/* Tutor dashboard shares the same pale background, navy typography and gold actions. */
+html:not(.dark) .fni-admin-stitch-shell .fni-tutor-dashboard {
+  max-width:100%; padding:16px 20px 28px; gap:18px !important;
+  background:#F3F6FA; color:#172E4F;
+}
+html:not(.dark) .fni-admin-stitch-shell .fni-tutor-dashboard .fni-tutor-sanctuary-header {
+  background:#fff !important; color:#172E4F !important; border:1px solid #DFE6EF !important;
+  border-radius:16px !important; box-shadow:none !important; padding:18px !important;
+}
+html:not(.dark) .fni-admin-stitch-shell .fni-tutor-dashboard .fni-tutor-sanctuary-header h1,
+html:not(.dark) .fni-admin-stitch-shell .fni-tutor-dashboard .fni-tutor-sanctuary-header strong {color:#172E4F !important;}
+html:not(.dark) .fni-admin-stitch-shell .fni-tutor-dashboard .fni-tutor-sanctuary-header p,
+html:not(.dark) .fni-admin-stitch-shell .fni-tutor-dashboard .fni-tutor-sanctuary-header .text-slate-200,
+html:not(.dark) .fni-admin-stitch-shell .fni-tutor-dashboard .fni-tutor-sanctuary-header .text-slate-400 {color:#65758D !important;}
+html:not(.dark) .fni-admin-stitch-shell .fni-tutor-dashboard .fni-tutor-sanctuary-header .text-\[\#C6A45A\] {color:#9A762A !important;}
+html:not(.dark) .fni-admin-stitch-shell .fni-tutor-dashboard .fni-tutor-sanctuary-header .bg-\[\#C6A45A\] {
+  background:#CDAE63 !important; color:#172E4F !important;
+}
+html:not(.dark) .fni-admin-stitch-shell .fni-tutor-dashboard .fni-tutor-sanctuary-header button {
+  border-radius:11px !important; min-height:44px; box-shadow:none !important;
+}
+html:not(.dark) .fni-admin-stitch-shell .fni-tutor-dashboard > div:not(.fni-tutor-sanctuary-header) {
+  border-color:#DFE6EF;
+}
+@media(max-width:640px) {
+  html:not(.dark) .fni-admin-stitch-shell .fni-ministry-overview,
+  html:not(.dark) .fni-admin-stitch-shell .fni-tutor-dashboard {padding:14px 16px 24px;}
+  html:not(.dark) .fni-admin-stitch-shell .fni-ministry-overview > header h1 {font-size:27px;}
+  html:not(.dark) .fni-admin-stitch-shell .fni-ministry-overview > section[aria-label="Ministry totals"] {gap:10px;}
+}
