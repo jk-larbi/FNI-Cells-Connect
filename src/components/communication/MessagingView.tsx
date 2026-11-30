@@ -2283,8 +2283,7 @@ export const MessagingView: React.FC<MessagingViewProps> = ({
     isSettingsModalOpen ||
     showCallHistoryModal ||
     isPollModalOpen ||
-    selectedChatId !== null ||
-    onBack
+    selectedChatId !== null
   ));
 
   // Handle back from an open conversation
