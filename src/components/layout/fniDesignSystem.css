@@ -1,4 +1,4 @@
-/* FNI Cells Connect — shared Stitch design system
+﻿/* FNI Cells Connect â€” shared Stitch design system
    Applied to both Tutor and Administrator workspaces.
    Visual-only layer: existing Supabase services, queries, permissions and actions remain untouched. */
 
@@ -37,8 +37,8 @@
 
 html.dark {
   color-scheme: dark;
-  /* Canonical Stitch dark tokens — keep these aligned with design-reference/.../fni_cells_connect_design_system.md */
-  --fni-primary: #B4C8E9;
+  /* Canonical Stitch dark tokens â€” keep these aligned with design-reference/.../fni_cells_connect_design_system.md */
+  --fni-primary: #8BB5DC;
   --fni-on-primary: #142842;
   --fni-primary-container: #1E314C;
   --fni-on-primary-container: #D4E3FF;
@@ -486,15 +486,27 @@ html.dark .fni-tutor-stitch-shell .fni-app-main [class*="bg-navy-900"] {
 .fni-tutor-stitch-shell .fni-glass-header [class*="text-[#142B4A]"] { color: var(--fni-primary) !important; }
 .fni-admin-stitch-shell .fni-glass-header [class*="text-[#C6A45A]"],
 .fni-tutor-stitch-shell .fni-glass-header [class*="text-[#C6A45A]"] { color: var(--fni-secondary) !important; }
+/* Light-mode active sidebar nav item: deep navy bg / white text */
 .fni-admin-stitch-shell .fni-glass-sidebar [aria-current="page"],
 .fni-tutor-stitch-shell .fni-glass-sidebar [aria-current="page"] {
-  background: #1E314C !important;
+  background: #142842 !important;
   color: #FFFFFF !important;
   border-color: rgba(255,255,255,.12) !important;
+}
+/* Dark-mode active sidebar nav item: Stitch sky-blue / dark-navy ink */
+html.dark .fni-admin-stitch-shell .fni-glass-sidebar [aria-current="page"],
+html.dark .fni-tutor-stitch-shell .fni-glass-sidebar [aria-current="page"] {
+  background: #8BB5DC !important;
+  color: #142842 !important;
+  border-color: #8BB5DC !important;
 }
 .fni-admin-stitch-shell .fni-glass-sidebar [aria-current="page"] .material-symbols-outlined,
 .fni-tutor-stitch-shell .fni-glass-sidebar [aria-current="page"] .material-symbols-outlined {
   color: #EEC068 !important;
+}
+html.dark .fni-admin-stitch-shell .fni-glass-sidebar [aria-current="page"] .material-symbols-outlined,
+html.dark .fni-tutor-stitch-shell .fni-glass-sidebar [aria-current="page"] .material-symbols-outlined {
+  color: #142842 !important;
 }
 .fni-admin-stitch-shell .fni-glass-sidebar [class*="text-[#C6A45A]"],
 .fni-tutor-stitch-shell .fni-glass-sidebar [class*="text-[#C6A45A]"] { color: #EEC068 !important; }
@@ -585,9 +597,18 @@ html.dark .fni-tutor-stitch-shell .fni-glass-header [class*="bg-[#142B4A]"] [cla
 .fni-tutor-stitch-shell .mobile-bottom-nav button[aria-current="page"] {
   color: var(--fni-secondary) !important;
 }
+/* Dark: active mobile nav uses sky-blue primary */
+html.dark .fni-admin-stitch-shell .mobile-bottom-nav button[aria-current="page"],
+html.dark .fni-tutor-stitch-shell .mobile-bottom-nav button[aria-current="page"] {
+  color: #8BB5DC !important;
+}
 .fni-admin-stitch-shell .mobile-bottom-nav button[aria-current="page"] > span:first-child,
 .fni-tutor-stitch-shell .mobile-bottom-nav button[aria-current="page"] > span:first-child {
   background-color: color-mix(in srgb, var(--fni-secondary) 14%, transparent) !important;
+}
+html.dark .fni-admin-stitch-shell .mobile-bottom-nav button[aria-current="page"] > span:first-child,
+html.dark .fni-tutor-stitch-shell .mobile-bottom-nav button[aria-current="page"] > span:first-child {
+  background-color: rgba(139, 181, 220, 0.14) !important;
 }
 html.dark .fni-admin-stitch-shell .fni-app-main [class*="bg-[#C6A45A]"]:not([class*="/"]),
 html.dark .fni-tutor-stitch-shell .fni-app-main [class*="bg-[#C6A45A]"]:not([class*="/"]),
@@ -597,7 +618,7 @@ html.dark .fni-tutor-stitch-shell .fni-app-main [class*="bg-[#D99A32]"]:not([cla
 }
 
 
-/* FINAL SOURCE-OF-TRUTH OVERRIDE — exact Stitch palette supplied 2026-11-28.
+/* FINAL SOURCE-OF-TRUTH OVERRIDE â€” exact Stitch palette supplied 2026-11-28.
    This intentionally supersedes older legacy brand rules above. */
 .fni-admin-stitch-shell,
 .fni-tutor-stitch-shell {
@@ -632,9 +653,26 @@ html.dark .fni-tutor-stitch-shell .fni-app-main [class*="bg-[#D99A32]"]:not([cla
   color: var(--fni-on-primary-container) !important;
   border-color: var(--fni-primary-container) !important;
 }
+/* Dark mode active nav item: Stitch dark-primary #8BB5DC / dark-on-primary #142842 */
+html.dark .fni-admin-stitch-shell .fni-glass-sidebar [aria-current="page"],
+html.dark .fni-tutor-stitch-shell .fni-glass-sidebar [aria-current="page"] {
+  background: #8BB5DC !important;
+  color: #142842 !important;
+  border-color: #8BB5DC !important;
+  box-shadow: none !important;
+}
+html.dark .fni-admin-stitch-shell .fni-glass-sidebar [aria-current="page"] > div > span:last-child,
+html.dark .fni-tutor-stitch-shell .fni-glass-sidebar [aria-current="page"] > div > span:last-child {
+  color: #142842 !important;
+}
 .fni-admin-stitch-shell .fni-glass-sidebar [aria-current="page"] .material-symbols-outlined,
 .fni-tutor-stitch-shell .fni-glass-sidebar [aria-current="page"] .material-symbols-outlined {
   color: var(--fni-secondary) !important;
+}
+/* Dark mode: active icon is dark navy, not gold */
+html.dark .fni-admin-stitch-shell .fni-glass-sidebar [aria-current="page"] .material-symbols-outlined,
+html.dark .fni-tutor-stitch-shell .fni-glass-sidebar [aria-current="page"] .material-symbols-outlined {
+  color: #142842 !important;
 }
 .fni-admin-stitch-shell .fni-glass-header,
 .fni-tutor-stitch-shell .fni-glass-header {
@@ -1177,7 +1215,7 @@ html.dark #root :is(header, nav, aside, footer) {
 }
 
 
-/* Dark-mode navigation drawer contrast — applies to admin and tutor hamburger menus. */
+/* Dark-mode navigation drawer contrast â€” applies to admin and tutor hamburger menus. */
 html.dark .fni-admin-stitch-shell .fni-glass-sidebar,
 html.dark .fni-tutor-stitch-shell .fni-glass-sidebar {
   background: #161E2B !important;
@@ -1244,7 +1282,7 @@ html.dark .fni-glass-sidebar button[aria-label="Close navigation menu"]:hover {
 
 
 /* --------------------------------------------------------------------------
-   Stitch dark-mode completeness pass — tutor dashboard and floating layers.
+   Stitch dark-mode completeness pass â€” tutor dashboard and floating layers.
    Keep the existing Stitch geometry, spacing, typography and component design;
    this layer only corrects surface, text, border and icon contrast.
    -------------------------------------------------------------------------- */
@@ -1411,7 +1449,7 @@ html.dark :is(.fni-glass-card, .fni-account-settings-dialog, .fni-notification-c
 }
 
 
-/* Tutor dashboard location-sharing panel — it sits beside the dashboard content,
+/* Tutor dashboard location-sharing panel â€” it sits beside the dashboard content,
    so give it its own dark-mode contrast treatment. */
 html.dark .fni-tutor-stitch-shell .fni-page-dashboard .fni-location-panel {
   background: #161E2B !important;

@@ -1,4 +1,4 @@
-.fni-admin-security-view{display:flex;flex-direction:column;gap:18px;max-width:1100px}
+﻿.fni-admin-security-view{display:flex;flex-direction:column;gap:18px;max-width:1100px}
 .fni-admin-security-view h3,.fni-admin-security-view h4,.fni-admin-security-view button{font-family:"Libre Franklin",sans-serif}
 .fni-admin-security-top-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:stretch}
 .fni-admin-security-top-grid>div{min-width:0;margin:0;border:1px solid #DCE3EC;border-radius:8px;background:#fff;box-shadow:none}
@@ -18,7 +18,7 @@
 @media(max-width:767px){.fni-admin-security-view{gap:14px}.fni-admin-security-top-grid{grid-template-columns:minmax(0,1fr);gap:12px}.fni-admin-security-photo{align-items:flex-start;flex-direction:column}.fni-admin-security-view>div{padding:14px!important}}
 
 
-/* Ministry Settings — Stitch desktop/mobile finish. Existing settings
+/* Ministry Settings â€” Stitch desktop/mobile finish. Existing settings
    services, save handlers, deadline rules, profile and audit actions remain. */
 .fni-admin-ministry-settings-view{display:flex;flex-direction:column;gap:18px;width:100%;max-width:1120px;min-width:0;color:#25384A;font-family:"Source Sans 3",sans-serif}
 .fni-admin-ministry-settings-view>.space-y-4:first-child h1{font:700 clamp(24px,2.2vw,32px)/1.2 "Libre Franklin",sans-serif;letter-spacing:-.03em}
@@ -116,7 +116,7 @@ html.dark .fni-admin-ministry-settings-view .fni-ministry-foundation-form textar
 html.dark .fni-admin-ministry-settings-view .fni-ministry-foundation-form .bg-\[\#F7F9FC\]{background:#1C2636}
 html.dark .fni-admin-ministry-settings-view .fni-ministry-foundation-form .text-\[\#C6A45A\]{color:#EEC068}
 html.dark .fni-admin-ministry-settings-view .fni-ministry-foundation-form .text-emerald-400,html.dark .fni-admin-ministry-settings-view .fni-ministry-foundation-form .text-emerald-300{color:#A7E0BD}
-html.dark .fni-admin-ministry-settings-view .fni-ministry-foundation-form .text-blue-300,html.dark .fni-admin-ministry-settings-view .fni-ministry-foundation-form .text-blue-400,html.dark .fni-admin-ministry-settings-view .fni-ministry-foundation-form .text-indigo-400{color:#B4C8E9}
+html.dark .fni-admin-ministry-settings-view .fni-ministry-foundation-form .text-blue-300,html.dark .fni-admin-ministry-settings-view .fni-ministry-foundation-form .text-blue-400,html.dark .fni-admin-ministry-settings-view .fni-ministry-foundation-form .text-indigo-400{color:#8BB5DC}
 html.dark .fni-admin-ministry-settings-view .fni-ministry-foundation-form .text-amber-300{color:#FFE6B2}
 html.dark .fni-admin-ministry-settings-view .fni-ministry-foundation-form .border-slate-800,html.dark .fni-admin-ministry-settings-view .fni-ministry-foundation-form .border-slate-700,html.dark .fni-admin-ministry-settings-view .fni-ministry-foundation-form .border-b{border-color:#2E3B4E}
 html.dark .fni-admin-ministry-settings-view .fni-ministry-foundation-form .bg-emerald-950\/40{background:#173D2B}

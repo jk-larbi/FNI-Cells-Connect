@@ -1,4 +1,4 @@
-@tailwind base;
+﻿@tailwind base;
 @tailwind components;
 @tailwind utilities;
 
@@ -363,7 +363,7 @@ html.dark header {
 }
 
 /* 2. Secondary light surfaces (pills, inner cards, table headers, sidebar boxes) */
-/* NOTE: Tailwind JIT escapes square brackets → class is "bg-\[#F5F7FA\]" in the DOM.
+/* NOTE: Tailwind JIT escapes square brackets â†’ class is "bg-\[#F5F7FA\]" in the DOM.
    We target both the escaped and unescaped forms, plus .bg-slate-50 which maps to the same color. */
 html.dark [class*="bg-[#F5F7FA]"],
 html.dark [class*="bg-\[#F5F7FA\]"],
@@ -1838,7 +1838,7 @@ html.dark ::placeholder { color: #8fa1b8 !important; opacity: 1; }
 
 
 /* ==========================================================
-   FNI CELLS CONNECT — SINGLE SOURCE THEME SYSTEM
+   FNI CELLS CONNECT â€” SINGLE SOURCE THEME SYSTEM
    Royal blue / deep purple / gold. Keep all theme decisions
    here so legacy overrides cannot fight one another.
    ========================================================== */
@@ -2011,7 +2011,7 @@ img,video,canvas { max-width: 100%; }
 }
 
 /* ==========================================================================
-   FNI CELLS CONNECT — iOS PWA STANDALONE OPTIMIZATIONS
+   FNI CELLS CONNECT â€” iOS PWA STANDALONE OPTIMIZATIONS
    ========================================================================== */
 @media all and (display-mode: standalone) {
   /* Prevent browser-style rubber-banding on document body */
@@ -2038,7 +2038,7 @@ img,video,canvas { max-width: 100%; }
 .mb-safe { margin-bottom: env(safe-area-inset-bottom); }
 
 /* ==========================================================================
-   FNI CELLS CONNECT — MOBILE KEYBOARD SNUG FIT & CHAT COMPOSER STYLING
+   FNI CELLS CONNECT â€” MOBILE KEYBOARD SNUG FIT & CHAT COMPOSER STYLING
    ========================================================================== */
 .fni-messaging-route {
   height: 100dvh;
@@ -2334,7 +2334,7 @@ html.dark .fni-chat-composer textarea:focus-visible {
 }
 
 
-/* FNI Cells Connect — Stitch admin workspace foundation */
+/* FNI Cells Connect â€” Stitch admin workspace foundation */
 .fni-admin-stitch-shell {
   --fni-stitch-primary: #142842;
   --fni-stitch-bronze: #8E6C23;
@@ -2455,7 +2455,7 @@ html.dark .fni-chat-composer textarea:focus-visible {
 }
 
 
-/* Cell Groups — Stitch screen styling, scoped to this administrator view */
+/* Cell Groups â€” Stitch screen styling, scoped to this administrator view */
 .fni-admin-stitch-shell .fni-cell-groups-stitch {
   width: 100%;
   max-width: 1152px;
@@ -2519,7 +2519,7 @@ html.dark .fni-chat-composer textarea:focus-visible {
 }
 
 
-/* Cell Leaders — Stitch desktop and mobile implementation */
+/* Cell Leaders â€” Stitch desktop and mobile implementation */
 .fni-admin-stitch-shell .fni-cell-leaders-stitch {
   width: 100%; max-width: 1152px; margin-inline: auto;
   color: #142842; font-family: 'Source Sans 3', system-ui, sans-serif;
@@ -2582,7 +2582,7 @@ html.dark .fni-chat-composer textarea:focus-visible {
 }
 
 
-/* Ministry Analytics — Stitch desktop and mobile visual system */
+/* Ministry Analytics â€” Stitch desktop and mobile visual system */
 .fni-admin-stitch-shell .fni-analytics-stitch {
   width: 100%; max-width: 1280px; margin-inline: auto;
   color: #142842; font-family: 'Source Sans 3', system-ui, sans-serif;
@@ -2642,7 +2642,7 @@ html.dark .fni-chat-composer textarea:focus-visible {
 
 
 /* =============================================================== */
-/* STITCH REVIEW REPORTS — DESKTOP + MOBILE                        */
+/* STITCH REVIEW REPORTS â€” DESKTOP + MOBILE                        */
 /* =============================================================== */
 .fni-report-review-stitch {
   --fni-review-navy: #142842;
@@ -2718,7 +2718,7 @@ html.dark .fni-chat-composer textarea:focus-visible {
 }
 
 
-/* Audit Trail — Stitch desktop and mobile activity log */
+/* Audit Trail â€” Stitch desktop and mobile activity log */
 .fni-admin-stitch-shell .fni-audit-trail-stitch {
   width: 100%; max-width: 1280px; margin-inline: auto;
   color: #142842; font-family: 'Source Sans 3', system-ui, sans-serif;
@@ -2840,7 +2840,7 @@ html.dark .fni-chat-composer textarea:focus-visible {
   .fni-admin-stitch-shell .fni-audit-meta { font-size: 11px; }
 }
 
-/* Calls & Meetings — Stitch desktop + mobile */
+/* Calls & Meetings â€” Stitch desktop + mobile */
 .fni-admin-stitch-shell .fni-calls-meetings-stitch {
   width: 100%; max-width: 1280px; margin-inline: auto; color: #142842;
   font-family: "Source Sans 3", system-ui, sans-serif;
@@ -2926,7 +2926,7 @@ html.dark .fni-chat-composer textarea:focus-visible {
 }
 
 
-/* Cell Meeting — Stitch desktop + mobile review dossier */
+/* Cell Meeting â€” Stitch desktop + mobile review dossier */
 .fni-admin-stitch-shell .fni-cell-meeting-dossier {
   max-width: 1180px !important; padding: 24px !important; gap: 20px !important;
   color: #142842; font-family: "Source Sans 3", system-ui, sans-serif;
@@ -2994,7 +2994,7 @@ html.dark .fni-chat-composer textarea:focus-visible {
 }
 
 
-/* Edit cell — Stitch desktop/mobile form */
+/* Edit cell â€” Stitch desktop/mobile form */
 .fni-admin-stitch-shell .fni-edit-cell-panel { color:#142842; font-family:"Source Sans 3",system-ui,sans-serif; }
 .fni-admin-stitch-shell .fni-edit-cell-panel h3,
 .fni-admin-stitch-shell .fni-edit-cell-panel button,
@@ -3040,7 +3040,7 @@ html.dark .fni-chat-composer textarea:focus-visible {
 }
 
 
-/* Evangelism & follow-ups — Stitch desktop and mobile */
+/* Evangelism & follow-ups â€” Stitch desktop and mobile */
 .fni-admin-stitch-shell .fni-evangelism-stitch {
   width:100%; max-width:1280px; margin-inline:auto; color:#142842;
   font-family:"Source Sans 3",system-ui,sans-serif;
@@ -3152,7 +3152,7 @@ html.dark .fni-chat-composer textarea:focus-visible {
 }
 
 
-/* FNI Admin Security — Stitch desktop/mobile implementation */
+/* FNI Admin Security â€” Stitch desktop/mobile implementation */
 .fni-admin-stitch-shell .fni-admin-security-view {
   display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px;
   width:100%; max-width:1024px; margin:0 auto; align-items:stretch;
@@ -3235,7 +3235,7 @@ html.dark .fni-chat-composer textarea:focus-visible {
 }
 
 
-/* FNI Admin Sign In — Stitch desktop/mobile implementation */
+/* FNI Admin Sign In â€” Stitch desktop/mobile implementation */
 .fni-auth-portal[data-auth-view="admin-login"] {
   min-height:100dvh; justify-content:center; align-items:stretch; gap:18px;
   padding:32px 16px; overflow-x:hidden; overflow-y:auto; background:#F7F9FC;
@@ -3338,7 +3338,7 @@ html.dark .fni-chat-composer textarea:focus-visible {
 }
 
 
-/* FNI Ministry Settings — Stitch desktop and mobile system */
+/* FNI Ministry Settings â€” Stitch desktop and mobile system */
 .fni-admin-ministry-settings-view {
   width:100%; min-width:0; color:#142842; font-family:"Source Sans 3",system-ui,sans-serif;
 }
@@ -3463,7 +3463,7 @@ html.dark .fni-chat-composer textarea:focus-visible {
 }
 
 
-/* More hub — Stitch-aligned visual refresh; keeps the existing destinations and actions intact. */
+/* More hub â€” Stitch-aligned visual refresh; keeps the existing destinations and actions intact. */
 .fni-admin-more-hub { max-width: 1120px; gap: 24px; }
 .fni-admin-more-hub > header {
   position:relative; overflow:hidden; border:1px solid #DCE3EC; border-radius:16px;
@@ -3512,7 +3512,7 @@ html.dark .fni-chat-composer textarea:focus-visible {
 }
 
 
-/* Notifications — Stitch visual refresh. Existing notification data, actions and delivery flows remain unchanged. */
+/* Notifications â€” Stitch visual refresh. Existing notification data, actions and delivery flows remain unchanged. */
 .fni-glass-card:has(.fni-notification-center) {
   width: min(1120px, calc(100vw - 48px));
   max-width: 1120px !important;
@@ -3679,7 +3679,7 @@ html.dark .fni-chat-composer textarea:focus-visible {
 }
 
 
-/* Offering Ledger — Stitch visual refresh; data and finance permissions remain unchanged. */
+/* Offering Ledger â€” Stitch visual refresh; data and finance permissions remain unchanged. */
 .fni-finance-view {
   color:#142842;
   font-family:"Source Sans 3",sans-serif;
@@ -3868,7 +3868,7 @@ html.dark .fni-chat-composer textarea:focus-visible {
 
 
 /* ===============================================================
-   FNI MY PROFILE — Stitch desktop + mobile refinement
+   FNI MY PROFILE â€” Stitch desktop + mobile refinement
    Visual-only layer; existing profile, auth and storage handlers remain intact.
    =============================================================== */
 .fni-profile-settings {
@@ -4010,7 +4010,7 @@ html.dark .fni-chat-composer textarea:focus-visible {
 
 
 /* ===============================================================
-   FNI ACCOUNT SETTINGS — Stitch desktop + mobile visual refresh
+   FNI ACCOUNT SETTINGS â€” Stitch desktop + mobile visual refresh
    Existing profile/auth/preferences/notification/security handlers
    and persisted settings remain the source of truth.
    =============================================================== */
@@ -4203,7 +4203,7 @@ html.dark .fni-chat-composer textarea:focus-visible {
 }
 
 
-/* My Profile — structural Stitch layout correction */
+/* My Profile â€” structural Stitch layout correction */
 .fni-profile-settings .fni-profile-manage {
   display:grid;
   grid-template-columns:minmax(0,1fr);
@@ -4329,7 +4329,7 @@ html.dark .fni-chat-composer textarea:focus-visible {
 }
 
 
-/* Account Settings — Stitch structure, responsive desktop and mobile */
+/* Account Settings â€” Stitch structure, responsive desktop and mobile */
 .fni-account-settings.fni-account-settings-dialog {
   width:min(1120px,calc(100vw - 32px));
   max-width:1120px;
@@ -4552,7 +4552,7 @@ html.dark .fni-chat-composer textarea:focus-visible {
 }
 
 
-/* Personal Preferences — Stitch account sub-page */
+/* Personal Preferences â€” Stitch account sub-page */
 .fni-account-settings .fni-preferences-page {max-width:860px;margin:0 auto;}
 .fni-account-settings .fni-preferences-card {
   display:flex;flex-direction:column;gap:17px;
@@ -4656,7 +4656,7 @@ html.dark .fni-chat-composer textarea:focus-visible {
 }
 
 
-/* Notification Preferences — Stitch account sub-page */
+/* Notification Preferences â€” Stitch account sub-page */
 .fni-account-section-notifications .fni-notifications-page {max-width:900px;margin:0 auto;}
 .fni-account-section-notifications .fni-notification-card {
   display:flex;flex-direction:column;gap:0;overflow:hidden;
@@ -4776,7 +4776,7 @@ html.dark .fni-chat-composer textarea:focus-visible {
 }
 
 
-/* My Profile — faithful Stitch desktop + mobile structure */
+/* My Profile â€” faithful Stitch desktop + mobile structure */
 .fni-profile-stitch { width:100%; color:#142842; font-family:"Source Sans 3",sans-serif; }
 .fni-profile-stitch-heading { padding-bottom:18px; border-bottom:1px solid #DCE3EC; }
 .fni-profile-stitch-heading h1 { margin:2px 0 4px; color:#142842; font:700 clamp(22px,2.2vw,30px)/1.2 "Libre Franklin",sans-serif; letter-spacing:-.03em; }
@@ -4879,7 +4879,7 @@ html.dark .fni-chat-composer textarea:focus-visible {
 }
 
 
-/* Learning & Assessment — Stitch desktop administration rail and mobile layout */
+/* Learning & Assessment â€” Stitch desktop administration rail and mobile layout */
 .fni-learning-stitch { width:100%; min-height:calc(100dvh - 7rem); background:#F7F9FC; color:#142842; font-family:"Source Sans 3",sans-serif; }
 .fni-learning-sidebar { position:sticky; top:0; align-self:flex-start; width:256px; height:100dvh; min-height:720px; flex:0 0 256px; flex-direction:column; padding:22px 14px 16px; background:#142842; color:#fff; }
 .fni-learning-sidebar-brand { display:flex; align-items:center; gap:11px; padding:2px 10px 24px; border-bottom:1px solid rgba(255,255,255,.13); }
@@ -4954,7 +4954,7 @@ html.dark .fni-chat-composer textarea:focus-visible {
 }
 
 
-/* My Profile — final Stitch identity-row correction.
+/* My Profile â€” final Stitch identity-row correction.
    Keep the member avatar visible even when no photo is uploaded or a stored URL fails. */
 .fni-profile-avatar { position:relative; isolation:isolate; }
 .fni-profile-avatar-fallback {
@@ -4991,7 +4991,7 @@ html.dark .fni-chat-composer textarea:focus-visible {
 }
 
 
-/* Account Security — Stitch password/authentication card, mobile-first and desktop responsive */
+/* Account Security â€” Stitch password/authentication card, mobile-first and desktop responsive */
 .fni-account-section-password_security { background:#F7F9FC; }
 .fni-account-section-password_security .fni-account-security-page { display:flex; flex-direction:column; gap:18px; max-width:900px; margin:0 auto; }
 .fni-account-section-password_security .fni-account-security-card { display:flex; flex-direction:column; gap:0; padding:18px; border:1px solid #DCE3EC; border-radius:10px; background:#EEF2F7; box-shadow:0 1px 2px rgba(20,40,66,.04); }
@@ -5056,7 +5056,7 @@ html.dark .fni-chat-composer textarea:focus-visible {
 .fni-account-section-password_security .fni-account-security-device-feedback{margin-top:10px;padding:10px 12px;border:1px solid #DCE3EC;border-radius:7px;background:#F7F9FC;color:#354863;font-size:10px}
 
 
-/* Report Review — full Stitch queue, return form and approval confirmation */
+/* Report Review â€” full Stitch queue, return form and approval confirmation */
 .fni-report-review-stitch{display:flex;flex-direction:column;gap:16px;width:100%;min-width:0;color:#142842;font-family:"Source Sans 3",sans-serif}
 .fni-report-review-stitch h1,.fni-report-review-stitch h2,.fni-report-review-stitch h3,.fni-report-review-stitch strong,.fni-report-approved-page h1{font-family:"Libre Franklin",sans-serif}
 .fni-rr-header{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;padding-bottom:17px;border-bottom:1px solid #DCE3EC}
@@ -5210,7 +5210,7 @@ html.dark .fni-chat-composer textarea:focus-visible {
 }
 
 
-/* My Profile — Stitch responsive refinement */
+/* My Profile â€” Stitch responsive refinement */
 .fni-profile-settings .fni-profile-stitch {
   display:flex;
   flex-direction:column;
@@ -5646,7 +5646,7 @@ html.dark .fni-chat-composer textarea:focus-visible {
 }
 
 /* ================================================================
-   FNI BRAND THEME TOKENS — accessible light and dark appearances
+   FNI BRAND THEME TOKENS â€” accessible light and dark appearances
    White, soft blue and champagne gold; semantic colours adapt by mode.
    ================================================================ */
 :root {
@@ -6073,7 +6073,7 @@ html:not(.dark) button[class*="text-white"]:not([class*="bg-"]):not([style*="bac
   color: #344B60 !important;
 }
 
-/* Calls & Meetings — complete dark-mode and mobile contrast pass */
+/* Calls & Meetings â€” complete dark-mode and mobile contrast pass */
 html.dark .fni-admin-stitch-shell .fni-calls-meetings-stitch { color: #E8EDF5; }
 html.dark .fni-admin-stitch-shell .fni-calls-eyebrow { color: #EEC068; }
 html.dark .fni-admin-stitch-shell .fni-calls-title,
@@ -6139,7 +6139,7 @@ html.dark .fni-admin-stitch-shell .fni-calls-meetings-stitch input:focus-visible
 
 
 
-/* Cell Meeting dossier — Stitch dark mode and mobile parity */
+/* Cell Meeting dossier â€” Stitch dark mode and mobile parity */
 html.dark .fni-admin-stitch-shell .fni-cell-meeting-dossier {
   color:#E8EDF5; background:#101620 !important; border-color:#2E3B4E !important;
   box-shadow:0 18px 55px rgba(0,0,0,.34) !important;
@@ -6231,7 +6231,7 @@ html.dark .fni-admin-stitch-shell .fni-cell-meeting-dossier > div:last-child {
 }
 
 
-/* Review Reports queue — Stitch desktop/mobile parity and full dark-mode contrast */
+/* Review Reports queue â€” Stitch desktop/mobile parity and full dark-mode contrast */
 .fni-report-review-stitch {
   max-width:1280px; margin-inline:auto;
 }
@@ -6355,7 +6355,7 @@ html.dark .fni-report-review-stitch .fni-rr-type-pill.is-meeting {
 }
 html.dark .fni-report-review-stitch .fni-rr-card-actions .fni-rr-review-button,
 html.dark .fni-report-review-stitch .fni-rr-return-actions .fni-rr-send-return {
-  background:#B4C8E9 !important; border-color:#B4C8E9 !important; color:#142842 !important;
+  background:#8BB5DC !important; border-color:#8BB5DC !important; color:#142842 !important;
 }
 html.dark .fni-report-review-stitch .fni-rr-card-actions .fni-rr-approve-button,
 html.dark .fni-report-review-stitch .fni-rr-return-actions .fni-rr-send-approve {
@@ -6419,7 +6419,7 @@ html.dark .fni-report-review-stitch .fni-rr-bulk-bar button:nth-of-type(2) {
 }
 
 
-/* Report Approved — Stitch confirmation refinement */
+/* Report Approved â€” Stitch confirmation refinement */
 .fni-report-approved-page {
   min-height: min(78vh, 860px);
   padding: clamp(16px, 4vw, 40px);
@@ -6472,7 +6472,7 @@ html.dark .fni-report-review-stitch .fni-rr-bulk-bar button:nth-of-type(2) {
   transition: background-color 120ms ease, border-color 120ms ease, transform 120ms ease;
 }
 .fni-report-approved-actions button:focus-visible {
-  outline: 3px solid #B4C8E9;
+  outline: 3px solid #8BB5DC;
   outline-offset: 3px;
 }
 .fni-report-approved-actions button:active {
@@ -6518,8 +6518,8 @@ html.dark .fni-report-approved-actions button {
   color: #E8EDF5;
 }
 html.dark .fni-report-approved-actions .fni-report-primary-action {
-  background: #B4C8E9;
-  border-color: #B4C8E9;
+  background: #8BB5DC;
+  border-color: #8BB5DC;
   color: #142842;
 }
 html.dark .fni-report-approved-actions .fni-report-primary-action:hover {
@@ -6559,7 +6559,7 @@ html.dark .fni-report-approved-actions .fni-report-primary-action:hover {
 }
 
 
-/* Return for Correction — Stitch desktop/mobile form refinement */
+/* Return for Correction â€” Stitch desktop/mobile form refinement */
 .fni-rr-action-panel {
   border-radius: 12px;
   padding: clamp(14px, 2.5vw, 22px);
@@ -6653,7 +6653,7 @@ html.dark .fni-report-approved-actions .fni-report-primary-action:hover {
 .fni-rr-reason-list input:focus-visible,
 .fni-rr-message-field textarea:focus-visible,
 .fni-rr-preset-notes button:focus-visible {
-  outline:3px solid #B4C8E9;
+  outline:3px solid #8BB5DC;
   outline-offset:2px;
 }
 html.dark .fni-report-review-stitch .fni-rr-return-heading {
@@ -6663,7 +6663,7 @@ html.dark .fni-report-review-stitch .fni-rr-reason-list label {
   border-color:#2E3B4E;
 }
 html.dark .fni-report-review-stitch .fni-rr-reason-list input {
-  accent-color:#B4C8E9;
+  accent-color:#8BB5DC;
 }
 html.dark .fni-report-review-stitch .fni-rr-message-field textarea,
 html.dark .fni-report-review-stitch .fni-rr-approve-confirm textarea {
@@ -6677,7 +6677,7 @@ html.dark .fni-report-review-stitch .fni-rr-message-field textarea::placeholder 
 }
 html.dark .fni-report-review-stitch .fni-rr-preset-notes button:hover {
   background:#354863 !important;
-  border-color:#B4C8E9 !important;
+  border-color:#8BB5DC !important;
   color:#FFFFFF !important;
 }
 html.dark .fni-report-review-stitch .fni-rr-return-tag {
@@ -6685,8 +6685,8 @@ html.dark .fni-report-review-stitch .fni-rr-return-tag {
   color:#FFEFD7;
 }
 html.dark .fni-report-review-stitch .fni-rr-return-actions .fni-rr-send-return {
-  background:#B4C8E9 !important;
-  border-color:#B4C8E9 !important;
+  background:#8BB5DC !important;
+  border-color:#8BB5DC !important;
   color:#142842 !important;
 }
 @media (max-width:760px) {
@@ -6732,54 +6732,54 @@ html.dark .fni-report-review-stitch .fni-rr-return-actions .fni-rr-send-return {
 }
 
 
-/* Dark-mode sidebar refinement — softer slate-blue workspace surface.
-   Keep the ministry identity, logo header and navigation visually distinct
-   without changing the established light-mode palette. */
+/* Dark-mode sidebar â€” Stitch canonical dark surface tokens.
+   fniDarkModeOverrides.css Stitch Final Arbitration block is the definitive
+   source; this block only sets the base so there is no flash of wrong colour. */
 html.dark .fni-glass-sidebar,
 html.dark .fni-admin-stitch-shell .fni-glass-sidebar {
-  background: #263B52 !important;
-  color: #F3F6FA !important;
-  border-right: 1px solid #3B526A !important;
-  box-shadow: 0 18px 42px rgba(0, 0, 0, .28) !important;
-  backdrop-filter: none;
-  -webkit-backdrop-filter: none;
+  background: #161E2B !important;
+  color: #E8EDF5 !important;
+  border-right: 1px solid #2E3B4E !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
 }
 html.dark .fni-glass-sidebar > div:first-child {
-  background: #22364B !important;
-  border-bottom-color: #40566D !important;
+  background: #161E2B !important;
+  border-bottom-color: #2E3B4E !important;
 }
 html.dark .fni-glass-sidebar .text-slate-500,
 html.dark .fni-glass-sidebar .text-slate-400,
 html.dark .fni-glass-sidebar [class*="text-[#667085]"] {
-  color: #C2CFDC !important;
+  color: #7E8FA4 !important;
 }
 html.dark .fni-glass-sidebar .text-slate-600,
 html.dark .fni-glass-sidebar .text-slate-300 {
-  color: #D8E2EC !important;
+  color: #A8B6C8 !important;
 }
 html.dark .fni-glass-sidebar button:not([class*="bg-[#142B4A]"]):not([class*="bg-rose-"]):not([class*="bg-[#C74646]"]) {
-  color: #D8E2EC;
+  color: #A8B6C8;
 }
 html.dark .fni-glass-sidebar button:hover:not([class*="bg-[#142B4A]"]):not([class*="bg-rose-"]) {
-  background-color: rgba(225, 237, 249, .10) !important;
-  color: #FFFFFF !important;
+  background-color: #253145 !important;
+  color: #E8EDF5 !important;
 }
 html.dark .fni-glass-sidebar button[class*="bg-[#142B4A]"],
 html.dark .fni-glass-sidebar button[class*="bg-brand-navy"],
 html.dark .fni-glass-sidebar button[class*="bg-navy-800"] {
-  background-color: #3B5875 !important;
-  color: #FFFFFF !important;
-  box-shadow: inset 0 0 0 1px rgba(210, 226, 242, .13);
+  background-color: #8BB5DC !important;
+  color: #142842 !important;
+  box-shadow: none !important;
 }
 html.dark .fni-glass-sidebar button[class*="bg-[#142B4A]"] svg,
 html.dark .fni-glass-sidebar button[class*="bg-brand-navy"] svg,
 html.dark .fni-glass-sidebar button[class*="bg-navy-800"] svg {
-  color: #F0D79A !important;
+  color: #142842 !important;
 }
 html.dark .fni-glass-sidebar .fni-sidebar-tooltip {
-  background: #3B5875 !important;
-  border-color: #617B96 !important;
-  color: #FFFFFF !important;
+  background: #1C2636 !important;
+  border: 1px solid #2E3B4E !important;
+  color: #E8EDF5 !important;
 }
 
 /* Stitch alignment: Evangelism & Follow-ups */
@@ -7179,7 +7179,7 @@ html.dark .fni-ministry-overview details .border-amber-200{border-color:#725A2B}
 html.dark .fni-ministry-overview button:focus-visible,html.dark .fni-ministry-overview summary:focus-visible{outline-color:#EEC068}
 
  
-/* Notifications — Stitch-aligned inbox, actions and responsive controls.
+/* Notifications â€” Stitch-aligned inbox, actions and responsive controls.
    Scoped to the existing notification centre; inbox data, delivery, broadcasts,
    read state, preferences and navigation remain service-backed. */
 .fni-notification-center{display:flex;flex-direction:column;gap:16px;min-width:0;color:#142842;font-family:"Source Sans 3",sans-serif}
@@ -7234,7 +7234,7 @@ html.dark .fni-notification-center .group.relative.rounded-2xl.border .text-slat
 html.dark .fni-notification-center button:focus-visible,html.dark .fni-notification-center input:focus-visible,html.dark .fni-notification-center select:focus-visible,html.dark .fni-notification-center textarea:focus-visible{outline-color:#EEC068}
 
 
-/* Sidebar identity header — distinct, readable surface in both themes. */
+/* Sidebar identity header â€” distinct, readable surface in both themes. */
 .fni-glass-sidebar .fni-sidebar-brand-header {
   background: linear-gradient(135deg, #F2F6FB 0%, #FFFFFF 100%);
   border-bottom-color: #DCE4EE;
@@ -7270,7 +7270,7 @@ html.dark .fni-glass-sidebar .custom-scrollbar::-webkit-scrollbar-thumb:hover {
 
 
 
-/* Learning Hub navigation — explicit contrast for light and dark themes.
+/* Learning Hub navigation â€” explicit contrast for light and dark themes.
    The navigation remains visually distinct from the page canvas and each
    section has a clear active, hover and keyboard-focus state. */
 html:not(.dark) .fni-learning-stitch .fni-learning-sidebar {
@@ -7610,7 +7610,7 @@ html.dark .fni-cell-groups-stitch .fni-cell-followup-card .border-l-2 { border-l
 
 
 /* ===============================================================
-   TUTOR PORTAL — SHARED STITCH DESIGN SYSTEM
+   TUTOR PORTAL â€” SHARED STITCH DESIGN SYSTEM
    Mirrors the Admin Portal's calm navy/ivory visual language while
    keeping all tutor navigation and actions role-specific.
    =============================================================== */
@@ -7765,7 +7765,7 @@ html.dark .fni-tutor-dashboard .fni-tutor-sanctuary-header {
 
 
 /* ===============================================================
-   FNI MESSAGES — STITCH CHAT LIST
+   FNI MESSAGES â€” STITCH CHAT LIST
    Applies the supplied mobile/desktop reference to live conversations.
    Data, filters, navigation and messaging actions remain unchanged.
    =============================================================== */
@@ -7926,7 +7926,7 @@ html.dark .fni-messages-stitch .fni-message-row .text-slate-400 {
 }
 
 
-/* FNI AUTH — tutor sign-up, tutor sign-in and role selection, aligned with the admin Stitch login. */
+/* FNI AUTH â€” tutor sign-up, tutor sign-in and role selection, aligned with the admin Stitch login. */
 .fni-auth-portal[data-auth-view="login-select"],
 .fni-auth-portal[data-auth-view="tutor-signup"],
 .fni-auth-portal[data-auth-view="tutor-login"]{
@@ -8069,7 +8069,7 @@ html.dark .fni-auth-portal[data-auth-view="tutor-login"] .fni-auth-footer-copy{c
 }
 
 
-/* PRIVATE CHAT — Stitch conversation view; existing live actions remain intact. */
+/* PRIVATE CHAT â€” Stitch conversation view; existing live actions remain intact. */
 .fni-messages-stitch .fni-private-chat-header{min-height:64px;padding:10px 14px!important;background:rgba(255,255,255,.97)!important;border-bottom:1px solid #DCE3EC!important;box-shadow:0 1px 3px rgba(20,40,66,.045);backdrop-filter:blur(14px)}
 .fni-messages-stitch .fni-private-chat-header h3{color:#142842!important;font-family:"Libre Franklin",sans-serif;font-weight:650;letter-spacing:-.015em}
 .fni-messages-stitch .fni-private-chat-header p{color:#536273;font-size:11px;line-height:1.35}
@@ -8095,7 +8095,7 @@ html.dark .fni-messages-stitch .fni-private-chat-input textarea::placeholder{col
 @media(max-width:767px){.fni-messages-stitch .fni-private-chat-header{min-height:60px;padding:8px 10px!important}.fni-messages-stitch .fni-private-chat-stream{padding:14px 12px 18px!important}.fni-messages-stitch .fni-private-chat-composer{gap:5px!important}.fni-messages-stitch .fni-private-chat-input{min-height:44px;padding-left:12px!important;padding-right:10px!important}.fni-messages-stitch .fni-private-chat-composer button{flex-shrink:0}}
 @media(prefers-reduced-motion:reduce){.fni-messages-stitch .fni-private-chat-header button,.fni-messages-stitch .fni-private-chat-composer button{transition:none!important}}
 
-/* PRIVATE CHAT COMPOSER — attachment, reply and recording states. */
+/* PRIVATE CHAT COMPOSER â€” attachment, reply and recording states. */
 .fni-messages-stitch .fni-private-attachment-sheet{transform-origin:bottom left;box-shadow:0 16px 40px rgba(20,40,66,.16)}
 .fni-messages-stitch .fni-private-attachment-sheet>label{min-height:48px}
 .fni-messages-stitch .fni-staged-attachment{max-width:min(240px,78vw)}
@@ -8110,7 +8110,7 @@ html.dark .fni-messages-stitch .fni-private-voice-recorder{border-color:rgba(120
 @media(max-width:767px){.fni-messages-stitch .fni-private-attachment-sheet{width:min(240px,calc(100vw - 28px));padding:8px}.fni-messages-stitch .fni-staged-attachment{max-width:78vw}.fni-messages-stitch .fni-private-voice-recorder{align-items:center;padding:8px 9px}.fni-messages-stitch .fni-private-voice-recorder button{min-height:36px}}
 @media(prefers-reduced-motion:reduce){.fni-messages-stitch .fni-private-attachment-sheet>label:hover{transform:none}}
 
-/* FNI AUTH MOTION REFRESH — premium ministry palette, responsive and restrained motion. */
+/* FNI AUTH MOTION REFRESH â€” premium ministry palette, responsive and restrained motion. */
 .fni-auth-portal[data-auth-view="login-select"],
 .fni-auth-portal[data-auth-view="tutor-signup"],
 .fni-auth-portal[data-auth-view="tutor-login"],
@@ -8292,7 +8292,7 @@ html.dark .fni-auth-portal[data-auth-view="admin-login"] .fni-admin-signin-form 
 }
 
 
-/* AUTH BACKGROUND CLEANUP — neutral canvas, readable cards, FNI accents kept subtle. */
+/* AUTH BACKGROUND CLEANUP â€” neutral canvas, readable cards, FNI accents kept subtle. */
 .fni-auth-portal[data-auth-view="login-select"],
 .fni-auth-portal[data-auth-view="tutor-signup"],
 .fni-auth-portal[data-auth-view="tutor-login"],
@@ -8342,7 +8342,7 @@ html.dark .fni-auth-portal[data-auth-view="admin-login"] .fni-admin-signin-missi
 }
 
 
-/* TUTOR / ADMIN VISUAL PARITY — shared type, iconography and workspace chrome. */
+/* TUTOR / ADMIN VISUAL PARITY â€” shared type, iconography and workspace chrome. */
 .fni-tutor-stitch-shell{
   --fni-stitch-primary:#142842;
   --fni-stitch-bronze:#8E6C23;
@@ -8469,7 +8469,7 @@ html.dark .fni-tutor-stitch-shell .fni-app-main [class*="border-[#E3E8EF]"]{bord
 }
 
 
-/* GROUP CHAT — Stitch-aligned conversation surface, preserving live group data and controls. */
+/* GROUP CHAT â€” Stitch-aligned conversation surface, preserving live group data and controls. */
 .fni-group-chat-shell{
   --fni-group-canvas:#FAFAF8;
   --fni-group-surface:#FFFFFF;
@@ -8635,7 +8635,7 @@ html:not(.dark) .fni-group-chat-input {
 html:not(.dark) .fni-group-chat-input::placeholder { color: #647789 !important; opacity: 1 !important; }
 
 
-/* FNI AUTH — clean, responsive sign-in and registration experience */
+/* FNI AUTH â€” clean, responsive sign-in and registration experience */
 .fni-auth-portal[data-auth-view="login-select"],
 .fni-auth-portal[data-auth-view="tutor-signup"],
 .fni-auth-portal[data-auth-view="tutor-login"],
@@ -8992,7 +8992,7 @@ html.dark .fni-auth-portal .fni-admin-signin-mission span:last-child {
 
 
 
-/* REPORT FORMS — Stitch-aligned light and dark surfaces.
+/* REPORT FORMS â€” Stitch-aligned light and dark surfaces.
    Keep report forms readable regardless of the selected app theme. */
 .fni-report-form {
   color: #354454;
@@ -9247,7 +9247,7 @@ html.dark .fni-report-form .bg-rose-50 * {
 }
 
 
-/* Calls & Meetings — complete visual refresh (admin light + dark) */
+/* Calls & Meetings â€” complete visual refresh (admin light + dark) */
 .fni-admin-stitch-shell .fni-calls-meetings-stitch {
   max-width: 1320px;
   color: #25364B;
@@ -9570,7 +9570,7 @@ html.dark .fni-report-form .bg-rose-50 * {
 }
 
 
-/* Calls & Meetings — new FNI light palette from the supplied mobile/desktop
+/* Calls & Meetings â€” new FNI light palette from the supplied mobile/desktop
    references. Deliberately light-mode only; dark mode will use the new
    reference the user is preparing. */
 html:not(.dark) .fni-admin-stitch-shell .fni-calls-meetings-stitch {
@@ -9779,7 +9779,7 @@ html:not(.dark) .fni-admin-stitch-shell .fni-calls-blocked > span {
 
 
 
-/* Calls & Meetings — matched to Admin.zip screen 18 (iOS + Android). */
+/* Calls & Meetings â€” matched to Admin.zip screen 18 (iOS + Android). */
 html:not(.dark) .fni-admin-stitch-shell .fni-calls-meetings-stitch {
   display:flex;flex-direction:column;gap:20px !important;width:100%;max-width:1180px;
   padding:28px 32px 36px;margin:0 auto;background:#F3F6FA;color:#172E4F;
@@ -9856,7 +9856,7 @@ html:not(.dark) .fni-admin-stitch-shell .fni-calls-empty {
 }
 
 
-/* Admin + Tutor dashboards — light-mode visual system from Admin.zip overview. */
+/* Admin + Tutor dashboards â€” light-mode visual system from Admin.zip overview. */
 html:not(.dark) .fni-admin-stitch-shell .fni-ministry-overview {
   max-width:100%; gap:18px !important; padding:16px 20px 28px;
   background:#F3F6FA; color:#172E4F;
@@ -10177,7 +10177,7 @@ html:not(.dark) .fni-my-reports .table-scroll-container tbody td {
 }
 
 
-/* Admin.zip light reference — Admin Cell Groups and Tutor My Cell */
+/* Admin.zip light reference â€” Admin Cell Groups and Tutor My Cell */
 html:not(.dark) .fni-cell-groups-stitch,
 html:not(.dark) .fni-my-cell-reference {
   color: #172E4F;
@@ -10277,7 +10277,7 @@ html:not(.dark) .fni-my-cell-reference button {
 }
 
 
-/* Admin.zip / Stitch light dashboard pass — Admin and Tutor, responsive at all sizes */
+/* Admin.zip / Stitch light dashboard pass â€” Admin and Tutor, responsive at all sizes */
 html:not(.dark) .fni-ministry-overview {
   color: #172E4F;
   max-width: 1440px;
@@ -10554,7 +10554,7 @@ html:not(.dark) .fni-tutor-dashboard .bg-gradient-to-br.from-\[\#142B4A\] {
   }
 }
 \n
-/* Calls & Meetings — exact supplied desktop/mobile green reference */
+/* Calls & Meetings â€” exact supplied desktop/mobile green reference */
 html:not(.dark) .fni-calls-reference-page {
   width:100%; max-width:1280px; margin:0 auto; padding:28px 30px 36px;
   display:flex; flex-direction:column; gap:22px; color:#202A33; background:#F6F8F7;
@@ -10682,7 +10682,7 @@ html:not(.dark) .fni-calls-reference-page .fni-calls-record {min-height:74px;}
 }
 
 
-/* Tutor dashboard refresh — youthful, focused and still unmistakably FNI */
+/* Tutor dashboard refresh â€” youthful, focused and still unmistakably FNI */
 .fni-tutor-dashboard {
   --tutor-ink: #142842;
   --tutor-blue: #315FCE;
@@ -10868,7 +10868,7 @@ html.dark .fni-tutor-dashboard .lg\:col-span-7 .text-\[\#244EAF\] {
 }
 
 
-/* Youthful tutor My Cell workspace — scoped visual refresh */
+/* Youthful tutor My Cell workspace â€” scoped visual refresh */
 .fni-my-cell-reference {
   --my-cell-ink: #142b4a;
   --my-cell-muted: #66758a;

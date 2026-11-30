@@ -1,4 +1,4 @@
-.fni-cell-groups-stitch{
+﻿.fni-cell-groups-stitch{
   width:100%;
   max-width:1280px;
   margin-inline:auto;
@@ -89,7 +89,7 @@
   .fni-cell-groups-stitch input{transition:none}
 }
 
-/* Edit Cell — Stitch desktop/mobile form treatment */
+/* Edit Cell â€” Stitch desktop/mobile form treatment */
 .fni-cell-groups-stitch .fni-edit-cell-panel{
   border:1px solid #DCE3EC;
   border-radius:16px;
@@ -238,8 +238,8 @@
   color:#E8EDF5;
 }
 .dark .fni-cell-groups-stitch .fni-edit-cell-save{
-  background:#B4C8E9;
-  border-color:#B4C8E9;
+  background:#8BB5DC;
+  border-color:#8BB5DC;
   color:#142842;
 }
 @media(max-width:767px){
@@ -267,7 +267,7 @@
 }
 
 
-/* Cell Groups directory — final theme coverage for all Stitch status,
+/* Cell Groups directory â€” final theme coverage for all Stitch status,
    selection, empty-state and destructive-action surfaces. */
 html.dark .fni-cell-groups-stitch [class*="bg-[#E4ECF7]"],
 html.dark .fni-cell-groups-stitch [class*="bg-[#DCF2E5]"],

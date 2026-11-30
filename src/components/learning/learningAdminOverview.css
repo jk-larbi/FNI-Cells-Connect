@@ -1,4 +1,4 @@
-.fni-learning-admin-overview{display:flex;flex-direction:column;gap:22px;width:100%;min-width:0;color:#142842;font-family:"Source Sans 3",sans-serif}
+﻿.fni-learning-admin-overview{display:flex;flex-direction:column;gap:22px;width:100%;min-width:0;color:#142842;font-family:"Source Sans 3",sans-serif}
 .fni-learning-admin-overview h1,.fni-learning-admin-overview h2,.fni-learning-admin-overview h3,.fni-learning-admin-overview strong{font-family:"Libre Franklin",sans-serif}
 .fni-la-heading{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;padding-bottom:18px;border-bottom:1px solid #DCE3EC}
 .fni-la-eyebrow{margin:0 0 5px;color:#8E6C23;font:700 9px "Libre Franklin",sans-serif;letter-spacing:.16em}
@@ -163,7 +163,7 @@
 }
 
 
-/* Learning & Assessment — Stitch date range controls */
+/* Learning & Assessment â€” Stitch date range controls */
 
 .fni-la-range-label select{display:block;min-width:148px;margin-top:5px}
 .fni-la-custom-range{display:flex;align-items:flex-end;gap:8px}
@@ -177,7 +177,7 @@
 }
 
 
-/* Learning Hub — Stitch desktop/mobile finish.
+/* Learning Hub â€” Stitch desktop/mobile finish.
    Keep the existing Supabase-backed overview and actions; this layer only
    refines presentation and makes the same content readable in both themes. */
 .fni-learning-stitch .fni-learning-topbar{
@@ -283,7 +283,7 @@ html.dark .fni-learning-stitch .fni-learning-page-heading h1{color:#E8EDF5}
 html.dark .fni-learning-stitch .fni-learning-page-heading p:not(.fni-learning-eyebrow){color:#A8B6C8}
 html.dark .fni-learning-stitch .fni-learning-mobile-nav{background:#101620;border-color:#2E3B4E}
 html.dark .fni-learning-stitch .fni-learning-mobile-nav button{border-color:#3A4A60;background:#1C2636;color:#C2CDDA}
-html.dark .fni-learning-stitch .fni-learning-mobile-nav button.is-active{border-color:#B4C8E9;background:#B4C8E9;color:#142842}
+html.dark .fni-learning-stitch .fni-learning-mobile-nav button.is-active{border-color:#8BB5DC;background:#8BB5DC;color:#142842}
 html.dark .fni-learning-stitch .fni-la-heading{border-color:#2E3B4E}
 html.dark .fni-learning-stitch .fni-la-heading h1,html.dark .fni-learning-stitch .fni-la-section-heading h2{color:#E8EDF5}
 html.dark .fni-learning-stitch .fni-la-heading>div:first-child>p:last-child,html.dark .fni-learning-stitch .fni-la-section-heading p{color:#A8B6C8}
@@ -294,7 +294,7 @@ html.dark .fni-learning-stitch .fni-la-kpi>strong{color:#E8EDF5}
 html.dark .fni-learning-stitch .fni-la-kpi>small{color:#9EADBF}
 html.dark .fni-learning-stitch .fni-la-kpi.is-highlighted{border-color:#725A2B;background:#332A1A}
 html.dark .fni-learning-stitch .fni-la-kpi.is-highlighted .fni-la-kpi-label,html.dark .fni-learning-stitch .fni-la-kpi.is-highlighted>strong,html.dark .fni-learning-stitch .fni-la-kpi.is-highlighted>small{color:#FFE6B2}
-html.dark .fni-learning-stitch .fni-la-heading-icon{background:#253145;color:#B4C8E9}
+html.dark .fni-learning-stitch .fni-la-heading-icon{background:#253145;color:#8BB5DC}
 html.dark .fni-learning-stitch .fni-la-alert{border-color:#3A4A60;background:#1C2636}
 html.dark .fni-learning-stitch .fni-la-alert strong,html.dark .fni-learning-stitch .fni-la-alert p{color:#E8EDF5}
 html.dark .fni-learning-stitch .fni-la-table-wrap{border-color:#3A4A60;background:#101620}
@@ -308,7 +308,7 @@ html.dark .fni-learning-stitch .fni-la-filters input::placeholder{color:#91A1B5}
 html.dark .fni-learning-stitch .fni-la-empty{color:#E8EDF5}
 html.dark .fni-learning-stitch .fni-la-empty strong{color:#E8EDF5}
 html.dark .fni-learning-stitch .fni-la-empty p{color:#A8B6C8}
-html.dark .fni-learning-stitch .fni-la-empty-icon{background:#253145;color:#B4C8E9}
+html.dark .fni-learning-stitch .fni-la-empty-icon{background:#253145;color:#8BB5DC}
 html.dark .fni-learning-stitch .fni-la-cell-row strong,html.dark .fni-learning-stitch .fni-la-review-list strong,html.dark .fni-learning-stitch .fni-la-event-list strong{color:#E8EDF5}
 html.dark .fni-learning-stitch .fni-la-cell-row small,html.dark .fni-learning-stitch .fni-la-review-list small,html.dark .fni-learning-stitch .fni-la-event-list small{color:#A8B6C8}
 html.dark .fni-learning-stitch .fni-la-cell-row,html.dark .fni-learning-stitch .fni-la-review-list>div,html.dark .fni-learning-stitch .fni-la-event-list>div{border-color:#2E3B4E}
@@ -332,9 +332,9 @@ html.dark .fni-learning-stitch .fni-la-trend-summary span,html.dark .fni-learnin
 html.dark .fni-learning-stitch .fni-la-trend-summary strong{color:#E8EDF5}
 html.dark .fni-learning-stitch .fni-la-trend-bars>div>span{background:#EEC068}
 html.dark .fni-learning-stitch .fni-la-text-action,html.dark .fni-learning-stitch .fni-la-panel-footer{color:#EEC068}
-html.dark .fni-learning-stitch .fni-la-primary-action{background:#B4C8E9;color:#142842}
+html.dark .fni-learning-stitch .fni-la-primary-action{background:#8BB5DC;color:#142842}
 html.dark .fni-learning-stitch .fni-la-primary-action:hover{background:#D4E3FF}
 html.dark .fni-learning-stitch .fni-la-cadence{background:#253145}
 html.dark .fni-learning-stitch .fni-la-cadence button{color:#C2CDDA}
-html.dark .fni-learning-stitch .fni-la-cadence button.is-active{background:#B4C8E9;color:#142842}
+html.dark .fni-learning-stitch .fni-la-cadence button.is-active{background:#8BB5DC;color:#142842}
 html.dark .fni-learning-stitch button:focus-visible,html.dark .fni-learning-stitch input:focus-visible,html.dark .fni-learning-stitch select:focus-visible{outline-color:#EEC068}

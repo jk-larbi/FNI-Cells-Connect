@@ -1,4 +1,4 @@
-.fni-learning-tutor-overview{display:flex;flex-direction:column;gap:22px;width:100%;min-width:0;color:#142842;font-family:"Source Sans 3",sans-serif}
+﻿.fni-learning-tutor-overview{display:flex;flex-direction:column;gap:22px;width:100%;min-width:0;color:#142842;font-family:"Source Sans 3",sans-serif}
 .fni-learning-tutor-overview h1,.fni-learning-tutor-overview h2,.fni-learning-tutor-overview h3,.fni-learning-tutor-overview strong{font-family:"Libre Franklin",sans-serif}
 .fni-lt-heading{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;padding-bottom:18px;border-bottom:1px solid #DCE3EC}
 .fni-lt-eyebrow{margin:0 0 5px;color:#8E6C23;font:700 9px "Libre Franklin",sans-serif;letter-spacing:.16em;text-transform:uppercase}
@@ -62,7 +62,7 @@
 @media(max-width:700px){.fni-learning-tutor-overview{gap:15px}.fni-lt-heading{align-items:stretch;flex-direction:column;gap:12px;padding-bottom:14px}.fni-lt-heading h1{font-size:24px}.fni-lt-heading>div:first-child>p:last-child{font-size:12px}.fni-lt-heading-actions{display:grid;grid-template-columns:1fr 1fr}.fni-lt-heading-actions button{min-height:42px;padding-inline:9px;font-size:10px}.fni-lt-kpis{gap:9px}.fni-lt-kpis article{min-height:104px;padding:12px}.fni-lt-kpis article>strong{font-size:23px}.fni-lt-modules,.fni-lt-panel{padding:14px}.fni-lt-section-heading h2,.fni-lt-panel-heading h2{font-size:12px}.fni-lt-module-grid{grid-template-columns:minmax(0,1fr)}.fni-lt-two-column{grid-template-columns:minmax(0,1fr);gap:12px}.fni-lt-resource-note{align-items:flex-start;flex-direction:column;padding:14px}.fni-lt-resource-note>div{align-items:flex-start}.fni-lt-resource-note>button{align-self:flex-end}}
 
 
-/* Learning Portal — tutor overview dark theme.
+/* Learning Portal â€” tutor overview dark theme.
    Keep all live learning content and actions unchanged; pair every light
    surface and muted label with an accessible dark-theme equivalent. */
 html.dark .fni-learning-stitch .fni-learning-tutor-overview {
@@ -145,8 +145,8 @@ html.dark .fni-learning-stitch .fni-learning-tutor-overview .fni-lt-action-secon
   background:#253A53;
 }
 html.dark .fni-learning-stitch .fni-learning-tutor-overview .fni-lt-action-primary {
-  border-color:#B4C8E9;
-  background:#B4C8E9;
+  border-color:#8BB5DC;
+  background:#8BB5DC;
   color:#142842;
 }
 html.dark .fni-learning-stitch .fni-learning-tutor-overview .fni-lt-action-primary:hover {
