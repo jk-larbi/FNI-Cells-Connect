@@ -10769,3 +10769,70 @@ html.dark .fni-tutor-dashboard .lg\:col-span-5 .bg-\[\#F5F7FA\] {
 html.dark .fni-tutor-dashboard .lg\:col-span-7 .text-\[\#244EAF\] {
   color: #AFC4FF !important;
 }
+
+
+/* Youthful tutor My Cell workspace — scoped visual refresh */
+.fni-my-cell-reference {
+  --my-cell-ink: #142b4a;
+  --my-cell-muted: #66758a;
+  --my-cell-line: #e5ebf3;
+  color: var(--my-cell-ink);
+}
+.fni-my-cell-reference > div:first-child {
+  padding: 1.35rem 1.5rem;
+  border: 1px solid #e5ebf3;
+  border-radius: 1.35rem;
+  background: linear-gradient(115deg, #f4f8ff 0%, #ffffff 62%, #fffaf0 100%);
+}
+.fni-my-cell-reference > div:first-child h1 {
+  font-size: clamp(1.3rem, 2vw, 1.65rem);
+  letter-spacing: -.045em;
+  color: #142b4a;
+}
+.fni-my-cell-reference > div:first-child p { color: #64748b; font-size: .82rem; line-height: 1.55; }
+.fni-my-cell-reference .grid > .bg-white,
+.fni-my-cell-reference .bg-white.rounded-2xl {
+  border-color: var(--my-cell-line);
+  border-radius: 1.25rem;
+  box-shadow: 0 8px 26px rgba(20, 43, 74, .055);
+  transition: border-color .2s ease, box-shadow .2s ease, transform .2s ease;
+}
+.fni-my-cell-reference .grid > .bg-white:hover,
+.fni-my-cell-reference .bg-white.rounded-2xl:hover {
+  border-color: #cbdaf0;
+  box-shadow: 0 12px 30px rgba(20, 43, 74, .085);
+}
+.fni-my-cell-reference input,
+.fni-my-cell-reference select,
+.fni-my-cell-reference textarea {
+  border-radius: .8rem;
+  border-color: #dce5f0;
+  color: #172f50;
+  transition: border-color .18s ease, box-shadow .18s ease, background .18s ease;
+}
+.fni-my-cell-reference input:focus,
+.fni-my-cell-reference select:focus,
+.fni-my-cell-reference textarea:focus {
+  border-color: #5485d8;
+  box-shadow: 0 0 0 3px rgba(59, 113, 205, .13);
+  outline: none;
+}
+.fni-my-cell-reference button {
+  border-radius: .85rem;
+  transition: transform .18s ease, box-shadow .18s ease, filter .18s ease;
+}
+.fni-my-cell-reference button:hover { filter: brightness(1.025); }
+.fni-my-cell-reference button:active { transform: scale(.985); }
+.fni-my-cell-reference .bg-\\[\\#F5F7FA\\] {
+  background-color: #f5f8fc;
+}
+.fni-my-cell-reference label { color: #33465f; }
+@media (max-width: 640px) {
+  .fni-my-cell-reference { gap: 1rem; }
+  .fni-my-cell-reference > div:first-child { padding: 1.05rem 1rem; border-radius: 1.05rem; }
+  .fni-my-cell-reference .bg-white.rounded-2xl { padding: 1rem; border-radius: 1.05rem; }
+  .fni-my-cell-reference button { min-height: 2.65rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .fni-my-cell-reference * { transition-duration: .01ms !important; }
+}
