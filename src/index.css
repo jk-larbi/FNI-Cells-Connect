@@ -10583,3 +10583,189 @@ html:not(.dark) .fni-calls-reference-page .fni-calls-record {min-height:74px;}
  html:not(.dark) .fni-calls-reference-page .fni-calls-record-actions {align-self:center;flex-shrink:0;}
  html:not(.dark) .fni-calls-reference-page .fni-calls-record-info p {overflow-wrap:anywhere;}
 }
+
+
+/* Tutor dashboard refresh — youthful, focused and still unmistakably FNI */
+.fni-tutor-dashboard {
+  --tutor-ink: #142842;
+  --tutor-blue: #315FCE;
+  --tutor-blue-soft: #EEF3FF;
+  --tutor-gold: #C6A45A;
+  --tutor-line: #E4EAF2;
+  --tutor-muted: #68778A;
+  gap: 22px !important;
+}
+.fni-tutor-dashboard .fni-tutor-sanctuary-header {
+  position: relative;
+  isolation: isolate;
+  background: linear-gradient(118deg,#142842 0%,#1C3C66 58%,#28578A 100%) !important;
+  border: 1px solid #315B88 !important;
+  border-radius: 24px !important;
+  box-shadow: 0 14px 34px rgba(20,40,66,.15) !important;
+  padding: 28px !important;
+}
+.fni-tutor-dashboard .fni-tutor-sanctuary-header::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  width: 260px;
+  height: 260px;
+  right: -90px;
+  bottom: -170px;
+  border: 1px solid rgba(255,255,255,.16);
+  border-radius: 50%;
+  box-shadow: 0 0 0 24px rgba(255,255,255,.035),0 0 0 50px rgba(255,255,255,.025);
+  pointer-events: none;
+}
+.fni-tutor-dashboard .fni-tutor-sanctuary-header h1 {
+  font-size: clamp(27px,3vw,36px) !important;
+  line-height: 1.08 !important;
+  letter-spacing: -.045em !important;
+}
+.fni-tutor-dashboard .fni-tutor-sanctuary-header .rounded-full {
+  backdrop-filter: none;
+}
+.fni-tutor-dashboard .fni-tutor-sanctuary-header button {
+  min-height: 44px;
+  border-radius: 13px !important;
+  font-weight: 750;
+}
+.fni-tutor-dashboard > .bg-white.rounded-3xl,
+.fni-tutor-dashboard .lg\:col-span-7 > .bg-white,
+.fni-tutor-dashboard .lg\:col-span-5 > .bg-white {
+  border: 1px solid var(--tutor-line) !important;
+  border-radius: 20px !important;
+  box-shadow: 0 4px 16px rgba(27,49,78,.045) !important;
+}
+.fni-tutor-dashboard .lg\:col-span-7 > .bg-white,
+.fni-tutor-dashboard .lg\:col-span-5 > .bg-white {
+  transition: border-color .18s ease, box-shadow .18s ease, transform .18s ease;
+}
+@media (hover:hover) and (min-width: 768px) {
+  .fni-tutor-dashboard .lg\:col-span-7 > .bg-white:hover,
+  .fni-tutor-dashboard .lg\:col-span-5 > .bg-white:hover {
+    border-color: #D4DEEF !important;
+    box-shadow: 0 9px 24px rgba(27,49,78,.075) !important;
+    transform: translateY(-2px);
+  }
+}
+.fni-tutor-dashboard h2,
+.fni-tutor-dashboard h3 {
+  letter-spacing: -.025em !important;
+}
+.fni-tutor-dashboard .lg\:col-span-7 .w-9.h-9,
+.fni-tutor-dashboard .lg\:col-span-5 .w-9.h-9 {
+  border-radius: 12px !important;
+}
+.fni-tutor-dashboard .lg\:col-span-7 .bg-\[\#F5F7FA\],
+.fni-tutor-dashboard .lg\:col-span-5 .bg-\[\#F5F7FA\] {
+  background: #F3F6FB !important;
+  border-color: #E5EBF4 !important;
+}
+.fni-tutor-dashboard .fni-tutor-sanctuary-header + * {
+  margin-top: 0;
+}
+.fni-tutor-dashboard .fni-tutor-sanctuary-header ~ .bg-white.rounded-3xl {
+  border-radius: 18px !important;
+}
+.fni-tutor-dashboard .lg\:col-span-7 .rounded-2xl.border,
+.fni-tutor-dashboard .lg\:col-span-5 .rounded-2xl.border {
+  border-radius: 15px !important;
+}
+.fni-tutor-dashboard .lg\:col-span-7 button,
+.fni-tutor-dashboard .lg\:col-span-5 button,
+.fni-tutor-dashboard .lg\:col-span-5 a {
+  border-radius: 11px;
+}
+.fni-tutor-dashboard .lg\:col-span-7 .bg-\[\#142B4A\] {
+  background-color: #315FCE !important;
+}
+.fni-tutor-dashboard .lg\:col-span-7 .text-\[\#142B4A\] {
+  color: #244EAF !important;
+}
+.fni-tutor-dashboard .lg\:col-span-7 .border-\[\#142B4A\] {
+  border-color: #D6E1FA !important;
+}
+.fni-tutor-dashboard .lg\:col-span-5 > .bg-gradient-to-br {
+  background: linear-gradient(135deg,#142842 0%,#1C3C66 68%,#274F7C 100%) !important;
+  border: 1px solid #315B88 !important;
+  border-radius: 20px !important;
+  box-shadow: 0 10px 26px rgba(20,40,66,.12) !important;
+}
+.fni-tutor-dashboard .lg\:col-span-5 > .bg-gradient-to-br .text-\[\#C6A45A\] {
+  color: #F0C978 !important;
+}
+.fni-tutor-dashboard .lg\:col-span-5 > .bg-gradient-to-br strong {
+  color: #FFFFFF !important;
+}
+.fni-tutor-dashboard .lg\:col-span-5 > .bg-gradient-to-br p {
+  color: #E5EDF8 !important;
+}
+.fni-tutor-dashboard .lg\:col-span-5 > .bg-gradient-to-br p strong {
+  display: block;
+  color: #FFFFFF !important;
+  font-weight: 800;
+}
+.fni-tutor-dashboard .lg\:col-span-5 > .bg-gradient-to-br p {
+  color: #E5EDF8 !important;
+}
+.fni-tutor-dashboard .lg\:col-span-5 .bg-emerald-50\/50 {
+  background: #EFF9F3 !important;
+  border-color: #D5EBDD !important;
+}
+.fni-tutor-dashboard .lg\:col-span-5 .bg-\[\#F5F7FA\] {
+  background: #F3F6FB !important;
+}
+.fni-tutor-dashboard > .bg-white:last-child {
+  border-radius: 18px !important;
+}
+@media (max-width: 767px) {
+  .fni-tutor-dashboard { gap: 16px !important; }
+  .fni-tutor-dashboard .fni-tutor-sanctuary-header {
+    padding: 21px !important;
+    border-radius: 20px !important;
+  }
+  .fni-tutor-dashboard .fni-tutor-sanctuary-header h1 {
+    font-size: 28px !important;
+  }
+  .fni-tutor-dashboard .fni-tutor-sanctuary-header .flex.flex-col.sm\:flex-row {
+    width: 100%;
+  }
+  .fni-tutor-dashboard .fni-tutor-sanctuary-header button {
+    min-height: 46px;
+    width: 100%;
+  }
+  .fni-tutor-dashboard .lg\:col-span-7 > .bg-white,
+  .fni-tutor-dashboard .lg\:col-span-5 > .bg-white,
+  .fni-tutor-dashboard > .bg-white.rounded-3xl {
+    border-radius: 18px !important;
+    padding: 18px !important;
+  }
+  .fni-tutor-dashboard .lg\:col-span-7 .flex.items-center.justify-between {
+    gap: 10px;
+  }
+  .fni-tutor-dashboard .lg\:col-span-7 .min-w-\[88px\] {
+    min-width: 0;
+    flex: 1;
+  }
+}
+html.dark .fni-tutor-dashboard {
+  --tutor-line: #354861;
+}
+html.dark .fni-tutor-dashboard .fni-tutor-sanctuary-header {
+  background: linear-gradient(118deg,#142842 0%,#1C3C66 58%,#28578A 100%) !important;
+  border-color: #3C5D83 !important;
+}
+html.dark .fni-tutor-dashboard .lg\:col-span-7 > .bg-white,
+html.dark .fni-tutor-dashboard .lg\:col-span-5 > .bg-white,
+html.dark .fni-tutor-dashboard > .bg-white.rounded-3xl {
+  border-color: #354861 !important;
+}
+html.dark .fni-tutor-dashboard .lg\:col-span-7 .bg-\[\#F5F7FA\],
+html.dark .fni-tutor-dashboard .lg\:col-span-5 .bg-\[\#F5F7FA\] {
+  background: #253145 !important;
+  border-color: #354861 !important;
+}
+html.dark .fni-tutor-dashboard .lg\:col-span-7 .text-\[\#244EAF\] {
+  color: #AFC4FF !important;
+}
