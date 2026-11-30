@@ -4,25 +4,6 @@ import { useCall } from '../../context/CallContext';
 import { useBackHandler } from '../../hooks/useBackHandler';
 import { CallSignalingService } from '../../services/callSignalingService';
 import { CallHistoryRecord, CallBlockedUser, CallType } from '../../types/calling';
-import {
-  Phone,
-  PhoneIncoming,
-  PhoneOutgoing,
-  PhoneMissed,
-  Video,
-  Clock,
-  Calendar,
-  RotateCcw,
-  Search,
-  Filter,
-  User,
-  Shield,
-  Users,
-  Plus,
-  Trash2,
-  Bell,
-  MapPin,
-} from 'lucide-react';
 import { CreateMeetingModal } from './CreateMeetingModal';
 import { ActivityScheduleService } from '../../services/activityScheduleService';
 import { ScheduledActivity } from '../../types';
@@ -48,10 +29,6 @@ export const CallHistoryView: React.FC<CallHistoryViewProps> = ({ onBack }) => {
 
   // Back handler support
   useBackHandler(() => {
-    if (showClearConfirm) {
-      setShowClearConfirm(false);
-      return true;
-    }
     if (isMeetingModalOpen) {
       setIsMeetingModalOpen(false);
       return true;
@@ -61,7 +38,7 @@ export const CallHistoryView: React.FC<CallHistoryViewProps> = ({ onBack }) => {
       return true;
     }
     return false;
-  }, Boolean(showClearConfirm || isMeetingModalOpen || onBack));
+  }, Boolean(isMeetingModalOpen || onBack));
 
   useEffect(() => {
     if (currentUser?.id) {
@@ -124,18 +101,7 @@ export const CallHistoryView: React.FC<CallHistoryViewProps> = ({ onBack }) => {
     }
   };
 
-  const filteredHistory = history.filter(record => {
-    if (filter !== 'all' && record.direction !== filter) return false;
-    if (searchQuery.trim()) {
-      const q = searchQuery.toLowerCase();
-      return (
-        record.peer_name.toLowerCase().includes(q) ||
-        (record.peer_cell && record.peer_cell.toLowerCase().includes(q)) ||
-        (record.room_title && record.room_title.toLowerCase().includes(q))
-      );
-    }
-    return true;
-  });
+
 
   const formatDuration = (seconds: number) => {
     if (seconds === 0) return '0s';
@@ -160,18 +126,149 @@ export const CallHistoryView: React.FC<CallHistoryViewProps> = ({ onBack }) => {
     );
   };
 
-  const handleClearAllHistory = async () => {
+
+
+  const handleDeleteRecord = async (recordId: string) => {
     if (!currentUser?.id) return;
-    // Optimistic instant clear: close modal & clear list immediately (0ms delay)
-    setHistory([]);
-    setShowClearConfirm(false);
+    // Optimistic instant removal: remove row from state immediately
+    setHistory(prev => prev.filter(r => r.id !== recordId));
 
     try {
-      await CallSignalingService.clearCallHistory(currentUser.id);
+      await CallSignalingService.deleteCallRecord(recordId, currentUser.id);
     } catch (e: any) {
-      console.warn('Background call history clear notice:', e);
+      console.warn('Background call record delete notice:', e);
     }
   };
+
+t React, { useState, useEffect } from 'react';
+import { useAuth } from '../../context/AuthContext';
+import { useCall } from '../../context/CallContext';
+import { useBackHandler } from '../../hooks/useBackHandler';
+import { CallSignalingService } from '../../services/callSignalingService';
+import { CallHistoryRecord, CallBlockedUser, CallType } from '../../types/calling';
+import { CreateMeetingModal } from './CreateMeetingModal';
+import { ActivityScheduleService } from '../../services/activityScheduleService';
+import { ScheduledActivity } from '../../types';
+
+interface CallHistoryViewProps {
+  onBack?: () => void;
+}
+
+export const CallHistoryView: React.FC<CallHistoryViewProps> = ({ onBack }) => {
+  const { currentUser, isAdmin } = useAuth();
+  const { startDirectCall, startCellMeeting } = useCall();
+  const [history, setHistory] = useState<CallHistoryRecord[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const [showClearConfirm, setShowClearConfirm] = useState(false);
+  const [filter, setFilter] = useState<'all' | 'missed' | 'incoming' | 'outgoing'>('all');
+  const [activeCallsTab, setActiveCallsTab] = useState<'recent' | 'meetings'>('recent');
+  const [searchQuery, setSearchQuery] = useState('');
+  const [isMeetingModalOpen, setIsMeetingModalOpen] = useState(false);
+  const [meetingModalMode, setMeetingModalMode] = useState<'instant' | 'scheduled'>('instant');
+  const [scheduledActivities, setScheduledActivities] = useState<ScheduledActivity[]>([]);
+  const [blockedCallers, setBlockedCallers] = useState<CallBlockedUser[]>([]);
+  const [isLoadingBlocked, setIsLoadingBlocked] = useState(false);
+
+  // Back handler support
+  useBackHandler(() => {
+    if (isMeetingModalOpen) {
+      setIsMeetingModalOpen(false);
+      return true;
+    }
+    if (onBack) {
+      onBack();
+      return true;
+    }
+    return false;
+  }, Boolean(isMeetingModalOpen || onBack));
+
+  useEffect(() => {
+    if (currentUser?.id) {
+      loadHistory();
+      loadBlockedCallers();
+      loadScheduledActivities();
+      const unsub = ActivityScheduleService.subscribeToChanges(() => {
+        loadScheduledActivities();
+      });
+      return () => {
+        unsub();
+      };
+    }
+  }, [currentUser?.id]);
+
+  const loadScheduledActivities = async () => {
+    if (!currentUser?.id) return;
+    try {
+      const list = await ActivityScheduleService.getScheduledActivities({
+        userId: currentUser.id,
+        cellId: currentUser.cell_id,
+        isAdmin,
+      });
+      setScheduledActivities(list.filter(a => a.status === 'scheduled' && a.activityType !== 'evangelism'));
+    } catch (e) {
+      console.warn('Notice loading scheduled activities in CallHistoryView:', e);
+    }
+  };
+
+  const loadHistory = async () => {
+    if (!currentUser?.id) return;
+    setIsLoading(true);
+    try {
+      const records = await CallSignalingService.getCallHistory(currentUser.id);
+      setHistory(records);
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const loadBlockedCallers = async () => {
+    if (!currentUser?.id) return;
+    setIsLoadingBlocked(true);
+    try {
+      setBlockedCallers(await CallSignalingService.getBlockedUsers(currentUser.id));
+    } catch (error) {
+      console.warn('Unable to load blocked callers:', error);
+    } finally {
+      setIsLoadingBlocked(false);
+    }
+  };
+
+  const handleUnblockCaller = async (blockedUserId: string) => {
+    if (!currentUser?.id) return;
+    try {
+      await CallSignalingService.unblockUser(currentUser.id, blockedUserId);
+      setBlockedCallers(current => current.filter(item => item.blocked_user_id !== blockedUserId));
+    } catch (error: any) {
+      alert(error?.message || 'Unable to unblock this caller. Please try again.');
+    }
+  };
+
+
+
+  const formatDuration = (seconds: number) => {
+    if (seconds === 0) return '0s';
+    const mins = Math.floor(seconds / 60);
+    const secs = seconds % 60;
+    if (mins > 0) {
+      return `${mins}m ${secs}s`;
+    }
+    return `${secs}s`;
+  };
+
+  const handleRedial = (record: CallHistoryRecord, callType?: CallType) => {
+    if (!record.peer_id) return;
+    startDirectCall(
+      {
+        id: record.peer_id,
+        name: record.peer_name,
+        avatar: record.peer_avatar,
+        cell: record.peer_cell,
+      },
+      callType || record.call_type
+    );
+  };
+
+
 
   const handleDeleteRecord = async (recordId: string) => {
     if (!currentUser?.id) return;
