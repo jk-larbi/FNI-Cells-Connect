@@ -10178,3 +10178,281 @@ html:not(.dark) .fni-my-cell-reference button {
     min-height: 44px;
   }
 }
+
+
+/* Admin.zip / Stitch light dashboard pass — Admin and Tutor, responsive at all sizes */
+html:not(.dark) .fni-ministry-overview {
+  color: #172E4F;
+  max-width: 1440px;
+  padding: 4px 0 28px;
+}
+html:not(.dark) .fni-ministry-overview h1,
+html:not(.dark) .fni-ministry-overview h2,
+html:not(.dark) .fni-ministry-overview h3 {
+  color: #172E4F;
+  letter-spacing: -.025em;
+}
+html:not(.dark) .fni-ministry-overview > header {
+  border-color: #DFE6EF;
+  padding-bottom: 20px;
+}
+html:not(.dark) .fni-ministry-overview > header p:first-child {
+  color: #98752F;
+  letter-spacing: .1em;
+}
+html:not(.dark) .fni-ministry-overview > header p:last-child,
+html:not(.dark) .fni-ministry-overview > header span {
+  color: #738198;
+}
+html:not(.dark) .fni-ministry-overview > section[aria-label="Ministry totals"] > * {
+  border-color: #DFE6EF;
+  border-radius: 17px;
+  box-shadow: none;
+  background: #fff;
+  min-height: 104px;
+}
+html:not(.dark) .fni-ministry-overview > section[aria-label="Ministry totals"] > *:hover {
+  border-color: #C9A85D;
+}
+html:not(.dark) .fni-ministry-overview > section[aria-label="Ministry totals"] > * span:first-child {
+  color: #687A91;
+}
+html:not(.dark) .fni-ministry-overview > section[aria-label="Ministry totals"] > * span:nth-child(2) {
+  color: #172E4F;
+  font-size: 30px;
+  line-height: 1.15;
+}
+html:not(.dark) .fni-ministry-overview > section[aria-label="Attendance trend for the last six weeks"],
+html:not(.dark) .fni-ministry-overview > button,
+html:not(.dark) .fni-ministry-overview details,
+html:not(.dark) .fni-ministry-overview details > div > .grid > * {
+  border-color: #DFE6EF;
+  border-radius: 17px;
+  box-shadow: none;
+}
+html:not(.dark) .fni-ministry-overview > section[aria-label="Attendance trend for the last six weeks"] {
+  background: #fff;
+}
+html:not(.dark) .fni-ministry-overview > button {
+  background: #fff;
+}
+html:not(.dark) .fni-ministry-overview > button:hover {
+  border-color: #C9A85D;
+}
+html:not(.dark) .fni-ministry-overview > section:first-of-type {
+  background: #172E4F;
+  border-color: #172E4F;
+  color: #fff;
+  border-radius: 19px;
+  padding: 20px;
+  display: grid;
+  grid-template-columns: minmax(0,1fr) auto;
+  align-items: center;
+  column-gap: 24px;
+}
+html:not(.dark) .fni-ministry-overview > section:first-of-type > p:first-child {
+  color: #D9BD7B;
+  grid-column: 1;
+  margin: 0;
+}
+html:not(.dark) .fni-ministry-overview > section:first-of-type h2 {
+  color: #fff;
+  grid-column: 1;
+  margin: 6px 0 0;
+}
+html:not(.dark) .fni-ministry-overview > section:first-of-type > p:nth-of-type(2) {
+  color: #DCE5F0;
+  grid-column: 1;
+  margin: 4px 0 0;
+}
+html:not(.dark) .fni-ministry-overview > section:first-of-type button {
+  grid-column: 2;
+  grid-row: 1 / span 3;
+  min-width: 190px;
+  background: #C9A85D;
+  color: #172E4F;
+  border-radius: 13px;
+  justify-content: center;
+  font-weight: 700;
+}
+html:not(.dark) .fni-ministry-overview > section:first-of-type button:hover {
+  background: #D8B96F;
+}
+html:not(.dark) .fni-ministry-overview details summary {
+  color: #172E4F;
+}
+html:not(.dark) .fni-ministry-overview details > div {
+  border-color: #DFE6EF;
+}
+html:not(.dark) .fni-ministry-overview .bg-[#F7F9FC],
+html:not(.dark) .fni-ministry-overview .bg-[#FAFBFC] {
+  background: #F3F6FA;
+}
+html:not(.dark) .fni-ministry-overview button:focus-visible,
+html:not(.dark) .fni-tutor-dashboard button:focus-visible {
+  outline: 3px solid rgba(201,168,93,.35);
+  outline-offset: 2px;
+}
+
+/* Tutor overview keeps its own pastoral content while adopting the reference surfaces */
+html:not(.dark) .fni-tutor-dashboard {
+  color: #172E4F;
+  max-width: 1440px;
+  margin-inline: auto;
+  padding: 4px 0 28px;
+  gap: 22px;
+}
+html:not(.dark) .fni-tutor-dashboard h1,
+html:not(.dark) .fni-tutor-dashboard h2,
+html:not(.dark) .fni-tutor-dashboard h3 {
+  color: #172E4F;
+  letter-spacing: -.02em;
+}
+html:not(.dark) .fni-tutor-dashboard > .fni-tutor-sanctuary-header {
+  background: #EAF2FA;
+  color: #172E4F;
+  border: 1px solid #D7E3F0;
+  border-radius: 19px;
+  box-shadow: none;
+}
+html:not(.dark) .fni-tutor-dashboard > .fni-tutor-sanctuary-header h1,
+html:not(.dark) .fni-tutor-dashboard > .fni-tutor-sanctuary-header h1 span,
+html:not(.dark) .fni-tutor-dashboard > .fni-tutor-sanctuary-header p,
+html:not(.dark) .fni-tutor-dashboard > .fni-tutor-sanctuary-header .text-white,
+html:not(.dark) .fni-tutor-dashboard > .fni-tutor-sanctuary-header .text-slate-200 {
+  color: #172E4F;
+}
+html:not(.dark) .fni-tutor-dashboard > .fni-tutor-sanctuary-header .bg-white\/10 {
+  background: #DCEAF6;
+  color: #172E4F;
+  border-color: #D0DFEE;
+}
+html:not(.dark) .fni-tutor-dashboard > .fni-tutor-sanctuary-header .bg-\[\#C6A45A\] {
+  background: #D9BD7B;
+  color: #354454;
+}
+html:not(.dark) .fni-tutor-dashboard > .fni-tutor-sanctuary-header button:first-of-type {
+  background: #172E4F;
+  color: #fff;
+}
+html:not(.dark) .fni-tutor-dashboard > .fni-tutor-sanctuary-header button:last-of-type {
+  background: #fff;
+  color: #172E4F;
+  border-color: #CFDCE9;
+}
+html:not(.dark) .fni-tutor-dashboard > :not(.fni-tutor-sanctuary-header) .bg-white,
+html:not(.dark) .fni-tutor-dashboard > .grid > div,
+html:not(.dark) .fni-tutor-dashboard article {
+  border-color: #DFE6EF;
+  box-shadow: none;
+}
+html:not(.dark) .fni-tutor-dashboard .bg-[#F5F7FA] {
+  background: #F3F6FA;
+}
+html:not(.dark) .fni-tutor-dashboard .text-[#142B4A],
+html:not(.dark) .fni-tutor-dashboard .text-[#182230] {
+  color: #172E4F;
+}
+html:not(.dark) .fni-tutor-dashboard .text-[#667085] {
+  color: #738198;
+}
+html:not(.dark) .fni-tutor-dashboard .bg-[#142B4A] {
+  background: #172E4F;
+}
+html:not(.dark) .fni-tutor-dashboard .text-[#C6A45A] {
+  color: #98752F;
+}
+html:not(.dark) .fni-tutor-dashboard .border-[#E3E8EF] {
+  border-color: #DFE6EF;
+}
+html:not(.dark) .fni-tutor-dashboard .bg-gradient-to-br.from-\[\#142B4A\] {
+  background: #172E4F;
+}
+@media (min-width: 1024px) {
+  html:not(.dark) .fni-ministry-overview {
+    padding: 8px 8px 36px;
+  }
+  html:not(.dark) .fni-ministry-overview > section[aria-label="Ministry totals"] {
+    grid-template-columns: repeat(4, minmax(0,1fr));
+    gap: 16px;
+  }
+  html:not(.dark) .fni-ministry-overview > section:first-of-type {
+    padding: 24px 28px;
+  }
+  html:not(.dark) .fni-tutor-dashboard {
+    padding: 8px 8px 36px;
+    gap: 24px;
+  }
+  html:not(.dark) .fni-tutor-dashboard > .fni-tutor-sanctuary-header {
+    padding: 28px 32px;
+  }
+  html:not(.dark) .fni-tutor-dashboard > .grid {
+    grid-template-columns: minmax(0, 1.4fr) minmax(360px, 1fr);
+    gap: 24px;
+  }
+  html:not(.dark) .fni-tutor-dashboard > .grid > div {
+    grid-column: auto;
+  }
+}
+@media (min-width: 641px) and (max-width: 1023px) {
+  html:not(.dark) .fni-ministry-overview > section[aria-label="Ministry totals"] {
+    grid-template-columns: repeat(2, minmax(0,1fr));
+  }
+  html:not(.dark) .fni-tutor-dashboard > .grid {
+    grid-template-columns: minmax(0,1fr);
+  }
+  html:not(.dark) .fni-tutor-dashboard > .grid > div {
+    grid-column: auto;
+  }
+}
+@media (max-width: 640px) {
+  html:not(.dark) .fni-ministry-overview {
+    padding: 0 0 24px;
+    gap: 16px;
+  }
+  html:not(.dark) .fni-ministry-overview > header {
+    padding-bottom: 16px;
+  }
+  html:not(.dark) .fni-ministry-overview > section:first-of-type {
+    display: block;
+    padding: 17px 16px;
+  }
+  html:not(.dark) .fni-ministry-overview > section:first-of-type button {
+    width: 100%;
+    margin-top: 14px;
+    min-height: 48px;
+  }
+  html:not(.dark) .fni-ministry-overview > section[aria-label="Ministry totals"] {
+    grid-template-columns: repeat(2, minmax(0,1fr));
+    gap: 10px;
+  }
+  html:not(.dark) .fni-ministry-overview > section[aria-label="Ministry totals"] > * {
+    min-height: 100px;
+    padding: 14px;
+  }
+  html:not(.dark) .fni-tutor-dashboard {
+    padding: 0 0 24px;
+    gap: 16px;
+  }
+  html:not(.dark) .fni-tutor-dashboard > .fni-tutor-sanctuary-header {
+    padding: 18px;
+  }
+  html:not(.dark) .fni-tutor-dashboard > .fni-tutor-sanctuary-header h1 {
+    font-size: 25px;
+    line-height: 1.2;
+  }
+  html:not(.dark) .fni-tutor-dashboard > .fni-tutor-sanctuary-header > div.relative {
+    gap: 16px;
+  }
+  html:not(.dark) .fni-tutor-dashboard > .fni-tutor-sanctuary-header button {
+    min-height: 46px;
+    width: 100%;
+  }
+  html:not(.dark) .fni-tutor-dashboard > .grid {
+    grid-template-columns: minmax(0,1fr);
+    gap: 16px;
+  }
+  html:not(.dark) .fni-tutor-dashboard > .grid > div {
+    grid-column: auto;
+  }
+}
