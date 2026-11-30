@@ -137,7 +137,7 @@ export const MyCellView: React.FC<MyCellViewProps> = ({ onBack }) => {
   }
 
   return (
-    <div className="space-y-6">
+    <div className="fni-my-cell-reference space-y-6">
       {/* Header */}
       <div>
         <h1 className="text-xl font-black text-[#142B4A] tracking-tight">

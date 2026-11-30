@@ -10071,3 +10071,103 @@ html:not(.dark) .fni-my-reports .table-scroll-container tbody td {
     border: 0;
   }
 }
+
+
+/* Admin.zip light reference — Admin Cell Groups and Tutor My Cell */
+html:not(.dark) .fni-cell-groups-stitch,
+html:not(.dark) .fni-my-cell-reference {
+  color: #172E4F;
+}
+html:not(.dark) .fni-cell-groups-stitch h1,
+html:not(.dark) .fni-my-cell-reference h1,
+html:not(.dark) .fni-my-cell-reference h2,
+html:not(.dark) .fni-cell-groups-stitch h2,
+html:not(.dark) .fni-my-cell-reference h3 {
+  color: #172E4F;
+  letter-spacing: -.025em;
+}
+html:not(.dark) .fni-cell-groups-stitch p,
+html:not(.dark) .fni-my-cell-reference p {
+  color: #738198;
+}
+html:not(.dark) .fni-cell-groups-stitch article,
+html:not(.dark) .fni-cell-groups-stitch section,
+html:not(.dark) .fni-my-cell-reference .bg-white {
+  border-color: #DFE6EF;
+}
+html:not(.dark) .fni-cell-groups-stitch [class*="rounded-2xl"][class*="bg-white"],
+html:not(.dark) .fni-cell-groups-stitch [class*="rounded-xl"][class*="bg-white"],
+html:not(.dark) .fni-my-cell-reference [class*="rounded-2xl"][class*="bg-white"],
+html:not(.dark) .fni-my-cell-reference [class*="rounded-xl"][class*="bg-white"] {
+  border-color: #DFE6EF;
+  box-shadow: none;
+}
+html:not(.dark) .fni-cell-groups-stitch button[class*="bg-[#142842]"],
+html:not(.dark) .fni-my-cell-reference button[class*="bg-[#142B4A]"],
+html:not(.dark) .fni-my-cell-reference button[class*="from-[#142B4A]"] {
+  background: #172E4F;
+  color: #fff;
+  border-radius: 12px;
+  box-shadow: none;
+}
+html:not(.dark) .fni-cell-groups-stitch input,
+html:not(.dark) .fni-cell-groups-stitch select,
+html:not(.dark) .fni-my-cell-reference input,
+html:not(.dark) .fni-my-cell-reference select,
+html:not(.dark) .fni-my-cell-reference textarea {
+  border-color: #DFE6EF;
+  border-radius: 11px;
+  color: #172E4F;
+  background-color: #fff;
+}
+html:not(.dark) .fni-cell-groups-stitch input:focus,
+html:not(.dark) .fni-cell-groups-stitch select:focus,
+html:not(.dark) .fni-my-cell-reference input:focus,
+html:not(.dark) .fni-my-cell-reference select:focus,
+html:not(.dark) .fni-my-cell-reference textarea:focus {
+  outline: 2px solid rgba(23,46,79,.12);
+  border-color: #9BAEC5;
+}
+html:not(.dark) .fni-my-cell-reference .grid > div,
+html:not(.dark) .fni-my-cell-reference .grid article {
+  border-color: #DFE6EF;
+  border-radius: 15px;
+}
+html:not(.dark) .fni-my-cell-reference label {
+  color: #53647B;
+}
+html:not(.dark) .fni-my-cell-reference .bg-[#F5F7FA],
+html:not(.dark) .fni-cell-groups-stitch .bg-[#F8FAFC],
+html:not(.dark) .fni-my-cell-reference .bg-[#F8FAFC] {
+  background: #F3F6FA;
+}
+html:not(.dark) .fni-my-cell-reference .text-[#182230],
+html:not(.dark) .fni-my-cell-reference .text-[#142B4A],
+html:not(.dark) .fni-cell-groups-stitch .text-[#142842] {
+  color: #172E4F;
+}
+html:not(.dark) .fni-my-cell-reference .text-[#667085],
+html:not(.dark) .fni-cell-groups-stitch .text-[#5A6B7C] {
+  color: #738198;
+}
+html:not(.dark) .fni-cell-groups-stitch button,
+html:not(.dark) .fni-my-cell-reference button {
+  transition: background-color .16s ease, border-color .16s ease, transform .16s ease;
+}
+@media (max-width: 640px) {
+  html:not(.dark) .fni-my-cell-reference { gap: 16px; }
+  html:not(.dark) .fni-my-cell-reference > .grid {
+    grid-template-columns: minmax(0,1fr);
+    gap: 14px;
+  }
+  html:not(.dark) .fni-my-cell-reference > .grid > div {
+    padding: 16px;
+    border-radius: 16px;
+  }
+  html:not(.dark) .fni-my-cell-reference form {
+    gap: 14px;
+  }
+  html:not(.dark) .fni-my-cell-reference form button {
+    min-height: 44px;
+  }
+}
