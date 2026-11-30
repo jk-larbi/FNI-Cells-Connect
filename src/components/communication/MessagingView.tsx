@@ -2262,10 +2262,11 @@ export const MessagingView: React.FC<MessagingViewProps> = ({
         return true;
       }
     }
-    if (onBack) {
-      onBack();
-      return true;
-    }
+    // Do not call the parent onBack callback from inside this interceptor.
+    // The parent back handler invokes NavigationService.triggerInterceptor(), so
+    // calling onBack here would recursively trigger this same interceptor.
+    // Returning false lets the parent navigation handler continue to its history
+    // stack / dashboard fallback once no chat-local UI has consumed Back.
     return false;
   }, Boolean(
     contextMenu !== null ||
