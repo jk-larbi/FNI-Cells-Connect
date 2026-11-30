@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
+import { CalendarDays, Clock3, UsersRound, ShieldBan, Search, Phone, Video, Trash2, PhoneIncoming, PhoneOutgoing, PhoneMissed, CalendarPlus, Play, Eraser } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { useCall } from '../../context/CallContext';
 import { useBackHandler } from '../../hooks/useBackHandler';
@@ -161,34 +162,34 @@ export const CallHistoryView: React.FC<CallHistoryViewProps> = ({ onBack }) => {
         </div>
         <div className="fni-calls-reference-actions">
           <button type="button" className="fni-calls-clear" onClick={handleClearHistory} disabled={!history.length || isClearing}>
-            {isClearing ? 'Clearing…' : 'Clear History'}
+            <Eraser size={15} aria-hidden="true" />{isClearing ? 'Clearing…' : 'Clear History'}
           </button>
           <button type="button" className="fni-calls-schedule" onClick={() => {
             setMeetingModalMode('scheduled');
             setIsMeetingModalOpen(true);
-          }}>Schedule Meeting</button>
+          }}><CalendarPlus size={16} aria-hidden="true" />Schedule Meeting</button>
           <button type="button" className="fni-calls-start" onClick={() => {
             setMeetingModalMode('instant');
             setIsMeetingModalOpen(true);
-          }}>Start Now</button>
+          }}><Play size={15} aria-hidden="true" />Start Now</button>
         </div>
       </header>
 
       <section className="fni-calls-metrics" aria-label="Call and meeting summary">
         <article className="fni-calls-metric">
-          <div className="fni-calls-metric-top"><span>Upcoming meetings</span><span className="fni-calls-metric-icon">▣</span></div>
+          <div className="fni-calls-metric-top"><span>Upcoming meetings</span><span className="fni-calls-metric-icon"><CalendarDays size={19} strokeWidth={1.8} /></span></div>
           <strong>{upcomingCount}</strong><small>Scheduled activities</small>
         </article>
         <article className="fni-calls-metric">
-          <div className="fni-calls-metric-top"><span>Call records</span><span className="fni-calls-metric-icon">◷</span></div>
+          <div className="fni-calls-metric-top"><span>Call records</span><span className="fni-calls-metric-icon"><Clock3 size={19} strokeWidth={1.8} /></span></div>
           <strong>{history.length}</strong><small>Recorded calls</small>
         </article>
         <article className="fni-calls-metric">
-          <div className="fni-calls-metric-top"><span>Group meetings</span><span className="fni-calls-metric-icon">◎</span></div>
+          <div className="fni-calls-metric-top"><span>Group meetings</span><span className="fni-calls-metric-icon"><UsersRound size={19} strokeWidth={1.8} /></span></div>
           <strong>{groupCount}</strong><small>Group and cell calls</small>
         </article>
         <article className="fni-calls-metric">
-          <div className="fni-calls-metric-top"><span>Blocked callers</span><span className="fni-calls-metric-icon">⊘</span></div>
+          <div className="fni-calls-metric-top"><span>Blocked callers</span><span className="fni-calls-metric-icon"><ShieldBan size={19} strokeWidth={1.8} /></span></div>
           <strong>{blockedCallers.length}</strong><small>Current account blocks</small>
         </article>
       </section>
@@ -208,7 +209,7 @@ export const CallHistoryView: React.FC<CallHistoryViewProps> = ({ onBack }) => {
               ))}
             </div>
             <label className="fni-calls-search">
-              <span aria-hidden="true">⌕</span>
+              <Search size={15} aria-hidden="true" />
               <input value={search} onChange={event => setSearch(event.target.value)} placeholder="Search by name or cell..." aria-label="Search calls" />
             </label>
           </div>
@@ -219,7 +220,7 @@ export const CallHistoryView: React.FC<CallHistoryViewProps> = ({ onBack }) => {
               filteredHistory.map(record => (
                 <article className="fni-calls-record" key={record.id}>
                   <div className={`fni-calls-direction fni-calls-direction-${record.direction}`} aria-hidden="true">
-                    {record.direction === 'missed' ? '↙' : record.direction === 'incoming' ? '↙' : '↗'}
+                    {record.direction === 'missed' ? <PhoneMissed size={17} /> : record.direction === 'incoming' ? <PhoneIncoming size={17} /> : <PhoneOutgoing size={17} />}
                   </div>
                   <div className="fni-calls-record-info">
                     <h3>{record.peer_name || record.room_title || 'FNI call'}</h3>
@@ -227,9 +228,9 @@ export const CallHistoryView: React.FC<CallHistoryViewProps> = ({ onBack }) => {
                     <small>{formatDuration(record.duration_seconds || 0)}{record.room_title ? ` · ${record.room_title}` : ''}</small>
                   </div>
                   <div className="fni-calls-record-actions">
-                    {record.peer_id && <button type="button" aria-label={`Call ${record.peer_name}`} title="Voice call" onClick={() => handleRedial(record, 'voice')}>☎</button>}
-                    {record.peer_id && <button type="button" aria-label={`Video call ${record.peer_name}`} title="Video call" onClick={() => handleRedial(record, 'video')}>▣</button>}
-                    <button type="button" className="fni-calls-delete-record" aria-label="Delete call record" title="Delete record" onClick={() => handleDeleteRecord(record.id)}>×</button>
+                    {record.peer_id && <button type="button" aria-label={`Call ${record.peer_name}`} title="Voice call" onClick={() => handleRedial(record, 'voice')}><Phone size={15} aria-hidden="true" /></button>}
+                    {record.peer_id && <button type="button" aria-label={`Video call ${record.peer_name}`} title="Video call" onClick={() => handleRedial(record, 'video')}><Video size={15} aria-hidden="true" /></button>}
+                    <button type="button" className="fni-calls-delete-record" aria-label="Delete call record" title="Delete record" onClick={() => handleDeleteRecord(record.id)}><Trash2 size={15} aria-hidden="true" /></button>
                   </div>
                 </article>
               ))}
