@@ -141,7 +141,7 @@ export const CallHistoryView: React.FC<CallHistoryViewProps> = ({ onBack }) => {
   return (
     <div className="fni-calls-meetings-stitch animate-fadeIn">
       <div className="fni-calls-page-header">
-        <p className="fni-calls-eyebrow">ADMIN WORKSPACE · SAMPLE DATA</p>
+        <p className="fni-calls-eyebrow">FNI COMMUNICATIONS</p>
         <h1 className="fni-calls-title">Calls &amp; meetings</h1>
         <p className="fni-calls-subtitle">A simple place for leadership conversations.</p>
       </div>
