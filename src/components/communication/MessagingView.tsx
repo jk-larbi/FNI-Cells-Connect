@@ -6903,6 +6903,19 @@ export const MessagingView: React.FC<MessagingViewProps> = ({
             <button
               type="button"
               onClick={() => {
+                setIsMessageSelectionMode(true);
+                setSelectedMessageIds(previous => previous.includes(contextMenu.msg.id) ? previous : [...previous, contextMenu.msg.id]);
+                setContextMenu(null);
+              }}
+              className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl hover:bg-slate-50 dark:hover:bg-white/5 text-left font-semibold cursor-pointer text-blue-600 dark:text-blue-400"
+            >
+              <CheckCircle2 className="w-4 h-4" />
+              <span>Select message</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => {
                 navigator.clipboard.writeText(contextMenu.msg.content);
                 setContextMenu(null);
               }}
