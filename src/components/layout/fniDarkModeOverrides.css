@@ -484,10 +484,10 @@ html.dark #root :is(.fni-glass-sidebar, .fni-glass-header, .mobile-bottom-nav) s
   stroke: currentColor !important;
 }
 html.dark #root :is(.fni-glass-sidebar, .fni-glass-header, .mobile-bottom-nav) :is(svg, [class*="icon"]) {
-  color: #99ACCC;
+  color: #A8B6C8;
 }
 html.dark #root :is(.fni-glass-sidebar, .mobile-bottom-nav) [aria-current="page"] :is(svg, [class*="icon"]) {
-  color: #8BB5DC !important;
+  color: #142842 !important;
 }
 
 /* Old custom CSS pages use these classes for their primary and accent actions. */
@@ -1406,8 +1406,12 @@ html.dark #root .fni-glass-sidebar nav > button[aria-current="page"] .w-1\.5.h-1
 
 /* ── 6. Inactive nav item icons ──────────────────────────────────────────── */
 html.dark #root .fni-glass-sidebar nav > button:not([aria-current="page"]):not([class*="bg-[#142B4A]"]) .material-symbols-outlined,
-html.dark #root .fni-glass-sidebar nav > div > div:first-child:not([aria-current="page"]) > button .material-symbols-outlined {
-  color: #7E8FA4 !important;
+html.dark #root .fni-glass-sidebar nav > div > div:first-child:not([aria-current="page"]) > button .material-symbols-outlined,
+html.dark #root .fni-glass-sidebar nav > button:not([aria-current="page"]):not([class*="bg-[#142B4A]"]) svg,
+html.dark #root .fni-glass-sidebar nav > div > div:first-child:not([aria-current="page"]) > button svg,
+html.dark #root .fni-glass-sidebar nav > button:not([aria-current="page"]):not([class*="bg-[#142B4A]"]) [class*="icon"],
+html.dark #root .fni-glass-sidebar nav > div > div:first-child:not([aria-current="page"]) > button [class*="icon"] {
+  color: #A8B6C8 !important;
 }
 
 /* ── 7. Notification badge in sidebar (gold, not red) ────────────────────── */

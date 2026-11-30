@@ -1,4 +1,4 @@
-﻿@tailwind base;
+@tailwind base;
 @tailwind components;
 @tailwind utilities;
 
@@ -1932,7 +1932,7 @@ html.dark :is(.text-red-400,.text-red-500,.text-red-600,.text-red-700,.text-red-
 [class*="text-[#DC2626]"],[class*="text-[#B91C1C]"],[class*="text-[#EF4444]"]) { color: #FFA0AA !important; }
 
 /* Brand surfaces and status chips retain meaning without low contrast. */
-html.dark :is([class*="bg-[#142B4A]"],[class*="bg-navy-800"],[class*="bg-navy-900"],[class*="bg-navy-950"]) { background-color: #244A91 !important; }
+html.dark :is([class*="bg-[#142B4A]"],[class*="bg-navy-800"],[class*="bg-navy-900"],[class*="bg-navy-950"]) { background-color: #8BB5DC !important; color: #142842 !important; }
 html.dark :is([class*="bg-purple-"],[class*="bg-violet-"]) { background-color: #30264B !important; }
 html.dark :is([class*="bg-emerald-50"],[class*="bg-green-50"],.bg-green-100,.bg-emerald-100) { background-color: #173B30 !important; border-color: #28614D !important; }
 html.dark :is([class*="bg-amber-50"],[class*="bg-yellow-50"],[class*="bg-orange-50"],.bg-amber-100,.bg-yellow-100) { background-color: #44351C !important; border-color: #70562B !important; }
@@ -1960,8 +1960,8 @@ html.dark .fni-notification-center :is([class*="bg-white"],[class*="bg-[#F1F4F8]
   border-color: #354861 !important;
 }
 html.dark .fni-notification-center :is(p,span,button,label) { color: inherit; }
-html.dark .fni-notification-center [class*="bg-[#142B4A]"] { background: #244A91 !important; color: #FFFFFF !important; }
-html.dark .fni-notification-center [class*="bg-[#142B4A]"] * { color: #FFFFFF !important; }
+html.dark .fni-notification-center [class*="bg-[#142B4A]"] { background: #8BB5DC !important; color: #142842 !important; }
+html.dark .fni-notification-center [class*="bg-[#142B4A]"] * { color: #142842 !important; }
 html.dark .fni-notification-center [class*="hover:!bg-[#F8FAFC]"]:hover,
 html.dark .fni-notification-center [class*="hover:!bg-[#E1EBF7]"]:hover { background: #1B304A !important; }
 
@@ -5787,7 +5787,7 @@ html:not(.dark) .bg-navy-800 { background-color: var(--fni-blue-strong) !importa
 html.dark [class*="bg-[#142B4A]"],
 html.dark [class*="bg-[#173B8F]"],
 html.dark .bg-brand-navy,
-html.dark .bg-navy-800 { background-color: var(--fni-blue-strong) !important; color: var(--fni-blue-on) !important; }
+html.dark .bg-navy-800 { background-color: #8BB5DC !important; color: #142842 !important; }
 html:not(.dark) [class*="text-[#D9A72E]"],
 html:not(.dark) [class*="text-[#C6A45A]"],
 html:not(.dark) .text-gold-500,
@@ -7222,7 +7222,7 @@ html.dark .fni-ministry-overview button:focus-visible,html.dark .fni-ministry-ov
 html.dark .fni-notification-center{color:#E8EDF5}
 html.dark .fni-notification-center>div:first-child{border-color:#2E3B4E}
 html.dark .fni-notification-center>div:first-child>div:first-child button:not([class*="bg-[#142B4A]"]){background:#1C2636;color:#C2CDDA}
-html.dark .fni-notification-center>div:first-child>div:first-child button[class*="bg-[#142B4A]"]{background:#376F9F;color:#fff}
+html.dark .fni-notification-center>div:first-child>div:first-child button[class*="bg-[#142B4A]"]{background:#8BB5DC;color:#142842}
 html.dark .fni-notification-center .group.relative.rounded-2xl.border{border-color:#2E3B4E;background:#161E2B;color:#E8EDF5;box-shadow:none}
 html.dark .fni-notification-center .group.relative.rounded-2xl.border[class*="bg-[#EAF1FA]"]{border-color:#3B5878;background:#1C2B3E}
 html.dark .fni-notification-center .group.relative.rounded-2xl.border p{color:#C0CCDA}
@@ -7382,12 +7382,12 @@ html.dark .fni-learning-stitch .fni-learning-mobile-nav button:hover {
 }
 html.dark .fni-learning-stitch .fni-learning-mobile-nav button.is-active {
   border-color:#8BB5DC;
-  background:#376F9F;
-  color:#FFFFFF;
+  background:#8BB5DC;
+  color:#142842;
   box-shadow:0 2px 6px rgba(0,0,0,.22);
 }
 html.dark .fni-learning-stitch .fni-learning-mobile-nav button.is-active svg {
-  color:#F1D18B;
+  color:#142842;
 }
 html.dark .fni-learning-stitch .fni-learning-sidebar-nav button:focus-visible,
 html.dark .fni-learning-stitch .fni-learning-mobile-nav button:focus-visible {
