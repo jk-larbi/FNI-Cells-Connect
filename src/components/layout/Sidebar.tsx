@@ -196,7 +196,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
             <div className="flex min-w-0 items-center gap-2" title="FNI Cells Connect">
               <span className="h-2 w-2 shrink-0 rounded-full bg-[#C6A45A] shadow-[0_0_0_4px_rgba(198,164,90,0.12)]" />
               {!isCollapsed && (
-                <span className="truncate text-[9px] font-extrabold uppercase tracking-[0.18em] text-slate-500 dark:text-slate-400">
+                <span className="truncate text-[9px] font-extrabold uppercase tracking-[0.18em] text-white/85 dark:text-white/85">
                   {isAdmin ? 'Ministry administration' : 'Cell leadership workspace'}
                 </span>
               )}
@@ -237,10 +237,10 @@ export const Sidebar: React.FC<SidebarProps> = ({
                 />
               </div>
               <div className="flex flex-col min-w-0">
-                <span className="text-sm font-extrabold tracking-tight text-[#142B4A] dark:text-white truncate">
+                <span className="text-sm font-extrabold tracking-tight text-white dark:text-white truncate">
                   FNI CELLS CONNECT
                 </span>
-                <span className="text-[10px] font-bold text-[#667085] dark:text-slate-400 uppercase tracking-wider truncate">
+                <span className="text-[10px] font-bold text-white/80 dark:text-white/80 uppercase tracking-wider truncate">
                   {isAdmin ? 'Administrator Portal' : 'Tutor Portal'}
                 </span>
               </div>
