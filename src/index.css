@@ -11770,3 +11770,81 @@ html.dark .fni-learning-stitch .fni-discussion-reply-box button{background:#3921
  .fni-learning-stitch .fni-la-kpi:hover,.fni-learning-stitch .fni-lt-kpis article:hover,
  .fni-learning-stitch .fni-lt-module-card:hover{transform:translateY(-2px);box-shadow:0 8px 22px rgba(31,54,87,.08)!important}
 }
+
+
+/* MOBILE-FIRST LEARNING EXPERIENCE — phones are the primary target */
+.fni-learning-stitch { min-width:0!important; overflow-x:clip!important; }
+@media (max-width: 760px) {
+  .fni-learning-stitch .fni-learning-workspace,
+  .fni-learning-stitch .fni-learning-main,
+  .fni-learning-stitch .fni-learning-section-content { width:100%!important; min-width:0!important; max-width:100vw!important; }
+  .fni-learning-stitch .fni-learning-main { padding:12px 12px calc(26px + env(safe-area-inset-bottom))!important; gap:14px!important; }
+  .fni-learning-stitch .fni-learning-topbar { min-height:54px!important; padding:8px 12px!important; }
+  .fni-learning-stitch .fni-learning-page-heading { gap:10px!important; padding-bottom:13px!important; }
+  .fni-learning-stitch .fni-learning-page-heading h1,
+  .fni-learning-stitch .fni-la-heading h1,
+  .fni-learning-stitch .fni-lt-heading h1 { font-size:23px!important; line-height:1.2!important; }
+  .fni-learning-stitch .fni-learning-page-heading p:last-child { font-size:12px!important; }
+  .fni-learning-stitch .fni-learning-heading-create,
+  .fni-learning-stitch .fni-learning-create-action { width:100%!important; min-height:46px!important; }
+  .fni-learning-stitch .fni-learning-mobile-nav {
+    width:100%!important; max-width:100%!important; overflow-x:auto!important; overflow-y:hidden!important;
+    flex-wrap:nowrap!important; white-space:nowrap!important; gap:7px!important;
+    padding:2px 0 10px!important; scrollbar-width:none!important; -webkit-overflow-scrolling:touch!important;
+  }
+  .fni-learning-stitch .fni-learning-mobile-nav::-webkit-scrollbar { display:none!important; }
+  .fni-learning-stitch .fni-learning-mobile-nav button {
+    flex:0 0 auto!important; min-height:42px!important; padding:9px 13px!important;
+    font-size:12px!important; white-space:nowrap!important;
+  }
+  .fni-learning-stitch .fni-la-kpis,
+  .fni-learning-stitch .fni-lt-kpis { grid-template-columns:repeat(2,minmax(0,1fr))!important; gap:8px!important; }
+  .fni-learning-stitch .fni-la-kpi,
+  .fni-learning-stitch .fni-lt-kpis article { min-width:0!important; min-height:94px!important; padding:11px!important; border-radius:12px!important; }
+  .fni-learning-stitch .fni-la-kpi>strong,
+  .fni-learning-stitch .fni-lt-kpis article>strong { font-size:22px!important; line-height:1.15!important; }
+  .fni-learning-stitch .fni-la-kpi-top,
+  .fni-learning-stitch .fni-la-kpi-label,
+  .fni-learning-stitch .fni-lt-kpis article>span { font-size:10px!important; line-height:1.35!important; }
+  .fni-learning-stitch .fni-la-alerts,
+  .fni-learning-stitch .fni-la-analytics,
+  .fni-learning-stitch .fni-la-panel,
+  .fni-learning-stitch .fni-la-events,
+  .fni-learning-stitch .fni-lt-modules,
+  .fni-learning-stitch .fni-lt-panel { min-width:0!important; padding:13px!important; border-radius:13px!important; }
+  .fni-learning-stitch .fni-la-table-wrap,
+  .fni-learning-stitch .table-scroll-container { display:block!important; max-width:100%!important; overflow-x:auto!important; -webkit-overflow-scrolling:touch!important; }
+  .fni-learning-stitch .fni-la-table-wrap table { min-width:560px!important; }
+  .fni-learning-stitch .fni-stitch-assignment,
+  .fni-learning-stitch .learning-quizzes-stitch,
+  .fni-learning-stitch .fni-performance-view,
+  .fni-learning-stitch .fni-discussions { min-width:0!important; width:100%!important; }
+  .fni-learning-stitch .fni-stitch-assignment [class*="grid-cols-"],
+  .fni-learning-stitch .learning-quizzes-stitch [class*="grid-cols-"],
+  .fni-learning-stitch .fni-performance-view [class*="grid-cols-"] { grid-template-columns:minmax(0,1fr)!important; }
+  .fni-learning-stitch .fni-stitch-assignment input,
+  .fni-learning-stitch .fni-stitch-assignment textarea,
+  .fni-learning-stitch .fni-stitch-assignment select,
+  .fni-learning-stitch .learning-quizzes-stitch input,
+  .fni-learning-stitch .learning-quizzes-stitch textarea,
+  .fni-learning-stitch .learning-quizzes-stitch select,
+  .fni-learning-stitch .fni-performance-view input,
+  .fni-learning-stitch .fni-performance-view select { width:100%!important; max-width:100%!important; min-height:44px!important; font-size:16px!important; }
+  .fni-learning-stitch button,
+  .fni-learning-stitch [role="button"] { min-height:40px; }
+  .fni-learning-stitch .fni-discussion-compose-row,
+  .fni-learning-stitch .fni-discussion-reply-box { gap:8px!important; }
+  .fni-learning-stitch .fni-discussion-compose-row button,
+  .fni-learning-stitch .fni-discussion-reply-box button { min-height:44px!important; }
+  .fni-learning-stitch img,
+  .fni-learning-stitch svg { max-width:100%; }
+}
+@media (max-width: 380px) {
+  .fni-learning-stitch .fni-learning-main { padding-left:10px!important; padding-right:10px!important; }
+  .fni-learning-stitch .fni-la-kpis,
+  .fni-learning-stitch .fni-lt-kpis { gap:7px!important; }
+  .fni-learning-stitch .fni-la-kpi,
+  .fni-learning-stitch .fni-lt-kpis article { padding:9px!important; }
+  .fni-learning-stitch .fni-la-kpi>strong,
+  .fni-learning-stitch .fni-lt-kpis article>strong { font-size:20px!important; }
+}
