@@ -11098,3 +11098,204 @@ html.dark .fni-admin-stitch-shell .fni-app-main [class*="text-gold-"],
 html.dark .fni-tutor-stitch-shell .fni-app-main [class*="text-gold-"] {
   color: #E7B943 !important;
 }
+
+
+/* ===============================================================
+   ORIGINAL FNI COLOURS — ACTUAL APP COMPONENT OVERRIDES
+   The portal uses legacy hard-coded utility classes in its real
+   Sidebar, Header and screen components. Override those exact
+   classes here so the brand restoration is visible everywhere.
+   =============================================================== */
+.fni-app-shell,
+.fni-admin-stitch-shell,
+.fni-tutor-stitch-shell {
+  --fni-stitch-primary: #173B8F !important;
+  --fni-stitch-purple: #39216B !important;
+  --fni-stitch-bronze: #D9A72E !important;
+  --fni-stitch-canvas: #F7F8FC !important;
+  --fni-stitch-surface: #FFFFFF !important;
+  --fni-stitch-container: #F0F2F8 !important;
+  --fni-stitch-border: #E0E5EF !important;
+  --fni-stitch-muted: #667085 !important;
+  background: #F7F8FC !important;
+  color: #182230;
+}
+.fni-app-shell .fni-glass-sidebar,
+.fni-app-shell .fni-tutor-stitch-sidebar {
+  background: #173B8F !important;
+  color: #FFFFFF !important;
+  border-right: 1px solid rgba(255,255,255,.15) !important;
+  box-shadow: 8px 0 28px rgba(23,59,143,.14) !important;
+}
+.fni-app-shell .fni-sidebar-brand-header {
+  background: linear-gradient(135deg,#173B8F 0%,#39216B 100%) !important;
+  border-bottom-color: rgba(255,255,255,.18) !important;
+}
+.fni-app-shell .fni-glass-sidebar [class*="text-slate-"],
+.fni-app-shell .fni-glass-sidebar [class*="text-[#142B4A]"],
+.fni-app-shell .fni-glass-sidebar [class*="text-[#667085]"],
+.fni-app-shell .fni-tutor-stitch-sidebar [class*="text-slate-"] {
+  color: #E8EDFF !important;
+}
+.fni-app-shell .fni-glass-sidebar [class*="bg-[#142B4A]"],
+.fni-app-shell .fni-tutor-stitch-sidebar [class*="bg-[#142B4A]"] {
+  background-color: #39216B !important;
+}
+.fni-app-shell .fni-glass-sidebar [class*="text-[#C6A45A]"],
+.fni-app-shell .fni-tutor-stitch-sidebar [class*="text-[#C6A45A]"],
+.fni-app-shell .fni-glass-sidebar [class*="border-[#C6A45A]"] {
+  color: #F0C34E !important;
+  border-color: #D9A72E !important;
+}
+.fni-app-shell .fni-glass-sidebar button[aria-current="page"],
+.fni-app-shell .fni-glass-sidebar button[data-active="true"] {
+  background: rgba(255,255,255,.14) !important;
+  color: #FFFFFF !important;
+  box-shadow: inset 3px 0 0 #D9A72E !important;
+}
+.fni-app-shell .fni-glass-sidebar .fni-sidebar-tooltip {
+  background: #39216B !important;
+}
+.fni-app-shell .fni-glass-header,
+.fni-app-shell .fni-tutor-stitch-header {
+  background: #FFFFFF !important;
+  color: #173B8F !important;
+  border-bottom: 1px solid #E0E5EF !important;
+  box-shadow: 0 2px 12px rgba(23,59,143,.045) !important;
+}
+.fni-app-shell .fni-glass-header [class*="bg-[#142B4A]"],
+.fni-app-shell .fni-tutor-stitch-header [class*="bg-[#142B4A]"],
+.fni-app-shell .fni-app-main [class*="bg-[#142B4A]"] {
+  background-color: #173B8F !important;
+}
+.fni-app-shell .fni-glass-header [class*="text-[#142B4A]"],
+.fni-app-shell .fni-tutor-stitch-header [class*="text-[#142B4A]"],
+.fni-app-shell .fni-app-main [class*="text-[#142B4A]"] {
+  color: #173B8F !important;
+}
+.fni-app-shell .fni-glass-header [class*="text-[#C6A45A]"],
+.fni-app-shell .fni-app-main [class*="text-[#C6A45A]"] {
+  color: #B8871E !important;
+}
+.fni-app-shell .fni-app-main {
+  background: #F7F8FC !important;
+  color: #182230;
+}
+.fni-app-shell .fni-app-main [class*="border-[#E3E8EF]"],
+.fni-app-shell .fni-app-main [class*="border-slate-200"] {
+  border-color: #E0E5EF !important;
+}
+.fni-app-shell .fni-app-main [class*="bg-[#142B4A]/5"],
+.fni-app-shell .fni-app-main [class*="bg-[#142B4A]/10"] {
+  background-color: rgba(23,59,143,.07) !important;
+}
+.fni-app-shell .mobile-bottom-nav,
+.fni-app-shell .fni-tutor-mobile-nav {
+  background: #FFFFFF !important;
+  border-color: #E0E5EF !important;
+}
+.fni-app-shell .mobile-bottom-nav [aria-current="page"],
+.fni-app-shell .fni-tutor-mobile-nav [aria-current="page"] {
+  color: #173B8F !important;
+}
+.fni-app-shell .mobile-bottom-nav [aria-current="page"] svg,
+.fni-app-shell .fni-tutor-mobile-nav [aria-current="page"] svg {
+  color: #D9A72E !important;
+}
+
+/* Dark mode: original deep FNI purple/blue with warm gold accents. */
+html.dark .fni-app-shell,
+html.dark .fni-admin-stitch-shell,
+html.dark .fni-tutor-stitch-shell {
+  --fni-stitch-primary: #AFC2FF !important;
+  --fni-stitch-purple: #39216B !important;
+  --fni-stitch-bronze: #E7B943 !important;
+  --fni-stitch-canvas: #100D1C !important;
+  --fni-stitch-surface: #19152B !important;
+  --fni-stitch-container: #211B38 !important;
+  --fni-stitch-border: #40365C !important;
+  --fni-stitch-muted: #B0A8C8 !important;
+  background: #100D1C !important;
+  color: #F7F5FC !important;
+}
+html.dark .fni-app-shell .fni-glass-sidebar,
+html.dark .fni-app-shell .fni-tutor-stitch-sidebar {
+  background: linear-gradient(180deg,#211341 0%,#173B8F 100%) !important;
+  color: #F7F5FC !important;
+  border-right-color: #40365C !important;
+}
+html.dark .fni-app-shell .fni-sidebar-brand-header {
+  background: linear-gradient(135deg,#211341 0%,#39216B 100%) !important;
+  border-bottom-color: #40365C !important;
+}
+html.dark .fni-app-shell .fni-glass-sidebar [class*="text-slate-"],
+html.dark .fni-app-shell .fni-glass-sidebar [class*="text-[#142B4A]"],
+html.dark .fni-app-shell .fni-glass-sidebar [class*="text-[#667085]"],
+html.dark .fni-app-shell .fni-tutor-stitch-sidebar [class*="text-slate-"] {
+  color: #E5DFF4 !important;
+}
+html.dark .fni-app-shell .fni-glass-sidebar [class*="bg-[#142B4A]"],
+html.dark .fni-app-shell .fni-tutor-stitch-sidebar [class*="bg-[#142B4A]"] {
+  background-color: #39216B !important;
+}
+html.dark .fni-app-shell .fni-glass-sidebar [class*="text-[#C6A45A]"],
+html.dark .fni-app-shell .fni-tutor-stitch-sidebar [class*="text-[#C6A45A]"] {
+  color: #E7B943 !important;
+}
+html.dark .fni-app-shell .fni-glass-sidebar button[aria-current="page"],
+html.dark .fni-app-shell .fni-glass-sidebar button[data-active="true"] {
+  background: rgba(217,167,46,.18) !important;
+  color: #FFFFFF !important;
+  box-shadow: inset 3px 0 0 #D9A72E !important;
+}
+html.dark .fni-app-shell .fni-glass-header,
+html.dark .fni-app-shell .fni-tutor-stitch-header {
+  background: #19152B !important;
+  color: #F7F5FC !important;
+  border-bottom-color: #40365C !important;
+}
+html.dark .fni-app-shell .fni-glass-header [class*="bg-[#142B4A]"],
+html.dark .fni-app-shell .fni-tutor-stitch-header [class*="bg-[#142B4A]"],
+html.dark .fni-app-shell .fni-app-main [class*="bg-[#142B4A]"] {
+  background-color: #39216B !important;
+}
+html.dark .fni-app-shell .fni-glass-header [class*="text-[#142B4A]"],
+html.dark .fni-app-shell .fni-tutor-stitch-header [class*="text-[#142B4A]"],
+html.dark .fni-app-shell .fni-app-main [class*="text-[#142B4A]"] {
+  color: #B8C8FF !important;
+}
+html.dark .fni-app-shell .fni-glass-header [class*="text-[#C6A45A]"],
+html.dark .fni-app-shell .fni-app-main [class*="text-[#C6A45A]"] {
+  color: #E7B943 !important;
+}
+html.dark .fni-app-shell .fni-app-main {
+  background: #100D1C !important;
+  color: #F7F5FC !important;
+}
+html.dark .fni-app-shell .fni-app-main [class*="bg-white"],
+html.dark .fni-app-shell .fni-app-main [class*="bg-slate-50"],
+html.dark .fni-app-shell .fni-app-main [class*="bg-gray-50"] {
+  background-color: #19152B !important;
+  border-color: #40365C !important;
+}
+html.dark .fni-app-shell .fni-app-main [class*="border-[#E3E8EF]"],
+html.dark .fni-app-shell .fni-app-main [class*="border-slate-200"] {
+  border-color: #40365C !important;
+}
+html.dark .fni-app-shell .fni-app-main [class*="bg-[#142B4A]/5"],
+html.dark .fni-app-shell .fni-app-main [class*="bg-[#142B4A]/10"] {
+  background-color: rgba(175,194,255,.10) !important;
+}
+html.dark .fni-app-shell .mobile-bottom-nav,
+html.dark .fni-app-shell .fni-tutor-mobile-nav {
+  background: #19152B !important;
+  border-color: #40365C !important;
+}
+html.dark .fni-app-shell .mobile-bottom-nav [aria-current="page"],
+html.dark .fni-app-shell .fni-tutor-mobile-nav [aria-current="page"] {
+  color: #E7B943 !important;
+}
+html.dark .fni-app-shell .mobile-bottom-nav [aria-current="page"] svg,
+html.dark .fni-app-shell .fni-tutor-mobile-nav [aria-current="page"] svg {
+  color: #E7B943 !important;
+}
