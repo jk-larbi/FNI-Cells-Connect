@@ -36,7 +36,7 @@ export const Header: React.FC<HeaderProps> = ({
           aria-label="Open left navigation menu"
           title="Open left navigation menu"
         >
-          <span className="material-symbols-outlined text-[20px]">menu</span>
+          <Menu aria-hidden="true" className="h-5 w-5 shrink-0" strokeWidth={2.25} />
           <span className="hidden sm:inline text-xs font-bold tracking-wide">Menu</span>
         </button>
 
