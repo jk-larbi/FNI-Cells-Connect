@@ -8,6 +8,10 @@ import {
   ChevronLeft,
   X,
   LogOut,
+  LayoutDashboard, Users, FileText, Heart, Wallet, MoreHorizontal,
+  ClipboardPlus, HandHeart, GraduationCap, Contact, Headset, MessagesSquare,
+  Video, History, Bell, UserCircle, UserCog, MapPin, CalendarDays,
+  ClipboardList, ClipboardCheck, BarChart3, BookOpen,
 } from 'lucide-react';
 import {
   TelegramCellsIcon,
@@ -16,9 +20,37 @@ import {
   TelegramDeadlinesIcon,
 } from '../common/TelegramSettingsIcons';
 
-const AdminMaterialIcon: React.FC<{ name: string; className?: string }> = ({ name, className = '' }) => (
-  <span aria-hidden="true" className={`material-symbols-outlined ${className}`}>{name}</span>
-);
+const ADMIN_ICON_MAP: Record<string, React.ComponentType<{ className?: string }>> = {
+  grid_view: LayoutDashboard,
+  group: Users,
+  groups: Users,
+  description: FileText,
+  favorite_border: Heart,
+  account_balance_wallet: Wallet,
+  more_horiz: MoreHorizontal,
+  assignment_add: ClipboardPlus,
+  volunteer_activism: HandHeart,
+  school: GraduationCap,
+  contact_phone: Contact,
+  support_agent: Headset,
+  forum: MessagesSquare,
+  videocam: Video,
+  history: History,
+  notifications: Bell,
+  account_circle: UserCircle,
+  supervisor_account: UserCog,
+  location_on: MapPin,
+  event: CalendarDays,
+  assignment: ClipboardList,
+  quiz: ClipboardCheck,
+  analytics: BarChart3,
+  menu_book: BookOpen,
+};
+
+const AdminMaterialIcon: React.FC<{ name: string; className?: string }> = ({ name, className = '' }) => {
+  const Icon = ADMIN_ICON_MAP[name] || FileText;
+  return <Icon aria-hidden="true" className={className} />;
+};
 
 interface SidebarProps {
   currentTab: AppNavTab;
