@@ -12,3 +12,75 @@
 .dark .fni-discussions .admin-tag{color:#E6CA86}
 .dark .fni-discussions .fni-discussion-error{background:#4B252B;color:#FFD2D2}
 .dark .fni-discussions .fni-discussion-empty{border-color:#40536A;color:#B8C5D4}
+
+
+/* Mobile learning workspace: compact navigation and content-first spacing. */
+@media (max-width: 767px) {
+  .fni-learning-stitch,
+  .fni-learning-workspace { min-height: 0 !important; height: auto !important; }
+  .fni-learning-main {
+    gap: 12px !important;
+    padding: 10px 12px 24px !important;
+  }
+  .fni-learning-page-heading { padding-bottom: 10px !important; }
+  .fni-learning-mobile-nav {
+    display: flex !important;
+    align-items: center;
+    gap: 7px !important;
+    width: 100%;
+    max-width: 100%;
+    margin: 0;
+    padding: 2px 0 7px !important;
+    overflow-x: auto !important;
+    overflow-y: hidden;
+    overscroll-behavior-x: contain;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none !important;
+    scroll-snap-type: x proximity;
+  }
+  .fni-learning-mobile-nav::-webkit-scrollbar { display: none; }
+  .fni-learning-mobile-nav button {
+    flex: 0 0 auto !important;
+    min-height: 34px !important;
+    width: auto !important;
+    max-width: 190px;
+    gap: 6px !important;
+    padding: 7px 11px !important;
+    border-radius: 999px !important;
+    font-size: 11px !important;
+    line-height: 1.15 !important;
+    white-space: nowrap !important;
+    scroll-snap-align: start;
+  }
+  .fni-learning-mobile-nav button svg { width: 15px; height: 15px; flex: 0 0 15px; }
+  .fni-learning-section-content { min-width: 0 !important; width: 100%; }
+  .fni-discussions { gap: 12px !important; }
+  .fni-discussions-heading { align-items: flex-start !important; gap: 8px !important; }
+  .fni-discussions-heading > div { min-width: 0; }
+  .fni-discussions-heading h2 { margin: 4px 0 0 !important; font-size: 20px !important; line-height: 1.22 !important; }
+  .fni-discussions-heading p { max-width: 34ch; margin-top: 6px !important; font-size: 13px !important; line-height: 1.45 !important; }
+  .fni-discussions-heading > button { flex: 0 0 40px; width: 40px; height: 40px; padding: 0 !important; }
+  .fni-discussion-compose { padding: 14px !important; gap: 9px !important; }
+  .fni-discussion-compose label { font-size: 16px !important; }
+  .fni-discussions input,
+  .fni-discussions textarea,
+  .fni-discussions select { min-height: 42px; font-size: 14px !important; }
+  .fni-discussion-compose textarea { min-height: 88px; }
+  .fni-discussion-compose-row { grid-template-columns: minmax(0,1fr) !important; }
+  .fni-discussion-compose-row button { min-height: 44px !important; }
+  .fni-discussion-tools { gap: 9px !important; }
+  .fni-discussion-filters { flex-wrap: nowrap !important; max-width: 100%; overflow-x: auto; padding-bottom: 4px; scrollbar-width: none; }
+  .fni-discussion-filters::-webkit-scrollbar { display: none; }
+  .fni-discussion-filters button { flex: 0 0 auto; white-space: nowrap; }
+  .fni-discussion-search { min-width: 0 !important; }
+  .fni-discussion-card { padding: 13px !important; }
+  .fni-discussion-card h3 { font-size: 14px !important; }
+  .fni-discussion-reply-box textarea { min-height: 90px; }
+  .fni-app-main { padding-top: 8px !important; }
+  .mobile-bottom-nav { z-index: 50 !important; }
+}
+@media (max-width: 390px) {
+  .fni-learning-main { padding-inline: 10px !important; }
+  .fni-learning-mobile-nav button { padding-inline: 9px !important; font-size: 10px !important; }
+  .fni-discussions-heading h2 { font-size: 18px !important; }
+}
