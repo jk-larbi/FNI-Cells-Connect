@@ -11354,3 +11354,86 @@ html:not(.dark) .fni-app-shell .fni-tutor-stitch-sidebar button:focus-visible {
   outline: 2px solid #B88B2D !important;
   outline-offset: 2px;
 }
+
+
+/* Final mobile learning tabs alignment override — keep after all shared button rules. */
+@media (max-width: 1023px) {
+  .fni-learning-stitch .fni-learning-main > nav.fni-learning-mobile-nav {
+    display: flex !important;
+    flex-flow: row nowrap !important;
+    align-items: center !important;
+    justify-content: flex-start !important;
+    gap: 8px !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    box-sizing: border-box !important;
+    padding: 4px 0 10px !important;
+    margin: 0 !important;
+    overflow-x: auto !important;
+    overflow-y: hidden !important;
+    white-space: nowrap !important;
+    scrollbar-width: none !important;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior-x: contain;
+  }
+  .fni-learning-stitch .fni-learning-main > nav.fni-learning-mobile-nav::-webkit-scrollbar {
+    display: none !important;
+  }
+  .fni-learning-stitch .fni-learning-main > nav.fni-learning-mobile-nav > button {
+    display: inline-flex !important;
+    flex: 0 0 auto !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 7px !important;
+    width: auto !important;
+    min-width: max-content !important;
+    max-width: none !important;
+    height: 42px !important;
+    min-height: 42px !important;
+    box-sizing: border-box !important;
+    margin: 0 !important;
+    padding: 0 14px !important;
+    border: 1px solid #DCE3EC !important;
+    border-radius: 999px !important;
+    background: #FFFFFF !important;
+    color: #354863 !important;
+    font: 600 12px/1 "Libre Franklin", sans-serif !important;
+    white-space: nowrap !important;
+    text-align: center !important;
+    box-shadow: none !important;
+  }
+  .fni-learning-stitch .fni-learning-main > nav.fni-learning-mobile-nav > button > svg {
+    display: block !important;
+    width: 17px !important;
+    height: 17px !important;
+    min-width: 17px !important;
+    flex: 0 0 17px !important;
+  }
+  .fni-learning-stitch .fni-learning-main > nav.fni-learning-mobile-nav > button > span {
+    display: inline-block !important;
+    width: auto !important;
+    flex: 0 0 auto !important;
+    white-space: nowrap !important;
+  }
+  .fni-learning-stitch .fni-learning-main > nav.fni-learning-mobile-nav > button.is-active {
+    border-color: #142842 !important;
+    background: #142842 !important;
+    color: #FFFFFF !important;
+  }
+  .fni-learning-stitch .fni-learning-main > nav.fni-learning-mobile-nav > button.is-active > svg {
+    color: #E4C27B !important;
+  }
+}
+@media (max-width: 390px) {
+  .fni-learning-stitch .fni-learning-main > nav.fni-learning-mobile-nav {
+    gap: 6px !important;
+  }
+  .fni-learning-stitch .fni-learning-main > nav.fni-learning-mobile-nav > button {
+    height: 38px !important;
+    min-height: 38px !important;
+    padding-inline: 11px !important;
+    font-size: 11px !important;
+  }
+}
