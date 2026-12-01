@@ -11299,3 +11299,58 @@ html.dark .fni-app-shell .mobile-bottom-nav [aria-current="page"] svg,
 html.dark .fni-app-shell .fni-tutor-mobile-nav [aria-current="page"] svg {
   color: #E7B943 !important;
 }
+
+
+/* FNI navigation drawer — warm ivory finish in light mode.
+   Keep the existing purple/blue dark-mode treatment unchanged. */
+html:not(.dark) .fni-app-shell .fni-glass-sidebar,
+html:not(.dark) .fni-app-shell .fni-tutor-stitch-sidebar {
+  background: #FBF8F1 !important;
+  color: #24364B !important;
+  border-right: 1px solid #E8DFCE !important;
+  box-shadow: 8px 0 28px rgba(48, 57, 72, 0.08) !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+html:not(.dark) .fni-app-shell .fni-sidebar-brand-header {
+  background: linear-gradient(135deg, #F5EFE2 0%, #FBF8F1 100%) !important;
+  border-bottom: 1px solid #E8DFCE !important;
+}
+html:not(.dark) .fni-app-shell .fni-glass-sidebar [class*="text-slate-"],
+html:not(.dark) .fni-app-shell .fni-glass-sidebar [class*="text-[#142B4A]"],
+html:not(.dark) .fni-app-shell .fni-glass-sidebar [class*="text-[#667085]"],
+html:not(.dark) .fni-app-shell .fni-tutor-stitch-sidebar [class*="text-slate-"] {
+  color: #34465B !important;
+}
+html:not(.dark) .fni-app-shell .fni-glass-sidebar button svg,
+html:not(.dark) .fni-app-shell .fni-tutor-stitch-sidebar button svg {
+  color: #53677D !important;
+}
+html:not(.dark) .fni-app-shell .fni-glass-sidebar button:hover,
+html:not(.dark) .fni-app-shell .fni-tutor-stitch-sidebar button:hover {
+  background: #F1EBDD !important;
+  color: #173B8F !important;
+}
+html:not(.dark) .fni-app-shell .fni-glass-sidebar button:hover svg,
+html:not(.dark) .fni-app-shell .fni-tutor-stitch-sidebar button:hover svg {
+  color: #173B8F !important;
+}
+html:not(.dark) .fni-app-shell .fni-glass-sidebar button[aria-current="page"],
+html:not(.dark) .fni-app-shell .fni-glass-sidebar button[data-active="true"],
+html:not(.dark) .fni-app-shell .fni-tutor-stitch-sidebar button[aria-current="page"],
+html:not(.dark) .fni-app-shell .fni-tutor-stitch-sidebar button[data-active="true"] {
+  background: #EEE6D6 !important;
+  color: #173B8F !important;
+  box-shadow: inset 3px 0 0 #D9A72E !important;
+}
+html:not(.dark) .fni-app-shell .fni-glass-sidebar button[aria-current="page"] svg,
+html:not(.dark) .fni-app-shell .fni-glass-sidebar button[data-active="true"] svg,
+html:not(.dark) .fni-app-shell .fni-tutor-stitch-sidebar button[aria-current="page"] svg,
+html:not(.dark) .fni-app-shell .fni-tutor-stitch-sidebar button[data-active="true"] svg {
+  color: #173B8F !important;
+}
+html:not(.dark) .fni-app-shell .fni-glass-sidebar button:focus-visible,
+html:not(.dark) .fni-app-shell .fni-tutor-stitch-sidebar button:focus-visible {
+  outline: 2px solid #B88B2D !important;
+  outline-offset: 2px;
+}
