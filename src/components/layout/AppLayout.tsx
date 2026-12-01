@@ -9,24 +9,18 @@ import { AppNavTab } from '../../types';
 import {
   ArrowLeft,
   LayoutDashboard,
-  Building,
+  UsersRound,
+  ClipboardList,
+  MessagesSquare,
+  MoreHorizontal,
+  House,
   FileCheck,
-  PlusCircle,
-  MessageSquare,
-  Bell,
-  GraduationCap,
+  MessageCircle,
+  BookOpen,
   MapPin, Users, Archive, ClipboardCheck, Flame, UserCheck, DollarSign,
-  BookOpen, MessagesSquare, BarChart3, Settings, Phone,
+  BarChart3, Settings, Phone,
 } from 'lucide-react';
-import {
-  TelegramDashboardIcon,
-  TelegramCellsIcon,
-  TelegramReportsIcon,
-  TelegramMessagesIcon,
-  TelegramLearningIcon,
-  TelegramPlusReportIcon,
-  TelegramEvangelismIcon,
-} from '../common/TelegramSettingsIcons';
+
 import { ActivityReminderService } from '../../services/activityReminderService';
 import { ActivityScheduleService } from '../../services/activityScheduleService';
 import { ICON_STYLES, IconColorKey } from '../../utils/iconColors';
@@ -637,18 +631,18 @@ export const AppLayout: React.FC<{ viewportState: VisualViewportState }> = ({ vi
       >
         {(isAdmin
           ? [
-              { id: 'dashboard' as AppNavTab, label: 'Overview', icon: (props: any) => <span className="material-symbols-outlined h-5 w-5 shrink-0">grid_view</span>, colorKey: 'gold' as IconColorKey },
-              { id: 'cells-hub' as AppNavTab, label: 'Cells', icon: (props: any) => <span className="material-symbols-outlined h-5 w-5 shrink-0">group</span>, colorKey: 'teal' as IconColorKey },
-              { id: 'reports-hub' as AppNavTab, label: 'Reports', icon: (props: any) => <span className="material-symbols-outlined h-5 w-5 shrink-0">description</span>, colorKey: 'emerald' as IconColorKey },
-              { id: 'messages' as AppNavTab, label: 'Comms', icon: (props: any) => <span className="material-symbols-outlined h-5 w-5 shrink-0">chat_bubble_outline</span>, colorKey: 'azure' as IconColorKey },
-              { id: 'more-hub' as AppNavTab, label: 'More', icon: (props: any) => <span className="material-symbols-outlined h-5 w-5 shrink-0">more_horiz</span>, colorKey: 'slate' as IconColorKey },
+              { id: 'dashboard' as AppNavTab, label: 'Overview', icon: LayoutDashboard, colorKey: 'gold' as IconColorKey },
+              { id: 'cells-hub' as AppNavTab, label: 'Cells', icon: UsersRound, colorKey: 'teal' as IconColorKey },
+              { id: 'reports-hub' as AppNavTab, label: 'Reports', icon: ClipboardList, colorKey: 'emerald' as IconColorKey },
+              { id: 'messages' as AppNavTab, label: 'Comms', icon: MessagesSquare, colorKey: 'azure' as IconColorKey },
+              { id: 'more-hub' as AppNavTab, label: 'More', icon: MoreHorizontal, colorKey: 'slate' as IconColorKey },
             ]
           : [
-              { id: 'my-dashboard' as AppNavTab, label: 'Home', icon: TelegramDashboardIcon, colorKey: 'gold' as IconColorKey },
-              { id: 'my-cell' as AppNavTab, label: 'My Cell', icon: TelegramCellsIcon, colorKey: 'teal' as IconColorKey },
-              { id: 'submit-cell-meeting-report' as AppNavTab, label: 'Report', icon: TelegramPlusReportIcon, colorKey: 'emerald' as IconColorKey },
-              { id: 'messages' as AppNavTab, label: 'Messages', icon: TelegramMessagesIcon, colorKey: 'azure' as IconColorKey },
-              { id: 'learning-portal' as AppNavTab, label: 'Learning', icon: TelegramLearningIcon, colorKey: 'purple' as IconColorKey },
+              { id: 'my-dashboard' as AppNavTab, label: 'Home', icon: House, colorKey: 'gold' as IconColorKey },
+              { id: 'my-cell' as AppNavTab, label: 'My Cell', icon: UsersRound, colorKey: 'teal' as IconColorKey },
+              { id: 'submit-cell-meeting-report' as AppNavTab, label: 'Report', icon: FileCheck, colorKey: 'emerald' as IconColorKey },
+              { id: 'messages' as AppNavTab, label: 'Messages', icon: MessageCircle, colorKey: 'azure' as IconColorKey },
+              { id: 'learning-portal' as AppNavTab, label: 'Learning', icon: BookOpen, colorKey: 'purple' as IconColorKey },
             ]
         ).map(item => {
           const Icon = item.icon;
