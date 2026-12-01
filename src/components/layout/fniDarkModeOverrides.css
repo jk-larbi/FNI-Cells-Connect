@@ -1715,3 +1715,107 @@ html.dark #root :is(
 html.dark #root .fni-analytics-stitch-page .recharts-area path { stroke: #8BB5DC !important; }
 html.dark #root .fni-analytics-stitch-page .recharts-area-area { fill: #8BB5DC !important; fill-opacity: .14 !important; }
 html.dark #root .fni-cell-location-map .leaflet-popup-content a { color: #8BB5DC !important; }
+
+
+/* ── FNI brand finish: mobile navigation + hamburger (dark mode) ──────────
+   Use the original royal-blue / deep-purple / gold identity consistently.
+   Keep inactive controls quiet and make the current destination unmistakable.
+*/
+@media (max-width: 767px) {
+  html.dark #root .mobile-bottom-nav,
+  html.dark #root .fni-tutor-mobile-nav {
+    background: rgba(25, 21, 43, 0.98) !important;
+    border-top: 1px solid #40365C !important;
+    box-shadow: 0 -8px 28px rgba(0, 0, 0, 0.28) !important;
+    -webkit-backdrop-filter: blur(18px) !important;
+    backdrop-filter: blur(18px) !important;
+  }
+
+  html.dark #root .mobile-bottom-nav > button,
+  html.dark #root .fni-tutor-mobile-nav > button {
+    color: #B0A8C8 !important;
+    background: transparent !important;
+    transition: color .18s ease, background-color .18s ease, transform .18s ease !important;
+  }
+
+  html.dark #root .mobile-bottom-nav > button > span:first-child,
+  html.dark #root .fni-tutor-mobile-nav > button > span:first-child {
+    background: transparent !important;
+    border: 1px solid transparent !important;
+    border-radius: 12px !important;
+    color: #B0A8C8 !important;
+  }
+
+  html.dark #root .mobile-bottom-nav > button :is(svg, .material-symbols-outlined),
+  html.dark #root .fni-tutor-mobile-nav > button :is(svg, .material-symbols-outlined) {
+    color: currentColor !important;
+  }
+
+  html.dark #root .mobile-bottom-nav > button[aria-current="page"],
+  html.dark #root .fni-tutor-mobile-nav > button[aria-current="page"] {
+    color: #F3D477 !important;
+    font-weight: 800 !important;
+  }
+
+  html.dark #root .mobile-bottom-nav > button[aria-current="page"] > span:first-child,
+  html.dark #root .fni-tutor-mobile-nav > button[aria-current="page"] > span:first-child {
+    background: rgba(217, 167, 46, 0.16) !important;
+    border-color: rgba(217, 167, 46, 0.28) !important;
+    color: #F3D477 !important;
+    box-shadow: 0 3px 12px rgba(217, 167, 46, 0.08) !important;
+  }
+
+  html.dark #root .mobile-bottom-nav > button[aria-current="page"] :is(svg, .material-symbols-outlined),
+  html.dark #root .fni-tutor-mobile-nav > button[aria-current="page"] :is(svg, .material-symbols-outlined) {
+    color: #F3D477 !important;
+  }
+
+  html.dark #root .mobile-bottom-nav > button[aria-current="page"] > span:last-of-type,
+  html.dark #root .fni-tutor-mobile-nav > button[aria-current="page"] > span:last-of-type {
+    color: #F8E7B0 !important;
+  }
+
+  html.dark #root .mobile-bottom-nav > button:active,
+  html.dark #root .fni-tutor-mobile-nav > button:active {
+    transform: scale(.96);
+  }
+
+  html.dark #root .mobile-bottom-nav > button:focus-visible,
+  html.dark #root .fni-tutor-mobile-nav > button:focus-visible {
+    outline: 2px solid #D9A72E !important;
+    outline-offset: -3px !important;
+    border-radius: 12px !important;
+  }
+
+  /* Header hamburger: royal blue/purple surface with a clear gold menu glyph. */
+  html.dark #root .fni-glass-header button[aria-label="Open left navigation menu"],
+  html.dark #root .fni-tutor-stitch-header button[aria-label="Open left navigation menu"] {
+    background: linear-gradient(145deg, #39216B 0%, #173B8F 100%) !important;
+    border: 1px solid rgba(231, 185, 67, 0.52) !important;
+    color: #F3D477 !important;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.24), inset 0 1px 0 rgba(255,255,255,.10) !important;
+  }
+
+  html.dark #root .fni-glass-header button[aria-label="Open left navigation menu"] .material-symbols-outlined,
+  html.dark #root .fni-tutor-stitch-header button[aria-label="Open left navigation menu"] .material-symbols-outlined {
+    color: #F3D477 !important;
+    font-size: 22px !important;
+  }
+
+  html.dark #root .fni-glass-header button[aria-label="Open left navigation menu"]:hover,
+  html.dark #root .fni-tutor-stitch-header button[aria-label="Open left navigation menu"]:hover {
+    background: linear-gradient(145deg, #493080 0%, #214AA5 100%) !important;
+    border-color: #E7B943 !important;
+  }
+
+  html.dark #root .fni-glass-header button[aria-label="Open left navigation menu"]:active,
+  html.dark #root .fni-tutor-stitch-header button[aria-label="Open left navigation menu"]:active {
+    transform: scale(.95);
+  }
+
+  html.dark #root .fni-glass-header button[aria-label="Open left navigation menu"]:focus-visible,
+  html.dark #root .fni-tutor-stitch-header button[aria-label="Open left navigation menu"]:focus-visible {
+    outline: 2px solid #E7B943 !important;
+    outline-offset: 3px !important;
+  }
+}
