@@ -1949,3 +1949,79 @@ html:not(.dark) #root .fni-learning-stitch :is(.fni-lt-module-card,.fni-la-chart
   color: #26364A !important;
 }
 /* Do not alter semantic green, amber, or red status indicators. */
+
+
+/* ================================================================
+   BLUE SURFACE CONTRAST — admin + tutor, light mode
+   Text, icons, inputs and search controls inside branded blue blocks
+   must stay white; prevent component-level dark text utilities winning.
+   ================================================================ */
+html:not(.dark) #root :is(.fni-admin-stitch-shell,.fni-tutor-stitch-shell) :is(
+  [class~="bg-[#173B8F]"],[class~="bg-[#142B4A]"],[class~="bg-[#203D63]"],
+  [class~="bg-[#39216B]"],[class~="bg-blue-600"],[class~="bg-blue-700"],
+  [class~="bg-blue-800"],[class~="bg-indigo-600"],[class~="bg-indigo-700"],
+  [class~="bg-indigo-800"],[class~="bg-sky-700"]
+) {
+  color: #FFFFFF !important;
+}
+html:not(.dark) #root :is(.fni-admin-stitch-shell,.fni-tutor-stitch-shell) :is(
+  [class~="bg-[#173B8F]"],[class~="bg-[#142B4A]"],[class~="bg-[#203D63]"],
+  [class~="bg-[#39216B]"],[class~="bg-blue-600"],[class~="bg-blue-700"],
+  [class~="bg-blue-800"],[class~="bg-indigo-600"],[class~="bg-indigo-700"],
+  [class~="bg-indigo-800"],[class~="bg-sky-700"]
+) :is(*,svg,svg *) {
+  color: #FFFFFF !important;
+}
+html:not(.dark) #root :is(.fni-admin-stitch-shell,.fni-tutor-stitch-shell) :is(
+  [class~="bg-[#173B8F]"],[class~="bg-[#142B4A]"],[class~="bg-[#203D63]"],
+  [class~="bg-[#39216B]"],[class~="bg-blue-600"],[class~="bg-blue-700"],
+  [class~="bg-blue-800"],[class~="bg-indigo-600"],[class~="bg-indigo-700"],
+  [class~="bg-indigo-800"],[class~="bg-sky-700"]
+) :is(input,textarea,select) {
+  color: #FFFFFF !important;
+  caret-color: #FFFFFF !important;
+  -webkit-text-fill-color: #FFFFFF !important;
+}
+html:not(.dark) #root :is(.fni-admin-stitch-shell,.fni-tutor-stitch-shell) :is(
+  [class~="bg-[#173B8F]"],[class~="bg-[#142B4A]"],[class~="bg-[#203D63]"],
+  [class~="bg-[#39216B]"],[class~="bg-blue-600"],[class~="bg-blue-700"],
+  [class~="bg-blue-800"],[class~="bg-indigo-600"],[class~="bg-indigo-700"],
+  [class~="bg-indigo-800"],[class~="bg-sky-700"]
+) :is(input,textarea)::placeholder {
+  color: rgba(255,255,255,.78) !important;
+  opacity: 1 !important;
+}
+/* Search bars often use their own nested input/text classes. Keep the
+   search field itself readable even when wrapped by a branded blue surface. */
+html:not(.dark) #root :is(.fni-admin-stitch-shell,.fni-tutor-stitch-shell) :is(
+  [role="search"],.fni-global-search,.fni-search-bar,.fni-header-search,
+  .fni-search-container,.fni-search-input-wrap
+) {
+  color: #FFFFFF;
+}
+html:not(.dark) #root :is(.fni-admin-stitch-shell,.fni-tutor-stitch-shell) :is(
+  [role="search"],.fni-global-search,.fni-search-bar,.fni-header-search,
+  .fni-search-container,.fni-search-input-wrap
+) :is(input,textarea,button,svg,svg *,span,label) {
+  color: #FFFFFF !important;
+}
+html:not(.dark) #root :is(.fni-admin-stitch-shell,.fni-tutor-stitch-shell) :is(
+  [role="search"],.fni-global-search,.fni-search-bar,.fni-header-search,
+  .fni-search-container,.fni-search-input-wrap
+) :is(input,textarea) {
+  caret-color: #FFFFFF !important;
+  -webkit-text-fill-color: #FFFFFF !important;
+}
+html:not(.dark) #root :is(.fni-admin-stitch-shell,.fni-tutor-stitch-shell) :is(
+  [role="search"],.fni-global-search,.fni-search-bar,.fni-header-search,
+  .fni-search-container,.fni-search-input-wrap
+) :is(input,textarea)::placeholder {
+  color: rgba(255,255,255,.78) !important;
+  opacity: 1 !important;
+}
+/* Keep disabled states readable on branded blue, without dimming labels to grey. */
+html:not(.dark) #root :is(.fni-admin-stitch-shell,.fni-tutor-stitch-shell) :is(
+  [class~="bg-[#173B8F]"],[class~="bg-[#142B4A]"],[class~="bg-[#203D63]"],
+  [class~="bg-[#39216B]"],[class~="bg-blue-600"],[class~="bg-blue-700"],
+  [class~="bg-indigo-600"],[class~="bg-indigo-700"]
+) :disabled { color: rgba(255,255,255,.78) !important; opacity: 1 !important; }
