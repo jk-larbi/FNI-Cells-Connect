@@ -2025,3 +2025,80 @@ html:not(.dark) #root :is(.fni-admin-stitch-shell,.fni-tutor-stitch-shell) :is(
   [class~="bg-[#39216B]"],[class~="bg-blue-600"],[class~="bg-blue-700"],
   [class~="bg-indigo-600"],[class~="bg-indigo-700"]
 ) :disabled { color: rgba(255,255,255,.78) !important; opacity: 1 !important; }
+
+
+/* ================================================================
+   EVANGELISM / FOLLOW-UP / MY REPORTS — light-mode contrast repairs
+   Explicitly scope to these screens so shared blue surfaces retain
+   white text while neutral content panels keep dark readable ink.
+   ================================================================ */
+html:not(.dark) #root .fni-report-form .bg-navy-950,
+html:not(.dark) #root .fni-report-form .bg-navy-950 :is(h1,h2,h3,p,span,strong,svg,svg *) {
+  color: #FFFFFF !important;
+}
+html:not(.dark) #root .fni-report-form .bg-navy-950 .text-gold-400,
+html:not(.dark) #root .fni-report-form .bg-navy-950 .text-gold-500 {
+  color: #F2CC72 !important;
+}
+html:not(.dark) #root .fni-report-form .bg-navy-950 .text-slate-300 {
+  color: #E3EAF4 !important;
+}
+html:not(.dark) #root .fni-report-form .bg-navy-950 .bg-navy-900 {
+  background: #10213F !important;
+  color: #FFFFFF !important;
+}
+html:not(.dark) #root .fni-report-form .bg-navy-950 .bg-navy-900 :is(span,strong,svg) {
+  color: #FFFFFF !important;
+}
+
+/* Follow-up status filters are royal-blue when selected: all labels/icons
+   inside must remain white. Unselected pills stay dark on neutral grey. */
+html:not(.dark) #root .fni-evangelism-followups button.bg-navy-900,
+html:not(.dark) #root .fni-evangelism-followups button.bg-navy-900 :is(span,svg,svg *) {
+  color: #FFFFFF !important;
+}
+html:not(.dark) #root .fni-evangelism-followups button.bg-navy-900 {
+  background-color: #173B8F !important;
+  border-color: #173B8F !important;
+}
+html:not(.dark) #root .fni-evangelism-followups table thead tr {
+  background: #F3F4F6 !important;
+  color: #26364A !important;
+}
+html:not(.dark) #root .fni-evangelism-followups table thead th {
+  color: #26364A !important;
+}
+html:not(.dark) #root .fni-evangelism-followups .bg-navy-900.text-gold-400 {
+  background: #173B8F !important;
+  color: #F2CC72 !important;
+}
+html:not(.dark) #root .fni-evangelism-followups .bg-navy-900.text-gold-400 :is(span,svg) {
+  color: #F2CC72 !important;
+}
+
+/* My Reports active tabs and numeric count badges need independent contrast.
+   White numerals on the dark selected badge; navy numerals on gold badges. */
+html:not(.dark) #root .fni-my-reports button[class*="bg-[#142B4A]"] {
+  background: #173B8F !important;
+  color: #FFFFFF !important;
+}
+html:not(.dark) #root .fni-my-reports button[class*="bg-[#142B4A]"] :is(span,svg,svg *) {
+  color: #FFFFFF !important;
+}
+html:not(.dark) #root .fni-my-reports button[class*="bg-[#142B4A]"] span.rounded-full,
+html:not(.dark) #root .fni-my-reports button[class*="bg-[#C6A45A]"] span.rounded-full {
+  background: #FFFFFF !important;
+  color: #173B8F !important;
+  border: 1px solid rgba(23,59,143,.14) !important;
+}
+html:not(.dark) #root .fni-my-reports button[class*="bg-[#C6A45A]"] {
+  background: #D9A72E !important;
+  color: #243247 !important;
+}
+html:not(.dark) #root .fni-my-reports button[class*="bg-[#C6A45A]"] :is(span,svg,svg *) {
+  color: #243247 !important;
+}
+html:not(.dark) #root .fni-my-reports button[class*="bg-[#C6A45A]"] span.rounded-full {
+  background: #173B8F !important;
+  color: #FFFFFF !important;
+}
