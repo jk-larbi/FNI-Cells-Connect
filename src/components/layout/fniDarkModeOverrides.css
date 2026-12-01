@@ -1819,3 +1819,133 @@ html.dark #root .fni-cell-location-map .leaflet-popup-content a { color: #8BB5DC
     outline-offset: 3px !important;
   }
 }
+
+
+/* ================================================================
+   LIGHT MODE FINISH — shared admin + tutor surface audit
+   This file loads after feature CSS so legacy pale-blue screen styles
+   cannot reintroduce the washed-out look shown in the navigation drawer.
+   Dark mode is deliberately excluded from every rule below.
+   ================================================================ */
+html:not(.dark) #root :is(.fni-admin-stitch-shell,.fni-tutor-stitch-shell) {
+  --fni-primary: #173B8F;
+  --fni-on-primary: #FFFFFF;
+  --fni-primary-container: #E9EEF8;
+  --fni-on-primary-container: #173B8F;
+  --fni-secondary: #D9A72E;
+  --fni-on-secondary: #243247;
+  --fni-secondary-container: #F8F1DE;
+  --fni-background: #F7F8FC;
+  --fni-surface: #FFFFFF;
+  --fni-surface-low: #FFFFFF;
+  --fni-surface-container: #F3F4F6;
+  --fni-surface-high: #ECEFF3;
+  --fni-on-background: #26364A;
+  --fni-on-surface: #26364A;
+  --fni-muted: #647184;
+  --fni-border: #E6E9EF;
+  --fni-sidebar: #FBF8F1;
+  --fni-header: #FFFFFF;
+}
+html:not(.dark) #root :is(.fni-admin-stitch-shell,.fni-tutor-stitch-shell) .fni-glass-sidebar {
+  background: #FBF8F1 !important;
+  color: #26364A !important;
+  border-right: 1px solid #E8E4DA !important;
+}
+html:not(.dark) #root :is(.fni-admin-stitch-shell,.fni-tutor-stitch-shell) .fni-glass-sidebar :is(nav,nav button,a) {
+  color: #26364A;
+}
+html:not(.dark) #root :is(.fni-admin-stitch-shell,.fni-tutor-stitch-shell) .fni-glass-sidebar .fni-glass-panel {
+  background: #FFFFFF !important;
+  border: 1px solid #E6E9EF !important;
+  color: #26364A !important;
+}
+/* Convert the exact pastel-blue surfaces and icon tiles used across modules. */
+html:not(.dark) #root :is(.fni-admin-stitch-shell,.fni-tutor-stitch-shell) :is(
+  [class~="bg-[#8BB5DC]"],[class~="bg-[#DCEAF6]"],[class~="bg-[#EDF5FC]"],
+  [class~="bg-[#F7F9FC]"],[class~="bg-[#FAFAF8]"],
+  [class~="bg-blue-50"],[class~="bg-blue-100"],[class~="bg-blue-200"],
+  [class~="bg-sky-50"],[class~="bg-sky-100"],[class~="bg-sky-200"]
+) {
+  background-color: #F3F4F6 !important;
+  border-color: #E6E9EF !important;
+  color: #26364A;
+}
+/* Same treatment for inline background styles and legacy specialist components. */
+html:not(.dark) #root :is(.fni-admin-stitch-shell,.fni-tutor-stitch-shell) [style*="#DCEAF6"],
+html:not(.dark) #root :is(.fni-admin-stitch-shell,.fni-tutor-stitch-shell) [style*="#EDF5FC"],
+html:not(.dark) #root :is(.fni-admin-stitch-shell,.fni-tutor-stitch-shell) [style*="#8BB5DC"] {
+  background: #F3F4F6 !important;
+  border-color: #E6E9EF !important;
+  color: #26364A !important;
+}
+html:not(.dark) #root :is(
+  .fni-analytics-stitch-page,.fni-cell-groups-stitch,.fni-cell-leaders-view,
+  .fni-learning-stitch,.fni-learning-events,.fni-learning-materials,
+  .fni-performance-view,.fni-discussions,.fni-calls-stitch-page,
+  .fni-report-review-stitch,.fni-my-reports,.fni-evangelism-followups
+) {
+  color: #26364A;
+}
+html:not(.dark) #root :is(
+  .fni-analytics-stitch-page,.fni-cell-groups-stitch,.fni-cell-leaders-view,
+  .fni-learning-stitch,.fni-learning-events,.fni-learning-materials,
+  .fni-performance-view,.fni-discussions,.fni-calls-stitch-page,
+  .fni-report-review-stitch,.fni-my-reports,.fni-evangelism-followups
+) :is(.fni-an-chart-panel,.fni-an-distribution-panel,.fni-an-report-total,
+  .fni-an-growth-grid>div,.fni-an-insight-wide,.fni-la-chart-card,
+  .fni-la-policy-note,.fni-lt-module-card,.fni-offering-breakdown>div:last-child>div,
+  .fni-discussion-card,.fni-discussion-compose,.fni-discussion-detail,
+  .fni-discussion-reply,.fni-an-table-wrap th,.fni-la-table-wrap th) {
+  background-color: #F7F8FC !important;
+  border-color: #E6E9EF !important;
+  color: #26364A;
+}
+/* Replace pastel-blue action states with clear brand blue and gold focus. */
+html:not(.dark) #root :is(
+  .fni-submission-review__panel button[type="submit"],
+  .fni-answer-assignment__panel button[type="submit"],
+  .fni-discussion-compose-row button,.fni-discussion-reply-box button
+) {
+  background: #173B8F !important;
+  border-color: #173B8F !important;
+  color: #FFFFFF !important;
+}
+html:not(.dark) #root :is(
+  .fni-discussion-filters button.active,
+  .fni-discussion-status-tools button.active,
+  .fni-learning-stitch .fni-learning-mobile-nav button.is-active,
+  .fni-learning-stitch .fni-learning-nav-tabs button.is-active,
+  .fni-analytics-stitch-page .fni-an-month-pills button.is-active,
+  .fni-analytics-stitch-page .fni-an-toggle button.is-active,
+  .fni-analytics-stitch-page .fni-an-activity-tabs button.is-active,
+  .fni-report-review-stitch .fni-rr-status-tabs button.is-active
+) {
+  background: #173B8F !important;
+  border-color: #173B8F !important;
+  color: #FFFFFF !important;
+}
+html:not(.dark) #root :is(
+  .fni-discussions button:focus-visible,.fni-discussions a:focus-visible,
+  .fni-learning-events button:focus-visible,.fni-learning-events a:focus-visible,
+  .fni-learning-materials button:focus-visible,.fni-learning-materials a:focus-visible,
+  .fni-performance-view button:focus-visible,.fni-performance-view input:focus-visible,
+  .fni-performance-view select:focus-visible
+) { outline-color: #D9A72E !important; }
+html:not(.dark) #root :is(
+  .fni-learning-events input:focus,.fni-learning-events textarea:focus,
+  .fni-learning-events select:focus,.fni-learning-materials input:focus,
+  .fni-learning-materials textarea:focus,.fni-learning-materials select:focus,
+  .fni-answer-assignment__panel textarea:focus
+) { border-color: #D9A72E !important; box-shadow: 0 0 0 3px rgba(217,167,46,.16) !important; }
+html:not(.dark) #root .fni-learning-stitch :is(.fni-la-heading-icon,.fni-la-empty-icon,.fni-learning-events>div:first-child>div:first-child>div:first-child,.fni-learning-materials>div:first-child>div:first-child>div:first-child) {
+  background: #F3F4F6 !important;
+  color: #173B8F !important;
+  box-shadow: none !important;
+}
+html:not(.dark) #root .fni-learning-stitch :is(.fni-lt-module-card,.fni-la-chart-card,.fni-la-policy-note) {
+  background: #F7F8FC !important;
+  border-color: #E6E9EF !important;
+  color: #26364A !important;
+}
+/* Do not alter semantic green, amber, or red status indicators. */
