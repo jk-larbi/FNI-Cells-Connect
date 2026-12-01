@@ -8,10 +8,10 @@ export default {
         canvas: 'var(--fni-canvas)', // Mode-aware FNI canvas
         white: '#FFFFFF',
         brand: {
-          navy: '#376F9F',     // Accessible FNI blue
-          navyLight: '#4C7FAE',// Soft secondary blue
-          gold: '#D9BD7B',     // Champagne gold accent
-          goldLight: '#F7F0E1',// Pale gold surface
+          navy: '#173B8F',     // Original FNI royal blue
+          navyLight: '#315DB5',// Original FNI blue highlight
+          gold: '#D9A72E',     // Original FNI gold accent
+          goldLight: '#FBF3D9',// Pale FNI gold surface
           grey: 'var(--fni-surface-muted)', // Mode-aware neutral surface
           border: 'var(--fni-border)', // Mode-aware border
           text: 'var(--fni-text)', // Mode-aware primary text
@@ -21,30 +21,30 @@ export default {
           error: '#C74646',    // Error red
         },
         navy: {
-          50: '#EDF5FC',
-          100: '#DCEAF6',
-          200: '#C5DBEB',
-          300: '#A8C9E3',
-          400: '#8BB5DC',
-          500: '#4779A5',
-          600: '#416F99',
-          700: '#376F9F',
-          800: '#2D5F8B',
-          900: '#244B70',
-          950: '#19364F',
+          50: '#EEF2FF',
+          100: '#DCE5FF',
+          200: '#B9CAFA',
+          300: '#91AAEF',
+          400: '#6F8FE0',
+          500: '#315DB5',
+          600: '#244CA4',
+          700: '#173B8F',
+          800: '#142F72',
+          900: '#10265D',
+          950: '#0A173B',
         },
-        purple: { 50: '#EDF5FC', 100: '#DCEAF6', 500: '#4779A5', 600: '#416F99', 700: '#376F9F', 800: '#2D5F8B', 900: '#19364F' }, // Legacy alias mapped to FNI blue
+        purple: { 50: '#F4F0FA', 100: '#E9E0F5', 200: '#CDBCE8', 300: '#AD91D3', 400: '#8766B5', 500: '#654394', 600: '#50327D', 700: '#39216B', 800: '#2D1A56', 900: '#211341' },
       gold: {
-          50: '#FBF8F0',
-          100: '#F7F0E1',
-          200: '#E9D9B2', // Pale gold
-          300: '#E2CEA0',
-          400: '#D9BD7B',
-          500: '#D9BD7B', // Champagne gold
-          600: '#A88A4D',
-          700: '#806226',
-          800: '#664D20',
-          900: '#4C391A',
+          50: '#FBF7E9',
+          100: '#F8EDC9',
+          200: '#F0DFA0', // Pale FNI gold
+          300: '#E8CE75',
+          400: '#E1BC4C',
+          500: '#D9A72E', // Original FNI gold
+          600: '#B8871E',
+          700: '#946B17',
+          800: '#765313',
+          900: '#5A3F10',
         },
         slate: {
           50: '#F5F7FA', // Light grey
