@@ -9,6 +9,7 @@ import { AppNavTab } from '../../types';
 import {
   ArrowLeft,
   LayoutDashboard,
+  Building,
   UsersRound,
   ClipboardList,
   MessagesSquare,
