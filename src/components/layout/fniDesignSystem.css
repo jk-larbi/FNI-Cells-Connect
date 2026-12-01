@@ -1687,3 +1687,91 @@ html.dark :is([role="dialog"],[role="menu"],[role="listbox"],[data-radix-popper-
   :is([class*="text-[#667085]"],[class*="text-[#98A2B3]"],.text-slate-500,.text-slate-600,.text-gray-500,.text-gray-600) {
   color: #A8B6C8 !important;
 }
+
+ 
+/* Tutor mobile drawer — professional ivory/navy treatment.
+   Scoped to the Tutor Portal light theme; dark mode and admin navigation stay intact. */
+html:not(.dark) .fni-tutor-stitch-shell .fni-glass-sidebar {
+  background: #FBF8F1 !important;
+  color: #26364A !important;
+  border-right: 1px solid #E8E1D4 !important;
+  box-shadow: 12px 0 32px rgba(25, 38, 56, .12) !important;
+}
+html:not(.dark) .fni-tutor-stitch-shell .fni-glass-sidebar .fni-sidebar-brand-header {
+  background: linear-gradient(135deg, #173B8F 0%, #39216B 100%) !important;
+  border-bottom: 1px solid rgba(255,255,255,.18) !important;
+}
+html:not(.dark) .fni-tutor-stitch-shell .fni-glass-sidebar .fni-sidebar-brand-header :is(span,p,strong,div) {
+  color: #F8F5ED !important;
+}
+html:not(.dark) .fni-tutor-stitch-shell .fni-glass-sidebar .fni-sidebar-brand-header .text-\[9px\] {
+  color: #E8D7A7 !important;
+  letter-spacing: .16em !important;
+}
+html:not(.dark) .fni-tutor-stitch-shell .fni-glass-sidebar .fni-sidebar-brand-header button {
+  color: #F8F5ED !important;
+  background: rgba(255,255,255,.10) !important;
+  border: 1px solid rgba(255,255,255,.18) !important;
+}
+html:not(.dark) .fni-tutor-stitch-shell .fni-glass-sidebar .fni-sidebar-brand-header button:hover {
+  background: rgba(255,255,255,.18) !important;
+}
+html:not(.dark) .fni-tutor-stitch-shell .fni-glass-sidebar .fni-sidebar-brand-header img {
+  border-color: rgba(255,255,255,.32) !important;
+}
+html:not(.dark) .fni-tutor-stitch-shell .fni-glass-sidebar > div:nth-child(2) {
+  background: #FBF8F1 !important;
+}
+html:not(.dark) .fni-tutor-stitch-shell .fni-glass-sidebar > div:nth-child(2) > div:first-child span {
+  color: #7B8490 !important;
+  letter-spacing: .15em !important;
+}
+html:not(.dark) .fni-tutor-stitch-shell .fni-glass-sidebar nav :is(button,[role="button"]) {
+  color: #29394D !important;
+}
+html:not(.dark) .fni-tutor-stitch-shell .fni-glass-sidebar nav :is(button,[role="button"]):hover:not([aria-current="page"]) {
+  background: #F0ECE3 !important;
+  color: #173B8F !important;
+}
+html:not(.dark) .fni-tutor-stitch-shell .fni-glass-sidebar nav > button[aria-current="page"],
+html:not(.dark) .fni-tutor-stitch-shell .fni-glass-sidebar nav > div > div[aria-current="page"] {
+  background: #173B8F !important;
+  color: #FFFFFF !important;
+  border-color: #173B8F !important;
+  box-shadow: 0 4px 12px rgba(23,59,143,.14) !important;
+}
+html:not(.dark) .fni-tutor-stitch-shell .fni-glass-sidebar nav > button[aria-current="page"] :is(span,svg),
+html:not(.dark) .fni-tutor-stitch-shell .fni-glass-sidebar nav > div > div[aria-current="page"] :is(span,svg) {
+  color: #FFFFFF !important;
+}
+html:not(.dark) .fni-tutor-stitch-shell .fni-glass-sidebar nav > button[aria-current="page"] > span,
+html:not(.dark) .fni-tutor-stitch-shell .fni-glass-sidebar nav > button[aria-current="page"] > div > span:first-child {
+  background: rgba(255,255,255,.13) !important;
+  color: #E8C879 !important;
+}
+html:not(.dark) .fni-tutor-stitch-shell .fni-glass-sidebar nav button span.rounded-xl,
+html:not(.dark) .fni-tutor-stitch-shell .fni-glass-sidebar nav button span.rounded-2xl,
+html:not(.dark) .fni-tutor-stitch-shell .fni-glass-sidebar nav button span.rounded-lg {
+  background-color: #EEF0F3 !important;
+  color: #536477 !important;
+}
+html:not(.dark) .fni-tutor-stitch-shell .fni-glass-sidebar nav button span.rounded-xl svg,
+html:not(.dark) .fni-tutor-stitch-shell .fni-glass-sidebar nav button span.rounded-2xl svg,
+html:not(.dark) .fni-tutor-stitch-shell .fni-glass-sidebar nav button span.rounded-lg svg {
+  color: inherit !important;
+}
+html:not(.dark) .fni-tutor-stitch-shell .fni-glass-sidebar .fni-glass-panel {
+  background: #FFFFFF !important;
+  border: 1px solid #E8E1D4 !important;
+  box-shadow: 0 2px 8px rgba(25,38,56,.035) !important;
+}
+html:not(.dark) .fni-tutor-stitch-shell .fni-glass-sidebar > div:last-child {
+  background: #FBF8F1 !important;
+  border-top: 1px solid #E8E1D4 !important;
+}
+html:not(.dark) .fni-tutor-stitch-shell .fni-glass-sidebar :is(.text-slate-900,.text-slate-800,.text-slate-700) {
+  color: #29394D !important;
+}
+html:not(.dark) .fni-tutor-stitch-shell .fni-glass-sidebar :is(.text-slate-500,.text-slate-400,[class*="text-[#667085]"]) {
+  color: #687586 !important;
+}
