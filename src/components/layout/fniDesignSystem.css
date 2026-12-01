@@ -4,33 +4,33 @@
 
 :root {
   color-scheme: light;
-  --fni-primary: #8BB5DC;
-  --fni-on-primary: #2B3947;
-  --fni-primary-container: #DCEAF6;
-  --fni-on-primary-container: #354454;
-  --fni-secondary: #785A1B;
-  --fni-on-secondary: #FFFFFF;
-  --fni-secondary-container: #F5EDD9;
-  --fni-on-secondary-container: #354454;
-  --fni-tertiary: #EDF5FC;
-  --fni-background: #FAFAF8;
-  --fni-on-background: #354454;
+  --fni-primary: #173B8F;
+  --fni-on-primary: #FFFFFF;
+  --fni-primary-container: #E9EEF8;
+  --fni-on-primary-container: #173B8F;
+  --fni-secondary: #D9A72E;
+  --fni-on-secondary: #243247;
+  --fni-secondary-container: #F8F1DE;
+  --fni-on-secondary-container: #4A3A16;
+  --fni-tertiary: #FBF8F1;
+  --fni-background: #F7F8FC;
+  --fni-on-background: #26364A;
   --fni-surface: #FFFFFF;
   --fni-surface-low: #FFFFFF;
-  --fni-surface-container: #EDF5FC;
-  --fni-surface-high: #DCEAF6;
-  --fni-on-surface: #354454;
-  --fni-muted: #536273;
-  --fni-outline: #788695;
-  --fni-border: #E9EDF1;
-  --fni-focus: #785A1B;
+  --fni-surface-container: #F3F4F6;
+  --fni-surface-high: #ECEFF3;
+  --fni-on-surface: #26364A;
+  --fni-muted: #647184;
+  --fni-outline: #8994A3;
+  --fni-border: #E6E9EF;
+  --fni-focus: #D9A72E;
   --fni-success: #1F6E43;
   --fni-success-container: #DCF2E5;
-  --fni-warning: #785A1B;
+  --fni-warning: #9A6B12;
   --fni-warning-container: #F5EDD9;
   --fni-danger: #BA1A1A;
   --fni-danger-container: #FFDAD6;
-  --fni-sidebar: #FFFFFF;
+  --fni-sidebar: #FBF8F1;
   --fni-header: #FFFFFF;
   --fni-card-shadow: 0 1px 2px rgba(53,68,84,.035);
 }
@@ -130,8 +130,8 @@ html.dark {
 .fni-admin-stitch-shell .fni-glass-sidebar,
 .fni-tutor-stitch-shell .fni-glass-sidebar {
   background: var(--fni-sidebar) !important;
-  color: #F7F9FC !important;
-  border-right: 1px solid rgba(255,255,255,.12) !important;
+  color: #26364A !important;
+  border-right: 1px solid #E6E9EF !important;
   box-shadow: 1px 0 0 rgba(20,40,66,.04) !important;
 }
 .fni-admin-stitch-shell .fni-glass-sidebar :is(button,a),
@@ -1775,3 +1775,88 @@ html:not(.dark) .fni-tutor-stitch-shell .fni-glass-sidebar :is(.text-slate-900,.
 html:not(.dark) .fni-tutor-stitch-shell .fni-glass-sidebar :is(.text-slate-500,.text-slate-400,[class*="text-[#667085]"]) {
   color: #687586 !important;
 }
+
+
+/* FNI light-theme surface harmonisation — applied to BOTH admin and tutor.
+   Replace the washed-out pale-blue panels with warm neutral surfaces.
+   Preserve semantic success/warning/error colours and the branded header. */
+@media (prefers-reduced-motion: no-preference) {
+  .fni-admin-stitch-shell .fni-glass-sidebar,
+  .fni-tutor-stitch-shell .fni-glass-sidebar { transition: background-color 160ms ease, color 160ms ease; }
+}
+html:not(.dark) :is(.fni-admin-stitch-shell,.fni-tutor-stitch-shell) {
+  --fni-primary: #173B8F;
+  --fni-on-primary: #FFFFFF;
+  --fni-primary-container: #E9EEF8;
+  --fni-on-primary-container: #173B8F;
+  --fni-secondary: #D9A72E;
+  --fni-on-secondary: #243247;
+  --fni-secondary-container: #F8F1DE;
+  --fni-on-secondary-container: #4A3A16;
+  --fni-tertiary: #FBF8F1;
+  --fni-background: #F7F8FC;
+  --fni-on-background: #26364A;
+  --fni-surface: #FFFFFF;
+  --fni-surface-low: #FFFFFF;
+  --fni-surface-container: #F3F4F6;
+  --fni-surface-high: #ECEFF3;
+  --fni-on-surface: #26364A;
+  --fni-muted: #647184;
+  --fni-outline: #8994A3;
+  --fni-border: #E6E9EF;
+  --fni-focus: #D9A72E;
+  --fni-sidebar: #FBF8F1;
+  --fni-header: #FFFFFF;
+}
+html:not(.dark) :is(.fni-admin-stitch-shell,.fni-tutor-stitch-shell) .fni-glass-sidebar {
+  background: #FBF8F1 !important;
+  color: #26364A !important;
+  border-right: 1px solid #E8E4DA !important;
+  box-shadow: 2px 0 12px rgba(31,45,66,.035) !important;
+}
+html:not(.dark) :is(.fni-admin-stitch-shell,.fni-tutor-stitch-shell) .fni-glass-sidebar :is(nav,nav button,a) {
+  color: #26364A;
+}
+html:not(.dark) :is(.fni-admin-stitch-shell,.fni-tutor-stitch-shell) .fni-glass-sidebar nav > button[aria-current="page"],
+html:not(.dark) :is(.fni-admin-stitch-shell,.fni-tutor-stitch-shell) .fni-glass-sidebar nav > div > div:first-child[aria-current="page"] {
+  background: #173B8F !important;
+  color: #FFFFFF !important;
+  border-color: #173B8F !important;
+}
+html:not(.dark) :is(.fni-admin-stitch-shell,.fni-tutor-stitch-shell) .fni-glass-sidebar nav > button[aria-current="page"] :is(svg,span),
+html:not(.dark) :is(.fni-admin-stitch-shell,.fni-tutor-stitch-shell) .fni-glass-sidebar nav > div > div:first-child[aria-current="page"] :is(svg,span) {
+  color: #FFFFFF !important;
+}
+html:not(.dark) :is(.fni-admin-stitch-shell,.fni-tutor-stitch-shell) .fni-glass-sidebar .fni-glass-panel {
+  background: #FFFFFF !important;
+  border: 1px solid #E6E9EF !important;
+  color: #26364A !important;
+  box-shadow: 0 1px 3px rgba(31,45,66,.035) !important;
+}
+/* Known legacy pale-blue fills in page panels, icon tiles, and nested cards. */
+html:not(.dark) :is(.fni-admin-stitch-shell,.fni-tutor-stitch-shell) .fni-app-main :is(
+  [class~="bg-[#8BB5DC]"], [class~="bg-[#DCEAF6]"], [class~="bg-[#EDF5FC]"],
+  [class~="bg-[#DCEAF6]"], [class~="bg-blue-50"], [class~="bg-blue-100"],
+  [class~="bg-sky-50"], [class~="bg-sky-100"]
+) {
+  background-color: #F3F4F6 !important;
+  border-color: #E6E9EF !important;
+  color: #26364A;
+}
+html:not(.dark) :is(.fni-admin-stitch-shell,.fni-tutor-stitch-shell) .fni-app-main :is(
+  [class~="text-[#8BB5DC]"], [class~="text-[#142B4A]"], [class~="text-[#142842]"]
+) { color: #173B8F !important; }
+html:not(.dark) :is(.fni-admin-stitch-shell,.fni-tutor-stitch-shell) .fni-app-main :is(
+  [class~="border-[#8BB5DC]"], [class~="border-[#DCEAF6]"], [class~="border-[#EDF5FC]"]
+) { border-color: #E6E9EF !important; }
+/* Keep high-contrast branded actions royal blue, not pastel blue. */
+html:not(.dark) :is(.fni-admin-stitch-shell,.fni-tutor-stitch-shell) .fni-app-main :is(
+  button[class~="bg-[#8BB5DC]"], button[class~="bg-blue-200"], button[class~="bg-sky-200"]
+) {
+  background: #173B8F !important;
+  border-color: #173B8F !important;
+  color: #FFFFFF !important;
+}
+html:not(.dark) :is(.fni-admin-stitch-shell,.fni-tutor-stitch-shell) .fni-app-main :is(
+  button[class~="bg-[#8BB5DC]"], button[class~="bg-blue-200"], button[class~="bg-sky-200"]
+) svg { color: #FFFFFF !important; }
