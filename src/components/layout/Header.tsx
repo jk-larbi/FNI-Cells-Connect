@@ -56,7 +56,7 @@ export const Header: React.FC<HeaderProps> = ({
             title="Go back to previous screen"
             aria-label="Go back to previous screen"
           >
-            <span className="material-symbols-outlined text-[18px]">arrow_back</span>
+            <ArrowLeft aria-hidden="true" className="h-[18px] w-[18px]" />
             <span className="font-semibold hidden xs:inline">Back</span>
           </button>
         )}
@@ -64,7 +64,7 @@ export const Header: React.FC<HeaderProps> = ({
         <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
           <ThemeToggle placement="inline" />
           <div className="hidden xs:flex items-center gap-1.5 px-2.5 py-1 sm:px-3 sm:py-1 rounded-full bg-[#F5F7FA] dark:bg-[#152238] text-[#142B4A] dark:text-slate-200 font-bold text-xs border border-[#E3E8EF] dark:border-[#26384d] shrink-0 whitespace-nowrap">
-            <span className="material-symbols-outlined text-[16px]">calendar_month</span>
+            <Calendar aria-hidden="true" className="h-4 w-4" />
             <span>
               <span className="hidden md:inline">Cycle: </span>
               <strong>{deadlineInfo.periodName}</strong>
@@ -73,7 +73,7 @@ export const Header: React.FC<HeaderProps> = ({
           </div>
 
           <div className="hidden xl:flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#F5F7FA] dark:bg-[#152238] text-[#667085] dark:text-slate-400 font-medium text-xs border border-[#E3E8EF] dark:border-[#26384d] shrink-0 whitespace-nowrap">
-            <span className="material-symbols-outlined text-[16px]">schedule</span>
+            <Clock aria-hidden="true" className="h-4 w-4" />
             <span>Deadline: <strong className="text-[#142B4A] dark:text-white">{deadlineInfo.deadlineFormatted}</strong></span>
           </div>
         </div>
@@ -87,7 +87,7 @@ export const Header: React.FC<HeaderProps> = ({
             className="hidden xl:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#142B4A] hover:bg-[#203D63] text-white font-bold text-xs shadow-2xs transition-all shrink-0 whitespace-nowrap"
             title="Submit Weekly Fellowship Return"
           >
-            <span className="material-symbols-outlined text-[16px]">add_circle</span>
+            <PlusCircle aria-hidden="true" className="h-4 w-4" />
             <span>Submit Return</span>
           </button>
         )}
@@ -98,7 +98,7 @@ export const Header: React.FC<HeaderProps> = ({
           className="relative inline-flex min-h-11 min-w-11 items-center justify-center p-2 sm:p-2.5 rounded-full bg-[#F5F7FA] dark:bg-[#152238] text-[#00A3E0] dark:text-[#38BDF8] hover:bg-sky-50 dark:hover:bg-sky-950/30 transition-colors border border-[#E3E8EF] dark:border-[#26384d]"
           title="Notifications & Dispatches"
         >
-          <span className="material-symbols-outlined text-[20px]">notifications</span>
+          <Bell aria-hidden="true" className="h-5 w-5" />
           {unreadCount > 0 && (
             <span
               aria-label="Unread notifications"
@@ -150,7 +150,7 @@ export const Header: React.FC<HeaderProps> = ({
           title="Sign out of your account"
           aria-label="Sign out"
         >
-          <span className="material-symbols-outlined text-[16px]">logout</span>
+          <LogOut aria-hidden="true" className="h-4 w-4" />
           <span className="hidden sm:inline font-bold">Logout</span>
         </button>
       </div>
