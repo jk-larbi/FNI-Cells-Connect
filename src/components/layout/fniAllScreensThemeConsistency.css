@@ -525,3 +525,50 @@ body:has(#root .fni-auth-portal),
   min-height: 100% !important;
   overflow-y: auto !important;
 }
+
+
+/* Public entry pages must use the document's normal scroll surface.
+   Nested overflow containers can swallow mouse-wheel input on desktop. */
+html:has(#root .fni-simple-landing),
+html:has(#root .fni-auth-portal),
+body:has(#root .fni-simple-landing),
+body:has(#root .fni-auth-portal) {
+  height: auto !important;
+  min-height: 100% !important;
+  overflow-x: hidden !important;
+  overflow-y: auto !important;
+  overscroll-behavior-y: auto !important;
+}
+#root:has(.fni-simple-landing),
+#root:has(.fni-auth-portal) {
+  height: auto !important;
+  min-height: 100svh !important;
+  overflow: visible !important;
+}
+#root .fni-simple-landing,
+#root .fni-auth-portal {
+  box-sizing: border-box !important;
+  height: auto !important;
+  min-height: 100svh !important;
+  max-height: none !important;
+  overflow: visible !important;
+  flex-shrink: 0 !important;
+}
+#root .fni-simple-landing > *,
+#root .fni-auth-portal > * {
+  flex-shrink: 0;
+}
+#root .fni-simple-landing main,
+#root .fni-auth-portal .fni-auth-main {
+  min-height: min-content !important;
+}
+#root .fni-auth-portal .fni-auth-card,
+#root .fni-auth-portal .fni-auth-card > div:first-child {
+  flex-shrink: 0 !important;
+}
+#root .fni-auth-portal .fni-auth-card > div:first-child > button {
+  min-height: 46px !important;
+  white-space: normal !important;
+  overflow: visible !important;
+  text-overflow: clip !important;
+}
