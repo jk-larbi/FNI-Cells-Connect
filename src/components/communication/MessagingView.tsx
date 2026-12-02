@@ -340,6 +340,7 @@ const GroupChatConversation: React.FC<GroupChatConversationProps> = ({
   const [meetingInviteIds, setMeetingInviteIds] = useState<string[]>([]);
   const [membersOpen, setMembersOpen] = useState(false);
   const [groupInfoOpen, setGroupInfoOpen] = useState(false);
+  const [groupHeaderMenuOpen, setGroupHeaderMenuOpen] = useState(false);
   const [groupMediaFilter, setGroupMediaFilter] = useState<'all' | 'photos' | 'videos' | 'files'>('all');
   const [groupMediaUrls, setGroupMediaUrls] = useState<Record<string, string>>({});
   const [groupMediaLoading, setGroupMediaLoading] = useState(false);
@@ -1253,6 +1254,16 @@ const GroupChatConversation: React.FC<GroupChatConversationProps> = ({
           <button type="button" onClick={() => { if (canManageMeetings) { setMeetingCallType('voice'); setMeetingInviteIds([]); setMeetingInviteOpen(true); } else onVoiceMeeting(groupMembers.filter(member => member.user_id !== currentUserId).map(member => member.user_id)); }} aria-label="Start voice meeting" title="Voice meeting" className="w-9 h-9 rounded-full bg-white/70 dark:bg-white/5 hover:bg-white dark:hover:bg-white/10 flex items-center justify-center"><Phone className="w-4 h-4" /></button>
           <button type="button" onClick={() => { if (canManageMeetings) { setMeetingCallType('video'); setMeetingInviteIds([]); setMeetingInviteOpen(true); } else onVideoMeeting(groupMembers.filter(member => member.user_id !== currentUserId).map(member => member.user_id)); }} aria-label="Start video meeting" title="Video meeting" className="w-9 h-9 rounded-full bg-white/70 dark:bg-white/5 hover:bg-white dark:hover:bg-white/10 flex items-center justify-center"><Video className="w-4 h-4" /></button>
           <button type="button" onClick={() => { setGroupSearchOpen(value => !value); setGroupSearchTerm(''); }} aria-label={groupSearchOpen ? 'Close group search' : 'Search group messages and files'} title="Search messages and files" className={`w-9 h-9 rounded-full flex items-center justify-center ${groupSearchOpen ? 'bg-[#785A1B] text-white dark:bg-[#D9BD7B] dark:text-[#263445]' : 'bg-white/70 dark:bg-white/5 hover:bg-white dark:hover:bg-white/10'}`}><Search className="w-4 h-4" /></button>
+          <div className="relative">
+            <button type="button" onClick={() => setGroupHeaderMenuOpen(open => !open)} aria-label="More group chat options" aria-expanded={groupHeaderMenuOpen} title="More options" className="w-9 h-9 rounded-full bg-white/70 dark:bg-white/5 hover:bg-white dark:hover:bg-white/10 flex items-center justify-center"><MoreVertical className="w-4 h-4" /></button>
+            {groupHeaderMenuOpen && (
+              <div className="absolute right-0 top-full mt-2 z-[80] w-48 rounded-xl border border-[#DCEAF6] dark:border-white/10 bg-white dark:bg-[#182533] py-1 shadow-xl text-sm text-[#354454] dark:text-[#E8EDF5]">
+                <button type="button" onClick={() => { setGroupHeaderMenuOpen(false); setGroupInfoError(null); setGroupInfoOpen(true); }} className="w-full px-3 py-2.5 text-left hover:bg-slate-50 dark:hover:bg-white/5">Group information</button>
+                <button type="button" onClick={() => { setGroupHeaderMenuOpen(false); setMembersOpen(true); }} className="w-full px-3 py-2.5 text-left hover:bg-slate-50 dark:hover:bg-white/5">View members</button>
+                <button type="button" onClick={() => { setGroupHeaderMenuOpen(false); setGroupSearchOpen(true); setGroupSearchTerm(''); }} className="w-full px-3 py-2.5 text-left hover:bg-slate-50 dark:hover:bg-white/5">Search messages</button>
+              </div>
+            )}
+          </div>
         </div>
       </header>
       {meetingInviteOpen && canManageMeetings && (
