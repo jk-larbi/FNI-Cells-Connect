@@ -60,7 +60,7 @@ assert(
   'Row Level Security enabled on gallery tables'
 );
 assert(
-  /using\\s*\\(\\s*is_published\\s*=\\s*true\\s+or\\s+private\\.is_fni_admin\\(\\)\\s*\\)/i.test(migrationSql),
+  /using\s*\(\s*is_published\s*=\s*true\s+or\s+private\.is_fni_admin\(\)\s*\)/i.test(migrationSql),
   'RLS policy restricts tutors to published materials and grants admins draft visibility'
 );
 
