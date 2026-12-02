@@ -57,4 +57,14 @@ assert.match(theme, /html\.dark #root \.fni-annual-soul-target-card[\s\S]*backgr
 assert.match(theme, /\.fni-an-target-card[\s\S]*color: #142842 !important/);
 assert.match(theme, /html\.dark #root \.fni-analytics-stitch-page \.fni-an-target-card[\s\S]*color: #F1F5F9 !important/);
 
+const vision = fs.readFileSync(new URL('../src/components/landing/MinistryVisionView.tsx', import.meta.url), 'utf8');
+assert.ok(vision.includes('fni-vision-soul-target-card'), 'Pre-login ministry soul target card has a dedicated contrast scope.');
+for (const selector of ['fni-vision-target-total', 'fni-vision-target-won', 'fni-vision-target-remaining', 'fni-vision-target-sources']) {
+  assert.ok(vision.includes(selector), `Pre-login soul target marks the ${selector} text for explicit contrast.`);
+}
+assert.match(theme, /#root \.fni-vision-soul-target-card[\s\S]*background: linear-gradient\(135deg, #142B4A 0%, #203D63 100%\) !important/);
+assert.match(theme, /#root \.fni-vision-soul-target-card \.fni-vision-target-total[\s\S]*color: #F8FAFC !important/);
+assert.match(theme, /html\.dark #root \.fni-vision-soul-target-card[\s\S]*color: #F8FAFC !important/);
+
+
 console.log('FNI all-screen theme consistency regression checks passed.');
