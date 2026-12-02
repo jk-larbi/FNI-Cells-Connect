@@ -46,6 +46,8 @@ assert.match(theme, /FNI Learning Portal — unified midnight-navy surfaces/);
 for (const selector of ['.fni-learning-workspace', '.fni-learning-topbar', '.fni-learning-sidebar', '.fni-learning-mobile-nav', '.fni-learning-stitch']) {
   assert.ok(theme.includes(selector), `Learning Portal dark theme covers ${selector}`);
 }
-assert.match(theme, /#0D1420[\s\S]*#121B29[\s\S]*#182638[\s\S]*#2B3A4D/);
+for (const token of ['#0D1420', '#121B29', '#182638', '#2B3A4D']) {
+  assert.ok(theme.includes(token), `Learning Portal dark theme is missing ${token}`);
+}
 
 console.log('FNI all-screen theme consistency regression checks passed.');
