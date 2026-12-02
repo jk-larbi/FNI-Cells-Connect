@@ -49,6 +49,7 @@ jobs:
         run: |
           node scripts/test-chat-messaging-upgrades.mjs
           node scripts/test-bible-bot.mjs
+          node scripts/test-analytics-trends.mjs
 
       - name: Build application
         run: npm run build
