@@ -37,6 +37,22 @@ jobs:
           npm install --package-lock-only --ignore-scripts
           npm ci
 
+      - name: Capture complete dependency security audit and refreshed lockfile
+        if: always()
+        run: |
+          npm audit --json > npm-audit.json || true
+          node --input-type=module -e "import fs from 'node:fs'; const report=JSON.parse(fs.readFileSync('npm-audit.json','utf8')); const counts=report.metadata?.vulnerabilities ?? {}; console.log('npm audit summary:', JSON.stringify(counts)); for (const [name,item] of Object.entries(report.vulnerabilities ?? {})) console.log(name, item.severity, 'direct='+item.isDirect, 'range='+item.range, 'fixAvailable='+JSON.stringify(item.fixAvailable));"
+      - name: Upload dependency audit and refreshed lockfile
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: fni-pr315-dependency-audit
+          path: |
+            npm-audit.json
+            package-lock.json
+          if-no-files-found: warn
+          retention-days: 7
+
       - name: Install Capacitor location plugins for the shared app bundle
         run: npm install --no-save --package-lock=false @capacitor/core@^8 @capacitor-community/background-geolocation@1.3.1 @capacitor/local-notifications@^8 @capacitor/filesystem@^8 @capacitor/share@^8 csstype@3.2.3
 
