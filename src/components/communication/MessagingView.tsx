@@ -11,6 +11,8 @@ import { UserSettingsService } from '../../services/userSettingsService';
 import { CallHistoryView } from '../calling/CallHistoryView';
 import { CommunicationSettingsModal } from './CommunicationSettingsModal';
 import { MentionAutocompleteDropdown, MentionUser } from './MentionAutocompleteDropdown';
+import { BibleBotGateway } from './BibleBotGateway';
+import { BIBLE_BOT_ID, BIBLE_BOT_MENTION_USER } from '../../services/bibleBotService';
 import { PinnedMessagesModal } from './PinnedMessagesModal';
 import { ReactionDetailsModal } from './ReactionDetailsModal';
 import { MessageDetailsModal } from './MessageDetailsModal';
@@ -320,6 +322,8 @@ const GroupChatConversation: React.FC<GroupChatConversationProps> = ({
   const [groupMentionQuery, setGroupMentionQuery] = useState<string | null>(null);
   const [groupMentionStartIndex, setGroupMentionStartIndex] = useState(-1);
   const [groupMentionedUids, setGroupMentionedUids] = useState<string[]>([]);
+  const [groupBibleBotOpen, setGroupBibleBotOpen] = useState(false);
+  const [groupBibleBotInitialQuery, setGroupBibleBotInitialQuery] = useState('');
   const groupComposerRef = useRef<HTMLTextAreaElement>(null);
   const groupAttachmentInputRef = useRef<HTMLInputElement>(null);
   const [groupStagedFiles, setGroupStagedFiles] = useState<File[]>([]);
@@ -1120,6 +1124,13 @@ const GroupChatConversation: React.FC<GroupChatConversationProps> = ({
     setDraft(text);
     const cursor = event.target.selectionStart ?? text.length;
     const beforeCursor = text.slice(0, cursor);
+    const bibleCommand = beforeCursor.match(/(?:^|\\s)@(?:bible|fni\\s+bible\\s+bot)\\s+(.*)$/i);
+    if (bibleCommand) {
+      setGroupMentionQuery(null);
+      setGroupBibleBotInitialQuery(bibleCommand[1] || '');
+      setGroupBibleBotOpen(true);
+      return;
+    }
     const atIndex = beforeCursor.lastIndexOf('@');
     if (atIndex >= 0 && (atIndex === 0 || /\s/.test(beforeCursor[atIndex - 1]))) {
       const query = beforeCursor.slice(atIndex + 1);
@@ -1135,6 +1146,14 @@ const GroupChatConversation: React.FC<GroupChatConversationProps> = ({
   const selectGroupMention = (user: MentionUser) => {
     if (groupMentionStartIndex < 0) return;
     const cursor = groupComposerRef.current?.selectionStart ?? draft.length;
+    if (user.id === BIBLE_BOT_ID) {
+      const updated = `${draft.slice(0, groupMentionStartIndex)}${draft.slice(cursor)}`.replace(/\\s{2,}/g, ' ').trimStart();
+      setDraft(updated);
+      setGroupMentionQuery(null);
+      setGroupBibleBotInitialQuery('');
+      setGroupBibleBotOpen(true);
+      return;
+    }
     const updated = `${draft.slice(0, groupMentionStartIndex)}@${user.fullName} ${draft.slice(cursor)}`;
     setDraft(updated);
     setGroupMentionedUids(previous => previous.includes(user.id) ? previous : [...previous, user.id]);
@@ -1173,9 +1192,9 @@ const GroupChatConversation: React.FC<GroupChatConversationProps> = ({
     return parts;
   };
 
-  const send = async (event: React.FormEvent) => {
-    event.preventDefault();
-    const content = draft.trim();
+  const send = async (event?: React.FormEvent, contentOverride?: string) => {
+    event?.preventDefault();
+    const content = (contentOverride ?? draft).trim();
     const filesSnapshot = [...groupStagedFiles];
     if ((!content && filesSnapshot.length === 0) || sending) return;
     const replySnapshot = replyToMessage;
@@ -1583,11 +1602,18 @@ const GroupChatConversation: React.FC<GroupChatConversationProps> = ({
           <div className="relative flex-1 min-w-0">
             {groupMentionQuery !== null && <MentionAutocompleteDropdown
               isOpen={groupMentionQuery !== null}
-              users={groupMembers.map(member => ({ id: member.user_id, fullName: member.full_name, role: member.role, avatarUrl: member.photo_url, cellName: member.cell_name }))}
+              users={[BIBLE_BOT_MENTION_USER, ...groupMembers.map(member => ({ id: member.user_id, fullName: member.full_name, role: member.role, avatarUrl: member.photo_url, cellName: member.cell_name }))]}
               query={groupMentionQuery}
               onSelect={selectGroupMention}
               onClose={() => setGroupMentionQuery(null)}
             />}
+            <BibleBotGateway
+              isOpen={groupBibleBotOpen}
+              initialQuery={groupBibleBotInitialQuery}
+              onClose={() => { setGroupBibleBotOpen(false); setGroupBibleBotInitialQuery(''); requestAnimationFrame(() => groupComposerRef.current?.focus()); }}
+              onSendScripture={formatted => { void send(undefined, formatted); }}
+              onInsertScripture={formatted => { setDraft(previous => previous.trim() ? `${previous.trimEnd()}\\n\\n${formatted}` : formatted); requestAnimationFrame(() => groupComposerRef.current?.focus()); }}
+            />
             <textarea ref={groupComposerRef} value={draft} onChange={handleGroupDraftChange} rows={1} placeholder={replyToMessage ? "Write a reply…" : "Message this group… use @ to mention"} className="fni-group-chat-input w-full resize-none max-h-32 rounded-2xl px-4 py-3 text-sm bg-[#EDF5FC] dark:bg-[#101620] border border-[#DCEAF6] dark:border-[#2E3B4E] focus:outline-none focus:ring-2 focus:ring-[#8BB5DC]" />
           </div>
           {!groupVoiceRecording && <button type="button" onClick={() => void startGroupVoiceRecording()} disabled={groupVoiceSending || sending} className="w-11 h-11 shrink-0 rounded-full bg-[#F5EDD9] dark:bg-[#5D4200]/40 text-[#785A1B] dark:text-[#D9BD7B] disabled:opacity-40 flex items-center justify-center" aria-label="Record group voice note" title="Record voice note"><Mic className="w-4 h-4" /></button>}
@@ -1969,6 +1995,8 @@ export const MessagingView: React.FC<MessagingViewProps> = ({
   const [mentionQuery, setMentionQuery] = useState<string | null>(null);
   const [mentionStartIndex, setMentionStartIndex] = useState<number>(-1);
   const [mentionedUids, setMentionedUids] = useState<string[]>([]);
+  const [isBibleBotOpen, setIsBibleBotOpen] = useState(false);
+  const [bibleBotInitialQuery, setBibleBotInitialQuery] = useState('');
   const [selectedUserProfile, setSelectedUserProfile] = useState<any | null>(null);
 
   // Swipe to Reply
@@ -2766,13 +2794,13 @@ export const MessagingView: React.FC<MessagingViewProps> = ({
 
   // Candidates for @mention autocomplete
   const mentionCandidates: MentionUser[] = useMemo(() => {
-    return tutorList.map(t => ({
+    return [BIBLE_BOT_MENTION_USER, ...tutorList.map(t => ({
       id: t.id,
       fullName: t.full_name || t.name || 'FNI Tutor',
       cellName: t.cell_name || t.cell,
       role: t.role,
       avatarUrl: t.avatar_url || t.photo_url,
-    }));
+    }))];
   }, [tutorList]);
 
   // ---------------------------------------------------------------------------
@@ -3137,6 +3165,13 @@ export const MessagingView: React.FC<MessagingViewProps> = ({
 
     const cursorPos = e.target.selectionStart || 0;
     const textBeforeCursor = text.substring(0, cursorPos);
+    const bibleCommand = textBeforeCursor.match(/(?:^|\\s)@(?:bible|fni\\s+bible\\s+bot)\\s+(.*)$/i);
+    if (bibleCommand) {
+      setMentionQuery(null);
+      setBibleBotInitialQuery(bibleCommand[1] || '');
+      setIsBibleBotOpen(true);
+      return;
+    }
     const atIndex = textBeforeCursor.lastIndexOf('@');
 
     if (atIndex !== -1 && (atIndex === 0 || /\s/.test(textBeforeCursor[atIndex - 1]))) {
@@ -3155,6 +3190,13 @@ export const MessagingView: React.FC<MessagingViewProps> = ({
     const cursorPos = composerInputRef.current?.selectionStart || (mentionStartIndex + (mentionQuery?.length || 0) + 1);
     const before = inputText.substring(0, mentionStartIndex);
     const after = inputText.substring(cursorPos);
+    if (user.id === BIBLE_BOT_ID) {
+      setInputText(`${before}${after}`.replace(/\\s{2,}/g, ' ').trimStart());
+      setMentionQuery(null);
+      setBibleBotInitialQuery('');
+      setIsBibleBotOpen(true);
+      return;
+    }
     const updated = `${before}@${user.fullName} ${after}`;
     setInputText(updated);
     if (!mentionedUids.includes(user.id)) {
@@ -3721,7 +3763,7 @@ export const MessagingView: React.FC<MessagingViewProps> = ({
     }
   };
 
-  const handleSendMessage = async (e?: React.FormEvent) => {
+  const handleSendMessage = async (e?: React.FormEvent, contentOverride?: string) => {
     if (e) e.preventDefault();
     if (!selectedChatId) return;
 
@@ -3734,7 +3776,7 @@ export const MessagingView: React.FC<MessagingViewProps> = ({
       return;
     }
 
-    const text = inputText.trim();
+    const text = (contentOverride ?? inputText).trim();
     if (!text && stagedFiles.length === 0) return;
 
     isSubmittingRef.current = true;
@@ -6406,6 +6448,13 @@ export const MessagingView: React.FC<MessagingViewProps> = ({
                 </div>
               ) : (
                 <div className="relative">
+                  <BibleBotGateway
+                    isOpen={isBibleBotOpen}
+                    initialQuery={bibleBotInitialQuery}
+                    onClose={() => { setIsBibleBotOpen(false); setBibleBotInitialQuery(''); requestAnimationFrame(() => composerInputRef.current?.focus()); }}
+                    onSendScripture={formatted => { void handleSendMessage(undefined, formatted); }}
+                    onInsertScripture={formatted => { setInputText(previous => previous.trim() ? `${previous.trimEnd()}\\n\\n${formatted}` : formatted); requestAnimationFrame(() => composerInputRef.current?.focus()); }}
+                  />
                   {/* Floating Mention Autocomplete Dropdown */}
                   {mentionQuery !== null && (
                     <MentionAutocompleteDropdown
