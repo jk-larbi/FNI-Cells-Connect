@@ -2,10 +2,12 @@ name: Deploy FNI Cells Connect to GitHub Pages
 
 on:
   push:
-    branches: [main]
+    branches: [main, 'fix/**']
   pull_request:
     branches: [main]
   workflow_dispatch:
+  issue_comment:
+    types: [created]
 
 permissions:
   contents: read
@@ -16,15 +18,18 @@ permissions:
 # New commits to the same PR may replace older PR checks, but a PR can
 # never cancel a main-branch deployment.
 concurrency:
-  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.event.issue.number || github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   build:
+    if: github.event_name != 'issue_comment' || (github.event.issue.pull_request && github.event.comment.body == '/verify-pr' && github.event.comment.user.login == github.repository_owner)
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event_name == 'issue_comment' && format('refs/pull/{0}/head', github.event.issue.number) || github.ref }}
 
       - name: Set up Node.js
         uses: actions/setup-node@v4
@@ -37,6 +42,23 @@ jobs:
           npm install --package-lock-only --ignore-scripts
           npm ci
 
+      - name: Capture complete dependency security audit and refreshed lockfile
+        if: always()
+        run: |
+          npm audit --json > npm-audit.json || true
+          npm audit --audit-level=high
+          node --input-type=module -e "import fs from 'node:fs'; const report=JSON.parse(fs.readFileSync('npm-audit.json','utf8')); const counts=report.metadata?.vulnerabilities ?? {}; console.log('npm audit summary:', JSON.stringify(counts)); for (const [name,item] of Object.entries(report.vulnerabilities ?? {})) console.log(name, item.severity, 'direct='+item.isDirect, 'range='+item.range, 'fixAvailable='+JSON.stringify(item.fixAvailable));"
+      - name: Upload dependency audit and refreshed lockfile
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: fni-pr315-dependency-audit
+          path: |
+            npm-audit.json
+            package-lock.json
+          if-no-files-found: warn
+          retention-days: 7
+
       - name: Install Capacitor location plugins for the shared app bundle
         run: npm install --no-save --package-lock=false @capacitor/core@^8 @capacitor-community/background-geolocation@1.3.1 @capacitor/local-notifications@^8 @capacitor/filesystem@^8 @capacitor/share@^8 csstype@3.2.3
 
@@ -45,8 +67,12 @@ jobs:
           npm run test:fni
           npm run test:notifications
 
-      - name: Run chat messaging regression checks
-        run: node scripts/test-chat-messaging-upgrades.mjs
+      - name: Run chat messaging and Bible Bot regression checks
+        run: |
+          node scripts/test-chat-messaging-upgrades.mjs
+          node scripts/test-bible-bot.mjs
+          node scripts/test-analytics-trends.mjs
+          node scripts/test-theme-consistency.mjs
 
       - name: Build application
         run: npm run build
@@ -65,7 +91,7 @@ jobs:
           path: ./dist
 
   deploy:
-    if: github.event_name != 'pull_request'
+    if: github.event_name != 'issue_comment' && github.ref == 'refs/heads/main'
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
