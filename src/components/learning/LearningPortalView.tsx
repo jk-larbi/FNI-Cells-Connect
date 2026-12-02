@@ -142,6 +142,11 @@ export const LearningPortalView: React.FC<LearningPortalViewProps> = ({
     { id: 'gallery', label: 'Media Gallery', icon: ImageIcon },
     { id: 'discussions', label: 'Questions & Discussions', icon: MessageCircle },
   ];
+  const mobileSectionGroups = [
+    { label: 'LEARNING', items: sections.slice(0, 3) },
+    { label: 'MY PROGRESS', items: sections.slice(3, 6) },
+    { label: 'RESOURCES', items: sections.slice(6, 9) },
+  ];
 
   return (
     <div className="fni-learning-stitch min-h-full flex flex-col lg:flex-row">
@@ -228,16 +233,13 @@ export const LearningPortalView: React.FC<LearningPortalViewProps> = ({
             )}
           </section>
 
-          <nav className="fni-learning-mobile-nav" aria-label="Learning sections carousel" tabIndex={0}>
-            {sections.map(sec => {
-              const Icon = sec.icon;
-              const isActive = activeSection === sec.id;
-              return (
-                <button key={sec.id} type="button" onClick={() => setActiveSection(sec.id)} aria-current={isActive ? 'page' : undefined} className={isActive ? 'is-active' : ''}>
-                  <Icon className="h-4 w-4" aria-hidden="true" /><span>{sec.label}</span>
-                </button>
-              );
-            })}
+          <nav className="fni-learning-mobile-nav" aria-label="Learning sections">
+            {mobileSectionGroups.map(group => <div className="fni-learning-mobile-group" key={group.label}>
+              <h2>{group.label}</h2><div className="fni-learning-mobile-group-grid">
+                {group.items.map(sec => { const Icon=sec.icon; const isActive=activeSection===sec.id; const count=sec.id==='assignments'?assignments.filter(item=>item.status==='published').length:sec.id==='quizzes'?quizzes.filter(item=>item.status==='published').length:0; return <button key={sec.id} type="button" onClick={()=>setActiveSection(sec.id)} aria-current={isActive?'page':undefined} className={isActive?'is-active':''}>
+                  <span className="fni-learning-mobile-icon"><Icon className="h-[18px] w-[18px]" aria-hidden="true"/></span><span className="fni-learning-mobile-label">{sec.label}</span>{count>0&&<span className="fni-learning-mobile-count">{count}</span>}
+                </button>;})}
+              </div></div>)}
           </nav>
 
           <div className="fni-learning-section-content min-w-0">

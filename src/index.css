@@ -4934,11 +4934,16 @@ html.dark .fni-chat-composer textarea:focus-visible {
  .fni-learning-page-heading { align-items:flex-start; padding-bottom:14px; }
  .fni-learning-page-heading h1 { font-size:24px; }
  .fni-learning-page-heading p:not(.fni-learning-eyebrow) { font-size:12px; }
- .fni-learning-mobile-nav { display:flex; align-items:center; gap:8px; width:100%; overflow-x:auto; overflow-y:hidden; padding:3px 2px 10px; scrollbar-width:none; scroll-snap-type:x mandatory; scroll-padding-inline:12px; overscroll-behavior-x:contain; -webkit-overflow-scrolling:touch; }
- .fni-learning-mobile-nav::-webkit-scrollbar { display:none; }
- .fni-learning-mobile-nav button { display:inline-flex; align-items:center; gap:7px; flex:0 0 auto; min-height:40px; padding:9px 14px; border:1px solid #DCE3EC; border-radius:999px; background:#fff; color:#5A6B7C; font:600 11px "Libre Franklin",sans-serif; white-space:nowrap; cursor:pointer; scroll-snap-align:start; scroll-snap-stop:always; }
- .fni-learning-mobile-nav button.is-active { border-color:#142842; background:#142842; color:#fff; }
- .fni-learning-mobile-nav button.is-active svg { color:#E4C27B; }
+ .fni-learning-mobile-nav { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; width:100%; padding:2px 0 4px; }
+ .fni-learning-mobile-group { min-width:0; padding:10px 8px 9px; border:1px solid #E0E7EF; border-radius:15px; background:#fff; box-shadow:0 2px 8px rgba(20,40,66,.035); }
+ .fni-learning-mobile-group h2 { margin:0 0 8px; color:#8E6C23; font:700 8px "Libre Franklin",sans-serif; letter-spacing:.12em; text-align:center; }
+ .fni-learning-mobile-group-grid { display:grid; grid-template-columns:1fr; gap:5px; }
+ .fni-learning-mobile-group-grid button { position:relative; display:flex; align-items:center; gap:7px; width:100%; min-width:0; min-height:38px; padding:6px 7px; border:1px solid transparent; border-radius:9px; background:#F7F9FC; color:#42536A; text-align:left; font:600 9px/1.25 "Libre Franklin",sans-serif; cursor:pointer; transition:background .16s ease,border-color .16s ease,color .16s ease; }
+ .fni-learning-mobile-group-grid button.is-active { border-color:#142842; background:#142842; color:#fff; }
+ .fni-learning-mobile-icon { display:grid; place-items:center; width:25px; height:25px; flex:0 0 25px; border-radius:7px; background:#E8EEF6; color:#315579; }
+ .fni-learning-mobile-group-grid button.is-active .fni-learning-mobile-icon { background:#354863; color:#E4C27B; }
+ .fni-learning-mobile-label { min-width:0; overflow-wrap:anywhere; }
+ .fni-learning-mobile-count { position:absolute; top:2px; right:3px; display:grid; min-width:15px; height:15px; place-items:center; border-radius:999px; background:#D9A72E; color:#142842; font:700 8px "Libre Franklin",sans-serif; }
 }
 @media(max-width:640px) {
  .fni-learning-topbar { padding-inline:12px; }
@@ -4950,7 +4955,14 @@ html.dark .fni-chat-composer textarea:focus-visible {
  .fni-learning-page-heading { flex-direction:column; align-items:stretch; gap:10px; }
  .fni-learning-page-heading h1 { font-size:22px; }
  .fni-learning-heading-create { width:100%; }
- .fni-learning-main { padding-inline:12px; }
+ .fni-learning-main { padding-inline:12px; gap:14px; }
+ .fni-learning-mobile-nav { grid-template-columns:1fr; gap:8px; }
+ .fni-learning-mobile-group { padding:9px 10px; }
+ .fni-learning-mobile-group h2 { margin-bottom:7px; text-align:left; font-size:9px; }
+ .fni-learning-mobile-group-grid { grid-template-columns:repeat(3,minmax(0,1fr)); gap:6px; }
+ .fni-learning-mobile-group-grid button { flex-direction:column; justify-content:center; gap:5px; min-height:68px; padding:7px 5px; text-align:center; font-size:9px; }
+ .fni-learning-mobile-icon { width:29px; height:29px; flex-basis:29px; }
+ .fni-learning-mobile-label { display:-webkit-box; overflow:hidden; -webkit-box-orient:vertical; -webkit-line-clamp:2; }
  .fni-learning-stitch .fni-glass-card { padding:15px!important; }
 }
 
