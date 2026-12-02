@@ -288,7 +288,7 @@ html.dark #root .fni-learning-stitch :is(.fni-la-chart-card,.fni-la-score-summar
   color: #F1F5F9 !important;
   border-color: #2B3A4D !important;
 }
-html.dark #root .fni-learning-stitch :is(p,small,label,.fni-la-table-wrap td,.fni-learning-card-description) { color: #A8B6C8; }
+html.dark #root .fni-learning-stitch :is(p,small,label,.fni-la-table-wrap td,.fni-learning-card-description) { color: #A8B6C8 !important; }
 html.dark #root .fni-learning-stitch :is(input,select,textarea) {
   background: #0D1420 !important;
   color: #F1F5F9 !important;
