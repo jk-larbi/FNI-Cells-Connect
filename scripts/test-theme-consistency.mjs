@@ -67,4 +67,13 @@ assert.match(theme, /#root \.fni-vision-soul-target-card \.fni-vision-target-tot
 assert.match(theme, /html\.dark #root \.fni-vision-soul-target-card[\s\S]*color: #F8FAFC !important/);
 
 
+
+const authView = fs.readFileSync(new URL('../src/components/auth/AuthView.tsx', import.meta.url), 'utf8');
+assert.match(authView, /fni-auth-portal/);
+assert.match(authView, /data-auth-view=\{currentView\}/);
+assert.match(theme, /\.fni-auth-portal[\s\S]*overflow-y: auto !important/);
+assert.match(theme, /\.fni-signup-prompt-action span[\s\S]*color: #FFFFFF !important/);
+assert.match(theme, /\.fni-auth-card > div:first-child > button span[\s\S]*visibility: visible !important/);
+assert.match(theme, /html:has\(#root \.fni-auth-portal\)/);
+
 console.log('FNI all-screen theme consistency regression checks passed.');
