@@ -176,6 +176,8 @@ export const AnalyticsStitchDashboard: React.FC<AnalyticsStitchDashboardProps> =
   const [reportStatus, setReportStatus] = React.useState('all');
   const [activityCategory, setActivityCategory] = React.useState('all');
   const [mobileFiltersOpen, setMobileFiltersOpen] = React.useState(false);
+  const [selectedTrendSlotIdx, setSelectedTrendSlotIdx] = React.useState<number | null>(null);
+
 
   const now = new Date();
   const rangeStart = dateRange === 'custom' && customStart ? new Date(`${customStart}T00:00:00`)
@@ -231,6 +233,50 @@ export const AnalyticsStitchDashboard: React.FC<AnalyticsStitchDashboardProps> =
   const chartData = timeDimension === 'monthly' ? waveChartData.map(item => ({ ...item, soulsWon: item.souls })) : weeklyTrends;
   const chartValueKey = overviewMetric === 'attendance' ? 'attendance' : 'soulsWon';
   const chartTitle = overviewMetric === 'attendance' ? 'Attendance trend' : 'Souls won trend';
+  const trendBars = React.useMemo(() => {
+    const recorded = chartData.slice(-8).map((row: any, index: number) => ({
+      key: `${String(row.month || row.week || 'Period')}-${index}`,
+      label: String(row.month || row.week || 'Period'),
+      value: Math.max(0, Number(row[chartValueKey]) || 0),
+      isRecorded: true,
+    }));
+    const padded = [
+      ...Array.from({ length: Math.max(0, 8 - recorded.length) }, (_, index) => ({
+        key: `empty-${index}`, label: '—', value: 0, isRecorded: false,
+      })),
+      ...recorded,
+    ];
+    const maximum = Math.max(1, ...padded.map(item => item.value));
+    const peak = padded.reduce((best, item, index) =>
+      item.isRecorded && item.value > (padded[best]?.value ?? -1) ? index : best, 0);
+    return padded.map((item, index) => ({
+      ...item,
+      heightPct: item.value > 0 ? Math.max(24, Math.round((item.value / maximum) * 100)) : 18,
+      isDefaultPeak: index === peak && item.value > 0,
+    }));
+  }, [chartData, chartValueKey]);
+
+  const activeTrendSlot = selectedTrendSlotIdx !== null && trendBars[selectedTrendSlotIdx]?.isRecorded
+    ? selectedTrendSlotIdx
+    : Math.max(0, trendBars.findIndex(item => item.isDefaultPeak));
+
+  const trendDeltaSummary = React.useMemo(() => {
+    const recorded = chartData.filter((row: any) => (Number(row[chartValueKey]) || 0) > 0);
+    const metricLabel = overviewMetric === 'attendance' ? 'fellowship attendance' : 'souls won';
+    if (recorded.length < 2) {
+      return { hasDelta: false, direction: 'steady' as const, pctText: '', metricLabel };
+    }
+    const previous = Number(recorded[recorded.length - 2][chartValueKey]) || 0;
+    const latest = Number(recorded[recorded.length - 1][chartValueKey]) || 0;
+    const percentage = previous > 0 ? Math.round(((latest - previous) / previous) * 100) : 0;
+    return {
+      hasDelta: true,
+      direction: percentage > 0 ? 'up' as const : percentage < 0 ? 'down' as const : 'steady' as const,
+      pctText: `${Math.abs(percentage)}%`,
+      metricLabel,
+    };
+  }, [chartData, chartValueKey, overviewMetric]);
+
   const averagePeriodAttendance = weeklyTrends.length
     ? Math.round(weeklyTrends.reduce((sum, row) => sum + (Number(row.attendance) || 0), 0) / weeklyTrends.length)
     : 0;
@@ -311,6 +357,38 @@ export const AnalyticsStitchDashboard: React.FC<AnalyticsStitchDashboardProps> =
           <article className="fni-an-distribution-panel">
             <div className="fni-an-panel-heading"><h3>Distribution by cell</h3><select value={selectedMetric} onChange={event => setSelectedMetric(event.target.value as MetricKey)} aria-label="Select cell distribution metric"><option value="attendance">Attendance</option><option value="souls">Souls won</option><option value="offerings">Offerings</option><option value="compliance">Compliance</option></select></div>
             {distribution.length ? <div className="fni-an-distribution-list">{distribution.map(item => <div key={item.name}><span>{item.name}</span><div><i style={{ width: `${Math.max(2, (item.value / Math.max(1, ...distribution.map(row => row.value))) * 100)}%` }} /></div><strong>{selectedMetric === 'compliance' ? `${item.value}%` : number(item.value)}</strong></div>)}</div> : <div className="fni-an-empty">No cell performance records are available.</div>}
+          </article>
+          <article className="fni-an-trends-card" aria-label={overviewMetric === 'attendance' ? 'Attendance trends summary' : 'Souls won trends summary'}>
+            <div className="fni-an-trends-copy">
+              <h3>{overviewMetric === 'attendance' ? 'Attendance Trends' : 'Souls Won Trends'}</h3>
+              <p>
+                {trendDeltaSummary.hasDelta ? (
+                  trendDeltaSummary.direction === 'steady'
+                    ? <>Your {trendDeltaSummary.metricLabel} is <strong className="fni-an-trends-pct">steady</strong> across the latest periods.</>
+                    : <>Your {trendDeltaSummary.metricLabel} is {trendDeltaSummary.direction} <strong className="fni-an-trends-pct">{trendDeltaSummary.pctText}</strong> compared with the previous period.</>
+                ) : <>Tracking {trendDeltaSummary.metricLabel} across recorded {timeDimension === 'monthly' ? 'months' : 'weeks'}.</>}
+              </p>
+            </div>
+            <div className="fni-an-trends-bars" role="group" aria-label="Select a reporting period">
+              {trendBars.map((bar, index) => {
+                const active = index === activeTrendSlot && bar.isRecorded;
+                return (
+                  <button key={bar.key} type="button" disabled={!bar.isRecorded}
+                    onClick={() => bar.isRecorded && setSelectedTrendSlotIdx(index)}
+                    className={`fni-an-trends-bar-btn ${active ? 'is-active' : ''}`}
+                    title={bar.isRecorded ? `${bar.label}: ${number(bar.value)}` : 'No period recorded'}
+                    aria-label={bar.isRecorded ? `${bar.label}: ${number(bar.value)}` : 'Unrecorded period'}>
+                    <span className="fni-an-trends-pill" style={{ height: `${bar.heightPct}%` }} />
+                  </button>
+                );
+              })}
+            </div>
+            <div className="fni-an-trends-caption">
+              <span>{trendBars[activeTrendSlot]?.isRecorded ? trendBars[activeTrendSlot].label : 'No recorded period'}</span>
+              <strong>{trendBars[activeTrendSlot]?.isRecorded
+                ? `${number(trendBars[activeTrendSlot].value)} ${overviewMetric === 'attendance' ? 'attended' : 'souls'}`
+                : 'Awaiting returns'}</strong>
+            </div>
           </article>
         </div>
       </section>
