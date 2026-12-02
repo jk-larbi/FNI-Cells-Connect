@@ -256,7 +256,7 @@ export const AuthView: React.FC<AuthViewProps> = ({
   };
 
   return (
-    <div data-auth-view={currentView} className="fni-auth-portal min-h-[100svh] min-h-screen bg-white text-[#182230] flex flex-col justify-start sm:justify-between items-center px-4 py-5 sm:py-12 relative overflow-x-hidden overflow-y-auto overscroll-y-contain font-sans selection:bg-[#C6A45A]/20 selection:text-[#142B4A]">
+    <div data-auth-view={currentView} className="fni-auth-portal min-h-[100svh] min-h-screen bg-white text-[#182230] flex flex-col justify-start sm:justify-between items-center px-4 py-5 sm:py-12 relative overflow-x-clip overflow-y-visible font-sans selection:bg-[#C6A45A]/20 selection:text-[#142B4A]">
       {currentView === 'admin-login' && (
         <header className="fni-admin-signin-mobile-header">
           <span>FNI</span><span className="fni-admin-signin-mobile-divider" aria-hidden="true" /><span>CELLS CONNECT</span>
