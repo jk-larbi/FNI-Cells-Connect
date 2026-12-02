@@ -12,14 +12,25 @@ assert.match(service, /https:\/\/bible-api\.com/);
 assert.match(service, /AbortSignal/);
 assert.match(service, /function parseReference/);
 assert.match(service, /BOOK_ALIASES/);
-assert.match(service, /encodeURIComponent\(reference\)/);
+assert.match(service, /BIBLE_BOOKS/);
+assert.match(service, /verses\.map/);
 assert.doesNotMatch(service, /bolls\.life|\b(NKJV|ESV|NLT|AMP|MSG)\b/,
-  'Only the explicitly allowlisted version IDs are enabled until translation/API permissions are verified.');
+  'Only explicitly allowlisted translation IDs are enabled until API permissions are verified.');
+assert.doesNotMatch(service, /first 10 verses shown|verses\.slice\(0,\s*10\)/,
+  'Reader should not truncate chapter content to ten verses.');
 
-assert.match(gateway, /FNI Bible Bot/);
-assert.match(gateway, /Insert into message/);
+assert.match(gateway, /FNI Bible/);
+assert.match(gateway, /'read'\s*\|\s*'search'\s*\|\s*'saved'/);
+assert.match(gateway, /Choose Bible book/);
+assert.match(gateway, /Choose chapter/);
+assert.match(gateway, /Bookmark/);
+assert.match(gateway, /Highlight/);
+assert.match(gateway, /Personal verse note/);
+assert.match(gateway, /localStorage/);
+assert.match(gateway, /fniBibleEnter/);
 assert.match(gateway, /Send Scripture/);
 assert.match(gateway, /AbortController/);
+assert.match(gateway, /Insert/);
 assert.match(messaging, /BibleBotGateway/);
 assert.match(messaging, /BIBLE_BOT_MENTION_USER/);
 assert.match(messaging, /BIBLE_BOT_ID/);
@@ -32,4 +43,4 @@ assert.equal('John 3:16 KJV'.match(versionSuffix)?.[2].toUpperCase(), 'KJV');
 assert.equal('Psalm 23:1-3 (WEB)'.match(versionSuffix)?.[2].toUpperCase(), 'WEB');
 assert.equal('Romans 8:28 ASV'.match(versionSuffix)?.[2].toUpperCase(), 'ASV');
 
-console.log('FNI Bible Bot integration and safety checks passed.');
+console.log('FNI Bible reader integration and safety checks passed.');
