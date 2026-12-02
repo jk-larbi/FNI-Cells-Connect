@@ -34,7 +34,9 @@ for (const [name, css] of [['src/index.css', legacyCss], ['fniDarkModeOverrides.
 }
 
 // Admin mobile navigation must expose exactly Home, Cells, Reports and Comms.
-const adminMobileNav = layout.match(/\(isAdmin\s*\?\s*\[([\s\S]*?)\]\s*:\s*\[/)?.[1] || '';
+const navStart = layout.indexOf('(isAdmin');
+const navEnd = layout.indexOf(').map(item =>', navStart);
+const adminMobileNav = navStart >= 0 && navEnd > navStart ? layout.slice(navStart, navEnd) : '';
 assert.ok(adminMobileNav.includes("label: 'Home'"), 'Admin mobile navigation uses Home as its first item.');
 assert.ok(adminMobileNav.includes("label: 'Cells'") && adminMobileNav.includes("label: 'Reports'") && adminMobileNav.includes("label: 'Comms'"), 'Admin mobile navigation retains Cells, Reports and Comms.');
 assert.ok(!adminMobileNav.includes("label: 'More'"), 'More is not duplicated in the Admin bottom navigation.');
