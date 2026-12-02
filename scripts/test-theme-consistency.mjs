@@ -34,7 +34,7 @@ for (const [name, css] of [['src/index.css', legacyCss], ['fniDarkModeOverrides.
 }
 
 // Admin mobile navigation must expose exactly Home, Cells, Reports and Comms.
-const navStart = layout.indexOf('(isAdmin');
+const navStart = layout.indexOf('{(isAdmin\n          ? [');
 const navEnd = layout.indexOf(').map(item =>', navStart);
 const adminMobileNav = navStart >= 0 && navEnd > navStart ? layout.slice(navStart, navEnd) : '';
 assert.ok(adminMobileNav.includes("label: 'Home'"), 'Admin mobile navigation uses Home as its first item.');
