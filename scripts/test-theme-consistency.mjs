@@ -20,4 +20,16 @@ assert.match(more, /fni-more-action/);
 assert.match(theme, /@media \(max-width: 767px\)/);
 assert.match(theme, /prefers-reduced-motion|overflow-x: clip/);
 
+const legacyCss = fs.readFileSync(new URL('../src/index.css', import.meta.url), 'utf8');
+const darkOverrides = fs.readFileSync(new URL('../src/components/layout/fniDarkModeOverrides.css', import.meta.url), 'utf8');
+
+// CSS attribute values are strings: square brackets inside them must not be escaped.
+// Direct Tailwind class selectors must escape the hex hash as well as the brackets.
+for (const [name, css] of [['src/index.css', legacyCss], ['fniDarkModeOverrides.css', darkOverrides]]) {
+  assert.doesNotMatch(css, /\\[class(?:\\*|~)=["'][^"']*\\\\[\\[\\]]/,
+    `${name} contains an unnecessary escaped bracket inside a class attribute value.`);
+  assert.doesNotMatch(css, /\\.(?:bg|text|border)-\\\\\\[\\#(?:[0-9A-Fa-f]{3,8})\\\\\\]/,
+    `${name} contains a malformed Tailwind arbitrary-colour class selector.`);
+}
+
 console.log('FNI all-screen theme consistency regression checks passed.');
