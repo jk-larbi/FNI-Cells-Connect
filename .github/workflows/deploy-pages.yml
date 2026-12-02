@@ -47,6 +47,7 @@ jobs:
 
       - name: Run chat messaging regression checks
         run: node scripts/test-chat-messaging-upgrades.mjs
+        run: node scripts/test-bible-bot.mjs
 
       - name: Build application
         run: npm run build
