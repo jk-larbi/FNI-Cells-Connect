@@ -10,10 +10,11 @@ assert.match(service, /BIBLE_VERSIONS/);
 assert.match(service, /'KJV'.*'WEB'.*'ASV'/s);
 assert.match(service, /https:\/\/bible-api\.com/);
 assert.match(service, /AbortSignal/);
-assert.match(service, /reference\.length > 100/);
+assert.match(service, /function parseReference/);
+assert.match(service, /BOOK_ALIASES/);
 assert.match(service, /encodeURIComponent\(reference\)/);
 assert.doesNotMatch(service, /bolls\.life|\b(NKJV|ESV|NLT|AMP|MSG)\b/,
-  'Only the public-domain version set is enabled until translation/API permissions are verified.');
+  'Only the explicitly allowlisted version IDs are enabled until translation/API permissions are verified.');
 
 assert.match(gateway, /FNI Bible Bot/);
 assert.match(gateway, /Insert into message/);
