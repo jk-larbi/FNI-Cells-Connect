@@ -13,7 +13,6 @@ import {
   UsersRound,
   ClipboardList,
   MessagesSquare,
-  MoreHorizontal,
   House,
   FileCheck,
   MessageCircle,
