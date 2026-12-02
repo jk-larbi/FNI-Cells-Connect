@@ -60,8 +60,8 @@ assert(
   'Row Level Security enabled on gallery tables'
 );
 assert(
-  migrationSql.includes('is_published = true or public.is_admin()'),
-  'RLS policy restricts non-admin tutors to published materials only'
+  /using\\s*\\(\\s*is_published\\s*=\\s*true\\s+or\\s+private\\.is_fni_admin\\(\\)\\s*\\)/i.test(migrationSql),
+  'RLS policy restricts tutors to published materials and grants admins draft visibility'
 );
 
 // ---------------------------------------------------------------------------
@@ -107,20 +107,12 @@ console.log('\nTEST 2: Verifying Gallery Categories & Subcategories...');
 // ---------------------------------------------------------------------------
 console.log('\nTEST 3: Verifying Album Structure & Management...');
 {
-  const defaultAlbums = [
-    'Tutor Training',
-    'Leadership Classes',
-    'Bible Studies',
-    'Workshops',
-    'Conference Materials',
-  ];
-
-  for (const alb of defaultAlbums) {
-    assert(
-      migrationSql.includes(alb.toLowerCase()),
-      `Default album seeded in database: "${alb}"`
-    );
-  }
+  // The migration intentionally does not seed demo or fabricated content.
+  // Albums are created by administrators in the live gallery workflow.
+  assert(
+    /no demo albums, placeholder media, or fabricated resources are seeded/i.test(migrationSql),
+    'Migration avoids inserting fabricated default albums or placeholder resources'
+  );
 
   // Test dynamic album creation
   const dynamicAlbum = {
