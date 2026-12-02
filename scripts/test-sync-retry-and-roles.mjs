@@ -79,8 +79,8 @@ assert(
 );
 
 assert(
-  syncServiceSource.includes('Firebase remains the authoritative source of truth'),
-  'SyncStateService affirms Firebase authoritative source of truth during dual-backend operation'
+  syncServiceSource.includes('Supabase is the sole authoritative backend'),
+  'SyncStateService identifies Supabase as the authoritative backend'
 );
 
 // -----------------------------------------------------------------------------
@@ -107,20 +107,20 @@ SyncStateService.recordFailedSync({
 });
 
 assert(
-  SyncStateService.getPendingCount() === 1,
-  'Item successfully queued in localStorage while Supabase is unauthenticated'
+  SyncStateService.getPendingCount() === 0,
+  'Unauthenticated writes are not persisted without an owning FNI account scope'
 );
 
-// Attempt retry without authenticated client
+// Attempt retry without authenticated account scope
 const unauthRetryResult = await SyncStateService.retryPendingSync();
 
 assert(
-  unauthRetryResult.succeeded === 0 && unauthRetryResult.failed === 1,
-  'Unauthenticated retry aborts safely without throwing unhandled exceptions'
+  unauthRetryResult.total === 0 && unauthRetryResult.succeeded === 0 && unauthRetryResult.failed === 0,
+  'Unauthenticated retry exits safely without processing another account’s queue'
 );
 assert(
-  SyncStateService.getPendingCount() === 1,
-  'Pending queue preserved intact in localStorage when client is not authenticated'
+  SyncStateService.getPendingCount() === 0,
+  'No pending queue is created or exposed while the client is not authenticated'
 );
 
 // -----------------------------------------------------------------------------
@@ -130,6 +130,8 @@ console.log('\n--- TEST GROUP 3: Production INSERT, UPSERT & DELETE Replay Execu
 
 mockStorage.clear();
 SyncStateService.clearRegistry();
+// Simulate a signed-in test account so the queue is scoped to an authenticated owner.
+SyncStateService.setActiveUserId('qa-user-01');
 
 let subscribedCount = -1;
 const unsubscribe = SyncStateService.subscribe((count) => {

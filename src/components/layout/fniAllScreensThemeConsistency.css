@@ -233,3 +233,66 @@ html.dark #root .fni-more-group-list {
     border-color: transparent !important;
   }
 }
+
+
+/* FNI Learning Portal — unified midnight-navy surfaces.
+   These selectors intentionally outrank the legacy purple theme rules in index.css. */
+html.dark #root .fni-learning-stitch {
+  --learn-ink: #F1F5F9 !important;
+  --learn-muted: #A8B6C8 !important;
+  --learn-blue: #8BB5DC !important;
+  --learn-canvas: #0D1420 !important;
+  --learn-surface: #121B29 !important;
+  --learn-border: #2B3A4D !important;
+  background: #0D1420 !important;
+  color: #F1F5F9 !important;
+}
+html.dark #root .fni-learning-stitch :is(.fni-learning-workspace,.fni-learning-main,.fni-learning-section-content) {
+  background: #0D1420 !important;
+  color: #F1F5F9 !important;
+}
+html.dark #root .fni-learning-stitch :is(.fni-learning-topbar,.fni-learning-sidebar,.fni-learning-mobile-nav) {
+  background: #121B29 !important;
+  color: #F1F5F9 !important;
+  border-color: #2B3A4D !important;
+  box-shadow: none !important;
+}
+html.dark #root .fni-learning-stitch :is(.fni-learning-sidebar-brand,.fni-learning-sidebar-footer) {
+  border-color: #2B3A4D !important;
+}
+html.dark #root .fni-learning-stitch :is(.fni-learning-sidebar-brand strong,.fni-learning-sidebar-user-copy strong,.fni-learning-topbar strong,.fni-learning-page-heading h1,.fni-learning-page-heading h2,.fni-learning-page-heading h3,.fni-learning-breadcrumb strong) {
+  color: #F1F5F9 !important;
+}
+html.dark #root .fni-learning-stitch :is(.fni-learning-sidebar-brand span,.fni-learning-sidebar-caption,.fni-learning-sidebar-user-copy span,.fni-learning-breadcrumb,.fni-learning-page-heading p,.fni-learning-page-heading p:last-child) {
+  color: #A8B6C8 !important;
+}
+html.dark #root .fni-learning-stitch :is(.fni-learning-sidebar-nav button,.fni-learning-mobile-nav button) {
+  background: #121B29 !important;
+  color: #A8B6C8 !important;
+  border-color: #2B3A4D !important;
+}
+html.dark #root .fni-learning-stitch :is(.fni-learning-sidebar-nav button.is-active,.fni-learning-mobile-nav button.is-active) {
+  background: #263B59 !important;
+  color: #F1F5F9 !important;
+  border-color: #8BB5DC !important;
+  box-shadow: inset 3px 0 0 #E5B85C !important;
+}
+html.dark #root .fni-learning-stitch :is(.fni-glass-card,.fni-glass-panel,.fni-la-kpi,.fni-la-module-card,.fni-la-chart-card,.fni-la-alerts,.fni-la-table-wrap,.fni-lt-kpis article,.fni-lt-module-card,.fni-lt-panel,.fni-learning-card,.fni-discussion-card,.fni-discussion-reply,.fni-stitch-assignment,.fni-learning-section-card) {
+  background: #121B29 !important;
+  color: #F1F5F9 !important;
+  border-color: #2B3A4D !important;
+  box-shadow: none !important;
+}
+html.dark #root .fni-learning-stitch :is(.fni-la-chart-card,.fni-la-score-summary>div,.fni-la-trend-summary>div,.fni-la-table-wrap th) {
+  background: #182638 !important;
+  color: #F1F5F9 !important;
+  border-color: #2B3A4D !important;
+}
+html.dark #root .fni-learning-stitch :is(p,small,label,.fni-la-table-wrap td,.fni-learning-card-description) { color: #A8B6C8 !important; }
+html.dark #root .fni-learning-stitch :is(input,select,textarea) {
+  background: #0D1420 !important;
+  color: #F1F5F9 !important;
+  border-color: #35465C !important;
+}
+html.dark #root .fni-learning-stitch :is(input,textarea)::placeholder { color: #A8B6C8 !important; opacity: 1 !important; }
+html.dark #root .fni-learning-stitch :is(button,a):focus-visible { outline: 2px solid #E5B85C !important; outline-offset: 2px; }

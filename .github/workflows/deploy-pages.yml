@@ -75,17 +75,21 @@ jobs:
       - name: Install Capacitor location plugins for the shared app bundle
         run: npm install --no-save --package-lock=false @capacitor/core@^8 @capacitor-community/background-geolocation@1.3.1 @capacitor/local-notifications@^8 @capacitor/filesystem@^8 @capacitor/share@^8 csstype@3.2.3
 
-      - name: Run regression tests
+      - name: Run complete regression suite
         run: |
-          npm run test:fni
+          npm test
+          npm run test:reminders
           npm run test:notifications
-
-      - name: Run chat messaging and Bible Bot regression checks
-        run: |
-          node scripts/test-chat-messaging-upgrades.mjs
-          node scripts/test-bible-bot.mjs
-          node scripts/test-analytics-trends.mjs
-          node scripts/test-theme-consistency.mjs
+          npm run test:android-fcm
+          npm run test:update
+          node scripts/test-authorization-integration.mjs
+          node scripts/test-avatar-upload.mjs
+          node scripts/test-cells-breakdown.mjs
+          node scripts/test-evangelism-admin-sync.mjs
+          node scripts/test-gallery-system.mjs
+          node scripts/test-supabase-security-and-schema.mjs
+          node scripts/test-sync-retry-and-roles.mjs
+          node scripts/test-telegram-messaging.mjs
 
       - name: Build application
         run: npm run build

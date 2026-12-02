@@ -13,7 +13,6 @@ import {
   UsersRound,
   ClipboardList,
   MessagesSquare,
-  MoreHorizontal,
   House,
   FileCheck,
   MessageCircle,
@@ -626,17 +625,16 @@ export const AppLayout: React.FC<{ viewportState: VisualViewportState }> = ({ vi
       {/* Thumb-friendly mobile navigation with iOS safe-area support */}
       <nav
         aria-label="Mobile navigation"
-        className={`mobile-bottom-nav ${!isAdmin ? 'fni-tutor-mobile-nav' : ''} fixed bottom-0 inset-x-0 z-30 md:hidden grid ${isAdmin ? 'grid-cols-5' : 'grid-cols-5'} border-t border-[#E3E8EF] dark:border-[#1e2d42] bg-white/95 dark:bg-[#0d1624]/95 backdrop-blur-lg shadow-[0_-8px_24px_rgba(20,43,74,0.08)] pb-[max(0.5rem,env(safe-area-inset-bottom))] ${
+        className={`mobile-bottom-nav ${!isAdmin ? 'fni-tutor-mobile-nav' : ''} fixed bottom-0 inset-x-0 z-30 md:hidden grid ${isAdmin ? 'grid-cols-4' : 'grid-cols-5'} border-t border-[#E3E8EF] dark:border-[#1e2d42] bg-white/95 dark:bg-[#0d1624]/95 backdrop-blur-lg shadow-[0_-8px_24px_rgba(20,43,74,0.08)] pb-[max(0.5rem,env(safe-area-inset-bottom))] ${
           (isMobileChatOpen && effectiveTab === 'messages') || (activeSession && !isCallMinimized) ? 'hidden' : ''
         }`}
       >
         {(isAdmin
           ? [
-              { id: 'dashboard' as AppNavTab, label: 'Overview', icon: LayoutDashboard, colorKey: 'gold' as IconColorKey },
+              { id: 'dashboard' as AppNavTab, label: 'Home', icon: LayoutDashboard, colorKey: 'gold' as IconColorKey },
               { id: 'cells-hub' as AppNavTab, label: 'Cells', icon: UsersRound, colorKey: 'teal' as IconColorKey },
               { id: 'reports-hub' as AppNavTab, label: 'Reports', icon: ClipboardList, colorKey: 'emerald' as IconColorKey },
               { id: 'messages' as AppNavTab, label: 'Comms', icon: MessagesSquare, colorKey: 'azure' as IconColorKey },
-              { id: 'more-hub' as AppNavTab, label: 'More', icon: MoreHorizontal, colorKey: 'slate' as IconColorKey },
             ]
           : [
               { id: 'my-dashboard' as AppNavTab, label: 'Home', icon: House, colorKey: 'gold' as IconColorKey },
