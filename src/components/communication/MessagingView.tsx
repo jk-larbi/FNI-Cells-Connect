@@ -6620,7 +6620,7 @@ export const MessagingView: React.FC<MessagingViewProps> = ({
                         value={inputText}
                         onChange={handleComposerChange}
                         onKeyDown={handleComposerKeyDown}
-                        placeholder={editingMessage ? "Edit message..." : "Message"}
+                        placeholder={editingMessage ? "Edit message..." : "Message or type @bible"}
                         className="flex-1 bg-transparent text-xs sm:text-sm text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none resize-none max-h-32 leading-snug py-1"
                         style={{ border: 'none', outline: 'none', boxShadow: 'none' }}
                       />
