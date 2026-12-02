@@ -20,7 +20,7 @@ export const SimpleLandingView: React.FC<SimpleLandingViewProps> = ({
   }, []);
 
   return (
-    <div className="fni-simple-landing min-h-screen bg-[#F8FAF7] dark:bg-[#0B1320] text-[#0F172A] dark:text-[#F8FAFC] flex flex-col justify-between items-center px-4 py-8 sm:py-12 relative overflow-hidden font-sans selection:bg-[#0F3E30]/20 dark:selection:bg-[#10B981]/30 selection:text-[#0F3E30] dark:selection:text-[#6EE7B7]">
+    <div className="fni-simple-landing min-h-[100svh] min-h-screen bg-[#F8FAF7] dark:bg-[#0B1320] text-[#0F172A] dark:text-[#F8FAFC] flex flex-col justify-start items-center gap-4 sm:gap-6 px-4 py-5 sm:py-8 relative overflow-x-clip overflow-y-visible font-sans selection:bg-[#0F3E30]/20 dark:selection:bg-[#10B981]/30 selection:text-[#0F3E30] dark:selection:text-[#6EE7B7]">
       {/* Creative Background Celestial Radial Rings with light & dark responsiveness */}
       <div className="absolute inset-0 pointer-events-none flex items-center justify-center overflow-hidden animate-circle-drift">
         {/* 1. Central Breathing Radiant Aura */}
@@ -65,7 +65,7 @@ export const SimpleLandingView: React.FC<SimpleLandingViewProps> = ({
 
       {/* Top Header Bar: Ministry Badge & Back Navigation */}
       <div
-        className={`w-full max-w-xl mx-auto flex flex-row items-center justify-between gap-2 z-10 pt-2 mb-8 sm:mb-0 transition-all duration-700 transform ${
+        className={`w-full max-w-xl mx-auto flex flex-row items-center justify-between gap-2 z-10 pt-2 mb-2 sm:mb-0 shrink-0 transition-all duration-700 transform ${
           isLoaded ? 'opacity-100 translate-y-0' : 'opacity-0 -translate-y-4'
         }`}
       >
@@ -89,7 +89,7 @@ export const SimpleLandingView: React.FC<SimpleLandingViewProps> = ({
       </div>
 
       {/* Main Centered Content */}
-      <main className="w-full max-w-xl mx-auto flex flex-col items-center text-center mt-8 sm:my-auto z-10 px-4">
+      <main className="w-full max-w-xl mx-auto flex flex-1 flex-col items-center justify-center text-center mt-2 sm:my-0 z-10 px-4 py-4">
         {/* 1. Official FNI Logo - Floating Levitating Animation & Radiant Golden Halo */}
         <div
           className={`relative mb-6 sm:mb-8 transition-all duration-1000 transform animate-float-slow ${
@@ -165,7 +165,7 @@ export const SimpleLandingView: React.FC<SimpleLandingViewProps> = ({
 
       {/* Institutional Footer */}
       <footer
-        className={`w-full text-center text-[11px] text-[#64748B] dark:text-[#94A3B8] z-10 pt-4 transition-all duration-700 delay-500 ${
+        className={`w-full text-center text-[11px] text-[#64748B] dark:text-[#94A3B8] z-10 pt-4 pb-2 transition-all duration-700 delay-500 shrink-0 ${
           isLoaded ? 'opacity-100' : 'opacity-0'
         }`}
       >
