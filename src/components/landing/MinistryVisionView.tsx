@@ -151,7 +151,7 @@ export const MinistryVisionView: React.FC<MinistryVisionViewProps> = ({ onProcee
 
           {/* 3. SOUL-WINNING TARGET */}
           <div
-            className={`p-5 sm:p-6 rounded-3xl bg-gradient-to-br from-[#142B4A] to-[#203D63] text-white border border-[#142B4A] shadow-xl relative overflow-hidden transition-all duration-700 delay-600 transform ${
+            className={`fni-vision-soul-target-card p-5 sm:p-6 rounded-3xl bg-gradient-to-br from-[#142B4A] to-[#203D63] text-white border border-[#142B4A] shadow-xl relative overflow-hidden transition-all duration-700 delay-600 transform ${
               isLoaded ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-6'
             }`}
           >
@@ -160,22 +160,22 @@ export const MinistryVisionView: React.FC<MinistryVisionViewProps> = ({ onProcee
                 <div className="p-1.5 rounded-xl bg-[#C6A45A] text-[#142B4A]">
                   <Footprints className="w-[18px] h-[18px]" strokeWidth={1.8} />
                 </div>
-                <span className="text-xs font-black uppercase tracking-wider text-[#C6A45A]">
+                <span className="fni-vision-target-heading text-xs font-black uppercase tracking-wider text-[#C6A45A]">
                   Annual Soul-Winning Target
                 </span>
               </div>
-              <span className="inline-flex items-center gap-1.5 text-[10px] font-bold text-white/80 bg-white/10 px-2.5 py-1 rounded-full uppercase tracking-wider">
+              <span className="fni-vision-target-progress inline-flex items-center gap-1.5 text-[10px] font-bold text-white/80 bg-white/10 px-2.5 py-1 rounded-full uppercase tracking-wider">
                 <TrendingUp className="w-3.5 h-3.5" strokeWidth={1.8} />
                 Current Progress
               </span>
             </div>
 
             <div className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-2 mt-2 mb-1">
-              <div className="inline-flex items-center gap-2 text-2xl sm:text-3xl font-black tracking-tight text-white">
+              <div className="fni-vision-target-total inline-flex items-center gap-2 text-2xl sm:text-3xl font-black tracking-tight text-white">
                 <UsersRound className="w-5 h-5 text-[#C6A45A]" strokeWidth={1.8} />
                 {metrics ? `${metrics.annualTarget.toLocaleString()} Souls` : `${settings.annualSoulWinningTarget.toLocaleString()} Souls`}
               </div>
-              <div className="text-xs sm:text-sm font-bold text-[#C6A45A]">
+              <div className="fni-vision-target-won text-xs sm:text-sm font-bold text-[#C6A45A]">
                 {metrics ? `${metrics.verifiedSoulsWon} Won (${metrics.percentageAchieved}%)` : 'Progress recorded'}
               </div>
             </div>
@@ -188,11 +188,11 @@ export const MinistryVisionView: React.FC<MinistryVisionViewProps> = ({ onProcee
               />
             </div>
 
-            <div className="flex flex-wrap items-center justify-between text-[11px] text-slate-300 gap-2 pt-1 border-t border-white/10">
-              <span>
-                Remaining: <strong className="text-white">{metrics ? metrics.remainingSouls.toLocaleString() : '5,000'} souls</strong>
+            <div className="fni-vision-target-summary flex flex-wrap items-center justify-between text-[11px] text-slate-300 gap-2 pt-1 border-t border-white/10">
+              <span className="fni-vision-target-remaining">
+                Remaining: <strong className="fni-vision-target-remaining-value text-white">{metrics ? metrics.remainingSouls.toLocaleString() : '5,000'} souls</strong>
               </span>
-              <div className="flex items-center gap-2 text-[10px] text-[#C6A45A]">
+              <div className="fni-vision-target-sources flex items-center gap-2 text-[10px] text-[#C6A45A]">
                 <span>Outreach: +{metrics?.soulsFromEvangelism || 0}</span>
                 <span>&bull;</span>
                 <span>Cell Meetings: +{metrics?.soulsFromCells || 0}</span>
