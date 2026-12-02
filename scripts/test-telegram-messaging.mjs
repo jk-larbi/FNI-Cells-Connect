@@ -37,7 +37,7 @@ function assert(condition, testName, details = '') {
 // TEST 1: Schema Migration & Database Tables
 // ---------------------------------------------------------------------------
 console.log('TEST 1: Verifying Database Migration for Telegram Upgrade...');
-const migrationPath = resolve('supabase/migrations/20261118000000_telegram_messaging_upgrade.sql');
+const migrationPath = resolve('supabase/migrations/20261118024116_telegram_messaging_upgrade_hardened.sql');
 assert(existsSync(migrationPath), 'Migration file exists on disk');
 
 const migrationSql = readFileSync(migrationPath, 'utf8').toLowerCase();
