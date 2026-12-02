@@ -27,9 +27,9 @@ const darkOverrides = fs.readFileSync(new URL('../src/components/layout/fniDarkM
 // Keep quoted class-attribute values literal, and escape hashes in direct utility selectors.
 for (const [name, css] of [['src/index.css', legacyCss], ['fniDarkModeOverrides.css', darkOverrides]]) {
   assert.doesNotMatch(css, /\[class(?:\*|~)=["'][^"']*\\[\[\]]/,
-    \`\${name} contains an unnecessary escaped bracket inside a class attribute value.\`);
+    `${name} contains an unnecessary escaped bracket inside a class attribute value.`);
   assert.doesNotMatch(css, /\.(?:bg|text|border)-\\\[#(?:[0-9A-Fa-f]{3,8})\\\]/,
-    \`\${name} contains a malformed Tailwind arbitrary-colour class selector.\`);
+    `${name} contains a malformed Tailwind arbitrary-colour class selector.`);
 }
 
 console.log('FNI all-screen theme consistency regression checks passed.');
