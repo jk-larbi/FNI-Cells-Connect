@@ -14,6 +14,7 @@ permissions:
   pages: write
   id-token: write
 
+# Release pipeline: audited dependencies, regression tests, build, and published-asset verification.
 # Keep production deployments separate from pull-request previews.
 # New commits to the same PR may replace older PR checks, but a PR can
 # never cancel a main-branch deployment.
