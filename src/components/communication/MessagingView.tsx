@@ -340,6 +340,7 @@ const GroupChatConversation: React.FC<GroupChatConversationProps> = ({
   const [meetingInviteIds, setMeetingInviteIds] = useState<string[]>([]);
   const [membersOpen, setMembersOpen] = useState(false);
   const [groupInfoOpen, setGroupInfoOpen] = useState(false);
+  const [groupHeaderMenuOpen, setGroupHeaderMenuOpen] = useState(false);
   const [groupMediaFilter, setGroupMediaFilter] = useState<'all' | 'photos' | 'videos' | 'files'>('all');
   const [groupMediaUrls, setGroupMediaUrls] = useState<Record<string, string>>({});
   const [groupMediaLoading, setGroupMediaLoading] = useState(false);
@@ -1253,6 +1254,16 @@ const GroupChatConversation: React.FC<GroupChatConversationProps> = ({
           <button type="button" onClick={() => { if (canManageMeetings) { setMeetingCallType('voice'); setMeetingInviteIds([]); setMeetingInviteOpen(true); } else onVoiceMeeting(groupMembers.filter(member => member.user_id !== currentUserId).map(member => member.user_id)); }} aria-label="Start voice meeting" title="Voice meeting" className="w-9 h-9 rounded-full bg-white/70 dark:bg-white/5 hover:bg-white dark:hover:bg-white/10 flex items-center justify-center"><Phone className="w-4 h-4" /></button>
           <button type="button" onClick={() => { if (canManageMeetings) { setMeetingCallType('video'); setMeetingInviteIds([]); setMeetingInviteOpen(true); } else onVideoMeeting(groupMembers.filter(member => member.user_id !== currentUserId).map(member => member.user_id)); }} aria-label="Start video meeting" title="Video meeting" className="w-9 h-9 rounded-full bg-white/70 dark:bg-white/5 hover:bg-white dark:hover:bg-white/10 flex items-center justify-center"><Video className="w-4 h-4" /></button>
           <button type="button" onClick={() => { setGroupSearchOpen(value => !value); setGroupSearchTerm(''); }} aria-label={groupSearchOpen ? 'Close group search' : 'Search group messages and files'} title="Search messages and files" className={`w-9 h-9 rounded-full flex items-center justify-center ${groupSearchOpen ? 'bg-[#785A1B] text-white dark:bg-[#D9BD7B] dark:text-[#263445]' : 'bg-white/70 dark:bg-white/5 hover:bg-white dark:hover:bg-white/10'}`}><Search className="w-4 h-4" /></button>
+          <div className="relative">
+            <button type="button" onClick={() => setGroupHeaderMenuOpen(open => !open)} aria-label="More group chat options" aria-expanded={groupHeaderMenuOpen} title="More options" className="w-9 h-9 rounded-full bg-white/70 dark:bg-white/5 hover:bg-white dark:hover:bg-white/10 flex items-center justify-center"><MoreVertical className="w-4 h-4" /></button>
+            {groupHeaderMenuOpen && (
+              <div className="absolute right-0 top-full mt-2 z-[80] w-48 rounded-xl border border-[#DCEAF6] dark:border-white/10 bg-white dark:bg-[#182533] py-1 shadow-xl text-sm text-[#354454] dark:text-[#E8EDF5]">
+                <button type="button" onClick={() => { setGroupHeaderMenuOpen(false); setGroupInfoError(null); setGroupInfoOpen(true); }} className="w-full px-3 py-2.5 text-left hover:bg-slate-50 dark:hover:bg-white/5">Group information</button>
+                <button type="button" onClick={() => { setGroupHeaderMenuOpen(false); setMembersOpen(true); }} className="w-full px-3 py-2.5 text-left hover:bg-slate-50 dark:hover:bg-white/5">View members</button>
+                <button type="button" onClick={() => { setGroupHeaderMenuOpen(false); setGroupSearchOpen(true); setGroupSearchTerm(''); }} className="w-full px-3 py-2.5 text-left hover:bg-slate-50 dark:hover:bg-white/5">Search messages</button>
+              </div>
+            )}
+          </div>
         </div>
       </header>
       {meetingInviteOpen && canManageMeetings && (
@@ -1680,6 +1691,7 @@ export const MessagingView: React.FC<MessagingViewProps> = ({
   const [searchQuery, setSearchQuery] = useState('');
   const [homeTutorSearch, setHomeTutorSearch] = useState('');
   const [isSearchInChatOpen, setIsSearchInChatOpen] = useState(false);
+  const [isChatHeaderMenuOpen, setIsChatHeaderMenuOpen] = useState(false);
   const [searchInChatQuery, setSearchInChatQuery] = useState('');
 
   // Sync mobile chat state with AppLayout to provide full-screen immersive chat experience
@@ -5488,38 +5500,12 @@ export const MessagingView: React.FC<MessagingViewProps> = ({
                 </div>
               </div>
 
-              {/* Chat selection and history controls */}
-              <div className="flex items-center gap-1 mr-1">
-                {isMessageSelectionMode ? <>
-                  <span className="text-xs font-semibold text-[#2A78B8] px-1">{selectedMessageIds.length} selected</span>
-                  <button type="button" onClick={async () => {
-                    if (!currentUser?.id || !selectedChatId || selectedMessageIds.length === 0) return;
-                    const ids = [...selectedMessageIds];
-                    const isCommunity = selectedChatId === 'community';
-                    setCommunityMessages(previous => isCommunity ? previous.filter(item => !ids.includes(item.id)) : previous);
-                    setPrivateMessages(previous => isCommunity ? previous : previous.filter(item => !ids.includes(item.id)));
-                    exitMessageSelection();
-                    try {
-                      for (const id of ids) await MessagingService.deleteMessageForSelf(currentUser.id, id, isCommunity ? 'community' : 'private');
-                      const conversationId = selectedChatId === 'saved_messages' ? currentUser.id : selectedChatId;
-                      ids.forEach(id => ConversationCacheService.removeMessage(currentUser.id, conversationId, id));
-                    } catch (error: any) {
-                      setSendError(error?.message || 'Some selected messages could not be deleted.');
-                      void loadActiveMessages(selectedChatId);
-                    }
-                  }} className="p-2 rounded-full hover:bg-rose-50 dark:hover:bg-rose-950/30 text-rose-600" title="Delete selected messages" aria-label="Delete selected messages"><Trash2 className="w-4 h-4" /></button>
-                  <button type="button" onClick={exitMessageSelection} className="p-2 rounded-full hover:bg-slate-100 dark:hover:bg-white/10" title="Cancel selection" aria-label="Cancel selection"><X className="w-4 h-4" /></button>
-                </> : <>
-                  <button type="button" onClick={() => { setChatToClear({ id: selectedChatId || 'community', name: activeContact?.name || 'FNI Community' }); setClearChatForEveryone(false); setShowClearChatModal(true); }} className="p-2 rounded-full hover:bg-rose-50 dark:hover:bg-rose-950/30 text-rose-600 dark:text-rose-400" title="Clear chat history" aria-label="Clear chat history"><Trash2 className="w-4 h-4" /></button>
-                  <button type="button" onClick={() => setIsMessageSelectionMode(true)} className="p-2 rounded-full hover:bg-slate-100 dark:hover:bg-white/10" title="Select messages" aria-label="Select messages"><CheckCircle2 className="w-4 h-4" /></button>
-                </>}
-              </div>
-              {/* WhatsApp-style chat actions: voice, video, search only */}
-              <div className="flex items-center gap-1 sm:gap-1.5 text-slate-600 dark:text-slate-300">
+              {/* Conversation actions: calls, search, and overflow menu */}
+              <div className="relative flex items-center gap-1 sm:gap-1.5 text-slate-600 dark:text-slate-300">
                 <button
                   type="button"
                   onClick={handleStartVoiceCall}
-                  className="p-2 rounded-full hover:bg-slate-100 dark:hover:bg-white/10 text-slate-600 dark:text-slate-300 hover:text-emerald-500 cursor-pointer transition-colors"
+                  className="p-2 rounded-full hover:bg-slate-100 dark:hover:bg-white/10 text-slate-600 dark:text-slate-300 hover:text-emerald-500 transition-colors"
                   title="Voice call"
                   aria-label="Voice call"
                 >
@@ -5528,7 +5514,7 @@ export const MessagingView: React.FC<MessagingViewProps> = ({
                 <button
                   type="button"
                   onClick={handleStartVideoCall}
-                  className="p-2 rounded-full hover:bg-slate-100 dark:hover:bg-white/10 text-slate-600 dark:text-slate-300 hover:text-[#2AABEE] cursor-pointer transition-colors"
+                  className="p-2 rounded-full hover:bg-slate-100 dark:hover:bg-white/10 text-slate-600 dark:text-slate-300 hover:text-[#2AABEE] transition-colors"
                   title="Video call"
                   aria-label="Video call"
                 >
@@ -5536,8 +5522,8 @@ export const MessagingView: React.FC<MessagingViewProps> = ({
                 </button>
                 <button
                   type="button"
-                  onClick={() => setIsSearchInChatOpen(v => !v)}
-                  className="p-2 rounded-full hover:bg-slate-100 dark:hover:bg-white/10 text-slate-600 dark:text-slate-300 hover:text-[#2AABEE] cursor-pointer transition-colors"
+                  onClick={() => setIsSearchInChatOpen(value => !value)}
+                  className={`p-2 rounded-full hover:bg-slate-100 dark:hover:bg-white/10 transition-colors ${isSearchInChatOpen ? 'text-[#2AABEE] bg-slate-100 dark:bg-white/10' : 'text-slate-600 dark:text-slate-300'}`}
                   title="Search in chat"
                   aria-label="Search in chat"
                 >
@@ -5545,31 +5531,68 @@ export const MessagingView: React.FC<MessagingViewProps> = ({
                 </button>
                 <button
                   type="button"
-                  onClick={() => {
-                    if (selectedChatId === 'community') {
-                      setIsGroupInfoModalOpen(true);
-                      return;
-                    }
-                    if (!activeContact?.id || activeContact.id === 'saved_messages') return;
-                    const member = allMembers.find(person => person.id === activeContact.id)
-                      || tutorList.find(person => person.id === activeContact.id);
-                    if (!member) return;
-                    setSelectedUserProfile({
-                      id: member.id,
-                      fullName: member.full_name || member.name,
-                      role: member.role,
-                      avatarUrl: member.avatar_url || member.photo_url,
-                      cellName: member.cell_name || member.cell,
-                      phone: member.phone_number || member.phone,
-                      email: member.email,
-                    });
-                  }}
-                  className="p-2 rounded-full hover:bg-slate-100 dark:hover:bg-white/10 text-slate-600 dark:text-slate-300 hover:text-[#2AABEE] cursor-pointer transition-colors"
-                  title={selectedChatId === 'community' ? 'Group information' : 'View profile'}
-                  aria-label={selectedChatId === 'community' ? 'Group information' : 'View profile'}
+                  onClick={() => setIsChatHeaderMenuOpen(open => !open)}
+                  className={`p-2 rounded-full hover:bg-slate-100 dark:hover:bg-white/10 transition-colors ${isChatHeaderMenuOpen ? 'bg-slate-100 dark:bg-white/10' : ''}`}
+                  title="More chat options"
+                  aria-label="More chat options"
+                  aria-expanded={isChatHeaderMenuOpen}
                 >
                   <MoreVertical className="w-5 h-5" />
                 </button>
+                {isChatHeaderMenuOpen && (
+                  <div className="absolute right-0 top-full mt-2 z-[80] w-52 rounded-xl border border-slate-200 dark:border-white/10 bg-white dark:bg-[#182533] py-1 shadow-xl text-sm text-slate-700 dark:text-slate-200">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setIsChatHeaderMenuOpen(false);
+                        setIsMessageSelectionMode(true);
+                      }}
+                      className="w-full px-3 py-2.5 text-left hover:bg-slate-50 dark:hover:bg-white/5"
+                    >
+                      Select messages
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setIsChatHeaderMenuOpen(false);
+                        if (selectedChatId === 'community') {
+                          setIsGroupInfoModalOpen(true);
+                          return;
+                        }
+                        if (!activeContact?.id || activeContact.id === 'saved_messages') return;
+                        const member = allMembers.find(person => person.id === activeContact.id)
+                          || tutorList.find(person => person.id === activeContact.id);
+                        if (!member) return;
+                        setSelectedUserProfile({
+                          id: member.id,
+                          fullName: member.full_name || member.name,
+                          role: member.role,
+                          avatarUrl: member.avatar_url || member.photo_url,
+                          cellName: member.cell_name || member.cell,
+                          phone: member.phone_number || member.phone,
+                          email: member.email,
+                        });
+                      }}
+                      className="w-full px-3 py-2.5 text-left hover:bg-slate-50 dark:hover:bg-white/5"
+                    >
+                      {selectedChatId === 'community' ? 'Group information' : 'View profile'}
+                    </button>
+                    <div className="my-1 border-t border-slate-100 dark:border-white/10" />
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setIsChatHeaderMenuOpen(false);
+                        setChatToClear({ id: selectedChatId || 'community', name: activeContact?.name || 'FNI Community' });
+                        setClearChatForEveryone(false);
+                        setShowClearChatModal(true);
+                      }}
+                      className="w-full px-3 py-2.5 text-left text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/30 flex items-center gap-2"
+                    >
+                      <Trash2 className="w-4 h-4" />
+                      Delete chat history
+                    </button>
+                  </div>
+                )}
               </div>
             </div>
 

@@ -228,7 +228,7 @@ export const LearningPortalView: React.FC<LearningPortalViewProps> = ({
             )}
           </section>
 
-          <nav className="fni-learning-mobile-nav" aria-label="Learning sections">
+          <nav className="fni-learning-mobile-nav" aria-label="Learning sections carousel" tabIndex={0}>
             {sections.map(sec => {
               const Icon = sec.icon;
               const isActive = activeSection === sec.id;
