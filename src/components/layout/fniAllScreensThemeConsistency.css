@@ -517,3 +517,11 @@ html.dark #root .fni-auth-portal .fni-auth-footer-copy {
     overflow-wrap: anywhere !important;
   }
 }
+
+html:has(#root .fni-auth-portal),
+body:has(#root .fni-auth-portal),
+#root:has(.fni-auth-portal) {
+  height: auto !important;
+  min-height: 100% !important;
+  overflow-y: auto !important;
+}
