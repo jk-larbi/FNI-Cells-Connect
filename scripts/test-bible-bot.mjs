@@ -20,7 +20,7 @@ assert.doesNotMatch(service, /bolls\.life|\b(NKJV|ESV|NLT|AMP|MSG)\b/,
   'Only explicitly allowlisted translation IDs are enabled until API permissions are verified.');
 
 assert.match(gateway, /FNI Bible Bot/);
-assert.match(gateway, /role:'user'\\|'bot'/);
+assert.ok(gateway.includes("role:'user'|'bot'"));
 assert.match(gateway, /Bible assistant · Online/);
 assert.match(gateway, /Bible Bot is typing/);
 assert.match(gateway, /QUICK_REQUESTS/);
