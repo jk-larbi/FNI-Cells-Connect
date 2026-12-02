@@ -222,3 +222,14 @@ html.dark #root .fni-more-icon {
 }
 html.dark #root .fni-more-title { color: #F1F5F9 !important; }
 html.dark #root .fni-more-description { color: #A8B6C8 !important; }
+
+html.dark #root .fni-more-group-list {
+  background: #121B29 !important;
+  border-color: #2B3A4D !important;
+}
+@media (min-width: 640px) {
+  html.dark #root .fni-more-group-list {
+    background: transparent !important;
+    border-color: transparent !important;
+  }
+}
