@@ -332,3 +332,47 @@ html.dark #root .fni-analytics-stitch-page .fni-an-target-card {
 }
 html.dark #root .fni-analytics-stitch-page .fni-an-target-card :is(span,small,p) { color: #A8B6C8 !important; }
 html.dark #root .fni-analytics-stitch-page .fni-an-target-card strong { color: #F1F5F9 !important; }
+
+
+/* Public pre-login ministry vision screen: keep live soul metrics readable
+   even when broad dark-mode utility overrides are active. */
+#root .fni-vision-soul-target-card {
+  background: linear-gradient(135deg, #142B4A 0%, #203D63 100%) !important;
+  border-color: #29466B !important;
+  color: #F8FAFC !important;
+}
+#root .fni-vision-soul-target-card .fni-vision-target-heading,
+#root .fni-vision-soul-target-card .fni-vision-target-won,
+#root .fni-vision-soul-target-card .fni-vision-target-sources {
+  color: #F2CC75 !important;
+}
+#root .fni-vision-soul-target-card .fni-vision-target-progress,
+#root .fni-vision-soul-target-card .fni-vision-target-total,
+#root .fni-vision-soul-target-card .fni-vision-target-summary,
+#root .fni-vision-soul-target-card .fni-vision-target-remaining,
+#root .fni-vision-soul-target-card .fni-vision-target-remaining-value {
+  color: #F8FAFC !important;
+}
+#root .fni-vision-soul-target-card .fni-vision-target-total svg {
+  color: #F2CC75 !important;
+}
+#root .fni-vision-soul-target-card .fni-vision-target-remaining-value {
+  font-weight: 800 !important;
+}
+#root .fni-vision-soul-target-card .fni-vision-target-summary {
+  border-color: rgb(248 250 252 / 24%) !important;
+}
+html.dark #root .fni-vision-soul-target-card {
+  background: linear-gradient(135deg, #142B4A 0%, #203D63 100%) !important;
+  border-color: #456487 !important;
+  color: #F8FAFC !important;
+}
+html.dark #root .fni-vision-soul-target-card :is(.fni-vision-target-heading,.fni-vision-target-won,.fni-vision-target-sources) {
+  color: #F2CC75 !important;
+}
+html.dark #root .fni-vision-soul-target-card :is(.fni-vision-target-progress,.fni-vision-target-total,.fni-vision-target-summary,.fni-vision-target-remaining,.fni-vision-target-remaining-value) {
+  color: #F8FAFC !important;
+}
+html.dark #root .fni-vision-soul-target-card .fni-vision-target-total svg {
+  color: #F2CC75 !important;
+}
