@@ -34,7 +34,7 @@ for (const [name, css] of [['src/index.css', legacyCss], ['fniDarkModeOverrides.
 }
 
 // Admin mobile navigation must expose exactly Home, Cells, Reports and Comms.
-const adminMobileNav = layout.match(/\\(isAdmin\\s*\\?\\s*\\[([\\s\\S]*?)\\]\\s*:\\s*\\[/)?.[1] || '';
+const adminMobileNav = layout.match(/\(isAdmin\s*\?\s*\[([\s\S]*?)\]\s*:\s*\[/)?.[1] || '';
 assert.ok(adminMobileNav.includes("label: 'Home'"), 'Admin mobile navigation uses Home as its first item.');
 assert.ok(adminMobileNav.includes("label: 'Cells'") && adminMobileNav.includes("label: 'Reports'") && adminMobileNav.includes("label: 'Comms'"), 'Admin mobile navigation retains Cells, Reports and Comms.');
 assert.ok(!adminMobileNav.includes("label: 'More'"), 'More is not duplicated in the Admin bottom navigation.');
@@ -44,6 +44,6 @@ assert.match(theme, /FNI Learning Portal — unified midnight-navy surfaces/);
 for (const selector of ['.fni-learning-workspace', '.fni-learning-topbar', '.fni-learning-sidebar', '.fni-learning-mobile-nav', '.fni-learning-stitch']) {
   assert.ok(theme.includes(selector), `Learning Portal dark theme covers ${selector}`);
 }
-assert.match(theme, /#0D1420[\\s\\S]*#121B29[\\s\\S]*#182638[\\s\\S]*#2B3A4D/);
+assert.match(theme, /#0D1420[\s\S]*#121B29[\s\S]*#182638[\s\S]*#2B3A4D/);
 
 console.log('FNI all-screen theme consistency regression checks passed.');
