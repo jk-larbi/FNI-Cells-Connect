@@ -38,14 +38,16 @@ assert.match(messaging, /groupBibleBotOpen/);
 assert.match(messaging, /isBibleBotOpen/);
 assert.ok(messaging.includes('@(?:bible|fni'), 'Both chat composers should support the Bible Bot command.');
 
-assert.match(learning, /LEARNING/);
-assert.match(learning, /MY PROGRESS/);
-assert.match(learning, /RESOURCES/);
-assert.match(learning, /fni-learning-mobile-group-grid/);
+assert.match(learning, /fni-learning-mobile-nav/);
+assert.match(learning, /sections\.map\(sec =>/);
+assert.doesNotMatch(learning, /mobileSectionGroups|fni-learning-mobile-group-grid/);
 assert.match(learning, /Questions & Discussions/);
-assert.match(css, /\.fni-learning-mobile-group/);
-assert.match(css, /grid-template-columns:repeat\(3,minmax\(0,1fr\)\)/);
-assert.match(css, /-webkit-line-clamp:2/);
+assert.match(css, /Learning Hub mobile navigation: one swipeable destination carousel/);
+assert.match(css, /scroll-snap-type:x mandatory/);
+assert.match(css, /flex:0 0 132px/);
+assert.match(gateway, /setSuggestion\(result\)/);
+assert.match(gateway, /Tap to send to chat/);
+assert.match(gateway, /lookupScripture\(query,version\)/);
 
 const versionSuffix = /^(.*?)(?:\s+|\(|\[|,)+(KJV|WEB|ASV)\)?\]?$/i;
 assert.equal('John 3:16 KJV'.match(versionSuffix)?.[2].toUpperCase(), 'KJV');
