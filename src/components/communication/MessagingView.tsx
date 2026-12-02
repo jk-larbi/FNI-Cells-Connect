@@ -1127,6 +1127,7 @@ const GroupChatConversation: React.FC<GroupChatConversationProps> = ({
     const bibleCommand = beforeCursor.match(/(?:^|\s)@(?:bible|fni\s+bible\s+bot)\s+(.*)$/i);
     if (bibleCommand) {
       setGroupMentionQuery(null);
+      setDraft(text.slice(0, beforeCursor.lastIndexOf('@')).trimEnd());
       setGroupBibleBotInitialQuery(bibleCommand[1] || '');
       setGroupBibleBotOpen(true);
       return;
@@ -3168,6 +3169,7 @@ export const MessagingView: React.FC<MessagingViewProps> = ({
     const bibleCommand = textBeforeCursor.match(/(?:^|\s)@(?:bible|fni\s+bible\s+bot)\s+(.*)$/i);
     if (bibleCommand) {
       setMentionQuery(null);
+      setInputText(text.slice(0, textBeforeCursor.lastIndexOf('@')).trimEnd());
       setBibleBotInitialQuery(bibleCommand[1] || '');
       setIsBibleBotOpen(true);
       return;
