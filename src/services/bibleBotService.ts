@@ -20,15 +20,7 @@ export const BIBLE_BOT_MENTION_USER = {
   cellName: 'Type a reference such as John 3:16 KJV',
 };
 
-export interface BibleLookupResult {
-  reference: string;
-  version: BibleVersionCode;
-  versionName: string;
-  text: string;
-  verseCount: number;
-}
-
-const BOOKS = [
+export const BIBLE_BOOKS = [
   'Genesis','Exodus','Leviticus','Numbers','Deuteronomy','Joshua','Judges','Ruth',
   '1 Samuel','2 Samuel','1 Kings','2 Kings','1 Chronicles','2 Chronicles','Ezra',
   'Nehemiah','Esther','Job','Psalms','Proverbs','Ecclesiastes','Song of Solomon',
@@ -39,6 +31,20 @@ const BOOKS = [
   '1 Thessalonians','2 Thessalonians','1 Timothy','2 Timothy','Titus','Philemon',
   'Hebrews','James','1 Peter','2 Peter','1 John','2 John','3 John','Jude','Revelation',
 ] as const;
+
+export interface BibleVerse {
+  verse: number;
+  text: string;
+}
+
+export interface BibleLookupResult {
+  reference: string;
+  version: BibleVersionCode;
+  versionName: string;
+  text: string;
+  verseCount: number;
+  verses: BibleVerse[];
+}
 
 const BOOK_ALIASES: Record<string, string> = {
   gen:'Genesis',ge:'Genesis',ex:'Exodus',exo:'Exodus',exod:'Exodus',
@@ -90,8 +96,8 @@ function parseReference(raw: string): string | null {
   if (!match) return null;
 
   const rawBook = normalizeBook(match[1]);
-  const canonical = BOOKS.find(book => normalizeBook(book) === rawBook)
-    || BOOKS.find(book => normalizeBook(book) === BOOK_ALIASES[rawBook]?.toLowerCase().replace(/[\s.]/g, ''));
+  const canonical = BIBLE_BOOKS.find(book => normalizeBook(book) === rawBook)
+    || BIBLE_BOOKS.find(book => normalizeBook(book) === normalizeBook(BOOK_ALIASES[rawBook] || ''));
   if (!canonical) return null;
 
   const chapter = Number(match[2]);
@@ -150,17 +156,17 @@ export async function lookupScripture(
     throw new Error(payload.error || 'That scripture reference was not found.');
   }
 
-  const verses = Array.isArray(payload.verses) ? payload.verses : [];
-  const selected = verses.length > 10 ? verses.slice(0, 10) : verses;
-  const text = selected.length > 1
-    ? selected.map(item => `[${item.verse}] ${cleanText(item.text)}`).join(' ')
-    : cleanText(selected[0]?.text || payload.text || '');
+  const verses: BibleVerse[] = Array.isArray(payload.verses)
+    ? payload.verses.map(item => ({ verse: item.verse, text: cleanText(item.text) }))
+    : [{ verse: 1, text: cleanText(payload.text || '') }];
+  const text = verses.map(item => `[${item.verse}] ${item.text}`).join(' ');
   const result: BibleLookupResult = {
     reference: payload.reference || reference,
     version,
     versionName: option.name,
-    text: `${text}${verses.length > selected.length ? ' … (first 10 verses shown)' : ''}`,
-    verseCount: selected.length || 1,
+    text,
+    verseCount: verses.length,
+    verses,
   };
   cache.set(key, result);
   return result;
