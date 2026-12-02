@@ -193,3 +193,32 @@ html.dark #root table tbody tr:hover { background: #182638 !important; }
     -webkit-overflow-scrolling: touch;
   }
 }
+
+
+/* Section hubs and More screen use the same dark surfaces as the main workspace */
+html.dark #root .fni-section-hub-header,
+html.dark #root .fni-more-header {
+  background: #121B29 !important;
+  border-color: #2B3A4D !important;
+  color: #F1F5F9 !important;
+}
+html.dark #root .fni-section-hub-header h1,
+html.dark #root .fni-more-header h1 { color: #F1F5F9 !important; }
+html.dark #root .fni-section-hub-header p,
+html.dark #root .fni-more-header p { color: #A8B6C8 !important; }
+html.dark #root .fni-section-hub-card,
+html.dark #root .fni-more-action {
+  background: #121B29 !important;
+  border-color: #2B3A4D !important;
+  color: #E6EDF5 !important;
+}
+html.dark #root .fni-section-hub-card:hover,
+html.dark #root .fni-more-action:hover { background: #182638 !important; }
+html.dark #root .fni-section-hub-card :is(span,svg),
+html.dark #root .fni-more-action :is(span,svg) { border-color: #2B3A4D; }
+html.dark #root .fni-more-icon {
+  background: #263B59 !important;
+  color: #E5B85C !important;
+}
+html.dark #root .fni-more-title { color: #F1F5F9 !important; }
+html.dark #root .fni-more-description { color: #A8B6C8 !important; }
