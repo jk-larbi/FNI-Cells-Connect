@@ -7,7 +7,7 @@
     "dev": "vite",
     "build": "tsc && vite build",
     "preview": "vite preview",
-    "test": "node scripts/test-fni-system.mjs && node scripts/test-calling-system.mjs && node scripts/test-learning-quiz-security.mjs && node scripts/test-chat-messaging-upgrades.mjs && node scripts/test-auth-portal-views.mjs && node scripts/test-private-chat-stitch.mjs",
+    "test": "node scripts/test-fni-system.mjs && node scripts/test-calling-system.mjs && node scripts/test-learning-quiz-security.mjs && node scripts/test-chat-messaging-upgrades.mjs && node scripts/test-auth-portal-views.mjs && node scripts/test-private-chat-stitch.mjs && node scripts/test-bible-bot.mjs && node scripts/test-analytics-trends.mjs && node scripts/test-theme-consistency.mjs",
     "test:reminders": "node scripts/test-activity-reminders.mjs",
     "test:calling": "node scripts/test-calling-system.mjs",
     "test:notifications": "node scripts/test-notification-system.mjs",
@@ -45,6 +45,12 @@
     "postcss": "^8.4.49",
     "tailwindcss": "^3.4.15",
     "typescript": "^5.6.3",
-    "vite": "^5.4.11"
+    "vite": "^6.4.6"
+  },
+  "overrides": {
+    "cross-spawn": "7.1.0",
+    "tar": "8.0.2",
+    "websocket-driver": "0.8.1",
+    "@grpc/grpc-js": "1.13.6"
   }
 }

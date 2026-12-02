@@ -1115,7 +1115,7 @@ html.dark #root .fni-cell-meeting-dossier :is(input,textarea,select) {
   border-color: #2E3B4E !important;
   color: #E8EDF5 !important;
 }
-html.dark #root .fni-cell-meeting-dossier :is(.text-[#C6A45A],.text-[#8E6C23]) { color: #EEC068 !important; }
+html.dark #root .fni-cell-meeting-dossier :is([class~="text-[#C6A45A]"],[class~="text-[#8E6C23]"]) { color: #EEC068 !important; }
 
 html.dark #root .fni-evangelism-followups {
   background: #101620 !important;
@@ -1219,7 +1219,7 @@ html.dark #root .fni-tutor-dashboard :is(
   color: #E8EDF5 !important;
   box-shadow: none !important;
 }
-html.dark #root .fni-tutor-dashboard .bg-\[\#F5F7FA\] {
+html.dark #root .fni-tutor-dashboard [class~="bg-[#F5F7FA]"] {
   background: #1C2636 !important;
   border-color: #2E3B4E !important;
 }
@@ -1401,7 +1401,7 @@ html.dark #root .fni-glass-sidebar [aria-current="page"] > div > span.rounded-2x
 }
 
 /* Active indicator dot (small circle on the right) */
-html.dark #root .fni-glass-sidebar [aria-current="page"] span.rounded-full.bg-\[#C6A45A\],
+html.dark #root .fni-glass-sidebar [aria-current="page"] span.rounded-full.bg-\[\#C6A45A\],
 html.dark #root .fni-glass-sidebar nav > button[aria-current="page"] .w-1\.5.h-1\.5 { background: #142842 !important; }
 
 /* ── 6. Inactive nav item icons ──────────────────────────────────────────── */
@@ -1415,9 +1415,9 @@ html.dark #root .fni-glass-sidebar nav > div > div:first-child:not([aria-current
 }
 
 /* ── 7. Notification badge in sidebar (gold, not red) ────────────────────── */
-html.dark #root .fni-glass-sidebar span.bg-\[#B42318\],
+html.dark #root .fni-glass-sidebar span.bg-\[\#B42318\],
 html.dark #root .fni-glass-sidebar span[style*="#B42318"],
-html.dark #root .fni-glass-sidebar .inline-flex.rounded-full.bg-\[#B42318\] {
+html.dark #root .fni-glass-sidebar .inline-flex.rounded-full.bg-\[\#B42318\] {
   background-color: #EEC068 !important;
   color: #412D00 !important;
   -webkit-text-fill-color: #412D00 !important;
@@ -1449,7 +1449,7 @@ html.dark #root .fni-glass-sidebar .fni-glass-panel .text-slate-900,
 html.dark #root .fni-glass-sidebar .fni-glass-panel .text-xs.font-bold { color: #E8EDF5 !important; }
 html.dark #root .fni-glass-sidebar .fni-glass-panel .text-slate-500,
 html.dark #root .fni-glass-sidebar .fni-glass-panel .text-\[10px\] { color: #A8B6C8 !important; }
-html.dark #root .fni-glass-sidebar .fni-glass-panel .text-\[#142B4A\] { color: #E8EDF5 !important; }
+html.dark #root .fni-glass-sidebar .fni-glass-panel .text-\[\#142B4A\] { color: #E8EDF5 !important; }
 html.dark #root .fni-glass-sidebar .fni-glass-panel .text-slate-200 { color: #E8EDF5 !important; }
 html.dark #root .fni-glass-sidebar .fni-glass-panel .text-slate-400 { color: #A8B6C8 !important; }
 html.dark #root .fni-glass-sidebar .fni-glass-panel .font-semibold { color: #E8EDF5 !important; }
@@ -1464,7 +1464,7 @@ html.dark #root .fni-sidebar-tooltip {
 
 /* ── 11. Collapsed rail active icon button ───────────────────────────────── */
 html.dark #root .fni-glass-sidebar nav > div > button[class*="bg-[#142B4A]"],
-html.dark #root .fni-glass-sidebar nav > div > button.bg-\[#142B4A\] {
+html.dark #root .fni-glass-sidebar nav > div > button.bg-\[\#142B4A\] {
   background: #8BB5DC !important;
   color: #142842 !important;
 }
@@ -1496,13 +1496,13 @@ html.dark #root .fni-glass-header button[aria-label="Open left navigation menu"]
 }
 
 /* Deadline / cycle pills in header */
-html.dark #root .fni-glass-header .rounded-full.bg-\[#F5F7FA\],
+html.dark #root .fni-glass-header .rounded-full.bg-\[\#F5F7FA\],
 html.dark #root .fni-glass-header [class*="dark:bg-[#152238]"] {
   background: #1C2636 !important;
   border-color: #2E3B4E !important;
 }
-html.dark #root .fni-glass-header .text-\[#142B4A\] { color: #E8EDF5 !important; }
-html.dark #root .fni-glass-header .text-\[#667085\] { color: #A8B6C8 !important; }
+html.dark #root .fni-glass-header .text-\[\#142B4A\] { color: #E8EDF5 !important; }
+html.dark #root .fni-glass-header .text-\[\#667085\] { color: #A8B6C8 !important; }
 
 /* Notifications bell button in header */
 html.dark #root .fni-glass-header button[title*="Notification"],
@@ -1513,7 +1513,7 @@ html.dark #root .fni-glass-header button[title*="Dispatch"] {
 }
 
 /* Profile avatar initial chip */
-html.dark #root .fni-glass-header .rounded-full.bg-\[#142B4A\] {
+html.dark #root .fni-glass-header .rounded-full.bg-\[\#142B4A\] {
   background: #1E314C !important;
 }
 

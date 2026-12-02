@@ -266,3 +266,22 @@ html.dark .fni-analytics-stitch-page .fni-an-status.is-danger{background:#4B252B
 html.dark .fni-analytics-stitch-page .fni-an-status.is-neutral{background:#29394B;color:#C2CEDB}
 html.dark .fni-analytics-stitch-page input::placeholder{color:#9EADBE}
 html.dark .fni-analytics-stitch-page select option{background:#1C2636;color:#E8EDF5}
+
+
+/* Interactive eight-period trend summary */
+.fni-an-attendance-grid{grid-template-columns:minmax(0,1.4fr) minmax(250px,.85fr) minmax(240px,.85fr)}
+.fni-an-trends-card{display:flex;min-width:0;flex-direction:column;justify-content:space-between;gap:16px;padding:20px 18px 16px;border:1px solid #2B3A4D;border-radius:12px;background:#121B29;color:#F1F5F9;box-shadow:0 8px 22px rgba(13,20,32,.12)}
+.fni-an-trends-copy h3{margin:0;color:#F1F5F9;font:700 18px/1.25 "Libre Franklin",sans-serif}
+.fni-an-trends-copy p{margin:8px 0 0;color:#B8C6D7;font:400 12px/1.55 "Source Sans 3",sans-serif}
+.fni-an-trends-pct{color:#E5B85C;font-weight:700}
+.fni-an-trends-bars{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));align-items:end;gap:8px;height:112px;padding:6px 3px 2px}
+.fni-an-trends-bar-btn{display:flex;min-width:0;height:100%;align-items:flex-end;justify-content:center;padding:0;border:0;background:transparent;cursor:pointer}
+.fni-an-trends-bar-btn:disabled{cursor:default;opacity:.35}
+.fni-an-trends-pill{display:block;width:12px;max-width:100%;min-height:16px;border-radius:999px;background:rgba(139,181,220,.38);transition:transform 160ms ease,background-color 160ms ease,box-shadow 160ms ease}
+.fni-an-trends-bar-btn:not(:disabled):hover .fni-an-trends-pill{background:#8BB5DC;transform:translateY(-2px)}
+.fni-an-trends-bar-btn.is-active .fni-an-trends-pill{background:#E5B85C;box-shadow:0 0 12px rgba(229,184,92,.28)}
+.fni-an-trends-caption{display:flex;align-items:center;justify-content:space-between;gap:8px;padding-top:10px;border-top:1px solid #2B3A4D;color:#A8B6C8;font-size:10px}
+.fni-an-trends-caption strong{color:#F1F5F9;font:700 10px "Libre Franklin",sans-serif;font-variant-numeric:tabular-nums;text-align:right}
+@media(max-width:1180px){.fni-an-attendance-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.fni-an-trends-card{grid-column:1/-1}}
+@media(max-width:760px){.fni-an-attendance-grid{grid-template-columns:minmax(0,1fr)}.fni-an-trends-card{grid-column:auto}.fni-an-trends-bars{gap:6px;height:100px}}
+@media(prefers-reduced-motion:reduce){.fni-an-trends-pill{transition:none}}
