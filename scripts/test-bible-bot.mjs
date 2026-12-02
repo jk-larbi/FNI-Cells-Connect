@@ -24,7 +24,7 @@ assert.match(messaging, /BIBLE_BOT_MENTION_USER/);
 assert.match(messaging, /BIBLE_BOT_ID/);
 assert.match(messaging, /groupBibleBotOpen/);
 assert.match(messaging, /isBibleBotOpen/);
-assert.match(messaging, /@\(bible\|fni/);
+assert.ok(messaging.includes('@(?:bible|fni'), 'Both chat composers should support the Bible Bot command.');
 
 const versionSuffix = /^(.*?)(?:\s+|\(|\[|,)+(KJV|WEB|ASV)\)?\]?$/i;
 assert.equal('John 3:16 KJV'.match(versionSuffix)?.[2].toUpperCase(), 'KJV');
