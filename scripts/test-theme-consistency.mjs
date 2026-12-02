@@ -1,5 +1,6 @@
 import fs from 'node:fs';
 import assert from 'node:assert/strict';
+// CI regression coverage for the all-screen theme selector cleanup.
 
 const main = fs.readFileSync(new URL('../src/main.tsx', import.meta.url), 'utf8');
 const theme = fs.readFileSync(new URL('../src/components/layout/fniAllScreensThemeConsistency.css', import.meta.url), 'utf8');
