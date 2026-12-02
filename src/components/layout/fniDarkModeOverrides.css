@@ -1115,7 +1115,7 @@ html.dark #root .fni-cell-meeting-dossier :is(input,textarea,select) {
   border-color: #2E3B4E !important;
   color: #E8EDF5 !important;
 }
-html.dark #root .fni-cell-meeting-dossier :is(.text-[#C6A45A],.text-[#8E6C23]) { color: #EEC068 !important; }
+html.dark #root .fni-cell-meeting-dossier :is([class~="text-[#C6A45A]"],[class~="text-[#8E6C23]"]) { color: #EEC068 !important; }
 
 html.dark #root .fni-evangelism-followups {
   background: #101620 !important;
@@ -1219,7 +1219,7 @@ html.dark #root .fni-tutor-dashboard :is(
   color: #E8EDF5 !important;
   box-shadow: none !important;
 }
-html.dark #root .fni-tutor-dashboard .bg-\[\#F5F7FA\] {
+html.dark #root .fni-tutor-dashboard [class~="bg-[#F5F7FA]"] {
   background: #1C2636 !important;
   border-color: #2E3B4E !important;
 }
