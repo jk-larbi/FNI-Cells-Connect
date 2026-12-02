@@ -46,5 +46,11 @@
     "tailwindcss": "^3.4.15",
     "typescript": "^5.6.3",
     "vite": "^6.4.6"
+  },
+  "overrides": {
+    "cross-spawn": "7.1.0",
+    "tar": "8.0.2",
+    "websocket-driver": "0.8.1",
+    "@grpc/grpc-js": "1.13.6"
   }
 }
