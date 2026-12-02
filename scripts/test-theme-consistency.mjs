@@ -50,4 +50,11 @@ for (const token of ['#0D1420', '#121B29', '#182638', '#2B3A4D']) {
   assert.ok(theme.includes(token), `Learning Portal dark theme is missing ${token}`);
 }
 
+const dashboard = fs.readFileSync(new URL('../src/components/dashboard/DashboardView.tsx', import.meta.url), 'utf8');
+assert.ok(dashboard.includes('fni-annual-soul-target-card'), 'Annual soul-winning target card has a dedicated contrast scope.');
+assert.match(theme, /#root \.fni-annual-soul-target-card[\s\S]*background: #FDF8E8 !important[\s\S]*color: #142842 !important/);
+assert.match(theme, /html\.dark #root \.fni-annual-soul-target-card[\s\S]*background: #121B29 !important[\s\S]*color: #F1F5F9 !important/);
+assert.match(theme, /\.fni-an-target-card[\s\S]*color: #142842 !important/);
+assert.match(theme, /html\.dark #root \.fni-analytics-stitch-page \.fni-an-target-card[\s\S]*color: #F1F5F9 !important/);
+
 console.log('FNI all-screen theme consistency regression checks passed.');

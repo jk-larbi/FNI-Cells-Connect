@@ -296,3 +296,39 @@ html.dark #root .fni-learning-stitch :is(input,select,textarea) {
 }
 html.dark #root .fni-learning-stitch :is(input,textarea)::placeholder { color: #A8B6C8 !important; opacity: 1 !important; }
 html.dark #root .fni-learning-stitch :is(button,a):focus-visible { outline: 2px solid #E5B85C !important; outline-offset: 2px; }
+
+
+/* Soul-winning target summary: readable labels and values on both themes. */
+#root .fni-annual-soul-target-card {
+  background: #FDF8E8 !important;
+  border-color: #E9D9AC !important;
+  color: #142842 !important;
+}
+#root .fni-annual-soul-target-card :is(h1,h2,h3,strong,b) { color: #142842 !important; }
+#root .fni-annual-soul-target-card :is(span,p,small,label) { color: #526477 !important; }
+#root .fni-annual-soul-target-card :is(svg) { color: #8E6C23; }
+#root .fni-annual-soul-target-card :is(button,a) { color: #142842 !important; }
+html.dark #root .fni-annual-soul-target-card {
+  background: #121B29 !important;
+  border-color: #2B3A4D !important;
+  color: #F1F5F9 !important;
+}
+html.dark #root .fni-annual-soul-target-card :is(h1,h2,h3,strong,b) { color: #F1F5F9 !important; }
+html.dark #root .fni-annual-soul-target-card :is(span,p,small,label) { color: #A8B6C8 !important; }
+html.dark #root .fni-annual-soul-target-card :is(svg) { color: #E5B85C; }
+html.dark #root .fni-annual-soul-target-card :is(button,a) { color: #F1F5F9 !important; }
+
+/* Analytics dashboard's compact annual target card. */
+#root .fni-analytics-stitch-page .fni-an-target-card {
+  background: #FDF8E8 !important;
+  color: #142842 !important;
+}
+#root .fni-analytics-stitch-page .fni-an-target-card :is(span,small,p) { color: #526477 !important; }
+#root .fni-analytics-stitch-page .fni-an-target-card strong { color: #142842 !important; }
+html.dark #root .fni-analytics-stitch-page .fni-an-target-card {
+  background: #121B29 !important;
+  border-color: #2B3A4D !important;
+  color: #F1F5F9 !important;
+}
+html.dark #root .fni-analytics-stitch-page .fni-an-target-card :is(span,small,p) { color: #A8B6C8 !important; }
+html.dark #root .fni-analytics-stitch-page .fni-an-target-card strong { color: #F1F5F9 !important; }
