@@ -1124,7 +1124,7 @@ const GroupChatConversation: React.FC<GroupChatConversationProps> = ({
     setDraft(text);
     const cursor = event.target.selectionStart ?? text.length;
     const beforeCursor = text.slice(0, cursor);
-    const bibleCommand = beforeCursor.match(/(?:^|\\s)@(?:bible|fni\\s+bible\\s+bot)\\s+(.*)$/i);
+    const bibleCommand = beforeCursor.match(/(?:^|\s)@(?:bible|fni\s+bible\s+bot)\s+(.*)$/i);
     if (bibleCommand) {
       setGroupMentionQuery(null);
       setGroupBibleBotInitialQuery(bibleCommand[1] || '');
@@ -1147,7 +1147,7 @@ const GroupChatConversation: React.FC<GroupChatConversationProps> = ({
     if (groupMentionStartIndex < 0) return;
     const cursor = groupComposerRef.current?.selectionStart ?? draft.length;
     if (user.id === BIBLE_BOT_ID) {
-      const updated = `${draft.slice(0, groupMentionStartIndex)}${draft.slice(cursor)}`.replace(/\\s{2,}/g, ' ').trimStart();
+      const updated = `${draft.slice(0, groupMentionStartIndex)}${draft.slice(cursor)}`.replace(/\s{2,}/g, ' ').trimStart();
       setDraft(updated);
       setGroupMentionQuery(null);
       setGroupBibleBotInitialQuery('');
@@ -1612,7 +1612,7 @@ const GroupChatConversation: React.FC<GroupChatConversationProps> = ({
               initialQuery={groupBibleBotInitialQuery}
               onClose={() => { setGroupBibleBotOpen(false); setGroupBibleBotInitialQuery(''); requestAnimationFrame(() => groupComposerRef.current?.focus()); }}
               onSendScripture={formatted => { void send(undefined, formatted); }}
-              onInsertScripture={formatted => { setDraft(previous => previous.trim() ? `${previous.trimEnd()}\\n\\n${formatted}` : formatted); requestAnimationFrame(() => groupComposerRef.current?.focus()); }}
+              onInsertScripture={formatted => { setDraft(previous => previous.trim() ? `${previous.trimEnd()}\n\n${formatted}` : formatted); requestAnimationFrame(() => groupComposerRef.current?.focus()); }}
             />
             <textarea ref={groupComposerRef} value={draft} onChange={handleGroupDraftChange} rows={1} placeholder={replyToMessage ? "Write a reply…" : "Message this group… use @ to mention"} className="fni-group-chat-input w-full resize-none max-h-32 rounded-2xl px-4 py-3 text-sm bg-[#EDF5FC] dark:bg-[#101620] border border-[#DCEAF6] dark:border-[#2E3B4E] focus:outline-none focus:ring-2 focus:ring-[#8BB5DC]" />
           </div>
@@ -3165,7 +3165,7 @@ export const MessagingView: React.FC<MessagingViewProps> = ({
 
     const cursorPos = e.target.selectionStart || 0;
     const textBeforeCursor = text.substring(0, cursorPos);
-    const bibleCommand = textBeforeCursor.match(/(?:^|\\s)@(?:bible|fni\\s+bible\\s+bot)\\s+(.*)$/i);
+    const bibleCommand = textBeforeCursor.match(/(?:^|\s)@(?:bible|fni\s+bible\s+bot)\s+(.*)$/i);
     if (bibleCommand) {
       setMentionQuery(null);
       setBibleBotInitialQuery(bibleCommand[1] || '');
@@ -3191,7 +3191,7 @@ export const MessagingView: React.FC<MessagingViewProps> = ({
     const before = inputText.substring(0, mentionStartIndex);
     const after = inputText.substring(cursorPos);
     if (user.id === BIBLE_BOT_ID) {
-      setInputText(`${before}${after}`.replace(/\\s{2,}/g, ' ').trimStart());
+      setInputText(`${before}${after}`.replace(/\s{2,}/g, ' ').trimStart());
       setMentionQuery(null);
       setBibleBotInitialQuery('');
       setIsBibleBotOpen(true);
@@ -6453,7 +6453,7 @@ export const MessagingView: React.FC<MessagingViewProps> = ({
                     initialQuery={bibleBotInitialQuery}
                     onClose={() => { setIsBibleBotOpen(false); setBibleBotInitialQuery(''); requestAnimationFrame(() => composerInputRef.current?.focus()); }}
                     onSendScripture={formatted => { void handleSendMessage(undefined, formatted); }}
-                    onInsertScripture={formatted => { setInputText(previous => previous.trim() ? `${previous.trimEnd()}\\n\\n${formatted}` : formatted); requestAnimationFrame(() => composerInputRef.current?.focus()); }}
+                    onInsertScripture={formatted => { setInputText(previous => previous.trim() ? `${previous.trimEnd()}\n\n${formatted}` : formatted); requestAnimationFrame(() => composerInputRef.current?.focus()); }}
                   />
                   {/* Floating Mention Autocomplete Dropdown */}
                   {mentionQuery !== null && (
