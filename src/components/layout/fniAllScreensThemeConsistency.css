@@ -376,3 +376,152 @@ html.dark #root .fni-vision-soul-target-card :is(.fni-vision-target-progress,.fn
 html.dark #root .fni-vision-soul-target-card .fni-vision-target-total svg {
   color: #F2CC75 !important;
 }
+
+
+/* Auth / tutor sign-up: explicit contrast and natural page scrolling.
+   Keep this scoped so it cannot alter the authenticated workspace. */
+#root .fni-auth-portal {
+  box-sizing: border-box !important;
+  min-height: 100vh !important;
+  min-height: 100svh !important;
+  height: auto !important;
+  max-height: none !important;
+  overflow-x: hidden !important;
+  overflow-y: auto !important;
+  overscroll-behavior-y: contain;
+  -webkit-overflow-scrolling: touch;
+  padding-bottom: max(1.25rem, env(safe-area-inset-bottom)) !important;
+}
+#root .fni-auth-portal > :is(header, main, footer),
+#root .fni-auth-portal .fni-auth-main,
+#root .fni-auth-portal .fni-auth-card {
+  flex: 0 0 auto !important;
+  min-height: min-content !important;
+}
+#root .fni-auth-portal .fni-auth-main {
+  width: 100% !important;
+  margin-top: 0 !important;
+  margin-bottom: 0 !important;
+}
+#root .fni-auth-portal .fni-auth-card {
+  max-width: 100% !important;
+  overflow: visible !important;
+}
+#root .fni-auth-portal[data-auth-view="tutor-signup"] {
+  justify-content: flex-start !important;
+  padding-top: max(1rem, env(safe-area-inset-top)) !important;
+}
+#root .fni-auth-portal .fni-auth-card > div:first-child {
+  min-width: 0 !important;
+  width: 100% !important;
+}
+#root .fni-auth-portal .fni-auth-card > div:first-child > button {
+  min-width: 0 !important;
+  min-height: 44px !important;
+  padding: 0.7rem 0.45rem !important;
+  color: #40536D !important;
+  background-color: transparent;
+  white-space: normal !important;
+  overflow-wrap: anywhere !important;
+  line-height: 1.25 !important;
+}
+#root .fni-auth-portal .fni-auth-card > div:first-child > button span {
+  display: inline-block !important;
+  color: inherit !important;
+  opacity: 1 !important;
+  visibility: visible !important;
+  font-size: 12px !important;
+  line-height: 1.3 !important;
+}
+#root .fni-auth-portal .fni-auth-card > div:first-child > button svg {
+  flex: 0 0 14px !important;
+  color: currentColor !important;
+  opacity: 1 !important;
+}
+#root .fni-auth-portal .fni-auth-card > div:first-child > button:has(+ button) {
+  color: #40536D !important;
+}
+#root .fni-auth-portal .fni-auth-card > div:first-child > button[class*="bg-"] {
+  background: #173B8F !important;
+  color: #FFFFFF !important;
+}
+#root .fni-auth-portal .fni-auth-card h2,
+#root .fni-auth-portal .fni-auth-card h3,
+#root .fni-auth-portal .fni-signup-prompt-copy strong {
+  color: #142B4A !important;
+  opacity: 1 !important;
+  visibility: visible !important;
+}
+#root .fni-auth-portal .fni-auth-card :is(p,span,label,.fni-signup-prompt-copy) {
+  opacity: 1;
+  visibility: visible;
+}
+#root .fni-auth-portal .fni-signup-prompt-action {
+  min-height: 48px !important;
+  color: #FFFFFF !important;
+  background: #173B8F !important;
+  border: 1px solid #173B8F !important;
+}
+#root .fni-auth-portal .fni-signup-prompt-action span,
+#root .fni-auth-portal .fni-signup-prompt-action svg {
+  color: #FFFFFF !important;
+  opacity: 1 !important;
+  visibility: visible !important;
+}
+#root .fni-auth-portal .fni-auth-footer-copy {
+  color: #526477 !important;
+  opacity: 1 !important;
+}
+html.dark #root .fni-auth-portal .fni-auth-card h2,
+html.dark #root .fni-auth-portal .fni-auth-card h3,
+html.dark #root .fni-auth-portal .fni-signup-prompt-copy strong {
+  color: #F1F5F9 !important;
+}
+html.dark #root .fni-auth-portal .fni-auth-card > div:first-child > button {
+  color: #C4D0DF !important;
+}
+html.dark #root .fni-auth-portal .fni-auth-card > div:first-child > button[class*="bg-"] {
+  background: #263B59 !important;
+  color: #FFFFFF !important;
+}
+html.dark #root .fni-auth-portal .fni-signup-prompt-action {
+  background: #263B59 !important;
+  border-color: #8BB5DC !important;
+}
+html.dark #root .fni-auth-portal .fni-auth-footer-copy {
+  color: #A8B6C8 !important;
+}
+@media (max-width: 639px) {
+  #root .fni-auth-portal {
+    justify-content: flex-start !important;
+    padding-left: 14px !important;
+    padding-right: 14px !important;
+    padding-top: max(12px, env(safe-area-inset-top)) !important;
+    padding-bottom: max(24px, env(safe-area-inset-bottom)) !important;
+    gap: 10px !important;
+  }
+  #root .fni-auth-portal .fni-auth-logo { margin-bottom: 12px !important; }
+  #root .fni-auth-portal .fni-auth-card {
+    padding: 18px 16px !important;
+    border-radius: 22px !important;
+  }
+  #root .fni-auth-portal .fni-auth-card > div:first-child {
+    gap: 5px !important;
+  }
+  #root .fni-auth-portal .fni-auth-card > div:first-child > button {
+    font-size: 11px !important;
+    letter-spacing: 0 !important;
+  }
+  #root .fni-auth-portal .fni-auth-footer-copy {
+    line-height: 1.5 !important;
+    overflow-wrap: anywhere !important;
+  }
+}
+
+html:has(#root .fni-auth-portal),
+body:has(#root .fni-auth-portal),
+#root:has(.fni-auth-portal) {
+  height: auto !important;
+  min-height: 100% !important;
+  overflow-y: auto !important;
+}

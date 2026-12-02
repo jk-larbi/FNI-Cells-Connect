@@ -295,19 +295,19 @@ export const AuthView: React.FC<AuthViewProps> = ({
 
       {/* Main Centered Container */}
       <main className="fni-auth-main w-full max-w-md mx-auto flex flex-col items-center text-center my-0 z-10">
-        {/* Official FNI Ministry Logo with Floating Animation & Glow */}
+        {/* Official FNI logo — shown in full without cropping or decorative glow. */}
         <div
-          className={`fni-auth-logo relative mb-5 transition-all duration-700 transform ${
-            isLoaded ? 'opacity-100 scale-100' : 'opacity-0 scale-90'
+          className={`fni-auth-logo mb-4 flex items-center justify-center transition-opacity duration-500 ${
+            isLoaded ? 'opacity-100' : 'opacity-0'
           }`}
         >
-          <div className="absolute -inset-2.5 rounded-3xl bg-gradient-to-r from-[#0F3E30]/25 via-[#C6A45A]/25 to-[#0F3E30]/25 dark:from-[#10B981]/30 dark:via-[#EEC068]/20 dark:to-[#10B981]/30 blur-md animate-pulse" />
-          <div className="absolute -inset-1 rounded-2xl border border-[#0F3E30]/20 dark:border-[#10B981]/40" />
-          <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl overflow-hidden border-2 border-white dark:border-[#2E3F55] shadow-xl bg-[#0F3E30] dark:bg-[#101620] flex items-center justify-center p-0.5 relative z-10 hover:scale-105 transition-transform duration-300">
+          <div className="flex h-[88px] w-[88px] sm:h-[104px] sm:w-[104px] items-center justify-center overflow-hidden rounded-full border border-[#E5EAF1] bg-white p-2 shadow-sm dark:border-[#34445A] dark:bg-[#F8FAFC]">
             <img
               src={`${import.meta.env.BASE_URL}fni-official-logo.jpg`}
-              alt="Forerunners Network International Official Logo"
-              className="w-full h-full object-cover rounded-xl"
+              alt="Forerunners Network International"
+              className="block h-full w-full object-contain object-center"
+              loading="eager"
+              decoding="async"
             />
           </div>
         </div>
