@@ -261,14 +261,16 @@ export const AnalyticsStitchDashboard: React.FC<AnalyticsStitchDashboardProps> =
     : Math.max(0, trendBars.findIndex(item => item.isDefaultPeak));
 
   const trendDeltaSummary = React.useMemo(() => {
-    const recorded = chartData.filter((row: any) => (Number(row[chartValueKey]) || 0) > 0);
     const metricLabel = overviewMetric === 'attendance' ? 'fellowship attendance' : 'souls won';
-    if (recorded.length < 2) {
+    if (chartData.length < 2) {
       return { hasDelta: false, direction: 'steady' as const, pctText: '', metricLabel };
     }
-    const previous = Number(recorded[recorded.length - 2][chartValueKey]) || 0;
-    const latest = Number(recorded[recorded.length - 1][chartValueKey]) || 0;
-    const percentage = previous > 0 ? Math.round(((latest - previous) / previous) * 100) : 0;
+    const previous = Number(chartData[chartData.length - 2][chartValueKey]) || 0;
+    const latest = Number(chartData[chartData.length - 1][chartValueKey]) || 0;
+    if (previous <= 0) {
+      return { hasDelta: false, direction: 'steady' as const, pctText: '', metricLabel };
+    }
+    const percentage = Math.round(((latest - previous) / previous) * 100);
     return {
       hasDelta: true,
       direction: percentage > 0 ? 'up' as const : percentage < 0 ? 'down' as const : 'steady' as const,
