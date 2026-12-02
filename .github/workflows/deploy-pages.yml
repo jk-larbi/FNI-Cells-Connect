@@ -45,9 +45,10 @@ jobs:
           npm run test:fni
           npm run test:notifications
 
-      - name: Run chat messaging regression checks
-        run: node scripts/test-chat-messaging-upgrades.mjs
-        run: node scripts/test-bible-bot.mjs
+      - name: Run chat messaging and Bible Bot regression checks
+        run: |
+          node scripts/test-chat-messaging-upgrades.mjs
+          node scripts/test-bible-bot.mjs
 
       - name: Build application
         run: npm run build
