@@ -524,7 +524,7 @@ html.dark thead th {
 html.dark tbody tr:hover {
   background-color: #1a2e44 !important;
 }
-html.dark tbody tr.bg-\[\#FFF5F5\],
+html.dark tbody tr[class~="bg-[#FFF5F5]"],
 html.dark tbody tr[class*="bg-[#FFF5F5]"] {
   background-color: #2d1217 !important;
 }
@@ -1197,11 +1197,11 @@ body {
   border-color: rgb(255 255 255 / .06) !important;
   border-top-left-radius: 5px !important;
 }
-.fni-community-mode .fni-swipe-message .text-\[\#142B4A\],
-.fni-community-mode .fni-swipe-message .text-\[\#667085\] { color: #d2ccdf !important; }
-.fni-community-mode .fni-swipe-message .bg-\[\#142B4A\] { background: #34303f !important; }
+.fni-community-mode .fni-swipe-message [class~="text-[#142B4A]"],
+.fni-community-mode .fni-swipe-message [class~="text-[#667085]"] { color: #d2ccdf !important; }
+.fni-community-mode .fni-swipe-message [class~="bg-[#142B4A]"] { background: #34303f !important; }
 .fni-community-mode .fni-swipe-message .bg-white { background: #34303f !important; }
-.fni-community-mode .fni-swipe-message .border-\[\#E3E8EF\] { border-color: rgb(255 255 255 / .1) !important; }
+.fni-community-mode .fni-swipe-message [class~="border-[#E3E8EF]"] { border-color: rgb(255 255 255 / .1) !important; }
 .fni-community-mode .fni-swipe-message button[aria-label="Message options"] { color: rgb(255 255 255 / .7) !important; }
 .fni-community-mode .fni-swipe-message .text-xs,
 .fni-community-mode .fni-swipe-message .text-\[10px\],
@@ -1253,13 +1253,13 @@ body {
 }
 .fni-community-mode .fni-chat-composer .bg-amber-50\/80,
 .fni-community-mode .fni-chat-composer .bg-white { background: #20212a !important; color: #f4f0fa !important; }
-.fni-community-mode .fni-chat-composer .text-\[\#142B4A\],
-.fni-community-mode .fni-chat-composer .text-\[\#667085\] { color: #c8c1d2 !important; }
-.fni-community-mode .fni-chat-composer .border-\[\#E3E8EF\] { border-color: rgb(255 255 255 / .1) !important; }
-.fni-community-mode .fni-community-stream .text-\[\#667085\] { color: #aaa4b5 !important; }
-.fni-community-mode .fni-community-stream .text-\[\#182230\] { color: #f3eff8 !important; }
+.fni-community-mode .fni-chat-composer [class~="text-[#142B4A]"],
+.fni-community-mode .fni-chat-composer [class~="text-[#667085]"] { color: #c8c1d2 !important; }
+.fni-community-mode .fni-chat-composer [class~="border-[#E3E8EF]"] { border-color: rgb(255 255 255 / .1) !important; }
+.fni-community-mode .fni-community-stream [class~="text-[#667085]"] { color: #aaa4b5 !important; }
+.fni-community-mode .fni-community-stream [class~="text-[#182230]"] { color: #f3eff8 !important; }
 .fni-community-mode .fni-community-stream .bg-white { background: #25232d !important; }
-.fni-community-mode .fni-community-stream .border-\[\#E3E8EF\] { border-color: rgb(255 255 255 / .1) !important; }
+.fni-community-mode .fni-community-stream [class~="border-[#E3E8EF]"] { border-color: rgb(255 255 255 / .1) !important; }
 .fni-community-mode .fni-community-stream .fni-swipe-message .bg-amber-50,
 .fni-community-mode .fni-community-stream .fni-swipe-message .bg-emerald-50,
 .fni-community-mode .fni-community-stream .fni-swipe-message .bg-purple-50 { color: #eee !important; }
@@ -3597,7 +3597,7 @@ html.dark .fni-chat-composer textarea:focus-visible {
   border-color:rgba(142,108,35,.65);
   background:#FFFFFF;
 }
-.fni-notification-center .group.relative.rounded-2xl.border:has(.bg-\[\#EAF1FA\]) {
+.fni-notification-center .group.relative.rounded-2xl.border:has([class~="bg-[#EAF1FA]"]) {
   background:#FDF8E8;
   border-color:#E8D7A9;
 }
@@ -6167,27 +6167,27 @@ html.dark .fni-admin-stitch-shell .fni-cell-meeting-dossier h3,
 html.dark .fni-admin-stitch-shell .fni-cell-meeting-dossier strong,
 html.dark .fni-admin-stitch-shell .fni-cell-meeting-dossier b,
 html.dark .fni-admin-stitch-shell .fni-cell-meeting-dossier label,
-html.dark .fni-admin-stitch-shell .fni-cell-meeting-dossier .text-\[\#142B4A\],
-html.dark .fni-admin-stitch-shell .fni-cell-meeting-dossier .text-\[\#182230\] {
+html.dark .fni-admin-stitch-shell .fni-cell-meeting-dossier [class~="text-[#142B4A]"],
+html.dark .fni-admin-stitch-shell .fni-cell-meeting-dossier [class~="text-[#182230]"] {
   color:#E8EDF5 !important;
 }
-html.dark .fni-admin-stitch-shell .fni-cell-meeting-dossier .text-\[\#667085\],
+html.dark .fni-admin-stitch-shell .fni-cell-meeting-dossier [class~="text-[#667085]"],
 html.dark .fni-admin-stitch-shell .fni-cell-meeting-dossier .text-slate-500,
 html.dark .fni-admin-stitch-shell .fni-cell-meeting-dossier .text-slate-600 {
   color:#A8B6C8 !important;
 }
-html.dark .fni-admin-stitch-shell .fni-cell-meeting-dossier .bg-\[\#F5F7FA\],
-html.dark .fni-admin-stitch-shell .fni-cell-meeting-dossier .bg-\[\#FAF6EE\],
+html.dark .fni-admin-stitch-shell .fni-cell-meeting-dossier [class~="bg-[#F5F7FA]"],
+html.dark .fni-admin-stitch-shell .fni-cell-meeting-dossier [class~="bg-[#FAF6EE]"],
 html.dark .fni-admin-stitch-shell .fni-cell-meeting-dossier .bg-white {
   background:#1C2636 !important;
 }
-html.dark .fni-admin-stitch-shell .fni-cell-meeting-dossier .border-\[\#E3E8EF\],
+html.dark .fni-admin-stitch-shell .fni-cell-meeting-dossier [class~="border-[#E3E8EF]"],
 html.dark .fni-admin-stitch-shell .fni-cell-meeting-dossier .border-slate-200 {
   border-color:#354863 !important;
 }
-html.dark .fni-admin-stitch-shell .fni-cell-meeting-dossier .text-\[\#23845B\] { color:#75D6A0 !important; }
-html.dark .fni-admin-stitch-shell .fni-cell-meeting-dossier .text-\[\#C74646\] { color:#FF9B9B !important; }
-html.dark .fni-admin-stitch-shell .fni-cell-meeting-dossier .text-\[\#C6A45A\] { color:#EEC068 !important; }
+html.dark .fni-admin-stitch-shell .fni-cell-meeting-dossier [class~="text-[#23845B]"] { color:#75D6A0 !important; }
+html.dark .fni-admin-stitch-shell .fni-cell-meeting-dossier [class~="text-[#C74646]"] { color:#FF9B9B !important; }
+html.dark .fni-admin-stitch-shell .fni-cell-meeting-dossier [class~="text-[#C6A45A]"] { color:#EEC068 !important; }
 html.dark .fni-admin-stitch-shell .fni-cell-meeting-dossier input,
 html.dark .fni-admin-stitch-shell .fni-cell-meeting-dossier textarea,
 html.dark .fni-admin-stitch-shell .fni-cell-meeting-dossier select {
@@ -7168,11 +7168,11 @@ html.dark .fni-ministry-overview>header>div:last-child{border-color:#3A4A60;back
 html.dark .fni-ministry-overview>section[aria-label="Ministry totals"]>button,html.dark .fni-ministry-overview>section[aria-label="Ministry totals"]>div,html.dark .fni-ministry-overview>section[aria-label="Attendance trend for the last six weeks"],html.dark .fni-ministry-overview>button.w-full.rounded-2xl,html.dark .fni-ministry-overview>section.grid.grid-cols-2:not([aria-label])>div,html.dark .fni-ministry-overview details{border-color:#2E3B4E;background:#161E2B;box-shadow:none}
 html.dark .fni-ministry-overview>section[aria-label="Attendance trend for the last six weeks"]>div:first-child>span{border-color:#3A4A60;background:#1C2636;color:#E8EDF5}
 html.dark .fni-ministry-overview details>div{border-color:#2E3B4E}
-html.dark .fni-ministry-overview details .bg-white,html.dark .fni-ministry-overview details .bg-\[\#F7F9FC\]{border-color:#3A4A60;background:#1C2636}
-html.dark .fni-ministry-overview details .text-\[\#182230\],html.dark .fni-ministry-overview details .text-\[\#142842\]{color:#E8EDF5}
-html.dark .fni-ministry-overview details .border-\[\#DCE3EC\]{border-color:#3A4A60}
+html.dark .fni-ministry-overview details .bg-white,html.dark .fni-ministry-overview details [class~="bg-[#F7F9FC]"]{border-color:#3A4A60;background:#1C2636}
+html.dark .fni-ministry-overview details [class~="text-[#182230]"],html.dark .fni-ministry-overview details [class~="text-[#142842]"]{color:#E8EDF5}
+html.dark .fni-ministry-overview details [class~="border-[#DCE3EC]"]{border-color:#3A4A60}
 html.dark .fni-ministry-overview details .bg-emerald-50{background:#173D2B}
-html.dark .fni-ministry-overview details .text-emerald-700,html.dark .fni-ministry-overview details .text-\[\#23845B\]{color:#A7E0BD}
+html.dark .fni-ministry-overview details .text-emerald-700,html.dark .fni-ministry-overview details [class~="text-[#23845B]"]{color:#A7E0BD}
 html.dark .fni-ministry-overview details .bg-amber-50{border-color:#725A2B;background:#332A1A}
 html.dark .fni-ministry-overview details .text-amber-800,html.dark .fni-ministry-overview details .text-amber-900{color:#FFE6B2}
 html.dark .fni-ministry-overview details .border-amber-200{border-color:#725A2B}
@@ -7229,7 +7229,7 @@ html.dark .fni-notification-center .group.relative.rounded-2xl.border p{color:#C
 html.dark .fni-notification-center input:not([type=checkbox]),html.dark .fni-notification-center select,html.dark .fni-notification-center textarea{border-color:#3A4A60;background:#1C2636;color:#E8EDF5}
 html.dark .fni-notification-center input::placeholder,html.dark .fni-notification-center textarea::placeholder{color:#91A2B6}
 html.dark .fni-notification-center .py-12.text-center{border-color:#2E3B4E;background:#1C2636;color:#A8B6C8}
-html.dark .fni-notification-center .group.relative.rounded-2xl.border .text-\[\#142B4A\]{color:#E8EDF5}
+html.dark .fni-notification-center .group.relative.rounded-2xl.border [class~="text-[#142B4A]"]{color:#E8EDF5}
 html.dark .fni-notification-center .group.relative.rounded-2xl.border .text-slate-500,html.dark .fni-notification-center .group.relative.rounded-2xl.border .text-slate-400{color:#A8B6C8}
 html.dark .fni-notification-center button:focus-visible,html.dark .fni-notification-center input:focus-visible,html.dark .fni-notification-center select:focus-visible,html.dark .fni-notification-center textarea:focus-visible{outline-color:#EEC068}
 
@@ -7670,7 +7670,7 @@ html.dark .fni-cell-groups-stitch .fni-cell-followup-card .border-l-2 { border-l
   border-color: #DCE3EC !important;
   box-shadow: 0 1px 3px rgba(20,40,66,.045) !important;
 }
-.fni-tutor-dashboard .bg-\[\#F5F7FA\] {
+.fni-tutor-dashboard [class~="bg-[#F5F7FA]"] {
   background: #EEF2F7 !important;
   border-color: #DCE3EC !important;
 }
@@ -7726,18 +7726,18 @@ html.dark .fni-tutor-dashboard .bg-white.rounded-xl {
   color: #E8EDF5 !important;
   box-shadow: 0 2px 8px rgba(0,0,0,.14) !important;
 }
-html.dark .fni-tutor-dashboard .bg-\[\#F5F7FA\] {
+html.dark .fni-tutor-dashboard [class~="bg-[#F5F7FA]"] {
   background: #253145 !important;
   border-color: #465A73 !important;
 }
-html.dark .fni-tutor-dashboard .text-\[\#142B4A\],
-html.dark .fni-tutor-dashboard .text-\[\#182230\] {
+html.dark .fni-tutor-dashboard [class~="text-[#142B4A]"],
+html.dark .fni-tutor-dashboard [class~="text-[#182230]"] {
   color: #E8EDF5 !important;
 }
-html.dark .fni-tutor-dashboard .text-\[\#667085\] {
+html.dark .fni-tutor-dashboard [class~="text-[#667085]"] {
   color: #A8B6C8 !important;
 }
-html.dark .fni-tutor-dashboard .border-\[\#E3E8EF\] {
+html.dark .fni-tutor-dashboard [class~="border-[#E3E8EF]"] {
   border-color: #354861 !important;
 }
 html.dark .fni-tutor-dashboard .bg-white {
@@ -9066,17 +9066,17 @@ html.dark .fni-auth-portal .fni-admin-signin-mission span:last-child {
 }
 .fni-report-form .bg-slate-50,
 .fni-report-form .bg-slate-100,
-.fni-report-form .bg-\[\#F5F7FA\] {
+.fni-report-form [class~="bg-[#F5F7FA]"] {
   background: #F4F7FA !important;
   border-color: #E0E7EF !important;
 }
-.fni-report-form .text-\[\#142B4A\],
-.fni-report-form .text-\[\#182230\],
-.fni-report-form .text-\[\#07142F\],
+.fni-report-form [class~="text-[#142B4A]"],
+.fni-report-form [class~="text-[#182230]"],
+.fni-report-form [class~="text-[#07142F]"],
 .fni-report-form .text-navy-950 {
   color: #263B50 !important;
 }
-.fni-report-form .text-\[\#667085\],
+.fni-report-form [class~="text-[#667085]"],
 .fni-report-form .text-slate-500,
 .fni-report-form .text-slate-400 {
   color: #647789 !important;
@@ -9100,7 +9100,7 @@ html.dark .fni-auth-portal .fni-admin-signin-mission span:last-child {
   background: #FFFFFF !important;
   color: #263B50 !important;
 }
-.fni-report-form .bg-\[\#F5F7FA\] {
+.fni-report-form [class~="bg-[#F5F7FA]"] {
   border-radius: 12px !important;
 }
 .fni-report-form button:focus-visible {
@@ -9147,9 +9147,9 @@ html.dark .fni-report-form .bg-navy-950 .bg-navy-900 {
 html.dark .fni-report-form h2,
 html.dark .fni-report-form h3,
 html.dark .fni-report-form label,
-html.dark .fni-report-form .text-\[\#142B4A\],
-html.dark .fni-report-form .text-\[\#182230\],
-html.dark .fni-report-form .text-\[\#07142F\],
+html.dark .fni-report-form [class~="text-[#142B4A]"],
+html.dark .fni-report-form [class~="text-[#182230]"],
+html.dark .fni-report-form [class~="text-[#07142F]"],
 html.dark .fni-report-form .text-navy-950,
 html.dark .fni-report-form .text-slate-700,
 html.dark .fni-report-form .text-slate-800 {
@@ -9157,7 +9157,7 @@ html.dark .fni-report-form .text-slate-800 {
 }
 html.dark .fni-report-form p,
 html.dark .fni-report-form small,
-html.dark .fni-report-form .text-\[\#667085\],
+html.dark .fni-report-form [class~="text-[#667085]"],
 html.dark .fni-report-form .text-slate-500,
 html.dark .fni-report-form .text-slate-400,
 html.dark .fni-report-form .text-slate-600 {
@@ -9183,12 +9183,12 @@ html.dark .fni-report-form input:disabled {
 }
 html.dark .fni-report-form .bg-slate-50,
 html.dark .fni-report-form .bg-slate-100,
-html.dark .fni-report-form .bg-\[\#F5F7FA\],
-html.dark .fni-report-form .bg-\[\#FFFFFF\] {
+html.dark .fni-report-form [class~="bg-[#F5F7FA]"],
+html.dark .fni-report-form [class~="bg-[#FFFFFF]"] {
   background: #1C2636 !important;
   border-color: #34465A !important;
 }
-html.dark .fni-report-form .text-\[\#8C6D23\],
+html.dark .fni-report-form [class~="text-[#8C6D23]"],
 html.dark .fni-report-form .text-amber-900,
 html.dark .fni-report-form .text-amber-800,
 html.dark .fni-report-form .text-emerald-950,
@@ -9211,7 +9211,7 @@ html.dark .fni-report-form .bg-gold-50\/70 input {
   background: #101A28 !important;
   color: #F1F5F9 !important;
 }
-html.dark .fni-report-form .bg-\[\#F5F7FA\] {
+html.dark .fni-report-form [class~="bg-[#F5F7FA]"] {
   background: #1C2636 !important;
   border-color: #34465A !important;
 }
@@ -9910,8 +9910,8 @@ html:not(.dark) .fni-admin-stitch-shell .fni-tutor-dashboard .fni-tutor-sanctuar
 html:not(.dark) .fni-admin-stitch-shell .fni-tutor-dashboard .fni-tutor-sanctuary-header p,
 html:not(.dark) .fni-admin-stitch-shell .fni-tutor-dashboard .fni-tutor-sanctuary-header .text-slate-200,
 html:not(.dark) .fni-admin-stitch-shell .fni-tutor-dashboard .fni-tutor-sanctuary-header .text-slate-400 {color:#65758D !important;}
-html:not(.dark) .fni-admin-stitch-shell .fni-tutor-dashboard .fni-tutor-sanctuary-header .text-\[\#C6A45A\] {color:#9A762A !important;}
-html:not(.dark) .fni-admin-stitch-shell .fni-tutor-dashboard .fni-tutor-sanctuary-header .bg-\[\#C6A45A\] {
+html:not(.dark) .fni-admin-stitch-shell .fni-tutor-dashboard .fni-tutor-sanctuary-header [class~="text-[#C6A45A]"] {color:#9A762A !important;}
+html:not(.dark) .fni-admin-stitch-shell .fni-tutor-dashboard .fni-tutor-sanctuary-header [class~="bg-[#C6A45A]"] {
   background:#CDAE63 !important; color:#172E4F !important;
 }
 html:not(.dark) .fni-admin-stitch-shell .fni-tutor-dashboard .fni-tutor-sanctuary-header button {
@@ -10240,18 +10240,18 @@ html:not(.dark) .fni-my-cell-reference .grid article {
 html:not(.dark) .fni-my-cell-reference label {
   color: #53647B;
 }
-html:not(.dark) .fni-my-cell-reference .bg-[#F5F7FA],
-html:not(.dark) .fni-cell-groups-stitch .bg-[#F8FAFC],
-html:not(.dark) .fni-my-cell-reference .bg-[#F8FAFC] {
+html:not(.dark) .fni-my-cell-reference [class~="bg-[#F5F7FA]"],
+html:not(.dark) .fni-cell-groups-stitch [class~="bg-[#F8FAFC]"],
+html:not(.dark) .fni-my-cell-reference [class~="bg-[#F8FAFC]"] {
   background: #F3F6FA;
 }
-html:not(.dark) .fni-my-cell-reference .text-[#182230],
-html:not(.dark) .fni-my-cell-reference .text-[#142B4A],
-html:not(.dark) .fni-cell-groups-stitch .text-[#142842] {
+html:not(.dark) .fni-my-cell-reference [class~="text-[#182230]"],
+html:not(.dark) .fni-my-cell-reference [class~="text-[#142B4A]"],
+html:not(.dark) .fni-cell-groups-stitch [class~="text-[#142842]"] {
   color: #172E4F;
 }
-html:not(.dark) .fni-my-cell-reference .text-[#667085],
-html:not(.dark) .fni-cell-groups-stitch .text-[#5A6B7C] {
+html:not(.dark) .fni-my-cell-reference [class~="text-[#667085]"],
+html:not(.dark) .fni-cell-groups-stitch [class~="text-[#5A6B7C]"] {
   color: #738198;
 }
 html:not(.dark) .fni-cell-groups-stitch button,
@@ -10381,8 +10381,8 @@ html:not(.dark) .fni-ministry-overview details summary {
 html:not(.dark) .fni-ministry-overview details > div {
   border-color: #DFE6EF;
 }
-html:not(.dark) .fni-ministry-overview .bg-[#F7F9FC],
-html:not(.dark) .fni-ministry-overview .bg-[#FAFBFC] {
+html:not(.dark) .fni-ministry-overview [class~="bg-[#F7F9FC]"],
+html:not(.dark) .fni-ministry-overview [class~="bg-[#FAFBFC]"] {
   background: #F3F6FA;
 }
 html:not(.dark) .fni-ministry-overview button:focus-visible,
@@ -10424,7 +10424,7 @@ html:not(.dark) .fni-tutor-dashboard > .fni-tutor-sanctuary-header .bg-white\/10
   color: #172E4F;
   border-color: #D0DFEE;
 }
-html:not(.dark) .fni-tutor-dashboard > .fni-tutor-sanctuary-header .bg-\[\#C6A45A\] {
+html:not(.dark) .fni-tutor-dashboard > .fni-tutor-sanctuary-header [class~="bg-[#C6A45A]"] {
   background: #D9BD7B;
   color: #354454;
 }
@@ -10443,23 +10443,23 @@ html:not(.dark) .fni-tutor-dashboard article {
   border-color: #DFE6EF;
   box-shadow: none;
 }
-html:not(.dark) .fni-tutor-dashboard .bg-[#F5F7FA] {
+html:not(.dark) .fni-tutor-dashboard [class~="bg-[#F5F7FA]"] {
   background: #F3F6FA;
 }
-html:not(.dark) .fni-tutor-dashboard .text-[#142B4A],
-html:not(.dark) .fni-tutor-dashboard .text-[#182230] {
+html:not(.dark) .fni-tutor-dashboard [class~="text-[#142B4A]"],
+html:not(.dark) .fni-tutor-dashboard [class~="text-[#182230]"] {
   color: #172E4F;
 }
-html:not(.dark) .fni-tutor-dashboard .text-[#667085] {
+html:not(.dark) .fni-tutor-dashboard [class~="text-[#667085]"] {
   color: #738198;
 }
-html:not(.dark) .fni-tutor-dashboard .bg-[#142B4A] {
+html:not(.dark) .fni-tutor-dashboard [class~="bg-[#142B4A]"] {
   background: #172E4F;
 }
-html:not(.dark) .fni-tutor-dashboard .text-[#C6A45A] {
+html:not(.dark) .fni-tutor-dashboard [class~="text-[#C6A45A]"] {
   color: #98752F;
 }
-html:not(.dark) .fni-tutor-dashboard .border-[#E3E8EF] {
+html:not(.dark) .fni-tutor-dashboard [class~="border-[#E3E8EF]"] {
   border-color: #DFE6EF;
 }
 html:not(.dark) .fni-tutor-dashboard .bg-gradient-to-br.from-\[\#142B4A\] {
@@ -10754,8 +10754,8 @@ html:not(.dark) .fni-calls-reference-page .fni-calls-record {min-height:74px;}
 .fni-tutor-dashboard .lg\:col-span-5 .w-9.h-9 {
   border-radius: 12px !important;
 }
-.fni-tutor-dashboard .lg\:col-span-7 .bg-\[\#F5F7FA\],
-.fni-tutor-dashboard .lg\:col-span-5 .bg-\[\#F5F7FA\] {
+.fni-tutor-dashboard .lg\:col-span-7 [class~="bg-[#F5F7FA]"],
+.fni-tutor-dashboard .lg\:col-span-5 [class~="bg-[#F5F7FA]"] {
   background: #F3F6FB !important;
   border-color: #E5EBF4 !important;
 }
@@ -10774,13 +10774,13 @@ html:not(.dark) .fni-calls-reference-page .fni-calls-record {min-height:74px;}
 .fni-tutor-dashboard .lg\:col-span-5 a {
   border-radius: 11px;
 }
-.fni-tutor-dashboard .lg\:col-span-7 .bg-\[\#142B4A\] {
+.fni-tutor-dashboard .lg\:col-span-7 [class~="bg-[#142B4A]"] {
   background-color: #315FCE !important;
 }
-.fni-tutor-dashboard .lg\:col-span-7 .text-\[\#142B4A\] {
+.fni-tutor-dashboard .lg\:col-span-7 [class~="text-[#142B4A]"] {
   color: #244EAF !important;
 }
-.fni-tutor-dashboard .lg\:col-span-7 .border-\[\#142B4A\] {
+.fni-tutor-dashboard .lg\:col-span-7 [class~="border-[#142B4A]"] {
   border-color: #D6E1FA !important;
 }
 .fni-tutor-dashboard .lg\:col-span-5 > .bg-gradient-to-br {
@@ -10789,7 +10789,7 @@ html:not(.dark) .fni-calls-reference-page .fni-calls-record {min-height:74px;}
   border-radius: 20px !important;
   box-shadow: 0 10px 26px rgba(20,40,66,.12) !important;
 }
-.fni-tutor-dashboard .lg\:col-span-5 > .bg-gradient-to-br .text-\[\#C6A45A\] {
+.fni-tutor-dashboard .lg\:col-span-5 > .bg-gradient-to-br [class~="text-[#C6A45A]"] {
   color: #F0C978 !important;
 }
 .fni-tutor-dashboard .lg\:col-span-5 > .bg-gradient-to-br strong {
@@ -10810,7 +10810,7 @@ html:not(.dark) .fni-calls-reference-page .fni-calls-record {min-height:74px;}
   background: #EFF9F3 !important;
   border-color: #D5EBDD !important;
 }
-.fni-tutor-dashboard .lg\:col-span-5 .bg-\[\#F5F7FA\] {
+.fni-tutor-dashboard .lg\:col-span-5 [class~="bg-[#F5F7FA]"] {
   background: #F3F6FB !important;
 }
 .fni-tutor-dashboard > .bg-white:last-child {
@@ -10858,12 +10858,12 @@ html.dark .fni-tutor-dashboard .lg\:col-span-5 > .bg-white,
 html.dark .fni-tutor-dashboard > .bg-white.rounded-3xl {
   border-color: #354861 !important;
 }
-html.dark .fni-tutor-dashboard .lg\:col-span-7 .bg-\[\#F5F7FA\],
-html.dark .fni-tutor-dashboard .lg\:col-span-5 .bg-\[\#F5F7FA\] {
+html.dark .fni-tutor-dashboard .lg\:col-span-7 [class~="bg-[#F5F7FA]"],
+html.dark .fni-tutor-dashboard .lg\:col-span-5 [class~="bg-[#F5F7FA]"] {
   background: #253145 !important;
   border-color: #354861 !important;
 }
-html.dark .fni-tutor-dashboard .lg\:col-span-7 .text-\[\#244EAF\] {
+html.dark .fni-tutor-dashboard .lg\:col-span-7 [class~="text-[#244EAF]"] {
   color: #AFC4FF !important;
 }
 
@@ -10920,7 +10920,7 @@ html.dark .fni-tutor-dashboard .lg\:col-span-7 .text-\[\#244EAF\] {
 }
 .fni-my-cell-reference button:hover { filter: brightness(1.025); }
 .fni-my-cell-reference button:active { transform: scale(.985); }
-.fni-my-cell-reference .bg-\\[\\#F5F7FA\\] {
+.fni-my-cell-reference [class~="bg-[#F5F7FA]"] {
   background-color: #f5f8fc;
 }
 .fni-my-cell-reference label { color: #33465f; }
