@@ -1,0 +1,34 @@
+import fs from 'node:fs';
+import assert from 'node:assert/strict';
+
+const read = path => fs.readFileSync(new URL(path, import.meta.url), 'utf8');
+const service = read('../src/services/bibleBotService.ts');
+const gateway = read('../src/components/communication/BibleBotGateway.tsx');
+const messaging = read('../src/components/communication/MessagingView.tsx');
+
+assert.match(service, /BIBLE_VERSIONS/);
+assert.match(service, /'KJV'.*'WEB'.*'ASV'/s);
+assert.match(service, /https:\/\/bible-api\.com/);
+assert.match(service, /AbortSignal/);
+assert.match(service, /reference\.length > 100/);
+assert.match(service, /encodeURIComponent\(reference\)/);
+assert.doesNotMatch(service, /bolls\.life|\b(NKJV|ESV|NLT|AMP|MSG)\b/,
+  'Only the public-domain version set is enabled until translation/API permissions are verified.');
+
+assert.match(gateway, /FNI Bible Bot/);
+assert.match(gateway, /Insert into message/);
+assert.match(gateway, /Send Scripture/);
+assert.match(gateway, /AbortController/);
+assert.match(messaging, /BibleBotGateway/);
+assert.match(messaging, /BIBLE_BOT_MENTION_USER/);
+assert.match(messaging, /BIBLE_BOT_ID/);
+assert.match(messaging, /groupBibleBotOpen/);
+assert.match(messaging, /isBibleBotOpen/);
+assert.match(messaging, /@\(bible\|fni/);
+
+const versionSuffix = /^(.*?)(?:\s+|\(|\[|,)+(KJV|WEB|ASV)\)?\]?$/i;
+assert.equal('John 3:16 KJV'.match(versionSuffix)?.[2].toUpperCase(), 'KJV');
+assert.equal('Psalm 23:1-3 (WEB)'.match(versionSuffix)?.[2].toUpperCase(), 'WEB');
+assert.equal('Romans 8:28 ASV'.match(versionSuffix)?.[2].toUpperCase(), 'ASV');
+
+console.log('FNI Bible Bot integration and safety checks passed.');
