@@ -71,7 +71,7 @@ html.dark #root :is(
 }
 
 html.dark #root :is(
-  .bg-white,.bg-white\/90,.bg-white\/95,.bg-gray-50,.bg-slate-50,
+  .bg-white,[class~="bg-white/90"],[class~="bg-white/95"],.bg-gray-50,.bg-slate-50,
   .bg-gray-100,.bg-slate-100,[class~="bg-[#FFFFFF]"],
   [class~="bg-[#FAFAF8]"],[class~="bg-[#F7F9FC]"],
   [class~="bg-[#F5F7FA]"],[class~="bg-[#F8FAFC]"],
