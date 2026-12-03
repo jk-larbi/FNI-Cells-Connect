@@ -653,7 +653,7 @@ export class LearningService {
     const record: Quiz = {
       id, title: quiz.title?.trim() || 'Untitled Quiz', description: quiz.description?.trim() || '',
       instructions: quiz.instructions?.trim() || '', time_limit_minutes: timingSettings.time_limit_minutes,
-      passing_score: Number(quiz.passing_score ?? 70), total_points: mcqPoints + subjectivePoints || 100,
+      passing_score: Number(quiz.passing_score ?? 70), total_points: mcqPoints + subjectivePoints || Number(quiz.total_points || 100),
       mcq_points: mcqPoints, subjective_points: subjectivePoints,
       has_mcq: mcqQuestions.length > 0, has_subjective: subjectiveQuestions.length > 0,
       published_at: quiz.status === 'published' ? (quiz.published_at || nowIso) : undefined,
