@@ -584,6 +584,7 @@ Deno.serve(async (req) => {
       }).length;
       return {
         participants: new Set(participationItems.map((a: any) => a.tutor_id)).size,
+        releasedParticipants: new Set(scoreItems.map((a: any) => a.tutor_id)).size,
         completedAttempts: participationItems.length,
         releasedResultsCount: scoreItems.length,
         averageScore: scores.length ? Math.round(scores.reduce((x, y) => x + y, 0) / scores.length) : 0,
@@ -614,7 +615,7 @@ Deno.serve(async (req) => {
       const cellRows = rows.filter((a: any) => (a.cell_name || "Unassigned") === cell);
       const releasedCellRows = releasedRows.filter((a: any) => (a.cell_name || "Unassigned") === cell);
       return { cellName: cell, ...aggregate(releasedCellRows, cellRows) };
-    }).filter((cell: any) => cell.participants >= 3);
+    }).filter((cell: any) => cell.releasedParticipants >= 3);
     const distribution = [
       { band: "0–49%", count: releasedRows.filter((a: any) => Number(a.percentage) < 50).length },
       { band: "50–69%", count: releasedRows.filter((a: any) => Number(a.percentage) >= 50 && Number(a.percentage) < 70).length },
