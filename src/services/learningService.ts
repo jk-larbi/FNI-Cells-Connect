@@ -612,6 +612,7 @@ export class LearningService {
         id: d.id, quiz_id: d.quiz_id, section: d.section, question_text: d.question_text,
         question_type: d.question_type, options: Array.isArray(d.options) ? d.options : [],
         points: Number(d.points || 10), marking_method: d.marking_method || undefined,
+      instructions: d.instructions || undefined, attachments: Array.isArray(d.attachments) ? d.attachments : [],
         instructions: d.instructions || undefined, attachments: Array.isArray(d.attachments) ? d.attachments : [],
       }));
     }
