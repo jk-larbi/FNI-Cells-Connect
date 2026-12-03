@@ -554,7 +554,7 @@ export const CellReportForm: React.FC<CellReportFormProps> = ({
                 size="md"
                 isLoading={isSubmitting}
                 leftIcon={<Send className="w-4 h-4" />}
-                className="flex-1 sm:flex-initial rounded-xl px-6 py-2.5"
+                className="fni-primary-action !text-white flex-1 sm:flex-initial rounded-xl px-6 py-2.5"
               >
                 Submit Meeting Report
               </Button>
