@@ -61,9 +61,11 @@ export const LearningQuizzesView: React.FC<LearningQuizzesViewProps> = ({
   const { currentUser, isAdmin } = useAuth();
 
   // Top-level Navigation Mode (Catalog vs Admin Tutor Attempts)
-  const [activeTab, setActiveTab] = useState<'catalog' | 'monitoring' | 'community'>('catalog');
+  const [activeTab, setActiveTab] = useState<'catalog' | 'monitoring' | 'community' | 'audit'>('catalog');
   const [communityAnalytics, setCommunityAnalytics] = useState<any>(null);
   const [isLoadingCommunityAnalytics, setIsLoadingCommunityAnalytics] = useState(false);
+  const [resultAuditRows, setResultAuditRows] = useState<any[]>([]);
+  const [isLoadingResultAudit, setIsLoadingResultAudit] = useState(false);
   const [catalogSearch, setCatalogSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState<'all' | 'scheduled' | 'published' | 'draft' | 'archived'>('all');
 
@@ -72,6 +74,8 @@ export const LearningQuizzesView: React.FC<LearningQuizzesViewProps> = ({
   // =========================================================================
   const [isQuizFormOpen, setIsQuizFormOpen] = useState(false);
   const [editingQuiz, setEditingQuiz] = useState<Quiz | null>(null);
+  const [draftQuizId, setDraftQuizId] = useState('');
+  const [uploadingAttachmentFor, setUploadingAttachmentFor] = useState<string | null>(null);
   const [builderTab, setBuilderTab] = useState<'general' | 'mcq' | 'subjective' | 'timing' | 'preview'>('general');
 
   // General details
@@ -204,6 +208,17 @@ export const LearningQuizzesView: React.FC<LearningQuizzesViewProps> = ({
     return () => { cancelled = true; };
   }, [activeTab]);
 
+  useEffect(() => {
+    if (activeTab !== 'audit' || !isAdmin) return;
+    let cancelled = false;
+    setIsLoadingResultAudit(true);
+    LearningService.getQuizResultAudit()
+      .then(rows => { if (!cancelled) setResultAuditRows(rows || []); })
+      .catch(error => { console.warn('Quiz result audit history unavailable:', error); if (!cancelled) setResultAuditRows([]); })
+      .finally(() => { if (!cancelled) setIsLoadingResultAudit(false); });
+    return () => { cancelled = true; };
+  }, [activeTab, isAdmin]);
+
   // Load All Attempts for Admin
   useEffect(() => {
     if (isAdmin) {
@@ -321,6 +336,7 @@ export const LearningQuizzesView: React.FC<LearningQuizzesViewProps> = ({
     try { setTargetCells(await LearningService.getQuizTargetCells()); } catch (error) { console.warn('Could not load target cells:', error); }
     if (q) {
       setEditingQuiz(q);
+      setDraftQuizId(q.id);
       setQuizTitle(q.title);
       setQuizDescription(q.description);
       setQuizInstructions(q.instructions || '');
@@ -353,6 +369,7 @@ export const LearningQuizzesView: React.FC<LearningQuizzesViewProps> = ({
       setSubjectiveQuestions(subjectives);
     } else {
       setEditingQuiz(null);
+      setDraftQuizId('quiz-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 8));
       setQuizTitle('');
       setQuizDescription('');
       setQuizInstructions('');
@@ -390,6 +407,29 @@ export const LearningQuizzesView: React.FC<LearningQuizzesViewProps> = ({
     }
     setBuilderTab('general');
     setIsQuizFormOpen(true);
+  };
+
+  const handleUploadQuestionAttachment = async (section: 'mcq' | 'subjective', index: number, file: File) => {
+    const quizId = editingQuiz?.id || draftQuizId;
+    const source = section === 'mcq' ? mcqQuestions : subjectiveQuestions;
+    const question = source[index];
+    if (!quizId || !question?.id) {
+      alert('Save the quiz draft first, then attach files to its questions.');
+      return;
+    }
+    const uploadKey = section + ':' + index;
+    setUploadingAttachmentFor(uploadKey);
+    try {
+      const attachment = await LearningService.uploadQuizQuestionAttachment(quizId, String(question.id), file);
+      const update = (items: Partial<QuizQuestion>[]) => items.map((item, itemIndex) =>
+        itemIndex === index ? { ...item, attachments: [...(item.attachments || []), attachment] } : item
+      );
+      if (section === 'mcq') setMcqQuestions(update); else setSubjectiveQuestions(update);
+    } catch (error: any) {
+      alert(error?.message || 'Could not upload this quiz attachment.');
+    } finally {
+      setUploadingAttachmentFor(null);
+    }
   };
 
   // Add MCQ Question
@@ -463,7 +503,7 @@ export const LearningQuizzesView: React.FC<LearningQuizzesViewProps> = ({
     try {
       await LearningService.saveQuiz(
         {
-          id: editingQuiz?.id,
+          id: editingQuiz?.id || draftQuizId,
           title: quizTitle,
           description: quizDescription,
           instructions: quizInstructions,
@@ -493,6 +533,7 @@ export const LearningQuizzesView: React.FC<LearningQuizzesViewProps> = ({
       );
 
       setIsQuizFormOpen(false);
+      setDraftQuizId('');
       onRefresh();
     } catch (err: any) {
       alert('Error saving quiz: ' + (err?.message || 'Unknown error'));
@@ -689,6 +730,12 @@ export const LearningQuizzesView: React.FC<LearningQuizzesViewProps> = ({
                 className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5 ${activeTab === 'monitoring' ? 'bg-[#142B4A] text-white shadow-2xs' : 'text-[#667085] dark:text-slate-400'}`}>
                 <span>Attempt Monitoring</span>
                 {pendingGradingCount > 0 && <span className="px-1.5 py-0.2 rounded-full bg-amber-500 text-white text-[10px] font-black">{pendingGradingCount}</span>}
+              </button>
+            )}
+            {isAdmin && (
+              <button type="button" onClick={() => setActiveTab('audit')}
+                className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${activeTab === 'audit' ? 'bg-[#142B4A] text-white shadow-2xs' : 'text-[#667085] dark:text-slate-400'}`}>
+                Results Audit
               </button>
             )}
             <button type="button" onClick={() => setActiveTab('community')}
@@ -1103,6 +1150,54 @@ export const LearningQuizzesView: React.FC<LearningQuizzesViewProps> = ({
         </div>
       )}
 
+      {activeTab === 'audit' && isAdmin && (
+        <section className="space-y-4">
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+            <div>
+              <h3 className="text-lg font-black text-[#142B4A] dark:text-white">Quiz Results Audit History</h3>
+              <p className="text-xs text-[#667085] dark:text-slate-400">Administrative record of grading, score corrections and result publication. Tutors cannot access this history.</p>
+            </div>
+            <button type="button" onClick={() => {
+              setIsLoadingResultAudit(true);
+              LearningService.getQuizResultAudit().then(setResultAuditRows).catch(error => alert(error?.message || 'Could not refresh audit history.')).finally(() => setIsLoadingResultAudit(false));
+            }} className="px-3 py-2 rounded-xl border border-[#E3E8EF] dark:border-[#26384d] text-xs font-bold text-[#142B4A] dark:text-white">Refresh history</button>
+          </div>
+          {isLoadingResultAudit ? (
+            <div className="fni-glass-card p-8 text-center text-sm text-[#667085]">Loading protected audit records…</div>
+          ) : resultAuditRows.length === 0 ? (
+            <div className="fni-glass-card p-8 text-center">
+              <History className="w-9 h-9 mx-auto mb-2 text-[#C6A45A]" />
+              <p className="text-sm font-bold text-[#142B4A] dark:text-white">No result changes recorded yet</p>
+              <p className="text-xs text-[#667085] mt-1">Every grading action and result release will appear here.</p>
+            </div>
+          ) : (
+            <div className="fni-glass-card overflow-hidden">
+              <div className="overflow-x-auto">
+                <table className="w-full min-w-[760px] text-xs text-left">
+                  <thead className="bg-[#F5F7FA] dark:bg-[#172437] text-[#667085] dark:text-slate-400">
+                    <tr><th className="p-3">Date (Ghana)</th><th className="p-3">Quiz / Tutor</th><th className="p-3">Action</th><th className="p-3">Previous</th><th className="p-3">Updated</th><th className="p-3">Changed by</th><th className="p-3">Feedback</th></tr>
+                  </thead>
+                  <tbody className="divide-y divide-[#E3E8EF] dark:divide-[#26384d]">
+                    {resultAuditRows.map((row: any) => (
+                      <tr key={row.id}>
+                        <td className="p-3 whitespace-nowrap text-[#667085]">{new Date(row.created_at).toLocaleString('en-GB', { timeZone: 'Africa/Accra' })}</td>
+                        <td className="p-3"><strong className="block text-[#142B4A] dark:text-white">{row.quiz_title}</strong><span className="text-[#667085]">{row.tutor_name}</span></td>
+                        <td className="p-3"><span className="rounded-full px-2 py-1 bg-blue-50 dark:bg-blue-950/30 text-blue-800 dark:text-blue-200 font-bold">{String(row.action || '').replace(/_/g, ' ')}</span></td>
+                        <td className="p-3">{row.previous_score === null ? '—' : `${row.previous_score}/${row.previous_total ?? '—'}`}</td>
+                        <td className="p-3 font-bold text-[#142B4A] dark:text-white">{row.new_score === null ? '—' : `${row.new_score}/${row.new_total ?? '—'}`}</td>
+                        <td className="p-3">{row.changed_by_name}</td>
+                        <td className="p-3 max-w-[220px] whitespace-normal"><span className="block">{row.new_feedback || '—'}</span>{row.previous_feedback && row.previous_feedback !== row.new_feedback && <span className="block mt-1 text-[#667085]">Before: {row.previous_feedback}</span>}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+              <p className="px-3 py-2 border-t border-[#E3E8EF] dark:border-[#26384d] text-[10px] text-[#667085]">Showing the latest {resultAuditRows.length} records (maximum 300).</p>
+            </div>
+          )}
+        </section>
+      )}
+
       {activeTab === 'monitoring' && isAdmin && (
         <div className="space-y-4">
           {/* Filters */}
@@ -1473,12 +1568,21 @@ export const LearningQuizzesView: React.FC<LearningQuizzesViewProps> = ({
                       />
 
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                        <textarea rows={2} value={q.instructions || ''} placeholder="Optional instructions for this question"
-                          onChange={e => setMcqQuestions(prev => { const next = [...prev]; next[idx].instructions = e.target.value; return next; })}
-                          className="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#111c2d] text-xs" />
-                        <input type="url" value={q.attachments?.[0]?.url || ''} placeholder="Optional resource / attachment URL"
-                          onChange={e => setMcqQuestions(prev => { const next = [...prev]; next[idx].attachments = e.target.value ? [{ name: 'Question resource', url: e.target.value }] : []; return next; })}
-                          className="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#111c2d] text-xs" />
+                        <div className="space-y-2">
+                          <textarea rows={2} value={q.instructions || ''} placeholder="Optional instructions for this question"
+                            onChange={e => setMcqQuestions(prev => { const next = [...prev]; next[idx].instructions = e.target.value; return next; })}
+                            className="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#111c2d] text-xs" />
+                          <input type="url" value={(q.attachments || []).find(a => !a.storage_path)?.url || ''} placeholder="Optional external resource URL"
+                            onChange={e => setMcqQuestions(prev => { const next = [...prev]; const kept = (next[idx].attachments || []).filter(a => a.storage_path); next[idx].attachments = e.target.value ? [...kept, { name: 'External resource', url: e.target.value }] : kept; return next; })}
+                            className="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#111c2d] text-xs" />
+                          <label className="block text-[10px] font-bold text-[#667085]">Upload a file (PDF, Office document or image · max 20 MB)
+                            <input type="file" accept=".pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx,.jpg,.jpeg,.png,.webp" disabled={uploadingAttachmentFor === 'mcq:' + idx}
+                              onChange={e => { const file = e.target.files?.[0]; if (file) void handleUploadQuestionAttachment('mcq', idx, file); e.currentTarget.value = ''; }}
+                              className="mt-1 block w-full text-xs file:mr-2 file:rounded-lg file:border-0 file:bg-[#142B4A] file:px-3 file:py-2 file:text-white" />
+                          </label>
+                          {uploadingAttachmentFor === 'mcq:' + idx && <span className="text-[10px] text-amber-700">Uploading securely…</span>}
+                          {(q.attachments || []).filter(a => a.storage_path).map((attachment, fileIndex) => <span key={attachment.id || fileIndex} className="block text-[10px] text-emerald-700 dark:text-emerald-300">Attached: {attachment.name}</span>)}
+                        </div>
                       </div>
 
                       {/* 4 Options: A, B, C, D */}
@@ -1622,12 +1726,21 @@ export const LearningQuizzesView: React.FC<LearningQuizzesViewProps> = ({
                         />
 
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                          <textarea rows={2} value={q.instructions || ''} placeholder="Optional instructions for this question"
-                            onChange={e => setSubjectiveQuestions(prev => { const next = [...prev]; next[idx].instructions = e.target.value; return next; })}
-                            className="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#111c2d] text-xs" />
-                          <input type="url" value={q.attachments?.[0]?.url || ''} placeholder="Optional resource / attachment URL"
-                            onChange={e => setSubjectiveQuestions(prev => { const next = [...prev]; next[idx].attachments = e.target.value ? [{ name: 'Question resource', url: e.target.value }] : []; return next; })}
-                            className="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#111c2d] text-xs" />
+                          <div className="space-y-2">
+                            <textarea rows={2} value={q.instructions || ''} placeholder="Optional instructions for this question"
+                              onChange={e => setSubjectiveQuestions(prev => { const next = [...prev]; next[idx].instructions = e.target.value; return next; })}
+                              className="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#111c2d] text-xs" />
+                            <input type="url" value={(q.attachments || []).find(a => !a.storage_path)?.url || ''} placeholder="Optional external resource URL"
+                              onChange={e => setSubjectiveQuestions(prev => { const next = [...prev]; const kept = (next[idx].attachments || []).filter(a => a.storage_path); next[idx].attachments = e.target.value ? [...kept, { name: 'External resource', url: e.target.value }] : kept; return next; })}
+                              className="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#111c2d] text-xs" />
+                            <label className="block text-[10px] font-bold text-[#667085]">Upload a file (PDF, Office document or image · max 20 MB)
+                              <input type="file" accept=".pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx,.jpg,.jpeg,.png,.webp" disabled={uploadingAttachmentFor === 'subjective:' + idx}
+                                onChange={e => { const file = e.target.files?.[0]; if (file) void handleUploadQuestionAttachment('subjective', idx, file); e.currentTarget.value = ''; }}
+                                className="mt-1 block w-full text-xs file:mr-2 file:rounded-lg file:border-0 file:bg-[#142B4A] file:px-3 file:py-2 file:text-white" />
+                            </label>
+                            {uploadingAttachmentFor === 'subjective:' + idx && <span className="text-[10px] text-amber-700">Uploading securely…</span>}
+                            {(q.attachments || []).filter(a => a.storage_path).map((attachment, fileIndex) => <span key={attachment.id || fileIndex} className="block text-[10px] text-emerald-700 dark:text-emerald-300">Attached: {attachment.name}</span>)}
+                          </div>
                         </div>
 
                         {/* Marking Method Switcher */}

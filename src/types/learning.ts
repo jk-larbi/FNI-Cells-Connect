@@ -39,6 +39,7 @@ export interface AttachmentItem {
   url: string;
   size?: string;
   type?: string;
+  storage_path?: string;
 }
 
 export interface Assignment {

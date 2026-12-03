@@ -212,12 +212,29 @@ Deno.serve(async req => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
   if (req.method !== "POST") return json({ error: "Method not allowed" }, 405);
 
-  const auth = await authenticatedUser(req);
-  if (auth.error || !auth.user || !auth.profile) return json({ error: auth.error || "Unauthorized" }, 401);
-
   let body: any;
   try { body = await req.json(); } catch { return json({ error: "Invalid JSON" }, 400); }
   const action = body?.action;
+
+  // The five-minute quiz lifecycle worker uses a Vault-backed server token.
+  // Every browser/device action still requires a valid Supabase user JWT.
+  let auth: any;
+  const cronToken = req.headers.get("x-fni-quiz-cron-token");
+  if (cronToken) {
+    const event = body?.notification?.metadata?.quizEvent;
+    if (action !== "send_notification" || body?.notification?.metadata?.category !== "quizzes" || !["reminder", "completed"].includes(String(event))) {
+      return json({ error: "The internal quiz dispatcher can only send lifecycle notices" }, 403);
+    }
+    const { data: expectedToken, error: tokenError } = await db.rpc("get_quiz_push_cron_token");
+    if (tokenError || !expectedToken || cronToken !== expectedToken) return json({ error: "Invalid internal dispatcher token" }, 401);
+    auth = {
+      user: { id: "fni-quiz-lifecycle-worker" },
+      profile: { id: "fni-quiz-lifecycle-worker", role: "super_admin", is_active: true, full_name: "FNI Quiz Lifecycle Worker" },
+    };
+  } else {
+    auth = await authenticatedUser(req);
+    if (auth.error || !auth.user || !auth.profile) return json({ error: auth.error || "Unauthorized" }, 401);
+  }
 
   if (action === "get_public_key") {
     try {
