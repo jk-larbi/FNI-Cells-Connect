@@ -603,7 +603,7 @@ export class LearningService {
       if (!supabase) throw new Error('Quiz questions are unavailable while offline.');
       const { data, error } = await supabase
         .from('learning_quiz_questions')
-        .select('id,quiz_id,section,question_text,question_type,options,points,marking_method,created_at')
+        .select('id,quiz_id,section,question_text,question_type,options,points,marking_method,instructions,attachments,created_at')
         .eq('quiz_id', quizId)
         .eq('is_active', true)
         .order('created_at', { ascending: true });
@@ -612,6 +612,7 @@ export class LearningService {
         id: d.id, quiz_id: d.quiz_id, section: d.section, question_text: d.question_text,
         question_type: d.question_type, options: Array.isArray(d.options) ? d.options : [],
         points: Number(d.points || 10), marking_method: d.marking_method || undefined,
+        instructions: d.instructions || undefined, attachments: Array.isArray(d.attachments) ? d.attachments : [],
       }));
     }
 
@@ -680,7 +681,7 @@ export class LearningService {
       const { data: previous } = await supabase.from('learning_quizzes').select('status').eq('id', id).maybeSingle();
       previousStatus = previous?.status || null;
     }
-    if (record.audience_scope === 'selected_cells' && record.target_cell_ids.length === 0) {
+    if (record.audience_scope === 'selected_cells' && (record.target_cell_ids || []).length === 0) {
       throw new Error('Select at least one cell for a cell-targeted quiz.');
     }
     if (record.status === 'scheduled' && !record.timing_settings?.opens_at) {
@@ -702,7 +703,7 @@ export class LearningService {
         let recipients: Array<{ id: string }> = [{ id: 'tutor_community' }];
         if (record.audience_scope === 'selected_cells' && supabase) {
           const { data: eligible } = await supabase.from('profiles').select('id')
-            .eq('role', 'tutor').eq('is_active', true).in('cell_id', record.target_cell_ids);
+            .eq('role', 'tutor').eq('is_active', true).in('cell_id', record.target_cell_ids || []);
           recipients = (eligible || []).map((profile: any) => ({ id: String(profile.id) }));
         }
         const scheduledDate = record.timing_settings?.opens_at
