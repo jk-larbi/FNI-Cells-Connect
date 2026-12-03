@@ -31,12 +31,8 @@ assert.match(gateway, /fni-bible-chat-enter/);
 assert.match(gateway, /fni-bible-typing/);
 assert.match(gateway, /BIBLE_VERSIONS/);
 
-assert.match(messaging, /BibleBotGateway/);
-assert.match(messaging, /BIBLE_BOT_MENTION_USER/);
-assert.match(messaging, /BIBLE_BOT_ID/);
-assert.match(messaging, /groupBibleBotOpen/);
-assert.match(messaging, /isBibleBotOpen/);
-assert.ok(messaging.includes('@(?:bible|fni'), 'Both chat composers should support the Bible Bot command.');
+assert.doesNotMatch(messaging, /BibleBotGateway|BIBLE_BOT_MENTION_USER|BIBLE_BOT_ID|groupBibleBotOpen|isBibleBotOpen|@bible/i,
+  'Bible Bot must remain hidden from private/group chat UI and mention commands until it is re-enabled.');
 
 assert.match(learning, /fni-learning-mobile-nav/);
 assert.match(learning, /sections\.map\(sec =>/);
@@ -54,4 +50,4 @@ assert.equal('John 3:16 KJV'.match(versionSuffix)?.[2].toUpperCase(), 'KJV');
 assert.equal('Psalm 23:1-3 (WEB)'.match(versionSuffix)?.[2].toUpperCase(), 'WEB');
 assert.equal('Romans 8:28 ASV'.match(versionSuffix)?.[2].toUpperCase(), 'ASV');
 
-console.log('FNI Telegram-style Bible Bot and mobile Learning Hub checks passed.');
+console.log('FNI Bible Bot service remains intact but is hidden from chat UI; mobile Learning Hub checks passed.');
