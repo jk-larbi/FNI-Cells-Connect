@@ -158,6 +158,8 @@ Deno.serve(async (req) => {
       questionRows.push({
         id: qid, quiz_id: quizRow.id, section,
         question_text: String(q.question_text || ""),
+        instructions: String(q.instructions || ""),
+        attachments: Array.isArray(q.attachments) ? q.attachments : [],
         question_type: questionType,
         options: Array.isArray(q.options) ? q.options : [],
         points: Number(q.points || 10),
@@ -241,7 +243,7 @@ Deno.serve(async (req) => {
       session.question_ids = questionIds;
     }
     const { data: sessionQuestions, error: questionError } = await db.from("learning_quiz_questions")
-      .select("id,quiz_id,section,question_text,question_type,options,points,marking_method")
+      .select("id,quiz_id,section,question_text,instructions,attachments,question_type,options,points,marking_method")
       .in("id", questionIds).order("created_at", { ascending: true });
     if (questionError || !sessionQuestions?.length) return fail("The questions for this quiz session could not be loaded", 500);
     return json({
