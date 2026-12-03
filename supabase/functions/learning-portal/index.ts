@@ -499,13 +499,25 @@ Deno.serve(async (req) => {
       grades[q.id] = grade;
     }
     const percentage = total > 0 ? Math.round((score / total) * 100) : 0;
+    const { data: previousAuditState } = await db.from("learning_quiz_attempts")
+      .select("score,total_possible,feedback").eq("id", attempt.id).maybeSingle();
+    const nextFeedback = String(body.feedback || "");
+    const auditAction = previousAuditState ? "score_corrected" : "graded";
     const { error: updateError } = await db.from("learning_quiz_attempts").update({
       question_grades: grades, score, total_possible: total, percentage,
       passed: percentage >= Number((await db.from("learning_quizzes").select("passing_score").eq("id", attempt.quiz_id).single()).data?.passing_score || 70),
       status: "graded", grading_status: "graded", results_released: Boolean(body.releaseResults),
-      feedback: String(body.feedback || ""), graded_by: profile.full_name || profile.id, graded_at: new Date().toISOString(),
+      feedback: nextFeedback, graded_by: profile.full_name || profile.id, graded_at: new Date().toISOString(),
     }).eq("id", attempt.id);
     if (updateError) return fail("Could not save grading: " + updateError.message, 500);
+    const { error: auditError } = await db.from("learning_quiz_result_audit").insert({
+      quiz_id: attempt.quiz_id, attempt_id: attempt.id, tutor_id: attempt.tutor_id, changed_by: profile.id,
+      action: auditAction, previous_score: previousAuditState?.score ?? null, new_score: score,
+      previous_total: previousAuditState?.total_possible ?? null, new_total: total,
+      previous_feedback: previousAuditState?.feedback ?? null, new_feedback: nextFeedback,
+      details: { released: Boolean(body.releaseResults), question_count: questions.length },
+    });
+    if (auditError) console.error("Quiz result audit write failed:", auditError.message);
     await syncState(attempt.quiz_id, attempt.tutor_id, body.releaseResults ? "results_released" : "graded", attempt.id);
     return json({ success: true });
   }
