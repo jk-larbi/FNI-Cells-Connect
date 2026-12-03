@@ -62,7 +62,7 @@ export const LearningQuizzesView: React.FC<LearningQuizzesViewProps> = ({
   // Top-level Navigation Mode (Catalog vs Admin Tutor Attempts)
   const [activeTab, setActiveTab] = useState<'catalog' | 'monitoring'>('catalog');
   const [catalogSearch, setCatalogSearch] = useState('');
-  const [statusFilter, setStatusFilter] = useState<'all' | 'published' | 'draft' | 'archived'>('all');
+  const [statusFilter, setStatusFilter] = useState<'all' | 'scheduled' | 'published' | 'draft' | 'archived'>('all');
 
   // =========================================================================
   // ADMIN QUIZ BUILDER STATE
@@ -76,6 +76,10 @@ export const LearningQuizzesView: React.FC<LearningQuizzesViewProps> = ({
   const [quizDescription, setQuizDescription] = useState('');
   const [quizInstructions, setQuizInstructions] = useState('');
   const [quizPassingScore, setQuizPassingScore] = useState('70');
+  const [quizTotalMarks, setQuizTotalMarks] = useState('100');
+  const [audienceScope, setAudienceScope] = useState<'all_tutors' | 'selected_cells'>('all_tutors');
+  const [targetCellIds, setTargetCellIds] = useState<string[]>([]);
+  const [targetCells, setTargetCells] = useState<Array<{ id: string; name: string }>>([]);
 
   // Section 1: MCQs
   const [mcqQuestions, setMcqQuestions] = useState<Partial<QuizQuestion>[]>([
@@ -279,12 +283,16 @@ export const LearningQuizzesView: React.FC<LearningQuizzesViewProps> = ({
 
   // Open Quiz Builder Form
   const handleOpenCreateQuiz = async (q?: Quiz) => {
+    try { setTargetCells(await LearningService.getQuizTargetCells()); } catch (error) { console.warn('Could not load target cells:', error); }
     if (q) {
       setEditingQuiz(q);
       setQuizTitle(q.title);
       setQuizDescription(q.description);
       setQuizInstructions(q.instructions || '');
       setQuizPassingScore(String(q.passing_score || 70));
+      setQuizTotalMarks(String(q.total_points || 100));
+      setAudienceScope(q.audience_scope || 'all_tutors');
+      setTargetCellIds(q.target_cell_ids || []);
 
       const timing = q.timing_settings;
       setTimeLimitMinutes(timing?.time_limit_minutes ? String(timing.time_limit_minutes) : String(q.time_limit_minutes || 15));
@@ -314,6 +322,9 @@ export const LearningQuizzesView: React.FC<LearningQuizzesViewProps> = ({
       setQuizDescription('');
       setQuizInstructions('');
       setQuizPassingScore('70');
+      setQuizTotalMarks('100');
+      setAudienceScope('all_tutors');
+      setTargetCellIds([]);
       setTimeLimitMinutes('15');
       setCustomTimeLimit('');
       setMaxAttempts('1');
@@ -381,8 +392,11 @@ export const LearningQuizzesView: React.FC<LearningQuizzesViewProps> = ({
     ]);
   };
 
-  // Save Quiz (Draft or Published)
-  const handleSaveQuiz = async (publishStatus: 'draft' | 'published') => {
+  // Ghana uses UTC year-round; keep date-time inputs anchored to Africa/Accra.
+  const toAccraIso = (value: string) => value ? new Date(value + ':00+00:00').toISOString() : '';
+
+  // Schedule and question publication are intentionally separate actions.
+  const handleSaveQuiz = async (publishStatus: 'draft' | 'scheduled' | 'published') => {
     if (!quizTitle.trim()) {
       alert('Please provide a Quiz Title.');
       setBuilderTab('general');
@@ -390,8 +404,18 @@ export const LearningQuizzesView: React.FC<LearningQuizzesViewProps> = ({
     }
 
     const allQuestions = [...mcqQuestions, ...subjectiveQuestions];
-    if (allQuestions.length === 0) {
-      alert('Please add at least one question (MCQ or Subjective).');
+    if (publishStatus === 'published' && allQuestions.length === 0) {
+      alert('Upload at least one question before publishing the quiz.');
+      return;
+    }
+    if (publishStatus === 'scheduled' && !opensAt) {
+      alert('Choose the scheduled date and start time under Timing & Submission.');
+      setBuilderTab('timing');
+      return;
+    }
+    if (audienceScope === 'selected_cells' && targetCellIds.length === 0) {
+      alert('Select at least one target cell.');
+      setBuilderTab('general');
       return;
     }
 
@@ -408,11 +432,15 @@ export const LearningQuizzesView: React.FC<LearningQuizzesViewProps> = ({
           description: quizDescription,
           instructions: quizInstructions,
           passing_score: Number(quizPassingScore) || 70,
+          total_points: Number(quizTotalMarks) || 100,
+          audience_scope: audienceScope,
+          target_cell_ids: audienceScope === 'selected_cells' ? targetCellIds : [],
+          scheduled_at: publishStatus === 'scheduled' ? toAccraIso(opensAt) : editingQuiz?.scheduled_at,
           status: publishStatus,
-          due_date: closesAt ? new Date(closesAt).toISOString() : new Date(Date.now() + 7 * 86400000).toISOString(),
+          due_date: closesAt ? toAccraIso(closesAt) : new Date(Date.now() + 7 * 86400000).toISOString(),
           timing_settings: {
-            opens_at: opensAt ? new Date(opensAt).toISOString() : new Date().toISOString(),
-            closes_at: closesAt ? new Date(closesAt).toISOString() : new Date(Date.now() + 7 * 86400000).toISOString(),
+            opens_at: opensAt ? toAccraIso(opensAt) : new Date().toISOString(),
+            closes_at: closesAt ? toAccraIso(closesAt) : new Date(Date.now() + 7 * 86400000).toISOString(),
             timezone: 'Africa/Accra',
             time_limit_minutes: effectiveDuration,
             max_attempts: Number(maxAttempts) || 1,
@@ -680,7 +708,7 @@ export const LearningQuizzesView: React.FC<LearningQuizzesViewProps> = ({
 
             {isAdmin && (
               <div className="flex items-center gap-1.5">
-                {(['all', 'published', 'draft', 'archived'] as const).map(status => (
+                {(['all', 'scheduled', 'published', 'draft', 'archived'] as const).map(status => (
                   <button
                     key={status}
                     type="button"
@@ -736,8 +764,10 @@ export const LearningQuizzesView: React.FC<LearningQuizzesViewProps> = ({
                         <div className="flex flex-wrap items-center gap-1.5">
                           {quiz.status === 'published' ? (
                             <span className="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-300 text-[10px] font-black border border-emerald-200 dark:border-emerald-800">
-                              PUBLISHED
+                              QUESTIONS UPLOADED
                             </span>
+                          ) : quiz.status === 'scheduled' ? (
+                            <span className="px-2 py-0.5 rounded-full bg-amber-50 text-amber-800 dark:bg-amber-950/40 dark:text-amber-300 text-[10px] font-black border border-amber-200 dark:border-amber-800">SCHEDULED</span>
                           ) : (
                             <span className="px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300 text-[10px] font-bold">
                               DRAFT
@@ -771,6 +801,11 @@ export const LearningQuizzesView: React.FC<LearningQuizzesViewProps> = ({
                       <p className="text-xs text-[#667085] dark:text-slate-400 mt-1 line-clamp-2">
                         {quiz.description || 'Comprehensive institutional training quiz.'}
                       </p>
+                      {quiz.status === 'scheduled' && (
+                        <div className="mt-2 rounded-xl border border-amber-200 dark:border-amber-900/70 bg-amber-50/70 dark:bg-amber-950/20 px-3 py-2 text-[11px] text-amber-900 dark:text-amber-200">
+                          <strong>Questions not uploaded yet.</strong> Scheduled for {timing?.opens_at ? new Date(timing.opens_at).toLocaleString('en-GB', { timeZone: 'Africa/Accra', dateStyle: 'medium', timeStyle: 'short' }) + ' Ghana time' : 'date to be confirmed'}.
+                        </div>
+                      )}
 
                       {/* Metrics Info */}
                       <div className="grid grid-cols-2 gap-2 my-3 p-2.5 rounded-xl bg-[#F5F7FA] dark:bg-[#172437] text-[11px]">
@@ -861,7 +896,9 @@ export const LearningQuizzesView: React.FC<LearningQuizzesViewProps> = ({
                             </button>
                           )}
 
-                          {isNotYetOpen ? (
+                          {quiz.status === 'scheduled' ? (
+                            <span className="text-[11px] text-amber-700 dark:text-amber-300 font-bold">Questions not uploaded yet</span>
+                          ) : isNotYetOpen ? (
                             <span className="text-[11px] text-amber-600 font-bold">
                               Opens {new Date(timing!.opens_at!).toLocaleDateString()}
                             </span>
@@ -1109,6 +1146,39 @@ export const LearningQuizzesView: React.FC<LearningQuizzesViewProps> = ({
                     />
                   </div>
 
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                      <label className="block text-xs font-bold text-[#182230] dark:text-white mb-1">Total Marks</label>
+                      <input type="number" min="1" value={quizTotalMarks} onChange={e => setQuizTotalMarks(e.target.value)}
+                        className="w-full px-3.5 py-2.5 rounded-xl border border-[#E3E8EF] dark:border-[#26384d] bg-white dark:bg-[#172437] text-xs sm:text-sm" />
+                      <p className="text-[10px] text-[#667085] mt-1">Used as the scheduled total until questions are uploaded.</p>
+                    </div>
+                    <div>
+                      <label className="block text-xs font-bold text-[#182230] dark:text-white mb-1">Target Audience</label>
+                      <select value={audienceScope} onChange={e => setAudienceScope(e.target.value as 'all_tutors' | 'selected_cells')}
+                        className="w-full px-3.5 py-2.5 rounded-xl border border-[#E3E8EF] dark:border-[#26384d] bg-white dark:bg-[#172437] text-xs sm:text-sm">
+                        <option value="all_tutors">All active tutors</option>
+                        <option value="selected_cells">Selected cells only</option>
+                      </select>
+                    </div>
+                  </div>
+                  {audienceScope === 'selected_cells' && (
+                    <div className="rounded-xl border border-[#E3E8EF] dark:border-[#26384d] p-3 space-y-2">
+                      <p className="text-xs font-bold text-[#182230] dark:text-white">Choose eligible cells</p>
+                      {targetCells.length === 0 ? <p className="text-xs text-amber-700">No active cells could be loaded. Try again after reconnecting.</p> : (
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                          {targetCells.map(cell => (
+                            <label key={cell.id} className="flex items-center gap-2 text-xs text-[#182230] dark:text-white">
+                              <input type="checkbox" checked={targetCellIds.includes(cell.id)}
+                                onChange={e => setTargetCellIds(current => e.target.checked ? [...current, cell.id] : current.filter(id => id !== cell.id))}
+                                className="h-4 w-4 accent-[#173B8F]" />
+                              {cell.name}
+                            </label>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+                  )}
                   <div>
                     <label className="block text-xs font-bold text-[#182230] dark:text-white mb-1">
                       Instructions for Tutors
@@ -1767,7 +1837,7 @@ export const LearningQuizzesView: React.FC<LearningQuizzesViewProps> = ({
                 </span>
               </div>
 
-              <div className="grid grid-cols-3 sm:flex items-center gap-2">
+              <div className="grid grid-cols-4 sm:flex items-center gap-2">
                 <button
                   type="button"
                   onClick={() => setIsQuizFormOpen(false)}
@@ -1786,11 +1856,19 @@ export const LearningQuizzesView: React.FC<LearningQuizzesViewProps> = ({
                 <button
                   type="button"
                   disabled={isSavingQuiz}
+                  onClick={() => handleSaveQuiz('scheduled')}
+                  className="px-3 py-2.5 sm:px-4 sm:py-2 rounded-xl border border-amber-300 dark:border-amber-800 text-xs font-bold text-amber-800 dark:text-amber-200 hover:bg-amber-50 dark:hover:bg-amber-950/30 text-center cursor-pointer transition-colors disabled:opacity-50"
+                >
+                  Schedule
+                </button>
+                <button
+                  type="button"
+                  disabled={isSavingQuiz}
                   onClick={() => handleSaveQuiz('published')}
                   className="px-4 py-2.5 sm:px-5 sm:py-2 rounded-xl bg-[#142B4A] hover:bg-[#203D63] text-white text-xs font-bold shadow-sm flex items-center justify-center gap-1.5 cursor-pointer transition-colors disabled:opacity-50"
                 >
                   <Send className="w-3.5 h-3.5 text-[#C6A45A]" />
-                  <span>{isSavingQuiz ? 'Saving...' : 'Publish'}</span>
+                  <span>{isSavingQuiz ? 'Saving...' : 'Publish Questions'}</span>
                 </button>
               </div>
             </div>
