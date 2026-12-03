@@ -775,16 +775,16 @@ export const LearningQuizzesView: React.FC<LearningQuizzesViewProps> = ({
                 const isNotYetOpen = timing?.opens_at && nowIso < timing.opens_at;
                 const isClosed = timing?.closes_at && nowIso > timing.closes_at;
                 const quizAttemptsForStatus = isAdmin ? allAttempts.filter(a => a.quiz_id === quiz.id) : myAttempts;
-                const hasPendingResults = quizAttemptsForStatus.some(a => a.grading_status === 'graded' && !a.results_released);
+                const hasPendingResults = Boolean(isClosed) && quizAttemptsForStatus.some(a => !a.results_released);
                 const allQuizResultsReleased = quizAttemptsForStatus.length > 0 && quizAttemptsForStatus.every(a => a.results_released);
                 const lifecycleLabel = quiz.status === 'scheduled'
                   ? 'SCHEDULED'
                   : quiz.status === 'draft'
                     ? 'DRAFT'
-                    : (quiz.results_released || allQuizResultsReleased)
-                      ? 'RESULTS RELEASED'
-                      : hasPendingResults
-                        ? 'RESULTS PENDING RELEASE'
+                    : hasPendingResults
+                      ? 'RESULTS PENDING RELEASE'
+                      : (quiz.results_released || allQuizResultsReleased)
+                        ? 'RESULTS RELEASED'
                         : isClosed
                           ? 'COMPLETED'
                           : isNotYetOpen
