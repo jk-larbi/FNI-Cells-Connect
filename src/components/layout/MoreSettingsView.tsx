@@ -1,8 +1,8 @@
 import React from 'react';
 import {
   ArrowRight, BarChart3, Bell, BookOpen, CircleHelp, ClipboardCheck,
-  ClipboardList, Contact, FileClock, GraduationCap, History, MapPin,
-  Phone, Settings2, ShieldCheck, Users, Wallet, UserRound,
+  ClipboardList, Contact, CalendarDays, GraduationCap, History, MapPin,
+  Phone, Settings2, ShieldCheck, Users, Wallet, UserCircle,
 } from 'lucide-react';
 import { AppNavTab } from '../../types';
 
@@ -74,14 +74,14 @@ export const MoreSettingsView: React.FC<MoreSettingsViewProps> = ({
   const reportingItems: MoreAction[] = [
     { title: 'Review reports', description: 'Assess submitted cell meeting and evangelism reports.', icon: ClipboardCheck, onClick: () => onNavigate('report-review') },
     { title: 'Report history', description: 'Browse previously received and processed reports.', icon: History, onClick: () => onNavigate('report-history') },
-    { title: 'Reporting deadlines', description: 'Configure cell meeting and evangelism report cutoffs.', icon: FileClock, onClick: () => onNavigate('report-deadlines') },
+    { title: 'Reporting deadlines', description: 'Configure cell meeting and evangelism report cutoffs.', icon: CalendarDays, onClick: () => onNavigate('report-deadlines') },
   ];
 
   const administrationItems: MoreAction[] = [
     { title: 'Ministry settings', description: 'Manage ministry vision, mission and central targets.', icon: Settings2, onClick: () => onOpenAdminSettings('system') },
     { title: 'Security & access', description: 'Manage administrator security and account protections.', icon: ShieldCheck, onClick: () => onOpenAdminSettings('security') },
     { title: 'Audit trail', description: 'Review recorded administrator and system actions.', icon: History, onClick: () => onOpenAdminSettings('audit') },
-    { title: 'Account & profile', description: 'Update your administrator profile, password and preferences.', icon: UserRound, onClick: onOpenAccountSettings },
+    { title: 'Account & profile', description: 'Update your administrator profile, password and preferences.', icon: UserCircle, onClick: onOpenAccountSettings },
     { title: 'Help & support', description: 'Find help, support information and app guidance.', icon: CircleHelp, onClick: onOpenHelp },
   ];
 
