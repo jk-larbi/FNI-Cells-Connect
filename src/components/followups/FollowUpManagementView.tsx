@@ -562,8 +562,8 @@ export const FollowUpManagementView: React.FC<FollowUpManagementViewProps> = ({ 
               onClick={() => setSelectedStatus(st)}
               className={`px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition-all cursor-pointer ${
                 selectedStatus === st
-                  ? 'bg-navy-900 text-white shadow-2xs'
-                  : 'bg-slate-100 dark:bg-navy-950 text-slate-600 dark:text-slate-400 hover:text-navy-900 dark:hover:text-white'
+                  ? 'fni-followup-filter-active bg-navy-900 text-white shadow-2xs'
+                  : 'fni-followup-filter-inactive bg-slate-100 dark:bg-navy-950 text-slate-600 dark:text-slate-400 hover:text-navy-900 dark:hover:text-white'
               }`}
             >
               {st}
