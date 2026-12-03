@@ -45,6 +45,26 @@ using (
   )
 );
 
+drop policy if exists learning_quiz_questions_published_read on public.learning_quiz_questions;
+create policy learning_quiz_questions_published_read on public.learning_quiz_questions
+for select to authenticated
+using (
+  is_active = true
+  and exists (
+    select 1
+    from public.learning_quizzes q
+    join public.profiles p on p.supabase_user_id = (select auth.uid())
+    where q.id = learning_quiz_questions.quiz_id
+      and q.status = 'published'
+      and p.role = 'tutor'
+      and p.is_active = true
+      and (
+        q.audience_scope = 'all_tutors'
+        or p.cell_id = any(q.target_cell_ids)
+      )
+  )
+);
+
 create table if not exists public.learning_quiz_result_audit (
   id uuid primary key default gen_random_uuid(),
   quiz_id text not null references public.learning_quizzes(id) on delete cascade,
