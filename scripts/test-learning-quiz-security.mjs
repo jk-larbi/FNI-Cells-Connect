@@ -4,8 +4,11 @@ import { readFileSync } from 'node:fs';
 const migration = readFileSync('supabase/migrations/20261120145000_secure_learning_quiz_tables_and_answer_key_isolation.sql', 'utf8');
 const retryMigration = readFileSync('supabase/migrations/20261120145300_make_quiz_attempt_submission_idempotent.sql', 'utf8');
 const schedulingMigration = readFileSync('supabase/migrations/20261203150000_quiz_scheduling_audience_and_result_audit.sql', 'utf8');
+const attachmentMigration = readFileSync('supabase/migrations/20261203170000_quiz_private_attachments.sql', 'utf8');
 const edge = readFileSync('supabase/functions/learning-portal/index.ts', 'utf8');
+const pushEdge = readFileSync('supabase/functions/fni-web-push/index.ts', 'utf8');
 const service = readFileSync('src/services/learningService.ts', 'utf8');
+const notificationService = readFileSync('src/services/notificationService.ts', 'utf8');
 const quizView = readFileSync('src/components/learning/LearningQuizzesView.tsx', 'utf8');
 const overviewView = readFileSync('src/components/learning/LearningOverviewView.tsx', 'utf8');
 const gradesView = readFileSync('src/components/learning/LearningGradesView.tsx', 'utf8');
@@ -31,6 +34,13 @@ assert.match(schedulingMigration, /create policy learning_quiz_questions_publish
 assert.match(schedulingMigration, /cron\.schedule/i);
 assert.match(schedulingMigration, /fni-quiz-lifecycle-notifications/i);
 assert.match(schedulingMigration, /interval '15 minutes'/i);
+assert.match(attachmentMigration, /fni-quiz-attachments/i);
+assert.match(attachmentMigration, /public = false/i);
+assert.match(attachmentMigration, /FNI admins upload quiz attachments/i);
+assert.match(attachmentMigration, /Eligible FNI users read quiz attachments/i);
+assert.match(attachmentMigration, /p\\.role = 'tutor'/i);
+assert.match(attachmentMigration, /q\\.status = 'published'/i);
+
 
 
 assert.match(edge, /auth\.getUser\(\)/);
@@ -47,6 +57,9 @@ assert.match(edge, /action === "grade_attempt"/);
 assert.match(edge, /action === "release_all"/);
 assert.match(edge, /action === "release_results"/);
 assert.match(edge, /action === "get_community_analytics"/);
+assert.match(edge, /action === "get_result_audit"/);
+assert.match(edge, /learning_quiz_result_audit/);
+
 const communityAnalyticsAction = edge.slice(edge.indexOf('if (action === "get_community_analytics")'));
 assert.match(communityAnalyticsAction, /const releasedRows = rows\.filter/);
 assert.match(edge, /target_cell_ids/);
@@ -65,6 +78,18 @@ assert.doesNotMatch(service, /from\(['"]learning_quiz_answer_keys['"]\)/);
 assert.match(service, /action: 'submit_attempt'/);
 assert.match(service, /action: 'get_attempts'/);
 assert.match(service, /getQuizTargetCells/);
+assert.match(service, /query\\.in\\('status', \\['scheduled', 'published'\\]\\)/);
+assert.match(service, /uploadQuizQuestionAttachment/);
+assert.match(service, /createSignedUrl/);
+assert.match(service, /storage_path/);
+assert.match(service, /getQuizResultAudit/);
+assert.doesNotMatch(service, /id: 'tutor_community'/);
+assert.match(notificationService, /functions\\.invoke\\('fni-web-push'/);
+assert.match(notificationService, /action: 'send_notification'/);
+assert.match(pushEdge, /action === "send_notification"/);
+assert.match(pushEdge, /device_tokens/);
+assert.match(pushEdge, /sendFcm/);
+
 assert.match(service, /questions_uploaded/);
 assert.match(service, /releaseQuizResults/);
 assert.match(service, /getCommunityQuizAnalytics/);
@@ -77,6 +102,12 @@ assert.match(quizView, /Selected cells only/);
 assert.match(quizView, /Questions not uploaded yet/);
 assert.match(quizView, /Community Performance/);
 assert.match(quizView, /Release Results/);
+assert.match(quizView, /Results Audit/);
+assert.match(quizView, /Quiz Results Audit History/);
+assert.match(quizView, /type="file"/);
+assert.match(quizView, /handleUploadQuestionAttachment/);
+assert.match(quizView, /draftQuizId/);
+
 assert.match(quizView, /Publish Questions/);
 
 assert.match(quizView, /saveQuizDraftAnswers\(activeQuizForTest\.id/);
