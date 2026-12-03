@@ -41,5 +41,7 @@ assert.match(more, /onOpenAccountSettings/, 'Admin More must expose the account/
 assert.match(appLayout, /onOpenAccountSettings=\{\(\) => \{ setAccountSettingsInitialSection\('menu'\); setIsAccountSettingsOpen\(true\); \}\}/, 'More must open the same account settings entry point as the sidebar.');
 assert.match(appLayout, /effectiveTab === 'cell-activity-history' && \(\s*<CellActivityHistoryView/, 'Admin must be able to open the shared cell activity history view.');
 assert.match(sidebar, /currentTab === 'cell-activity-history'/, 'More must remain highlighted while cell activity history is open.');
+assert.match(sidebar, /id: 'learning-portal', label: 'Learning Portal'.*name="school"/, 'Admin hamburger navigation must expose the Learning Portal directly.');
+assert.match(appLayout, /isLearningTab && \(\s*<LearningPortalView/, 'The hamburger Learning Portal destination must render the shared Learning Portal view.');
 
 console.log('Admin/Tutor portal parity and More navigation checks passed.');
