@@ -122,7 +122,7 @@ begin
     then
       insert into public.notifications (id,user_id,title,message,type,channel,target_tab,metadata,is_read,created_at)
       select
-        'quiz-reminder-' || quiz_row.id || '-' || p.id,
+        'quiz-reminder-' || quiz_row.id || '-' || extract(epoch from open_at)::bigint || '-' || p.id,
         p.id,
         'Quiz Reminder: ' || quiz_row.title,
         'Your quiz is scheduled for tomorrow. Open Upcoming Quizzes to review the instructions and availability.',
@@ -141,7 +141,7 @@ begin
     then
       insert into public.notifications (id,user_id,title,message,type,channel,target_tab,metadata,is_read,created_at)
       select
-        'quiz-completed-' || quiz_row.id || '-' || a.tutor_id,
+        'quiz-completed-' || quiz_row.id || '-' || extract(epoch from close_at)::bigint || '-' || a.tutor_id,
         a.tutor_id,
         'Quiz Completed: ' || quiz_row.title,
         'The quiz period has ended. Your submitted attempt is saved; results will appear after they are released.',
