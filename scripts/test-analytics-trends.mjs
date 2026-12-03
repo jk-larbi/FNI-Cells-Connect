@@ -26,4 +26,4 @@ assert.match(analytics, /nextWeekStart\.setUTCDate/);
 assert.match(analytics, /report\.meetingDate\.slice\(0, 10\)/);
 assert.match(analytics, /cell\.firebase_id/);
 assert.match(analytics, /submittedCurrentWeekCellIds/);
-assert.match(analytics, /meetingDay >= currentWeekStart \|\| meetingDay >= nextWeekStart/);
+assert.match(analytics, /meetingDay < currentWeekStart \|\| meetingDay >= nextWeekStart/);
