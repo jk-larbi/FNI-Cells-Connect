@@ -773,6 +773,20 @@ export const LearningQuizzesView: React.FC<LearningQuizzesViewProps> = ({
                 const nowIso = new Date().toISOString();
                 const isNotYetOpen = timing?.opens_at && nowIso < timing.opens_at;
                 const isClosed = timing?.closes_at && nowIso > timing.closes_at;
+                const hasPendingResults = isAdmin && allAttempts.some(a => a.quiz_id === quiz.id && a.grading_status === 'graded' && !a.results_released);
+                const lifecycleLabel = quiz.status === 'scheduled'
+                  ? 'SCHEDULED'
+                  : quiz.status === 'draft'
+                    ? 'DRAFT'
+                    : quiz.results_released
+                      ? 'RESULTS RELEASED'
+                      : hasPendingResults
+                        ? 'RESULTS PENDING RELEASE'
+                        : isClosed
+                          ? 'COMPLETED'
+                          : isNotYetOpen
+                            ? 'QUESTIONS UPLOADED'
+                            : 'ONGOING';
 
                 return (
                   <div
@@ -898,8 +912,10 @@ export const LearningQuizzesView: React.FC<LearningQuizzesViewProps> = ({
 
                           <button
                             type="button"
+                            disabled={quiz.status !== 'published' || (!quiz.has_mcq && !quiz.has_subjective)}
                             onClick={() => handleStartQuiz(quiz)}
-                            className="px-3 py-1.5 rounded-xl bg-[#142B4A] hover:bg-[#203D63] text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer"
+                            className="px-3 py-1.5 rounded-xl bg-[#142B4A] hover:bg-[#203D63] text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+                            title={quiz.status !== 'published' ? 'Publish questions before starting a test run' : 'Preview this quiz'}
                           >
                             <Play className="w-3 h-3 text-[#C6A45A]" />
                             <span>Test Run</span>
