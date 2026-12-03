@@ -748,7 +748,7 @@ export const ProfileSettingsModal: React.FC<ProfileSettingsProps> = ({
             {currentSection === 'chat_folders' && 'Chat Folders'}
             {currentSection === 'devices' && 'Devices'}
             {currentSection === 'general' && 'Personal Preferences'}
-            {currentSection === 'app_updates' && 'Advanced'}
+            {currentSection === 'app_updates' && 'App Updates'}
             {currentSection === 'help_support' && 'Help & Support'}
             {currentSection === 'privacy_policy' && 'Privacy Policy'}
             {currentSection === 'terms_of_service' && 'Terms of Service'}
@@ -833,6 +833,11 @@ export const ProfileSettingsModal: React.FC<ProfileSettingsProps> = ({
               <button type="button" onClick={() => setCurrentSection('password_security')} className="group flex items-center gap-3 rounded-2xl border border-[#e2e5e9] dark:border-white/10 bg-white dark:bg-[#1c2b3a] p-3.5 sm:p-4 text-left hover:border-[#C6A45A]/70 hover:shadow-sm transition-all">
                 <span className="w-10 h-10 rounded-xl bg-[#edf3fa] dark:bg-[#233b55] text-[#142B4A] dark:text-[#d7e6f6] flex items-center justify-center shrink-0"><ShieldCheck className="w-5 h-5" /></span>
                 <span className="min-w-0 flex-1"><strong className="block text-xs sm:text-sm text-[#142B4A] dark:text-white">Account Security</strong><small className="block mt-1 text-[11px] leading-relaxed text-slate-500 dark:text-slate-400">Password, two-factor status and active sessions</small></span>
+                <ChevronRight className="w-4 h-4 text-slate-400 group-hover:text-[#C6A45A] shrink-0" />
+              </button>
+              <button type="button" onClick={() => setCurrentSection('app_updates')} className="group flex items-center gap-3 rounded-2xl border border-[#e2e5e9] dark:border-white/10 bg-white dark:bg-[#1c2b3a] p-3.5 sm:p-4 text-left hover:border-[#C6A45A]/70 hover:shadow-sm transition-all">
+                <span className="w-10 h-10 rounded-xl bg-[#edf3fa] dark:bg-[#233b55] text-[#142B4A] dark:text-[#d7e6f6] flex items-center justify-center shrink-0"><Smartphone className="w-5 h-5" /></span>
+                <span className="min-w-0 flex-1"><strong className="block text-xs sm:text-sm text-[#142B4A] dark:text-white">App Updates</strong><small className="block mt-1 text-[11px] leading-relaxed text-slate-500 dark:text-slate-400">Check for new versions, review release notes and update this app</small></span>
                 <ChevronRight className="w-4 h-4 text-slate-400 group-hover:text-[#C6A45A] shrink-0" />
               </button>
               <button type="button" onClick={() => setCurrentSection('account_management')} className="group flex items-center gap-3 rounded-2xl border border-[#e2e5e9] dark:border-white/10 bg-white dark:bg-[#1c2b3a] p-3.5 sm:p-4 text-left hover:border-[#C6A45A]/70 hover:shadow-sm transition-all sm:col-span-2">
