@@ -76,9 +76,33 @@ export class AnalyticsService {
     ).length;
     const lateReports = allUnifiedReports.filter(r => Boolean(r.late)).length;
 
-    // Missing cells: registered cells with 0 meeting reports for the current cycle
-    const submittedCellIds = new Set(scopedMeetings.map(m => m.cellId));
-    const missingCellsCount = scopedCells.filter(c => c.is_active && !submittedCellIds.has(c.id)).length;
+    // Missing cells are measured against the current Monday–Sunday reporting week,
+    // not against the lifetime report history. Ghana time is UTC, so UTC date
+    // boundaries match the ministry's Africa/Accra reporting calendar.
+    const now = new Date();
+    const currentWeekStart = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()));
+    currentWeekStart.setUTCDate(currentWeekStart.getUTCDate() - ((currentWeekStart.getUTCDay() + 6) % 7));
+    const nextWeekStart = new Date(currentWeekStart);
+    nextWeekStart.setUTCDate(nextWeekStart.getUTCDate() + 7);
+
+    // A cell may be referenced by its Supabase ID or its legacy Firebase ID.
+    const cellKeysById = new Map<string, Set<string>>();
+    scopedCells.forEach(cell => {
+      const keys = new Set([cell.id, cell.firebase_id].filter((id): id is string => Boolean(id)));
+      keys.forEach(key => cellKeysById.set(key, keys));
+    });
+    const submittedCurrentWeekCellIds = new Set<string>();
+    scopedMeetings.forEach(report => {
+      if (!report.meetingDate || !report.cellId) return;
+      const meetingDay = new Date(`${report.meetingDate.slice(0, 10)}T00:00:00.000Z`);
+      if (Number.isNaN(meetingDay.getTime()) || meetingDay < currentWeekStart || meetingDay >= nextWeekStart) return;
+      const cellKeys = cellKeysById.get(report.cellId);
+      cellKeys?.forEach(key => submittedCurrentWeekCellIds.add(key));
+    });
+    const missingCellsCount = scopedCells.filter(cell =>
+      cell.is_active &&
+      ![cell.id, cell.firebase_id].some(id => Boolean(id && submittedCurrentWeekCellIds.has(id)))
+    ).length;
 
     // Evangelism numbers
     const soulsWon = scopedEvang
