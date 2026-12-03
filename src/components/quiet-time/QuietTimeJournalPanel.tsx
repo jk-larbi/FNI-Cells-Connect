@@ -102,7 +102,7 @@ export const QuietTimeJournalPanel: React.FC = () => {
   if (loading) return <div className="rounded-2xl bg-white dark:bg-[#111d2b] p-5 text-sm text-slate-500">Loading journal records…</div>;
 
   return <section className="space-y-4">
-    <div className="rounded-2xl bg-gradient-to-br from-[#173B8F] to-[#39216B] text-white p-5 sm:p-6">
+    <div className="fni-quiet-time-hero rounded-2xl bg-gradient-to-br from-[#173B8F] to-[#39216B] text-white p-5 sm:p-6">
       <div className="flex items-center gap-2 text-[#F0D58A]"><NotebookPen size={19}/><span className="text-xs font-bold uppercase tracking-wider">Personal devotional journal</span></div>
       <h2 className="mt-2 text-xl font-bold">{isAdmin ? 'Tutor Quiet Time submissions' : 'My Quiet Time journal'}</h2>
       <p className="mt-1 text-sm text-blue-100">{isAdmin ? 'Review, search and respond to submitted Quiet Time records.' : 'Write your reflection, submit it privately to FNI leadership and keep a searchable record.'}</p>

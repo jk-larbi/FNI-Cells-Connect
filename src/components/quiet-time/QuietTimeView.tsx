@@ -166,7 +166,7 @@ export const QuietTimeView: React.FC = () => {
 
   return (
     <div className="mx-auto w-full max-w-5xl space-y-5 pb-8">
-      <header className="rounded-3xl bg-gradient-to-br from-[#173B8F] to-[#39216B] text-white p-5 sm:p-7 shadow-sm">
+      <header className="fni-quiet-time-hero rounded-3xl bg-gradient-to-br from-[#173B8F] to-[#39216B] text-white p-5 sm:p-7 shadow-sm">
         <div className="flex items-center justify-between gap-3">
           <div className="flex items-center gap-2 text-[#F0D58A]"><BookHeart size={20}/><span className="text-xs font-bold uppercase tracking-[.18em]">FNI Spiritual Growth</span></div>
           {isAdmin && <button onClick={() => { setEditorOpen(v => !v); setAdminInbox(false); setSelected(null); }} className="rounded-xl bg-white text-[#173B8F] px-3 py-2 text-xs font-bold inline-flex items-center gap-2"><Plus size={15}/>Create note</button>}
