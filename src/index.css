@@ -12040,3 +12040,44 @@ html.dark .fni-learning-stitch .fni-discussion-reply-box button{background:#3921
 @media (prefers-reduced-motion:reduce){
  .fni-learning-stitch .fni-learning-mobile-nav{scroll-behavior:auto!important}
 }
+
+
+/* Full-screen learning workspaces: authoring, attempts, grading and result review.
+   Keep these task surfaces edge-to-edge on desktop and mobile so the work area,
+   not a constrained floating dialog, owns the available viewport. */
+:is(.learning-quizzes-stitch, .fni-stitch-assignment, .fni-performance-view) > .fixed.inset-0 {
+  align-items: stretch !important;
+  justify-content: stretch !important;
+  padding: 0 !important;
+  overflow: hidden !important;
+  background: #fff !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+:is(.learning-quizzes-stitch, .fni-stitch-assignment, .fni-performance-view) > .fixed.inset-0 > div {
+  width: 100% !important;
+  max-width: none !important;
+  height: 100dvh !important;
+  min-height: 100dvh !important;
+  max-height: 100dvh !important;
+  margin: 0 !important;
+  border-radius: 0 !important;
+  border-left: 0 !important;
+  border-right: 0 !important;
+  border-top: 0 !important;
+  border-bottom: 0 !important;
+  box-shadow: none !important;
+}
+
+.dark :is(.learning-quizzes-stitch, .fni-stitch-assignment, .fni-performance-view) > .fixed.inset-0 {
+  background: #0c1626 !important;
+}
+
+@supports (height: 100svh) {
+  :is(.learning-quizzes-stitch, .fni-stitch-assignment, .fni-performance-view) > .fixed.inset-0 > div {
+    height: 100svh !important;
+    min-height: 100svh !important;
+    max-height: 100svh !important;
+  }
+}
