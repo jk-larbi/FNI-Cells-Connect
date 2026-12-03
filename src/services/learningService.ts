@@ -551,7 +551,9 @@ export class LearningService {
       if (supabase) {
         let query = supabase.from('learning_quizzes').select('*').order('created_at', { ascending: false });
         if (!isAdmin) {
-          query = query.eq('status', 'published');
+          // Scheduled quizzes are visible before questions are published so tutors
+          // can plan ahead. RLS still limits rows to the signed-in tutor's audience.
+          query = query.in('status', ['scheduled', 'published']);
         }
         const { data, error } = await query;
         if (!error && data) {
@@ -598,6 +600,65 @@ export class LearningService {
     if (error) throw new Error(error.message);
     return (data || []).map((cell: any) => ({ id: String(cell.id), name: String(cell.name) }));
   }
+  private static async mapQuizQuestions(rows: any[]): Promise<QuizQuestion[]> {
+    return Promise.all((rows || []).map(async (d: any) => {
+      const attachments = await Promise.all((Array.isArray(d.attachments) ? d.attachments : []).map(async (attachment: any) => {
+        if (!attachment?.storage_path || !supabase) return attachment;
+        const { data, error } = await supabase.storage
+          .from('fni-quiz-attachments')
+          .createSignedUrl(String(attachment.storage_path), 60 * 60);
+        if (error || !data?.signedUrl) {
+          console.warn('Could not create a secure quiz attachment link:', error?.message);
+          return { ...attachment, url: '' };
+        }
+        return { ...attachment, url: data.signedUrl };
+      }));
+      return {
+        id: d.id, quiz_id: d.quiz_id, section: d.section, question_text: d.question_text,
+        question_type: d.question_type, options: Array.isArray(d.options) ? d.options : [],
+        points: Number(d.points || 10), marking_method: d.marking_method || undefined,
+        instructions: d.instructions || undefined, attachments,
+        correct_answer: d.correct_answer, explanation: d.explanation,
+        expected_answer: d.expected_answer, acceptable_alternatives: d.acceptable_alternatives || [],
+        keywords: d.keywords || [],
+      } as QuizQuestion;
+    }));
+  }
+
+  static async uploadQuizQuestionAttachment(quizId: string, questionId: string, file: File): Promise<import('../types/learning').AttachmentItem> {
+    if (!supabase) throw new Error('Secure quiz file storage is unavailable while offline.');
+    const allowedTypes = new Set([
+      'application/pdf', 'application/msword',
+      'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+      'application/vnd.ms-powerpoint',
+      'application/vnd.openxmlformats-officedocument.presentationml.presentation',
+      'application/vnd.ms-excel',
+      'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+      'image/jpeg', 'image/png', 'image/webp',
+    ]);
+    if (!allowedTypes.has(file.type)) throw new Error('Choose a PDF, Office document, or JPG/PNG/WebP image.');
+    if (file.size > 20 * 1024 * 1024) throw new Error('Quiz attachments must be 20 MB or smaller.');
+    const safeName = file.name.replace(/[^a-zA-Z0-9._-]+/g, '_').slice(-120) || 'attachment';
+    const randomPart = typeof crypto !== 'undefined' && 'randomUUID' in crypto
+      ? crypto.randomUUID()
+      : Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
+    const storagePath = quizId + '/' + questionId + '/' + randomPart + '-' + safeName;
+    const { error } = await supabase.storage.from('fni-quiz-attachments').upload(storagePath, file, {
+      cacheControl: '3600', upsert: false, contentType: file.type,
+    });
+    if (error) throw new Error(error.message || 'Quiz attachment upload failed.');
+    const { data, error: signedError } = await supabase.storage.from('fni-quiz-attachments').createSignedUrl(storagePath, 60 * 60);
+    if (signedError || !data?.signedUrl) throw new Error(signedError?.message || 'Could not prepare a secure attachment link.');
+    return {
+      id: randomPart, name: file.name, url: data.signedUrl, storage_path: storagePath,
+      size: Math.round(file.size / 1024) + ' KB', type: file.type,
+    };
+  }
+
+  static async getQuizResultAudit(): Promise<any[]> {
+    return invokeQuizAction<any[]>({ action: 'get_result_audit' });
+  }
+
   static async getQuizQuestions(quizId: string, isTutor = false): Promise<QuizQuestion[]> {
     if (isTutor) {
       if (!supabase) throw new Error('Quiz questions are unavailable while offline.');
@@ -608,24 +669,11 @@ export class LearningService {
         .eq('is_active', true)
         .order('created_at', { ascending: true });
       if (error) throw new Error(error.message);
-      return (data || []).map((d: any) => ({
-        id: d.id, quiz_id: d.quiz_id, section: d.section, question_text: d.question_text,
-        question_type: d.question_type, options: Array.isArray(d.options) ? d.options : [],
-        points: Number(d.points || 10), marking_method: d.marking_method || undefined,
-        instructions: d.instructions || undefined, attachments: Array.isArray(d.attachments) ? d.attachments : [],
-      }));
+      return this.mapQuizQuestions(data || []);
     }
 
     const data = await invokeQuizAction<any[]>({ action: 'get_editor_questions', quizId });
-    return (data || []).map((d: any) => ({
-      id: d.id, quiz_id: d.quiz_id, section: d.section, question_text: d.question_text,
-      question_type: d.question_type, options: Array.isArray(d.options) ? d.options : [],
-      points: Number(d.points || 10), marking_method: d.marking_method || undefined,
-      instructions: d.instructions || undefined, attachments: Array.isArray(d.attachments) ? d.attachments : [],
-      correct_answer: d.correct_answer, explanation: d.explanation,
-      expected_answer: d.expected_answer,
-      acceptable_alternatives: d.acceptable_alternatives || [], keywords: d.keywords || [],
-    }));
+    return this.mapQuizQuestions(data || []);
   }
 
   static async saveQuiz(
@@ -701,12 +749,16 @@ export class LearningService {
         : null;
     if (event) {
       try {
-        let recipients: Array<{ id: string }> = [{ id: 'tutor_community' }];
-        if (record.audience_scope === 'selected_cells' && supabase) {
-          const { data: eligible } = await supabase.from('profiles').select('id')
-            .eq('role', 'tutor').eq('is_active', true).in('cell_id', record.target_cell_ids || []);
-          recipients = (eligible || []).map((profile: any) => ({ id: String(profile.id) }));
+        let recipientQuery = supabase
+          ? supabase.from('profiles').select('id').eq('role', 'tutor').eq('is_active', true)
+          : null;
+        if (!recipientQuery) throw new Error('Quiz notifications require an online tutor directory.');
+        if (record.audience_scope === 'selected_cells') {
+          recipientQuery = recipientQuery.in('cell_id', record.target_cell_ids || []);
         }
+        const { data: eligible, error: recipientError } = await recipientQuery;
+        if (recipientError) throw recipientError;
+        const recipients: Array<{ id: string }> = (eligible || []).map((profile: any) => ({ id: String(profile.id) }));
         const scheduledDate = record.timing_settings?.opens_at
           ? new Date(record.timing_settings.opens_at).toLocaleString('en-GB', { timeZone: 'Africa/Accra', dateStyle: 'long', timeStyle: 'short' }) + ' Ghana time'
           : 'the scheduled date';
