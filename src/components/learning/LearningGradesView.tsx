@@ -205,6 +205,16 @@ export const LearningGradesView: React.FC<LearningGradesViewProps> = ({ assignme
       score: Number(attempt.percentage || 0),
       date: new Date(attempt.completed_at).toLocaleDateString('en-GB', { timeZone: 'Africa/Accra' }),
     }));
+  const scoreChange = quizHistoryData.length > 1
+    ? quizHistoryData[quizHistoryData.length - 1].score - quizHistoryData[quizHistoryData.length - 2].score
+    : null;
+  const scoreChangeLabel = scoreChange === null
+    ? 'Need two results'
+    : scoreChange > 0
+      ? '+' + scoreChange + '% improvement'
+      : scoreChange < 0
+        ? scoreChange + '% decline'
+        : 'No change';
 
   return (
     <div className="fni-performance-view space-y-6 animate-fade-in pb-12">
@@ -314,11 +324,12 @@ export const LearningGradesView: React.FC<LearningGradesViewProps> = ({ assignme
         )}
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
         {[
           ['Highest quiz score', highestQuizPct + '%'],
           ['Lowest quiz score', lowestQuizPct + '%'],
           ['Total marks accumulated', totalQuizMarks],
+          ['Change vs previous quiz', scoreChangeLabel],
         ].map(([label, value]) => (
           <div key={label} className="fni-glass-card rounded-2xl p-4 border border-slate-200/80 dark:border-white/10">
             <span className="block text-[10px] font-extrabold uppercase tracking-wider text-slate-500">{label}</span>
