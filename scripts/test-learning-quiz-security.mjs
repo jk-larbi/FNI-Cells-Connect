@@ -47,6 +47,8 @@ assert.match(edge, /action === "grade_attempt"/);
 assert.match(edge, /action === "release_all"/);
 assert.match(edge, /action === "release_results"/);
 assert.match(edge, /action === "get_community_analytics"/);
+const communityAnalyticsAction = edge.slice(edge.indexOf('if (action === "get_community_analytics")'));
+assert.match(communityAnalyticsAction, /const releasedRows = rows\.filter/);
 assert.match(edge, /target_cell_ids/);
 assert.match(edge, /learning_quiz_result_audit/);
 assert.match(edge, /released_at: body.releaseResults/);
