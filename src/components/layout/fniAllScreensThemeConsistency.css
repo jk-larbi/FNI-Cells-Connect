@@ -717,3 +717,29 @@ html.dark #root .fni-glass-sidebar :is(button, a) :is(svg) {
   opacity: 1 !important;
   visibility: visible !important;
 }
+
+
+/* Dashboard icons: cover every Lucide icon in the Admin ministry overview,
+   not only sidebar and More navigation. The Material Symbols text glyphs in
+   the dashboard have been replaced with bundled Lucide components. */
+html.dark #root .fni-ministry-overview svg {
+  display: inline-block !important;
+  color: #B9D6F2 !important;
+  opacity: 1 !important;
+  visibility: visible !important;
+  stroke: currentColor !important;
+  flex-shrink: 0;
+}
+html.dark #root .fni-ministry-overview button svg {
+  opacity: 1 !important;
+  visibility: visible !important;
+}
+
+
+/* Keep Admin content icons visible in dark mode without changing Tutor
+   portal icon styling. */
+html.dark #root .fni-admin-stitch-shell .fni-app-main svg {
+  opacity: 1 !important;
+  visibility: visible !important;
+  stroke: currentColor !important;
+}

@@ -18,6 +18,7 @@ import {
   Search,
   CheckCircle2,
   Calendar,
+  CalendarDays,
   Clock,
   AlertTriangle,
   Compass,
@@ -240,7 +241,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
           <p className="mt-1 text-sm text-[#5A6B7C]">Every cell. Every report. One shared mission.</p>
         </div>
         <div className="flex items-center gap-2 text-xs font-medium text-[#5A6B7C]">
-          <span aria-hidden="true" className="material-symbols-outlined text-[18px]">calendar_today</span>
+          <CalendarDays aria-hidden="true" className="h-[18px] w-[18px] shrink-0" />
           <span>{today.toLocaleDateString('en-GH', { day: 'numeric', month: 'short', year: 'numeric' })}</span>
         </div>
       </header>
@@ -254,7 +255,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
           {stats.missingCellsCount.toLocaleString()} {stats.missingCellsCount === 1 ? 'cell has' : 'cells have'} not submitted a meeting report in the current reporting data.
         </p>
         <button type="button" onClick={() => onNavigateToTab('report-review')} className="mt-4 flex min-h-12 w-full items-center justify-between rounded-xl bg-[#142842] px-4 text-sm font-semibold text-white transition-colors hover:bg-[#354863] focus:outline-none focus:ring-2 focus:ring-[#8E6C23]/40 lg:mt-0 lg:w-auto lg:min-w-[190px]">
-          Review reports <span aria-hidden="true" className="material-symbols-outlined text-[18px]">arrow_forward</span>
+          Review reports <ArrowRight aria-hidden="true" className="h-[18px] w-[18px] shrink-0" />
         </button>
       </section>
 
