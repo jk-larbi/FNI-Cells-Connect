@@ -734,3 +734,13 @@ html.dark #root .fni-ministry-overview button svg {
   opacity: 1 !important;
   visibility: visible !important;
 }
+
+
+/* Keep content icons visible throughout both authenticated portals in dark
+   mode. Preserve each icon's semantic text color while preventing opacity,
+   inherited stroke, or visibility rules from making it disappear. */
+html.dark #root :is(.fni-admin-stitch-shell,.fni-tutor-stitch-shell) .fni-app-main svg {
+  opacity: 1 !important;
+  visibility: visible !important;
+  stroke: currentColor !important;
+}
