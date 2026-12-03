@@ -393,7 +393,7 @@ export const AppLayout: React.FC<{ viewportState: VisualViewportState }> = ({ vi
               onToggleSidebar={() => setIsSidebarOpen(prev => !prev)}
               onOpenNotifications={() => setIsNotifModalOpen(true)}
               onNavigateToForm={() => navigateToTab(isAdmin ? 'report-review' : 'submit-cell-meeting-report')}
-              onOpenAccountSettings={() => setIsAccountSettingsOpen(true)}
+              onOpenAccountSettings={() => { setAccountSettingsInitialSection('menu'); setIsAccountSettingsOpen(true); }}
               canGoBack={canGoBack}
               onGoBack={handleGoBack}
             />
