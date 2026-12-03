@@ -133,7 +133,7 @@ returns integer
 language plpgsql
 security invoker
 set search_path = public
-as $
+as $quiet_time$
 declare
   published_count integer := 0;
 begin
@@ -164,7 +164,7 @@ begin
   get diagnostics published_count = row_count;
   return published_count;
 end;
-$;
+$quiet_time$;
 
 revoke all on function public.publish_due_quiet_time_notes() from public, anon, authenticated;
 
