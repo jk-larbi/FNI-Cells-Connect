@@ -67,3 +67,32 @@
   .learning-quizzes-stitch [class*="fixed"][class*="z-\\[100\\]"] button,
   .learning-quizzes-stitch [class*="fixed"][class*="z-50"] button { min-height: 40px; }
 }
+
+
+/* Quiz navigation tabs: explicit contrast independent of the legacy button palette override. */
+.learning-quizzes-stitch .fni-quiz-tabs .fni-quiz-tab-active {
+  background: #142B4A !important;
+  color: #FFFFFF !important;
+  border: 1px solid #142B4A;
+}
+.learning-quizzes-stitch .fni-quiz-tabs .fni-quiz-tab-inactive {
+  background: transparent !important;
+  color: #344054 !important;
+  border: 1px solid transparent;
+}
+.learning-quizzes-stitch .fni-quiz-tabs .fni-quiz-tab-inactive:hover {
+  background: #E8EFF7 !important;
+  color: #142B4A !important;
+}
+.dark .learning-quizzes-stitch .fni-quiz-tabs .fni-quiz-tab-active {
+  background: #D9BD7B !important;
+  color: #142B4A !important;
+  border-color: #D9BD7B;
+}
+.dark .learning-quizzes-stitch .fni-quiz-tabs .fni-quiz-tab-inactive {
+  color: #D0D9E5 !important;
+}
+.dark .learning-quizzes-stitch .fni-quiz-tabs .fni-quiz-tab-inactive:hover {
+  background: #253145 !important;
+  color: #FFFFFF !important;
+}
