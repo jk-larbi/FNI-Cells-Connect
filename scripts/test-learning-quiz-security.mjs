@@ -66,6 +66,8 @@ assert.match(edge, /action === "release_results"/);
 assert.match(edge, /action === "get_community_analytics"/);
 assert.match(edge, /action === "get_result_audit"/);
 assert.match(edge, /learning_quiz_result_audit/);
+assert.match(edge, /reverting the grading update/);
+assert.match(edge, /reverting publication/);
 
 const communityAnalyticsAction = edge.slice(edge.indexOf('if (action === "get_community_analytics")'));
 assert.match(communityAnalyticsAction, /const releasedRows = rows\.filter/);
@@ -114,6 +116,7 @@ assert.match(quizView, /Questions not uploaded yet/);
 assert.match(quizView, /Community Performance/);
 assert.match(quizView, /Release Results/);
 assert.match(quizView, /Results Audit/);
+assert.match(quizView, /flex-wrap items-center gap-1 max-w-full/);
 assert.match(quizView, /Quiz Results Audit History/);
 assert.match(quizView, /type="file"/);
 assert.match(quizView, /handleUploadQuestionAttachment/);
