@@ -12160,3 +12160,96 @@ html:not(.dark) .fni-glass-sidebar .fni-sidebar-brand-header .text-white\/85 {
   background: #253145 !important;
   color: #FFFFFF !important;
 }
+
+
+/* FINAL CONTRAST GUARD — reports, tutor location sharing and follow-up filters.
+   Keep this scoped and deliberately more specific than legacy app/button theme rules. */
+.fni-app-shell .fni-report-form button.fni-primary-action,
+.fni-report-form button.fni-primary-action {
+  color: #FFFFFF !important;
+  -webkit-text-fill-color: #FFFFFF !important;
+  background-color: #142B4A !important;
+  border-color: #142B4A !important;
+}
+.fni-app-shell .fni-report-form button.fni-primary-action:hover,
+.fni-report-form button.fni-primary-action:hover {
+  color: #FFFFFF !important;
+  -webkit-text-fill-color: #FFFFFF !important;
+  background-color: #203D63 !important;
+}
+.fni-app-shell .fni-location-panel button.fni-primary-action,
+.fni-location-panel button.fni-primary-action {
+  color: #FFFFFF !important;
+  -webkit-text-fill-color: #FFFFFF !important;
+  background-color: #142B4A !important;
+  border-color: #142B4A !important;
+}
+.fni-app-shell .fni-location-panel button.fni-primary-action:hover,
+.fni-location-panel button.fni-primary-action:hover {
+  color: #FFFFFF !important;
+  -webkit-text-fill-color: #FFFFFF !important;
+  background-color: #203D63 !important;
+}
+.fni-app-shell .fni-location-panel button.fni-primary-action svg,
+.fni-location-panel button.fni-primary-action svg {
+  color: #D9BD7B !important;
+  -webkit-text-fill-color: #D9BD7B !important;
+}
+.fni-app-shell .fni-location-panel select,
+.fni-location-panel select {
+  color: #142B4A !important;
+  -webkit-text-fill-color: #142B4A !important;
+  background-color: #FFFFFF !important;
+  border-color: #D0D5DD !important;
+}
+.fni-app-shell .fni-location-panel select option,
+.fni-location-panel select option {
+  color: #142B4A !important;
+  background-color: #FFFFFF !important;
+}
+html.dark .fni-app-shell .fni-location-panel select,
+html.dark .fni-location-panel select {
+  color: #F0EEF8 !important;
+  -webkit-text-fill-color: #F0EEF8 !important;
+  background-color: #19152B !important;
+  border-color: #51456E !important;
+}
+html.dark .fni-app-shell .fni-location-panel select option,
+html.dark .fni-location-panel select option {
+  color: #F0EEF8 !important;
+  background-color: #19152B !important;
+}
+.fni-app-shell .fni-admin-stitch-shell .fni-followup-filter-active,
+.fni-admin-stitch-shell .fni-followup-filter-active,
+.fni-followup-filter-active {
+  color: #FFFFFF !important;
+  -webkit-text-fill-color: #FFFFFF !important;
+  background-color: #142B4A !important;
+  border-color: #142B4A !important;
+}
+.fni-app-shell .fni-admin-stitch-shell .fni-followup-filter-inactive,
+.fni-admin-stitch-shell .fni-followup-filter-inactive,
+.fni-followup-filter-inactive {
+  color: #344054 !important;
+  -webkit-text-fill-color: #344054 !important;
+  background-color: #F1F4F8 !important;
+  border-color: #E1E7EF !important;
+}
+html.dark .fni-app-shell .fni-admin-stitch-shell .fni-followup-filter-active,
+html.dark .fni-admin-stitch-shell .fni-followup-filter-active,
+html.dark .fni-followup-filter-active,
+.dark .fni-followup-filter-active {
+  color: #142B4A !important;
+  -webkit-text-fill-color: #142B4A !important;
+  background-color: #D9BD7B !important;
+  border-color: #D9BD7B !important;
+}
+html.dark .fni-app-shell .fni-admin-stitch-shell .fni-followup-filter-inactive,
+html.dark .fni-admin-stitch-shell .fni-followup-filter-inactive,
+html.dark .fni-followup-filter-inactive,
+.dark .fni-followup-filter-inactive {
+  color: #E4EAF2 !important;
+  -webkit-text-fill-color: #E4EAF2 !important;
+  background-color: #172437 !important;
+  border-color: #33445B !important;
+}
