@@ -12253,3 +12253,85 @@ html.dark .fni-followup-filter-inactive,
   background-color: #172437 !important;
   border-color: #33445B !important;
 }
+
+/* Quiet Time: retain the clean white surface while giving the section labels
+   and journal heading a clear navy/gold hierarchy in both themes. */
+.fni-quiet-time-primary-hero,
+.fni-quiet-time-journal-hero {
+  background: #FFFFFF !important;
+  color: #142B4A !important;
+  border: 1px solid #DCE5F0 !important;
+  box-shadow: 0 2px 10px rgba(20, 43, 74, .045) !important;
+}
+.fni-quiet-time-primary-hero h1,
+.fni-quiet-time-journal-hero h2 {
+  color: #142B4A !important;
+  -webkit-text-fill-color: #142B4A !important;
+}
+.fni-quiet-time-primary-hero p,
+.fni-quiet-time-journal-hero p {
+  color: #536273 !important;
+  -webkit-text-fill-color: #536273 !important;
+}
+.fni-quiet-time-primary-hero > div:first-child,
+.fni-quiet-time-primary-hero > div:first-child span,
+.fni-quiet-time-journal-hero > div:first-child,
+.fni-quiet-time-journal-hero > div:first-child span {
+  color: #8A6720 !important;
+  -webkit-text-fill-color: #8A6720 !important;
+}
+.fni-quiet-time-journal-hero > div:last-child {
+  color: #536273 !important;
+  -webkit-text-fill-color: #536273 !important;
+}
+.dark .fni-quiet-time-primary-hero,
+.dark .fni-quiet-time-journal-hero {
+  background: #FFFFFF !important;
+  color: #142B4A !important;
+  border-color: #DCE5F0 !important;
+}
+.dark .fni-quiet-time-primary-hero h1,
+.dark .fni-quiet-time-journal-hero h2,
+.dark .fni-quiet-time-primary-hero p,
+.dark .fni-quiet-time-journal-hero p {
+  color: #142B4A !important;
+  -webkit-text-fill-color: #142B4A !important;
+}
+.dark .fni-quiet-time-primary-hero > div:first-child,
+.dark .fni-quiet-time-primary-hero > div:first-child span,
+.dark .fni-quiet-time-journal-hero > div:first-child,
+.dark .fni-quiet-time-journal-hero > div:first-child span {
+  color: #8A6720 !important;
+  -webkit-text-fill-color: #8A6720 !important;
+}
+
+/* Tutor Portal brand lockup: prevent global text/theme rules from fading
+   the FNI wordmark against the light sidebar header. */
+.fni-tutor-stitch-sidebar .fni-sidebar-brand-name,
+.fni-tutor-stitch-sidebar .fni-sidebar-workspace-label {
+  color: #142B4A !important;
+  -webkit-text-fill-color: #142B4A !important;
+  opacity: 1 !important;
+}
+.fni-tutor-stitch-sidebar .fni-sidebar-brand-role {
+  color: #536273 !important;
+  -webkit-text-fill-color: #536273 !important;
+  opacity: 1 !important;
+}
+.fni-tutor-stitch-sidebar .fni-sidebar-brand-mark {
+  background: #FFFFFF !important;
+  border-color: #D8C18B !important;
+}
+html.dark .fni-tutor-stitch-sidebar .fni-sidebar-brand-name,
+html.dark .fni-tutor-stitch-sidebar .fni-sidebar-workspace-label {
+  color: #F4F7FB !important;
+  -webkit-text-fill-color: #F4F7FB !important;
+}
+html.dark .fni-tutor-stitch-sidebar .fni-sidebar-brand-role {
+  color: #D4DCE8 !important;
+  -webkit-text-fill-color: #D4DCE8 !important;
+}
+html.dark .fni-tutor-stitch-sidebar .fni-sidebar-brand-mark {
+  background: #FFFFFF !important;
+  border-color: #D8C18B !important;
+}

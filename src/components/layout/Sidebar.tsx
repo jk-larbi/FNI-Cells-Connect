@@ -179,7 +179,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
             <div className="flex min-w-0 items-center gap-2" title="FNI Cells Connect">
               <span className="h-2 w-2 shrink-0 rounded-full bg-[#C6A45A] shadow-[0_0_0_4px_rgba(198,164,90,0.12)]" />
               {!isCollapsed && (
-                <span className="truncate text-[9px] font-extrabold uppercase tracking-[0.18em] text-[#536273] dark:text-white/85">
+                <span className="fni-sidebar-workspace-label truncate text-[10px] font-extrabold uppercase tracking-[0.16em] text-[#34465D] dark:text-[#E8EDF5]">
                   {isAdmin ? 'Ministry administration' : 'Cell leadership workspace'}
                 </span>
               )}
@@ -212,18 +212,18 @@ export const Sidebar: React.FC<SidebarProps> = ({
           {/* Brand Header */}
           {!isCollapsed ? (
             <div className="flex items-center gap-3 min-w-0">
-              <div className="w-10 h-10 rounded-2xl overflow-hidden border border-slate-200/80 dark:border-white/10 bg-[#142B4A] flex items-center justify-center shadow-xs shrink-0">
+              <div className="fni-sidebar-brand-mark w-12 h-12 rounded-2xl overflow-hidden border border-[#D8C18B] dark:border-[#6C5A35] bg-white dark:bg-[#142B4A] flex items-center justify-center shadow-xs shrink-0">
                 <img
                   src={`${import.meta.env.BASE_URL}fni-official-logo.jpg`}
                   alt="FNI Logo"
-                  className="w-full h-full object-cover"
+                  className="w-full h-full object-contain p-0.5"
                 />
               </div>
               <div className="flex flex-col min-w-0">
-                <span className="text-sm font-extrabold tracking-tight text-[#142B4A] dark:text-white truncate">
+                <span className="fni-sidebar-brand-name text-[13px] font-black tracking-[0.035em] text-[#142B4A] dark:text-white truncate">
                   FNI CELLS CONNECT
                 </span>
-                <span className="text-[10px] font-bold text-[#536273] dark:text-white/80 uppercase tracking-wider truncate">
+                <span className="fni-sidebar-brand-role text-[10px] font-extrabold text-[#536273] dark:text-[#D4DCE8] uppercase tracking-[0.12em] truncate">
                   {isAdmin ? 'Administrator Portal' : 'Tutor Portal'}
                 </span>
               </div>

@@ -177,14 +177,14 @@ export const QuietTimeView: React.FC = () => {
 
   return (
     <div className="mx-auto w-full max-w-5xl space-y-5 pb-8">
-      <header className="fni-quiet-time-hero rounded-3xl bg-gradient-to-br from-[#173B8F] to-[#39216B] text-white p-5 sm:p-7 shadow-sm">
+      <header className="fni-quiet-time-hero fni-quiet-time-primary-hero rounded-3xl bg-white text-[#142B4A] border border-[#DCE5F0] p-5 sm:p-7 shadow-sm">
         <div className="flex items-center justify-between gap-3">
-          <div className="flex items-center gap-2 text-[#F0D58A]"><BookHeart size={20}/><span className="text-xs font-bold uppercase tracking-[.18em]">FNI Spiritual Growth</span></div>
-          {isAdmin && <button onClick={() => { setEditorOpen(v => !v); setAdminInbox(false); setSelected(null); }} className="rounded-xl bg-white text-[#173B8F] px-3 py-2 text-xs font-bold inline-flex items-center gap-2"><Plus size={15}/>Create note</button>}
+          <div className="flex items-center gap-2 text-[#8A6720]"><BookHeart size={20}/><span className="text-xs font-extrabold uppercase tracking-[.18em] text-[#8A6720]">FNI Spiritual Growth</span></div>
+          {isAdmin && <button onClick={() => { setEditorOpen(v => !v); setAdminInbox(false); setSelected(null); }} className="rounded-xl bg-[#142B4A] text-white px-3 py-2 text-xs font-bold inline-flex items-center gap-2"><Plus size={15}/>Create note</button>}
         </div>
-        <h1 className="mt-4 text-2xl sm:text-3xl font-bold">Quiet Time</h1>
-        <p className="mt-2 max-w-2xl text-sm text-blue-100">Study the Word, reflect on its truth and grow together in Christ.</p>
-        {isAdmin && <div className="mt-4 flex flex-wrap gap-2"><button onClick={() => {setAdminInbox(false);setEditorOpen(false);setSelected(null);}} className={`rounded-full px-3 py-1.5 text-xs font-semibold ${!adminInbox ? 'bg-white text-[#173B8F]' : 'bg-white/10 text-white'}`}>Devotionals</button><button onClick={() => {setAdminInbox(true);setEditorOpen(false);setSelected(null);}} className={`rounded-full px-3 py-1.5 text-xs font-semibold ${adminInbox ? 'bg-white text-[#173B8F]' : 'bg-white/10 text-white'}`}>Responses ({submissions.filter(s => s.status !== 'resolved').length})</button></div>}
+        <h1 className="mt-4 text-2xl sm:text-3xl font-extrabold tracking-tight text-[#142B4A]">Quiet Time</h1>
+        <p className="mt-2 max-w-2xl text-sm leading-6 text-[#536273]">Study the Word, reflect on its truth and grow together in Christ.</p>
+        {isAdmin && <div className="mt-4 flex flex-wrap gap-2"><button onClick={() => {setAdminInbox(false);setEditorOpen(false);setSelected(null);}} className={`rounded-full px-3 py-1.5 text-xs font-semibold ${!adminInbox ? 'bg-[#142B4A] text-white' : 'bg-[#EEF2F7] text-[#34465D]'}`}>Devotionals</button><button onClick={() => {setAdminInbox(true);setEditorOpen(false);setSelected(null);}} className={`rounded-full px-3 py-1.5 text-xs font-semibold ${adminInbox ? 'bg-[#142B4A] text-white' : 'bg-[#EEF2F7] text-[#34465D]'}`}>Responses ({submissions.filter(s => s.status !== 'resolved').length})</button></div>}
       </header>
 
       {error && <div role="alert" className="rounded-xl border border-red-200 bg-red-50 text-red-700 dark:bg-red-950/30 dark:border-red-900 dark:text-red-200 px-4 py-3 text-sm">{error}</div>}
