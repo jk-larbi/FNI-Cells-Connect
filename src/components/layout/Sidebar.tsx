@@ -16,7 +16,6 @@ import {
 import {
   TelegramCellsIcon,
   TelegramReportsIcon,
-  TelegramLearningIcon,
   TelegramDeadlinesIcon,
 } from '../common/TelegramSettingsIcons';
 
@@ -79,10 +78,6 @@ export const Sidebar: React.FC<SidebarProps> = ({
 }) => {
   const { currentUser, logout, isAdmin } = useAuth();
 
-  const [isLearningExpanded, setIsLearningExpanded] = useState<boolean>(() => {
-    return currentTab.startsWith('learning-') || currentTab === 'learning-portal';
-  });
-
   const [isCellsExpanded, setIsCellsExpanded] = useState<boolean>(() => {
     return currentTab === 'cells-hub' || currentTab === 'cell-management' || currentTab === 'cell-leaders' || currentTab === 'cell-location-history';
   });
@@ -90,12 +85,6 @@ export const Sidebar: React.FC<SidebarProps> = ({
   const [isReportsExpanded, setIsReportsExpanded] = useState<boolean>(() => {
     return currentTab === 'report-review' || currentTab === 'report-history' || currentTab === 'report-deadlines';
   });
-
-  useEffect(() => {
-    if (currentTab.startsWith('learning-') || currentTab === 'learning-portal') {
-      setIsLearningExpanded(true);
-    }
-  }, [currentTab]);
 
   useEffect(() => {
     if (currentTab === 'cells-hub' || currentTab === 'cell-management' || currentTab === 'cell-leaders' || currentTab === 'cell-location-history') {
@@ -152,15 +141,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
     { id: 'report-deadlines' as AppNavTab, label: 'Deadline Settings', icon: (props: any) => <AdminMaterialIcon name="event" {...props} />, colorKey: 'flame' },
   ];
 
-  const learningSubItems: { id: AppNavTab; label: string; icon: any; colorKey: IconColorKey }[] = [
-    { id: 'learning-portal' as AppNavTab, label: 'Overview', icon: (props: any) => <AdminMaterialIcon name="school" {...props} />, colorKey: 'purple' },
-    { id: 'learning-assignments' as AppNavTab, label: 'Assignments', icon: (props: any) => <AdminMaterialIcon name="assignment" {...props} />, colorKey: 'amber' },
-    { id: 'learning-quizzes' as AppNavTab, label: 'Quizzes', icon: (props: any) => <AdminMaterialIcon name="quiz" {...props} />, colorKey: 'orange' },
-    { id: 'learning-participation' as AppNavTab, label: 'Participation', icon: (props: any) => <AdminMaterialIcon name="groups" {...props} />, colorKey: 'teal' },
-    { id: 'learning-grades' as AppNavTab, label: 'Grades & Scores', icon: (props: any) => <AdminMaterialIcon name="analytics" {...props} />, colorKey: 'blue' },
-    { id: 'learning-events' as AppNavTab, label: 'Upcoming Events', icon: (props: any) => <AdminMaterialIcon name="event" {...props} />, colorKey: 'cyan' },
-    { id: 'learning-materials' as AppNavTab, label: 'Learning Materials', icon: (props: any) => <AdminMaterialIcon name="menu_book" {...props} />, colorKey: 'amber' },
-  ];
+
 
   const navItems = isAdmin ? adminNavItems : tutorNavItems;
 
@@ -198,7 +179,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
             <div className="flex min-w-0 items-center gap-2" title="FNI Cells Connect">
               <span className="h-2 w-2 shrink-0 rounded-full bg-[#C6A45A] shadow-[0_0_0_4px_rgba(198,164,90,0.12)]" />
               {!isCollapsed && (
-                <span className="truncate text-[9px] font-extrabold uppercase tracking-[0.18em] text-white/85 dark:text-white/85">
+                <span className="truncate text-[9px] font-extrabold uppercase tracking-[0.18em] text-[#536273] dark:text-white/85">
                   {isAdmin ? 'Ministry administration' : 'Cell leadership workspace'}
                 </span>
               )}
@@ -239,10 +220,10 @@ export const Sidebar: React.FC<SidebarProps> = ({
                 />
               </div>
               <div className="flex flex-col min-w-0">
-                <span className="text-sm font-extrabold tracking-tight text-white dark:text-white truncate">
+                <span className="text-sm font-extrabold tracking-tight text-[#142B4A] dark:text-white truncate">
                   FNI CELLS CONNECT
                 </span>
-                <span className="text-[10px] font-bold text-white/80 dark:text-white/80 uppercase tracking-wider truncate">
+                <span className="text-[10px] font-bold text-[#536273] dark:text-white/80 uppercase tracking-wider truncate">
                   {isAdmin ? 'Administrator Portal' : 'Tutor Portal'}
                 </span>
               </div>
@@ -466,89 +447,6 @@ export const Sidebar: React.FC<SidebarProps> = ({
                     {isReportsExpanded && (
                       <div className="pl-4 pr-1 py-1 space-y-1 border-l-2 border-[#C6A45A]/40 ml-3.5 my-1 animate-fade-in">
                         {reportsSubItems.map(sub => {
-                          const SubIcon = sub.icon;
-                          const isSubActive = currentTab === sub.id;
-                          return (
-                            <button
-                              key={sub.id}
-                              type="button"
-                              onClick={() => {
-                                onSelectTab(sub.id);
-                                onCloseMobile();
-                              }}
-                              className={`w-full flex items-center gap-2 px-2.5 py-1.5 rounded-xl text-[11px] font-semibold transition-all cursor-pointer ${
-                                isSubActive
-                                  ? 'bg-[#142B4A]/10 text-[#142B4A] dark:bg-white/10 dark:text-white font-bold'
-                                  : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800'
-                              }`}
-                            >
-                              <span className={`w-5 h-5 rounded-md flex items-center justify-center shrink-0 ${
-                                isSubActive
-                                  ? 'bg-[#142B4A]/15 text-[#C6A45A]'
-                                  : `${ICON_STYLES[sub.colorKey].bg} ${ICON_STYLES[sub.colorKey].text}`
-                              } transition-colors`}>
-                                <SubIcon className="w-3.5 h-3.5 shrink-0" />
-                              </span>
-                              <span className="truncate">{sub.label}</span>
-                            </button>
-                          );
-                        })}
-                      </div>
-                    )}
-                  </div>
-                );
-              }
-
-              // Expanded State: Learning Portal Dropdown
-              if (isLearning) {
-                return (
-                  <div key={item.id} className="space-y-1">
-                    <div
-                      className={`w-full flex items-center justify-between px-3 py-2 rounded-2xl text-xs font-bold transition-all cursor-pointer ${
-                        isLearningActive
-                          ? 'bg-[#142B4A] text-white shadow-sm'
-                          : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100 dark:text-slate-300 dark:hover:text-white dark:hover:bg-white/5'
-                      }`}
-                    >
-                      <button
-                        type="button"
-                        onClick={() => {
-                          onSelectTab('learning-portal');
-                          setIsLearningExpanded(true);
-                          onCloseMobile();
-                        }}
-                        className="flex items-center gap-2.5 min-w-0 flex-1 text-left cursor-pointer"
-                      >
-                        <span className={`w-7 h-7 rounded-lg flex items-center justify-center shrink-0 ${
-                          isLearningActive
-                            ? 'bg-white/15 text-[#C6A45A]'
-                            : `${ICON_STYLES[item.colorKey].bg} ${ICON_STYLES[item.colorKey].text}`
-                        } transition-colors`}>
-                          <TelegramLearningIcon className="w-4 h-4 shrink-0" />
-                        </span>
-                        <span className="truncate">Learning Portal</span>
-                      </button>
-
-                      <button
-                        type="button"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          setIsLearningExpanded(prev => !prev);
-                        }}
-                        className="p-1 rounded-lg text-slate-400 hover:text-white transition-colors cursor-pointer"
-                        title={isLearningExpanded ? 'Collapse sub-menu' : 'Expand sub-menu'}
-                      >
-                        {isLearningExpanded ? (
-                          <ChevronDown className="w-3.5 h-3.5 text-[#C6A45A]" />
-                        ) : (
-                          <ChevronRight className="w-3.5 h-3.5" />
-                        )}
-                      </button>
-                    </div>
-
-                    {isLearningExpanded && (
-                      <div className="pl-4 pr-1 py-1 space-y-1 border-l-2 border-[#C6A45A]/40 ml-3.5 my-1 animate-fade-in">
-                        {learningSubItems.map(sub => {
                           const SubIcon = sub.icon;
                           const isSubActive = currentTab === sub.id;
                           return (
