@@ -16,6 +16,9 @@ alter table public.learning_quizzes
   add constraint learning_quizzes_audience_scope_check
   check (audience_scope in ('all_tutors','selected_cells'));
 
+alter table public.learning_quiz_attempts
+  add column if not exists released_at timestamptz;
+
 alter table public.learning_quiz_questions
   add column if not exists instructions text,
   add column if not exists attachments jsonb not null default '[]'::jsonb;
