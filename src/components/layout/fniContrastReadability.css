@@ -164,9 +164,6 @@ html:not(.dark) #root .fni-quiet-time-hero :is(h1,h2) {
 html:not(.dark) #root .fni-quiet-time-hero :is(p,.text-blue-100,.text-white) {
   color: #4B5D70 !important;
 }
-html:not(.dark) #root .fni-quiet-time-hero :is(.text-\[\\#F0D58A\],.text-\[\\#F0D58A\]) {
-  color: #98701D !important;
-}
 html:not(.dark) #root .fni-quiet-time-hero button.bg-white\/10 {
   background-color: #DCE7F5 !important;
   color: #24466E !important;
