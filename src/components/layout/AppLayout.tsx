@@ -393,7 +393,7 @@ export const AppLayout: React.FC<{ viewportState: VisualViewportState }> = ({ vi
               onToggleSidebar={() => setIsSidebarOpen(prev => !prev)}
               onOpenNotifications={() => setIsNotifModalOpen(true)}
               onNavigateToForm={() => navigateToTab(isAdmin ? 'report-review' : 'submit-cell-meeting-report')}
-              onOpenAccountSettings={() => { setAccountSettingsInitialSection('menu'); setIsAccountSettingsOpen(true); }}
+              onOpenAccountSettings={() => setIsAccountSettingsOpen(true)}
               canGoBack={canGoBack}
               onGoBack={handleGoBack}
             />
@@ -434,7 +434,7 @@ export const AppLayout: React.FC<{ viewportState: VisualViewportState }> = ({ vi
             {isAdmin && effectiveTab === 'more-hub' && <MoreSettingsView
               onNavigate={navigateToTab}
               onOpenAdminSettings={openAdminSettings}
-              onOpenAccountSettings={() => setIsAccountSettingsOpen(true)}
+              onOpenAccountSettings={() => { setAccountSettingsInitialSection('menu'); setIsAccountSettingsOpen(true); }}
               onOpenHelp={openHelpSupport}
             />}
 
