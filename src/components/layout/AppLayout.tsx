@@ -644,7 +644,7 @@ export const AppLayout: React.FC<{ viewportState: VisualViewportState }> = ({ vi
             ]
           : [
               { id: 'my-dashboard' as AppNavTab, label: 'Home', icon: House, colorKey: 'gold' as IconColorKey },
-              { id: 'my-cell' as AppNavTab, label: 'My Cell', icon: UsersRound, colorKey: 'teal' as IconColorKey },
+              { id: 'my-cell' as AppNavTab, label: 'Cells', icon: UsersRound, colorKey: 'teal' as IconColorKey },
               { id: 'submit-cell-meeting-report' as AppNavTab, label: 'Report', icon: FileCheck, colorKey: 'emerald' as IconColorKey },
               { id: 'messages' as AppNavTab, label: 'Messages', icon: MessageCircle, colorKey: 'azure' as IconColorKey },
               { id: 'learning-portal' as AppNavTab, label: 'Learning', icon: BookOpen, colorKey: 'purple' as IconColorKey },

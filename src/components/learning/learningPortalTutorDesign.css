@@ -1,0 +1,278 @@
+/* FNI Learning Portal — tutor Stitch layout shared by Admin and Tutor.
+   Keep the reference hierarchy and interaction model; data and permissions remain in React. */
+.fni-learning-stitch{
+  --learn-ink:#142842;
+  --learn-muted:#5A6B7C;
+  --learn-gold:#8E6C23;
+  --learn-canvas:#F7F9FC;
+  --learn-surface:#FFFFFF;
+  --learn-border:#DCE3EC;
+  width:100%;
+  min-width:0;
+  min-height:0!important;
+  overflow-x:clip;
+  background:var(--learn-canvas)!important;
+  color:var(--learn-ink)!important;
+  font-family:"Source Sans 3",sans-serif!important;
+}
+.fni-learning-stitch *{box-sizing:border-box}
+.fni-learning-stitch .fni-learning-sidebar{
+  position:sticky;
+  top:0;
+  width:256px;
+  min-width:256px;
+  height:100dvh;
+  min-height:640px;
+  padding:22px 14px 16px;
+  background:#142842!important;
+  color:#fff!important;
+  border-right:1px solid #263B56!important;
+  box-shadow:none!important;
+}
+.fni-learning-stitch .fni-learning-sidebar-brand{gap:11px;padding:2px 10px 22px;border-color:rgba(255,255,255,.14)!important}
+.fni-learning-stitch .fni-learning-brand-mark{width:42px;height:42px;border-radius:10px;background:#E4ECF7!important;color:#142842!important}
+.fni-learning-stitch .fni-learning-sidebar-brand strong{color:#fff!important;font:700 21px/1 "Libre Franklin",sans-serif}
+.fni-learning-stitch .fni-learning-sidebar-brand span{color:#D6DFEA!important;font:600 9px "Libre Franklin",sans-serif;letter-spacing:.14em}
+.fni-learning-stitch .fni-learning-sidebar-caption{padding:24px 12px 10px;color:#EEC068!important;font:700 9px "Libre Franklin",sans-serif;letter-spacing:.15em}
+.fni-learning-stitch .fni-learning-sidebar-nav{gap:5px}
+.fni-learning-stitch .fni-learning-sidebar-nav button{
+  display:flex;align-items:center;gap:12px;width:100%;min-height:44px;margin:0;padding:10px 12px;
+  border:1px solid transparent;border-radius:9px;background:transparent;color:#D6DFEA!important;
+  font:500 13px "Source Sans 3",sans-serif;text-align:left;box-shadow:none!important;
+}
+.fni-learning-stitch .fni-learning-sidebar-nav button:hover{background:rgba(255,255,255,.09)!important;color:#fff!important}
+.fni-learning-stitch .fni-learning-sidebar-nav button.is-active{
+  background:#354863!important;color:#fff!important;border-color:rgba(255,255,255,.08);
+  box-shadow:inset 3px 0 #EEC068!important;font-weight:650;
+}
+.fni-learning-stitch .fni-learning-sidebar-nav button.is-active svg{color:#EEC068!important}
+.fni-learning-stitch .fni-learning-nav-count{margin-left:auto;background:rgba(255,255,255,.15);color:#fff}
+.fni-learning-stitch .fni-learning-sidebar-footer{margin-top:auto;padding:16px 8px 0;border-color:rgba(255,255,255,.14)!important}
+.fni-learning-stitch .fni-learning-sidebar-user-avatar{width:36px;height:36px;flex:0 0 36px;background:#E4ECF7;color:#142842}
+.fni-learning-stitch .fni-learning-sidebar-user-copy strong{color:#fff!important;font:600 11px "Libre Franklin",sans-serif}
+.fni-learning-stitch .fni-learning-sidebar-user-copy span{color:#D6DFEA!important;font-size:10px}
+.fni-learning-stitch .fni-learning-workspace{min-width:0;min-height:0!important;background:var(--learn-canvas)!important}
+.fni-learning-stitch .fni-learning-topbar{
+  position:sticky;top:0;z-index:20;display:flex;align-items:center;justify-content:space-between;gap:16px;
+  min-height:62px;padding:10px clamp(16px,2.4vw,32px);
+  border-bottom:1px solid var(--learn-border)!important;background:rgba(255,255,255,.97)!important;
+  box-shadow:0 1px 3px rgba(20,40,66,.035)!important;backdrop-filter:blur(12px);
+}
+.fni-learning-stitch .fni-learning-back,.fni-learning-stitch .fni-learning-icon-action{
+  width:36px;height:36px;flex:0 0 36px;border:1px solid var(--learn-border);border-radius:50%;
+  background:#fff;color:#354863;
+}
+.fni-learning-stitch .fni-learning-back:hover,.fni-learning-stitch .fni-learning-icon-action:hover{background:#EEF2F7}
+.fni-learning-stitch .fni-learning-breadcrumb{gap:9px;color:#5A6B7C;font:500 12px "Libre Franklin",sans-serif}
+.fni-learning-stitch .fni-learning-breadcrumb strong{color:#142842;font-weight:650}
+.fni-learning-stitch .fni-learning-top-actions{gap:9px}
+.fni-learning-stitch .fni-learning-sync-state{color:#5A6B7C;font-size:11px}
+.fni-learning-stitch .fni-learning-sync-state>span{background:#1F6E43}
+.fni-learning-stitch .fni-learning-create-action{
+  min-height:40px;padding:9px 16px;border:1px solid #142842;border-radius:999px;
+  background:#142842!important;color:#fff!important;font:600 11px "Libre Franklin",sans-serif;box-shadow:none!important;
+}
+.fni-learning-stitch .fni-learning-create-action:hover{background:#263F62!important}
+.fni-learning-stitch .fni-learning-top-avatar{width:36px;height:36px;border:1px solid var(--learn-border);background:#E4ECF7;color:#142842}
+.fni-learning-stitch .fni-learning-main{
+  display:flex;flex-direction:column;gap:22px;width:100%;max-width:1440px;min-width:0;
+  margin:0 auto;padding:26px clamp(16px,2.4vw,32px) 40px;
+  overflow:visible!important;
+}
+.fni-learning-stitch .fni-learning-page-heading{
+  display:flex;align-items:flex-end;justify-content:space-between;gap:18px;
+  padding:0 0 18px;border-bottom:1px solid var(--learn-border);
+}
+.fni-learning-stitch .fni-learning-eyebrow{margin:0 0 6px;color:#8E6C23;font:700 9px "Libre Franklin",sans-serif;letter-spacing:.16em}
+.fni-learning-stitch .fni-learning-page-heading h1{
+  margin:0;color:#142842;font:700 clamp(25px,2.4vw,32px)/1.2 "Libre Franklin",sans-serif;letter-spacing:-.03em;
+}
+.fni-learning-stitch .fni-learning-page-heading p:not(.fni-learning-eyebrow){margin:7px 0 0;color:#5A6B7C;font-size:13px;line-height:1.5}
+.fni-learning-stitch .fni-learning-section-content{width:100%;min-width:0;overflow:visible!important;color:#142842}
+.fni-learning-stitch .fni-learning-mobile-nav{display:none}
+.fni-learning-stitch .fni-learning-admin-overview,.fni-learning-stitch .fni-learning-tutor-overview{width:100%;min-width:0}
+.fni-learning-stitch .fni-lt-heading h1,.fni-learning-stitch .fni-la-heading h1{color:#142842!important}
+.fni-learning-stitch .fni-lt-kpis article,.fni-learning-stitch .fni-la-kpi,
+.fni-learning-stitch .fni-lt-panel,.fni-learning-stitch .fni-lt-modules,
+.fni-learning-stitch .fni-la-alerts,.fni-learning-stitch .fni-la-analytics,
+.fni-learning-stitch .fni-la-panel,.fni-learning-stitch .fni-la-events{
+  border:1px solid var(--learn-border)!important;border-radius:12px!important;background:#fff!important;
+  box-shadow:0 1px 2px rgba(20,40,66,.035)!important;
+}
+.fni-learning-stitch .fni-lt-kpis article>strong,.fni-learning-stitch .fni-la-kpi>strong{color:#142842!important}
+.fni-learning-stitch .fni-lt-module-card{
+  min-height:78px;border:1px solid var(--learn-border)!important;border-radius:10px!important;
+  background:#F7F9FC!important;color:#142842!important;
+}
+.fni-learning-stitch .fni-lt-module-card:hover{border-color:#8E6C23!important;background:#FDF8E8!important}
+.fni-learning-stitch .fni-lt-module-icon,.fni-learning-stitch .fni-lt-list-icon,
+.fni-learning-stitch .fni-la-heading-icon{background:#E4ECF7!important;color:#142842!important}
+.fni-learning-stitch .fni-lt-module-copy strong,.fni-learning-stitch .fni-lt-list-copy strong{color:#142842!important}
+.fni-learning-stitch .fni-lt-module-copy small,.fni-learning-stitch .fni-lt-list-copy small{color:#5A6B7C!important}
+.fni-learning-stitch .fni-lt-module-count{background:#EEF2F7!important;color:#354863!important}
+.fni-learning-stitch .fni-lt-progress-badge{background:#FDF8E8!important;border:1px solid #E9D9AC!important;color:#73571E!important}
+.fni-learning-stitch .fni-lt-progress-track{background:#EEF2F7!important}
+.fni-learning-stitch .fni-lt-progress-track span{background:#8E6C23!important}
+.fni-learning-stitch .fni-lt-panel-heading h2,.fni-learning-stitch .fni-lt-section-heading h2,
+.fni-learning-stitch .fni-la-section-heading h2{color:#142842!important}
+.fni-learning-stitch .fni-lt-panel-heading p,.fni-learning-stitch .fni-lt-section-heading p,
+.fni-learning-stitch .fni-la-section-heading p{color:#5A6B7C!important}
+.fni-learning-stitch .fni-lt-panel-heading>button,.fni-learning-stitch .fni-lt-panel-footer>button,
+.fni-learning-stitch .fni-la-panel-footer,.fni-learning-stitch .fni-la-text-action{color:#8E6C23!important}
+.fni-learning-stitch .fni-lt-result-status.is-success{background:#DCF2E5!important;color:#1F6E43!important}
+.fni-learning-stitch .fni-lt-result-status.is-warning{background:#FDF8E8!important;color:#8E6C23!important}
+
+/* Inner learning sections retain their real controls, but share one consistent surface system. */
+.fni-learning-stitch .fni-stitch-assignment,.fni-learning-stitch .learning-quizzes-stitch,
+.fni-learning-stitch .fni-performance-view,.fni-learning-stitch .fni-discussions,
+.fni-learning-stitch .fni-learning-materials{min-width:0;width:100%;color:#142842}
+.fni-learning-stitch .fni-stitch-assignment [class*="rounded-2xl"][class*="border"],
+.fni-learning-stitch .learning-quizzes-stitch [class*="rounded-2xl"][class*="border"],
+.fni-learning-stitch .fni-performance-view .fni-glass-card,
+.fni-learning-stitch .fni-discussions .fni-discussion-compose,
+.fni-learning-stitch .fni-discussions .fni-discussion-card{
+  border-color:var(--learn-border)!important;border-radius:12px!important;box-shadow:0 1px 2px rgba(20,40,66,.035)!important;
+}
+.fni-learning-stitch .fni-stitch-assignment input,.fni-learning-stitch .fni-stitch-assignment textarea,
+.fni-learning-stitch .fni-stitch-assignment select,.fni-learning-stitch .learning-quizzes-stitch input,
+.fni-learning-stitch .learning-quizzes-stitch textarea,.fni-learning-stitch .learning-quizzes-stitch select,
+.fni-learning-stitch .fni-performance-view input,.fni-learning-stitch .fni-performance-view select{
+  min-height:42px;border:1px solid var(--learn-border)!important;border-radius:9px!important;
+  background:#fff!important;color:#142842!important;
+}
+.fni-learning-stitch button:focus-visible,.fni-learning-stitch input:focus-visible,
+.fni-learning-stitch textarea:focus-visible,.fni-learning-stitch select:focus-visible{
+  outline:2px solid #8E6C23!important;outline-offset:2px!important;
+}
+html.dark .fni-learning-stitch{
+  --learn-ink:#E8EDF5;--learn-muted:#A8B6C8;--learn-gold:#EEC068;
+  --learn-canvas:#101620;--learn-surface:#161E2B;--learn-border:#2E3B4E;
+  background:#101620!important;color:#E8EDF5!important;
+}
+html.dark .fni-learning-stitch .fni-learning-workspace,
+html.dark .fni-learning-stitch .fni-learning-main{background:#101620!important}
+html.dark .fni-learning-stitch .fni-learning-topbar{background:#161E2B!important;border-color:#2E3B4E!important}
+html.dark .fni-learning-stitch .fni-learning-breadcrumb,
+html.dark .fni-learning-stitch .fni-learning-sync-state,
+html.dark .fni-learning-stitch .fni-learning-page-heading p:not(.fni-learning-eyebrow){color:#A8B6C8!important}
+html.dark .fni-learning-stitch .fni-learning-breadcrumb strong,
+html.dark .fni-learning-stitch .fni-learning-page-heading h1,
+html.dark .fni-learning-stitch .fni-lt-heading h1,
+html.dark .fni-learning-stitch .fni-la-heading h1{color:#E8EDF5!important}
+html.dark .fni-learning-stitch .fni-learning-page-heading,
+html.dark .fni-learning-stitch .fni-lt-heading,
+html.dark .fni-learning-stitch .fni-la-heading{border-color:#2E3B4E!important}
+html.dark .fni-learning-stitch .fni-learning-back,
+html.dark .fni-learning-stitch .fni-learning-icon-action,
+html.dark .fni-learning-stitch .fni-learning-top-avatar{background:#1C2636!important;border-color:#354863!important;color:#E8EDF5!important}
+html.dark .fni-learning-stitch .fni-lt-kpis article,
+html.dark .fni-learning-stitch .fni-la-kpi,
+html.dark .fni-learning-stitch .fni-lt-panel,
+html.dark .fni-learning-stitch .fni-lt-modules,
+html.dark .fni-learning-stitch .fni-la-alerts,
+html.dark .fni-learning-stitch .fni-la-analytics,
+html.dark .fni-learning-stitch .fni-la-panel,
+html.dark .fni-learning-stitch .fni-la-events{
+  background:#161E2B!important;border-color:#2E3B4E!important;color:#E8EDF5!important;box-shadow:none!important;
+}
+html.dark .fni-learning-stitch .fni-lt-kpis article>strong,
+html.dark .fni-learning-stitch .fni-la-kpi>strong,
+html.dark .fni-learning-stitch .fni-lt-panel-heading h2,
+html.dark .fni-learning-stitch .fni-lt-section-heading h2,
+html.dark .fni-learning-stitch .fni-la-section-heading h2,
+html.dark .fni-learning-stitch .fni-lt-module-copy strong,
+html.dark .fni-learning-stitch .fni-lt-list-copy strong{color:#E8EDF5!important}
+html.dark .fni-learning-stitch .fni-lt-kpis article>span,
+html.dark .fni-learning-stitch .fni-lt-kpis article>small,
+html.dark .fni-learning-stitch .fni-lt-panel-heading p,
+html.dark .fni-learning-stitch .fni-lt-section-heading p,
+html.dark .fni-learning-stitch .fni-la-section-heading p,
+html.dark .fni-learning-stitch .fni-lt-module-copy small,
+html.dark .fni-learning-stitch .fni-lt-list-copy small{color:#A8B6C8!important}
+html.dark .fni-learning-stitch .fni-lt-module-card{background:#1C2636!important;border-color:#2E3B4E!important;color:#E8EDF5!important}
+html.dark .fni-learning-stitch .fni-lt-module-card:hover{background:#253145!important;border-color:#EEC068!important}
+html.dark .fni-learning-stitch .fni-lt-module-icon,
+html.dark .fni-learning-stitch .fni-lt-list-icon{background:#253145!important;color:#B4C8E9!important}
+html.dark .fni-learning-stitch .fni-lt-progress-badge{background:#5D4200!important;border-color:#8E6C23!important;color:#FFEFD7!important}
+html.dark .fni-learning-stitch .fni-lt-progress-track{background:#303E54!important}
+html.dark .fni-learning-stitch .fni-lt-progress-track span{background:#EEC068!important}
+html.dark .fni-learning-stitch .fni-stitch-assignment [class*="rounded-2xl"][class*="border"],
+html.dark .fni-learning-stitch .learning-quizzes-stitch [class*="rounded-2xl"][class*="border"],
+html.dark .fni-learning-stitch .fni-performance-view .fni-glass-card,
+html.dark .fni-learning-stitch .fni-discussions .fni-discussion-compose,
+html.dark .fni-learning-stitch .fni-discussions .fni-discussion-card{background:#161E2B!important;border-color:#2E3B4E!important;color:#E8EDF5!important}
+html.dark .fni-learning-stitch .fni-stitch-assignment input,
+html.dark .fni-learning-stitch .fni-stitch-assignment textarea,
+html.dark .fni-learning-stitch .fni-stitch-assignment select,
+html.dark .fni-learning-stitch .learning-quizzes-stitch input,
+html.dark .fni-learning-stitch .learning-quizzes-stitch textarea,
+html.dark .fni-learning-stitch .learning-quizzes-stitch select,
+html.dark .fni-learning-stitch .fni-performance-view input,
+html.dark .fni-learning-stitch .fni-performance-view select{background:#1C2636!important;color:#E8EDF5!important;border-color:#354863!important}
+
+/* Mobile follows the tutor Stitch pattern: compact top bar, swipeable section pills,
+   and a naturally scrolling single-column workspace. */
+@media(max-width:1023px){
+  .fni-learning-stitch{display:block!important;min-height:0!important;height:auto!important}
+  .fni-learning-stitch .fni-learning-sidebar{display:none!important}
+  .fni-learning-stitch .fni-learning-workspace{display:flex!important;width:100%!important;min-height:0!important;height:auto!important}
+  .fni-learning-stitch .fni-learning-topbar{position:sticky;top:0;min-height:56px;padding:8px 14px}
+  .fni-learning-stitch .fni-learning-main{display:flex!important;width:100%!important;max-width:100%!important;min-height:0!important;height:auto!important;margin:0;padding:16px 14px calc(28px + env(safe-area-inset-bottom))!important;gap:16px!important;overflow:visible!important}
+  .fni-learning-stitch .fni-learning-mobile-nav{
+    display:flex!important;flex-flow:row nowrap!important;align-items:center;gap:7px;width:100%;max-width:100%;
+    min-width:0;overflow-x:auto!important;overflow-y:hidden!important;padding:2px 0 9px;
+    border:0!important;border-bottom:1px solid #DCE3EC!important;border-radius:0!important;background:transparent!important;
+    white-space:nowrap;scrollbar-width:none;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;
+  }
+  .fni-learning-stitch .fni-learning-mobile-nav::-webkit-scrollbar{display:none}
+  .fni-learning-stitch .fni-learning-mobile-nav button{
+    display:inline-flex;flex:0 0 auto;align-items:center;justify-content:center;gap:7px;
+    width:auto;min-width:max-content;min-height:40px;padding:8px 13px;
+    border:1px solid #DCE3EC;border-radius:999px;background:#fff;color:#354863;
+    font:600 11px "Libre Franklin",sans-serif;white-space:nowrap;box-shadow:none;
+  }
+  .fni-learning-stitch .fni-learning-mobile-nav button.is-active{border-color:#142842;background:#142842;color:#fff}
+  .fni-learning-stitch .fni-learning-mobile-nav button.is-active svg{color:#EEC068}
+  .fni-learning-stitch .fni-learning-page-heading{align-items:flex-start;padding-bottom:14px}
+  .fni-learning-stitch .fni-learning-page-heading h1{font-size:24px}
+  .fni-learning-stitch .fni-learning-page-heading p:not(.fni-learning-eyebrow){font-size:12px}
+  .fni-learning-stitch .fni-learning-section-content{display:block!important;min-height:0!important;height:auto!important;overflow:visible!important}
+  .fni-learning-stitch .fni-lt-kpis,.fni-learning-stitch .fni-la-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .fni-learning-stitch .fni-lt-two-column{grid-template-columns:minmax(0,1fr)}
+}
+@media(max-width:640px){
+  .fni-learning-stitch .fni-learning-topbar{padding:8px 12px}
+  .fni-learning-stitch .fni-learning-breadcrumb{gap:6px;font-size:10px}
+  .fni-learning-stitch .fni-learning-breadcrumb>span:first-child{display:none}
+  .fni-learning-stitch .fni-learning-top-actions{gap:6px}
+  .fni-learning-stitch .fni-learning-create-action{min-height:36px;padding:7px 10px;font-size:10px}
+  .fni-learning-stitch .fni-learning-top-avatar{width:32px;height:32px}
+  .fni-learning-stitch .fni-learning-main{padding:13px 12px calc(28px + env(safe-area-inset-bottom))!important;gap:14px!important}
+  .fni-learning-stitch .fni-learning-page-heading{flex-direction:column;gap:9px}
+  .fni-learning-stitch .fni-learning-heading-create{width:100%}
+  .fni-learning-stitch .fni-lt-heading{align-items:stretch;flex-direction:column;gap:10px}
+  .fni-learning-stitch .fni-lt-heading h1{font-size:23px!important}
+  .fni-learning-stitch .fni-lt-heading-actions{display:flex;justify-content:flex-start}
+  .fni-learning-stitch .fni-lt-kpis,.fni-learning-stitch .fni-la-kpis{gap:8px}
+  .fni-learning-stitch .fni-lt-kpis article,.fni-learning-stitch .fni-la-kpi{min-height:96px;padding:12px!important}
+  .fni-learning-stitch .fni-lt-kpis article>strong,.fni-learning-stitch .fni-la-kpi>strong{font-size:23px!important}
+  .fni-learning-stitch .fni-lt-modules,.fni-learning-stitch .fni-lt-panel,
+  .fni-learning-stitch .fni-la-alerts,.fni-learning-stitch .fni-la-analytics,
+  .fni-learning-stitch .fni-la-panel,.fni-learning-stitch .fni-la-events{padding:14px!important}
+  .fni-learning-stitch .fni-lt-module-grid{grid-template-columns:minmax(0,1fr)!important}
+  .fni-learning-stitch .fni-lt-two-column{gap:12px}
+}
+@media(prefers-reduced-motion:no-preference){
+  .fni-learning-stitch .fni-lt-module-card,.fni-learning-stitch .fni-lt-kpis article,
+  .fni-learning-stitch .fni-lt-panel{transition:background .14s ease,border-color .14s ease,box-shadow .14s ease,transform .14s ease}
+  .fni-learning-stitch .fni-lt-module-card:hover{transform:translateY(-1px);box-shadow:0 5px 16px rgba(20,40,66,.06)}
+}
+
+
+.fni-learning-stitch .fni-learning-progress-pill{
+  display:inline-flex;align-items:center;justify-content:center;min-height:30px;padding:6px 11px;
+  border:1px solid #E9D9AC;border-radius:999px;background:#FDF8E8;color:#73571E;
+  font:700 10px "Libre Franklin",sans-serif;white-space:nowrap;
+}
+html.dark .fni-learning-stitch .fni-learning-progress-pill{background:#5D4200;border-color:#8E6C23;color:#FFEFD7}
+@media(max-width:640px){.fni-learning-stitch .fni-learning-progress-pill{min-height:28px;padding:5px 8px;font-size:9px}}

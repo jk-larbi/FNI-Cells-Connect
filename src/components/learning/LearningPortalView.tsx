@@ -18,6 +18,7 @@ import {
 import { useAuth } from '../../context/AuthContext';
 import { LearningPortalSection, Assignment, Quiz, LearningEvent } from '../../types/learning';
 import { LearningService } from '../../services/learningService';
+import './learningPortalTutorDesign.css';
 
 // Sub-components
 import { LearningOverviewView } from './LearningOverviewView';
@@ -128,6 +129,12 @@ export const LearningPortalView: React.FC<LearningPortalViewProps> = ({
     }
   };
 
+  const tutorTaskCount = assignments.filter(item => item.status === 'published').length
+    + quizzes.filter(item => item.status === 'published').length;
+  const tutorProgress = tutorTaskCount > 0
+    ? Math.min(100, Math.round(((mySubmissionsCount + myQuizzesCompletedCount) / tutorTaskCount) * 100))
+    : 100;
+
   // 8 Core Sub-sections matching user requirements
   // Keep the same underlying learning routes while presenting role-appropriate
   // names from the Admin and Tutor Stitch screen sets.
@@ -199,6 +206,7 @@ export const LearningPortalView: React.FC<LearningPortalViewProps> = ({
             </div>
           </div>
           <div className="fni-learning-top-actions">
+            {!isAdmin && <span className="fni-learning-progress-pill">Progress {tutorProgress}%</span>}
             <span className="fni-learning-sync-state"><span />{isLoading ? 'Syncing records' : 'Connected to learning records'}</span>
             <button type="button" onClick={() => void loadPortalData()} aria-label="Refresh learning records" title="Refresh learning records" className="fni-learning-icon-action">
               <RefreshCw className={`h-4 w-4 ${isLoading ? 'animate-spin' : ''}`} />
