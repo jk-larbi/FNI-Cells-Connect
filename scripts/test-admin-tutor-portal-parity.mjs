@@ -15,7 +15,8 @@ assert.doesNotMatch(dashboard, /material-symbols-outlined|calendar_today|arrow_f
 assert.match(dashboard, /<CalendarDays aria-hidden="true"/, 'Dashboard date must use a bundled Lucide calendar icon.');
 assert.match(dashboard, /<ArrowRight aria-hidden="true"/, 'Review reports action must use a bundled Lucide forward-arrow icon.');
 assert.match(themeConsistency, /\.fni-ministry-overview svg[\\s\\S]*?color: #B9D6F2 !important/, 'Dashboard icons must have an explicit high-contrast dark-mode color.');
-assert.match(themeConsistency, /fni-admin-stitch-shell,.fni-tutor-stitch-shell\\) \\.fni-app-main svg[\\s\\S]*?visibility: visible !important/, 'Icons throughout both portal content areas must remain visible in dark mode.');
+assert.ok(themeConsistency.includes('html.dark #root :is(.fni-admin-stitch-shell,.fni-tutor-stitch-shell) .fni-app-main svg'), 'Dark-mode icon visibility must cover both Admin and Tutor content areas.');
+assert.ok(themeConsistency.includes('visibility: visible !important;'), 'Dark-mode content icons must be explicitly visible.');
 
 
 assert.match(appLayout, /fni-app-shell fni-portal-stitch-shell/, 'Admin and Tutor must share the same portal shell styling hook.');
