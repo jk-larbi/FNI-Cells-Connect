@@ -46,7 +46,8 @@ for (const title of [
 }
 
 assert.match(navigationCss, /\.fni-glass-sidebar nav > button/, 'Sidebar navigation must keep shared readable icon styling.');
-assert.match(read('../src/components/layout/fniAllScreensThemeConsistency.css'), /Dark mode icon visibility/, 'Dark mode must enforce visible navigation and More icons.');
+assert.match(read('../src/components/layout/fniAllScreensThemeConsistency.css'), /html\\.dark #root \\.fni-admin-stitch-shell :is\\(\\.fni-glass-sidebar,\\.fni-more-settings\\)/, 'Dark-mode icon overrides must be scoped to Admin.');
+assert.doesNotMatch(read('../src/components/layout/fniAllScreensThemeConsistency.css'), /html\\.dark #root :is\\([^)]*fni-tutor-stitch-sidebar/, 'Tutor sidebar must not inherit Admin icon overrides.');
 
 
 assert.match(more, /onOpenAccountSettings/, 'Admin More must expose the account/profile destination.');
