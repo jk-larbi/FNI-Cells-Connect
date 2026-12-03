@@ -720,26 +720,26 @@ export const LearningQuizzesView: React.FC<LearningQuizzesViewProps> = ({
 
         {/* Quiz, results and community navigation */}
         <div className="flex flex-wrap items-center gap-2">
-          <div className="flex flex-wrap items-center gap-1 max-w-full bg-[#F5F7FA] dark:bg-[#172437] p-1 rounded-xl border border-[#E3E8EF] dark:border-[#26384d]">
+          <div className="fni-quiz-tabs flex flex-wrap items-center gap-1 max-w-full bg-[#F5F7FA] dark:bg-[#172437] p-1 rounded-xl border border-[#E3E8EF] dark:border-[#26384d]">
             <button type="button" onClick={() => setActiveTab('catalog')}
-              className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${activeTab === 'catalog' ? 'bg-[#142B4A] text-white shadow-2xs' : 'text-[#667085] dark:text-slate-400'}`}>
+              className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${activeTab === 'catalog' ? 'fni-quiz-tab-active shadow-2xs' : 'fni-quiz-tab-inactive'}`}>
               {isAdmin ? 'Quiz List' : 'Upcoming Quizzes'}
             </button>
             {isAdmin && (
               <button type="button" onClick={() => setActiveTab('monitoring')}
-                className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5 ${activeTab === 'monitoring' ? 'bg-[#142B4A] text-white shadow-2xs' : 'text-[#667085] dark:text-slate-400'}`}>
+                className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5 ${activeTab === 'monitoring' ? 'fni-quiz-tab-active shadow-2xs' : 'fni-quiz-tab-inactive'}`}>
                 <span>Attempt Monitoring</span>
                 {pendingGradingCount > 0 && <span className="px-1.5 py-0.2 rounded-full bg-amber-500 text-white text-[10px] font-black">{pendingGradingCount}</span>}
               </button>
             )}
             {isAdmin && (
               <button type="button" onClick={() => setActiveTab('audit')}
-                className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${activeTab === 'audit' ? 'bg-[#142B4A] text-white shadow-2xs' : 'text-[#667085] dark:text-slate-400'}`}>
+                className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${activeTab === 'audit' ? 'fni-quiz-tab-active shadow-2xs' : 'fni-quiz-tab-inactive'}`}>
                 Results Audit
               </button>
             )}
             <button type="button" onClick={() => setActiveTab('community')}
-              className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${activeTab === 'community' ? 'bg-[#142B4A] text-white shadow-2xs' : 'text-[#667085] dark:text-slate-400'}`}>
+              className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${activeTab === 'community' ? 'fni-quiz-tab-active shadow-2xs' : 'fni-quiz-tab-inactive'}`}>
               Community Results
             </button>
           </div>
