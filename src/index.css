@@ -12398,3 +12398,80 @@ html.dark .fni-tutor-stitch-sidebar .fni-sidebar-brand-mark {
     touch-action: pan-x;
   }
 }
+
+
+/* Mobile learning route: let the selected module determine document height.
+   The app shell and its flex children must not compress this workspace into a
+   viewport-sized panel; the page itself remains the vertical scroll surface. */
+@media (max-width: 767px) {
+  .fni-app-body:has(.fni-learning-stitch) {
+    display: block !important;
+    flex: 0 0 auto !important;
+    height: auto !important;
+    min-height: 0 !important;
+    overflow: visible !important;
+  }
+
+  .fni-app-body:has(.fni-learning-stitch) > div:last-child {
+    display: block !important;
+    flex: 0 0 auto !important;
+    height: auto !important;
+    min-height: 0 !important;
+    overflow: visible !important;
+  }
+
+  .fni-app-main:has(.fni-learning-stitch) {
+    display: block !important;
+    flex: 0 0 auto !important;
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    overflow: visible !important;
+    padding-bottom: calc(6rem + env(safe-area-inset-bottom)) !important;
+  }
+
+  .fni-learning-stitch,
+  .fni-learning-stitch .fni-learning-workspace,
+  .fni-learning-stitch .fni-learning-main {
+    display: flex !important;
+    flex-direction: column !important;
+    flex: 0 0 auto !important;
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    overflow: visible !important;
+  }
+
+  .fni-learning-stitch .fni-learning-section-content {
+    display: block !important;
+    flex: 0 0 auto !important;
+    width: 100% !important;
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    margin-top: 0 !important;
+    padding-top: 0 !important;
+    overflow: visible !important;
+    scroll-margin-top: 12px;
+  }
+
+  .fni-learning-stitch .fni-learning-section-content > * {
+    flex: 0 0 auto !important;
+    width: 100%;
+    min-height: 0 !important;
+    max-height: none !important;
+    overflow: visible !important;
+  }
+
+  .fni-learning-stitch .fni-learning-mobile-nav {
+    touch-action: pan-x !important;
+    overscroll-behavior-x: contain;
+    overscroll-behavior-y: auto;
+  }
+
+  .fni-learning-stitch .fni-learning-section-content :where(
+    input, textarea, select, button, [role="button"]
+  ) {
+    max-width: 100%;
+  }
+}
