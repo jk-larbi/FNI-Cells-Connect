@@ -841,14 +841,22 @@ export const LearningQuizzesView: React.FC<LearningQuizzesViewProps> = ({
                       <p className="text-xs text-[#667085] dark:text-slate-400 mt-1 line-clamp-2">
                         {quiz.description || 'Comprehensive institutional training quiz.'}
                       </p>
+                      {quiz.instructions && (
+                        <div className="mt-2 rounded-xl border border-[#E3E8EF] dark:border-[#26384d] bg-white/70 dark:bg-[#172437]/70 px-3 py-2 text-[11px] text-[#344054] dark:text-slate-300 whitespace-pre-wrap">
+                          <strong className="block text-[#142B4A] dark:text-white mb-1">Instructions</strong>
+                          {quiz.instructions}
+                        </div>
+                      )}
                       {quiz.status === 'scheduled' && (
-                        <div className="mt-2 rounded-xl border border-amber-200 dark:border-amber-900/70 bg-amber-50/70 dark:bg-amber-950/20 px-3 py-2 text-[11px] text-amber-900 dark:text-amber-200">
-                          <strong>Questions not uploaded yet.</strong> Scheduled for {timing?.opens_at ? new Date(timing.opens_at).toLocaleString('en-GB', { timeZone: 'Africa/Accra', dateStyle: 'medium', timeStyle: 'short' }) + ' Ghana time' : 'date to be confirmed'}.
+                        <div className="mt-2 rounded-xl border border-amber-200 dark:border-amber-900/70 bg-amber-50/70 dark:bg-amber-950/20 px-3 py-2 text-[11px] text-amber-900 dark:text-amber-200 space-y-1">
+                          <strong className="block">Questions not uploaded yet.</strong>
+                          <p>Starts: {timing?.opens_at ? new Date(timing.opens_at).toLocaleString('en-GB', { timeZone: 'Africa/Accra', dateStyle: 'medium', timeStyle: 'short' }) + ' Ghana time' : 'Date to be confirmed'}</p>
+                          {timing?.closes_at && <p>Ends: {new Date(timing.closes_at).toLocaleString('en-GB', { timeZone: 'Africa/Accra', dateStyle: 'medium', timeStyle: 'short' })} Ghana time</p>}
                         </div>
                       )}
 
                       {/* Metrics Info */}
-                      <div className="grid grid-cols-2 gap-2 my-3 p-2.5 rounded-xl bg-[#F5F7FA] dark:bg-[#172437] text-[11px]">
+                      <div className="grid grid-cols-3 gap-2 my-3 p-2.5 rounded-xl bg-[#F5F7FA] dark:bg-[#172437] text-[11px]">
                         <div>
                           <span className="text-[#667085] dark:text-slate-400 block text-[10px]">Duration</span>
                           <span className="font-bold text-[#182230] dark:text-white flex items-center gap-1 mt-0.5">
@@ -860,6 +868,12 @@ export const LearningQuizzesView: React.FC<LearningQuizzesViewProps> = ({
                           <span className="text-[#667085] dark:text-slate-400 block text-[10px]">Pass Mark</span>
                           <span className="font-bold text-[#182230] dark:text-white mt-0.5 block">
                             {quiz.passing_score}%
+                          </span>
+                        </div>
+                        <div>
+                          <span className="text-[#667085] dark:text-slate-400 block text-[10px]">Total Marks</span>
+                          <span className="font-bold text-[#182230] dark:text-white mt-0.5 block">
+                            {quiz.total_points}
                           </span>
                         </div>
                       </div>
