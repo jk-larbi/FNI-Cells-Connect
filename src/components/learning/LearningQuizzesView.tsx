@@ -720,7 +720,7 @@ export const LearningQuizzesView: React.FC<LearningQuizzesViewProps> = ({
 
         {/* Quiz, results and community navigation */}
         <div className="flex flex-wrap items-center gap-2">
-          <div className="flex items-center gap-1 bg-[#F5F7FA] dark:bg-[#172437] p-1 rounded-xl border border-[#E3E8EF] dark:border-[#26384d]">
+          <div className="flex flex-wrap items-center gap-1 max-w-full bg-[#F5F7FA] dark:bg-[#172437] p-1 rounded-xl border border-[#E3E8EF] dark:border-[#26384d]">
             <button type="button" onClick={() => setActiveTab('catalog')}
               className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${activeTab === 'catalog' ? 'bg-[#142B4A] text-white shadow-2xs' : 'text-[#667085] dark:text-slate-400'}`}>
               {isAdmin ? 'Quiz List' : 'Upcoming Quizzes'}

@@ -519,7 +519,18 @@ Deno.serve(async (req) => {
       previous_feedback: previousAuditState?.feedback ?? null, new_feedback: nextFeedback,
       details: { released: Boolean(body.releaseResults), question_count: questions.length },
     });
-    if (auditError) console.error("Quiz result audit write failed:", auditError.message);
+    if (auditError) {
+      console.error("Quiz result audit write failed; reverting the grading update:", auditError.message);
+      const { error: rollbackError } = await db.from("learning_quiz_attempts").update({
+        question_grades: attempt.question_grades, score: attempt.score, total_possible: attempt.total_possible,
+        percentage: attempt.percentage, passed: attempt.passed, status: attempt.status,
+        grading_status: attempt.grading_status, results_released: attempt.results_released,
+        released_at: attempt.released_at, feedback: attempt.feedback, graded_by: attempt.graded_by,
+        graded_at: attempt.graded_at,
+      }).eq("id", attempt.id);
+      if (rollbackError) console.error("Quiz grading rollback also failed:", rollbackError.message);
+      return fail("The score was not saved because its audit record could not be written. Please retry.", 500);
+    }
     await syncState(attempt.quiz_id, attempt.tutor_id, body.releaseResults ? "results_released" : "graded", attempt.id);
     return json({ success: true });
   }
@@ -550,7 +561,13 @@ Deno.serve(async (req) => {
         previous_feedback: attempt.feedback, new_feedback: attempt.feedback,
         details: { release_scope: attemptIds.length ? "individual" : cellIds.length ? "selected_cells" : "quiz" },
       });
-      if (auditError) console.error("Quiz release audit write failed:", auditError.message);
+      if (auditError) {
+        console.error("Quiz release audit write failed; reverting publication:", auditError.message);
+        const { error: rollbackError } = await db.from("learning_quiz_attempts")
+          .update({ results_released: false, released_at: null }).eq("id", attempt.id);
+        if (rollbackError) console.error("Quiz release rollback also failed:", rollbackError.message);
+        return fail("The result was not released because its audit record could not be written. Please retry.", 500);
+      }
       await syncState(attempt.quiz_id, attempt.tutor_id, "results_released", attempt.id);
     }
     if (body.quizId && !cellIds.length && !attemptIds.length) {
