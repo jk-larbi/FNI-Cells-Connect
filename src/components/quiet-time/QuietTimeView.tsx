@@ -3,6 +3,7 @@ import { BookHeart, CalendarDays, CheckCircle2, ChevronLeft, Clock3, MessageCirc
 import { useAuth } from '../../context/AuthContext';
 import { supabase } from '../../lib/supabase';
 import { NotificationService } from '../../services/notificationService';
+import { QuietTimeJournalPanel } from './QuietTimeJournalPanel';
 
 type QuietTimeNote = {
   id: string; topic: string; scripture: string; resource: string; insight: string;
@@ -176,6 +177,8 @@ export const QuietTimeView: React.FC = () => {
       </header>
 
       {error && <div role="alert" className="rounded-xl border border-red-200 bg-red-50 text-red-700 dark:bg-red-950/30 dark:border-red-900 dark:text-red-200 px-4 py-3 text-sm">{error}</div>}
+
+      <QuietTimeJournalPanel />
 
       {editorOpen && isAdmin && (
         <section className="rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#111d2b] p-4 sm:p-6 space-y-4">
