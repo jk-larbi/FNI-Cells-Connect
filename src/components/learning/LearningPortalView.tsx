@@ -18,6 +18,7 @@ import {
 import { useAuth } from '../../context/AuthContext';
 import { LearningPortalSection, Assignment, Quiz, LearningEvent } from '../../types/learning';
 import { LearningService } from '../../services/learningService';
+import './learningPortalTutorDesign.css';
 
 // Sub-components
 import { LearningOverviewView } from './LearningOverviewView';
