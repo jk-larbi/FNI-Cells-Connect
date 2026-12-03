@@ -103,6 +103,8 @@ export interface QuizQuestion {
   quiz_id: string;
   section?: QuizSectionType; // 'mcq' | 'subjective'
   question_text: string;
+  instructions?: string;
+  attachments?: AttachmentItem[];
   question_type: QuestionType; // 'multiple_choice' | 'true_false' | 'written'
   options?: string[]; // for multiple_choice & true_false [A, B, C, D]
   correct_answer?: string | number; // index (0..3) for MCQ, or expected answer for subjective auto
