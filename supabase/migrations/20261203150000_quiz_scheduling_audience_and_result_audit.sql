@@ -97,7 +97,6 @@ grant select on public.learning_quiz_questions to authenticated;
 -- Background lifecycle notifications use the existing notifications table and
 -- deterministic IDs, so the five-minute worker cannot create duplicate notices.
 create schema if not exists private;
-revoke all on schema private from public, anon, authenticated;
 
 create or replace function private.emit_quiz_lifecycle_notifications()
 returns void
