@@ -502,7 +502,7 @@ Deno.serve(async (req) => {
     const { data: previousAuditState } = await db.from("learning_quiz_attempts")
       .select("score,total_possible,feedback").eq("id", attempt.id).maybeSingle();
     const nextFeedback = String(body.feedback || "");
-    const auditAction = previousAuditState ? "score_corrected" : "graded";
+    const auditAction = attempt.grading_status === "graded" ? "score_corrected" : "graded";
     const { error: updateError } = await db.from("learning_quiz_attempts").update({
       question_grades: grades, score, total_possible: total, percentage,
       passed: percentage >= Number((await db.from("learning_quizzes").select("passing_score").eq("id", attempt.quiz_id).single()).data?.passing_score || 70),
