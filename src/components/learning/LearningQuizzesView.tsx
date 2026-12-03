@@ -802,7 +802,7 @@ export const LearningQuizzesView: React.FC<LearningQuizzesViewProps> = ({
                         <div className="flex flex-wrap items-center gap-1.5">
                           {quiz.status === 'published' ? (
                             <span className="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-300 text-[10px] font-black border border-emerald-200 dark:border-emerald-800">
-                              QUESTIONS UPLOADED
+                              {lifecycleLabel}
                             </span>
                           ) : quiz.status === 'scheduled' ? (
                             <span className="px-2 py-0.5 rounded-full bg-amber-50 text-amber-800 dark:bg-amber-950/40 dark:text-amber-300 text-[10px] font-black border border-amber-200 dark:border-amber-800">SCHEDULED</span>
