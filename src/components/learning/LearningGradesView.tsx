@@ -249,7 +249,7 @@ export const LearningGradesView: React.FC<LearningGradesViewProps> = ({ assignme
       </div>
 
       {/* KPI Cards */}
-      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-7 gap-3.5">
+      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3.5">
         <div className="p-4 rounded-3xl fni-glass-card bg-white dark:bg-[#111c2d] border border-slate-200/80 dark:border-white/10 shadow-card">
           <span className="text-[10px] font-extrabold text-slate-500 uppercase tracking-wider">
             Assignments Graded
