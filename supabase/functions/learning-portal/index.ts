@@ -560,7 +560,7 @@ Deno.serve(async (req) => {
   if (action === "get_community_analytics") {
     if (!isAdmin && profile.role !== "tutor") return fail("Tutor access required", 403);
     const { data: attempts, error } = await db.from("learning_quiz_attempts")
-      .select("quiz_id,cell_id,cell_name,score,total_possible,percentage,completed_at")
+      .select("quiz_id,cell_id,cell_name,tutor_id,score,total_possible,percentage,completed_at")
       .eq("results_released", true).eq("grading_status", "graded");
     if (error) return fail("Could not load community quiz analytics", 500);
     const rows = attempts || [];
@@ -578,7 +578,7 @@ Deno.serve(async (req) => {
         return Number(a.percentage || 0) >= Number(quiz?.passing_score ?? 70);
       }).length;
       return {
-        participants: new Set(items.map((a: any) => a.cell_id + ":" + a.quiz_id)).size,
+        participants: new Set(items.map((a: any) => a.tutor_id)).size,
         completedAttempts: items.length,
         averageScore: scores.length ? Math.round(scores.reduce((x, y) => x + y, 0) / scores.length) : 0,
         highestScore: scores.length ? Math.max(...scores) : 0,
@@ -593,9 +593,10 @@ Deno.serve(async (req) => {
       return { quizId: id, title: quiz?.title || "Quiz", ...aggregate(items) };
     });
     const cellNames = [...new Set(rows.map((a: any) => a.cell_name || "Unassigned"))];
-    const byCell = cellNames.map((cell: string) => ({
-      cellName: cell, ...aggregate(rows.filter((a: any) => (a.cell_name || "Unassigned") === cell)),
-    }));
+    const byCell = cellNames.map((cell: string) => {
+      const cellRows = rows.filter((a: any) => (a.cell_name || "Unassigned") === cell);
+      return { cellName: cell, ...aggregate(cellRows) };
+    }).filter((cell: any) => cell.participants >= 3);
     const distribution = [
       { band: "0–49%", count: rows.filter((a: any) => Number(a.percentage) < 50).length },
       { band: "50–69%", count: rows.filter((a: any) => Number(a.percentage) >= 50 && Number(a.percentage) < 70).length },
