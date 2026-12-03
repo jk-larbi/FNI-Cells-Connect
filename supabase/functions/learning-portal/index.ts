@@ -425,6 +425,7 @@ Deno.serve(async (req) => {
     const { data: attempts, error } = await query;
     if (error) return fail("Could not load quiz attempts: " + error.message, 500);
     const rows = attempts || [];
+    const releasedRows = rows.filter((a: any) => a.results_released && a.grading_status === 'graded');
     const quizIds = [...new Set(rows.map((a: any) => a.quiz_id))];
     const keyMap = new Map<string, any>();
     if (quizIds.length) {
@@ -562,8 +563,8 @@ Deno.serve(async (req) => {
   if (action === "get_community_analytics") {
     if (!isAdmin && profile.role !== "tutor") return fail("Tutor access required", 403);
     const { data: attempts, error } = await db.from("learning_quiz_attempts")
-      .select("quiz_id,cell_id,cell_name,tutor_id,score,total_possible,percentage,completed_at")
-      .eq("results_released", true).eq("grading_status", "graded");
+      .select("quiz_id,cell_id,cell_name,tutor_id,score,total_possible,percentage,completed_at,results_released,grading_status")
+      .not("completed_at", "is", null);
     if (error) return fail("Could not load community quiz analytics", 500);
     const rows = attempts || [];
     const quizIds = [...new Set(rows.map((a: any) => a.quiz_id))];
@@ -573,32 +574,34 @@ Deno.serve(async (req) => {
     const titleMap = new Map((quizRows || []).map((q: any) => [q.id, q]));
     const { data: activeTutors } = await db.from("profiles").select("id,cell_id")
       .eq("role", "tutor").eq("is_active", true);
-    const aggregate = (items: any[]) => {
-      const scores = items.map((a: any) => Number(a.percentage || 0));
-      const marks = items.reduce((sum: number, a: any) => sum + Number(a.score || 0), 0);
-      const possible = items.reduce((sum: number, a: any) => sum + Number(a.total_possible || 0), 0);
-      const passCount = items.filter((a: any) => {
+    const aggregate = (scoreItems: any[], participationItems: any[] = scoreItems) => {
+      const scores = scoreItems.map((a: any) => Number(a.percentage || 0));
+      const marks = scoreItems.reduce((sum: number, a: any) => sum + Number(a.score || 0), 0);
+      const possible = scoreItems.reduce((sum: number, a: any) => sum + Number(a.total_possible || 0), 0);
+      const passCount = scoreItems.filter((a: any) => {
         const quiz: any = titleMap.get(a.quiz_id);
         return Number(a.percentage || 0) >= Number(quiz?.passing_score ?? 70);
       }).length;
       return {
-        participants: new Set(items.map((a: any) => a.tutor_id)).size,
-        completedAttempts: items.length,
+        participants: new Set(participationItems.map((a: any) => a.tutor_id)).size,
+        completedAttempts: participationItems.length,
+        releasedResultsCount: scoreItems.length,
         averageScore: scores.length ? Math.round(scores.reduce((x, y) => x + y, 0) / scores.length) : 0,
         highestScore: scores.length ? Math.max(...scores) : 0,
         lowestScore: scores.length ? Math.min(...scores) : 0,
-        passRate: items.length ? Math.round(passCount / items.length * 100) : 0,
+        passRate: scoreItems.length ? Math.round(passCount / scoreItems.length * 100) : 0,
         marksAccumulated: marks, marksPossible: possible,
       };
     };
     const byQuiz = quizIds.map((id: string) => {
       const items = rows.filter((a: any) => a.quiz_id === id);
+      const releasedItems = releasedRows.filter((a: any) => a.quiz_id === id);
       const quiz: any = titleMap.get(id);
       const eligibleParticipants = quiz?.audience_scope === "selected_cells"
         ? (activeTutors || []).filter((t: any) => (quiz.target_cell_ids || []).includes(t.cell_id)).length
         : (activeTutors || []).length;
       const latestCompletedAt = items.map((a: any) => a.completed_at).sort().pop() || null;
-      const stats = aggregate(items);
+      const stats = aggregate(releasedItems, items);
       return {
         quizId: id, title: quiz?.title || "Quiz", ...stats,
         eligibleParticipants,
@@ -609,16 +612,17 @@ Deno.serve(async (req) => {
     const cellNames = [...new Set(rows.map((a: any) => a.cell_name || "Unassigned"))];
     const byCell = cellNames.map((cell: string) => {
       const cellRows = rows.filter((a: any) => (a.cell_name || "Unassigned") === cell);
-      return { cellName: cell, ...aggregate(cellRows) };
+      const releasedCellRows = releasedRows.filter((a: any) => (a.cell_name || "Unassigned") === cell);
+      return { cellName: cell, ...aggregate(releasedCellRows, cellRows) };
     }).filter((cell: any) => cell.participants >= 3);
     const distribution = [
-      { band: "0–49%", count: rows.filter((a: any) => Number(a.percentage) < 50).length },
-      { band: "50–69%", count: rows.filter((a: any) => Number(a.percentage) >= 50 && Number(a.percentage) < 70).length },
-      { band: "70–79%", count: rows.filter((a: any) => Number(a.percentage) >= 70 && Number(a.percentage) < 80).length },
-      { band: "80–89%", count: rows.filter((a: any) => Number(a.percentage) >= 80 && Number(a.percentage) < 90).length },
-      { band: "90–100%", count: rows.filter((a: any) => Number(a.percentage) >= 90).length },
+      { band: "0–49%", count: releasedRows.filter((a: any) => Number(a.percentage) < 50).length },
+      { band: "50–69%", count: releasedRows.filter((a: any) => Number(a.percentage) >= 50 && Number(a.percentage) < 70).length },
+      { band: "70–79%", count: releasedRows.filter((a: any) => Number(a.percentage) >= 70 && Number(a.percentage) < 80).length },
+      { band: "80–89%", count: releasedRows.filter((a: any) => Number(a.percentage) >= 80 && Number(a.percentage) < 90).length },
+      { band: "90–100%", count: releasedRows.filter((a: any) => Number(a.percentage) >= 90).length },
     ];
-    return json({ ...aggregate(rows), byQuiz, byCell, distribution, generatedAt: new Date().toISOString() });
+    return json({ ...aggregate(releasedRows, rows), byQuiz, byCell, distribution, generatedAt: new Date().toISOString() });
   }
 
   return fail("Unsupported learning quiz action", 400);
