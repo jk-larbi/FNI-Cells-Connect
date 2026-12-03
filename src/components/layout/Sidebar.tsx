@@ -100,7 +100,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
 
   // Administrator Navigation
   // Keep the administrator drawer concise with dedicated section pages.
-  const adminNavItems: { id: AppNavTab | 'reports-dropdown'; label: string; icon: any; colorKey: IconColorKey; badge?: number }[] = [
+  const adminNavItems: { id: AppNavTab | 'cells-dropdown' | 'reports-dropdown'; label: string; icon: any; colorKey: IconColorKey; badge?: number }[] = [
     { id: 'dashboard', label: 'Dashboard', icon: (props: any) => <AdminMaterialIcon name="grid_view" {...props} />, colorKey: 'gold' },
     { id: 'cells-hub', label: 'Cells', icon: (props: any) => <AdminMaterialIcon name="group" {...props} />, colorKey: 'teal' },
     { id: 'reports-hub', label: 'Reports', icon: (props: any) => <AdminMaterialIcon name="description" {...props} />, colorKey: 'emerald' },
