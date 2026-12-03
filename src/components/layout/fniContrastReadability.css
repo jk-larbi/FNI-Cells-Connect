@@ -168,3 +168,66 @@ html:not(.dark) #root .fni-quiet-time-hero button.bg-white\/10 {
   background-color: #DCE7F5 !important;
   color: #24466E !important;
 }
+
+
+/* Quiet Time cross-device layout and touch support.
+   The 16px control text prevents automatic input zoom on iOS Safari. */
+#root .fni-quiet-time-hero,
+#root .fni-quiet-time-hero *,
+#root .fni-quiet-time-journal {
+  min-width: 0;
+}
+#root .fni-quiet-time-journal {
+  padding-bottom: calc(1.5rem + env(safe-area-inset-bottom, 0px));
+}
+#root .fni-quiet-time-journal :is(input, textarea, select) {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  font-size: 16px;
+  line-height: 1.45;
+  -webkit-appearance: none;
+  appearance: none;
+}
+#root .fni-quiet-time-journal textarea {
+  min-height: 5.5rem;
+  resize: vertical;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+  -webkit-overflow-scrolling: touch;
+}
+#root .fni-quiet-time-journal :is(button, [role="button"]) {
+  min-height: 44px;
+  touch-action: manipulation;
+}
+#root .fni-quiet-time-journal :is(p, h1, h2, h3, h4, span) {
+  overflow-wrap: anywhere;
+  word-break: normal;
+}
+#root .fni-quiet-time-journal article > div:first-child > div {
+  min-width: 0;
+  flex: 1 1 12rem;
+}
+#root .fni-quiet-time-journal :is(input, textarea, button):disabled {
+  cursor: not-allowed;
+  opacity: 0.65;
+}
+@media (max-width: 420px) {
+  #root .fni-quiet-time-hero {
+    border-radius: 1.125rem;
+    padding: 1rem;
+  }
+  #root .fni-quiet-time-journal :is(section, article) {
+    border-radius: 1rem;
+  }
+  #root .fni-quiet-time-journal :is(section, article) {
+    padding-left: 0.875rem;
+    padding-right: 0.875rem;
+  }
+}
+@media (hover: none) and (pointer: coarse) {
+  #root .fni-quiet-time-journal button {
+    min-height: 46px;
+  }
+}
