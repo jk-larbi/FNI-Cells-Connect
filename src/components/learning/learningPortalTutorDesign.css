@@ -267,3 +267,12 @@ html.dark .fni-learning-stitch .fni-performance-view select{background:#1C2636!i
   .fni-learning-stitch .fni-lt-panel{transition:background .14s ease,border-color .14s ease,box-shadow .14s ease,transform .14s ease}
   .fni-learning-stitch .fni-lt-module-card:hover{transform:translateY(-1px);box-shadow:0 5px 16px rgba(20,40,66,.06)}
 }
+
+
+.fni-learning-stitch .fni-learning-progress-pill{
+  display:inline-flex;align-items:center;justify-content:center;min-height:30px;padding:6px 11px;
+  border:1px solid #E9D9AC;border-radius:999px;background:#FDF8E8;color:#73571E;
+  font:700 10px "Libre Franklin",sans-serif;white-space:nowrap;
+}
+html.dark .fni-learning-stitch .fni-learning-progress-pill{background:#5D4200;border-color:#8E6C23;color:#FFEFD7}
+@media(max-width:640px){.fni-learning-stitch .fni-learning-progress-pill{min-height:28px;padding:5px 8px;font-size:9px}}
