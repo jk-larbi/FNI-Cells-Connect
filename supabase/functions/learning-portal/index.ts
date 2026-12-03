@@ -112,8 +112,12 @@ Deno.serve(async (req) => {
     const quiz = body.quiz;
     const questions = Array.isArray(body.questions) ? body.questions : [];
     if (!quiz?.id || !String(quiz.title || "").trim()) return fail("Quiz title and ID are required");
-    const desiredStatus = ["draft", "published", "archived"].includes(quiz.status) ? quiz.status : "draft";
-    if (desiredStatus === "published" && questions.length === 0) return fail("Add at least one question before publishing this quiz");
+    const desiredStatus = ["draft", "scheduled", "published", "archived"].includes(quiz.status) ? quiz.status : "draft";
+    if (desiredStatus === "published" && questions.length === 0) return fail("Upload at least one question before publishing this quiz");
+    const audienceScope = quiz.audience_scope === "selected_cells" ? "selected_cells" : "all_tutors";
+    const targetCellIds = Array.isArray(quiz.target_cell_ids) ? [...new Set(quiz.target_cell_ids.map((id: unknown) => String(id)))].filter(Boolean) : [];
+    if (audienceScope === "selected_cells" && targetCellIds.length === 0) return fail("Select at least one target cell.");
+    if (desiredStatus === "scheduled" && !quiz.timing_settings?.opens_at) return fail("A scheduled date and start time are required.");
     const quizRow = {
       id: String(quiz.id),
       title: String(quiz.title).trim(),
@@ -127,7 +131,10 @@ Deno.serve(async (req) => {
       has_mcq: Boolean(quiz.has_mcq),
       has_subjective: Boolean(quiz.has_subjective),
       published_at: quiz.published_at || null,
-      due_date: quiz.due_date,
+      scheduled_at: desiredStatus === "scheduled" ? (quiz.scheduled_at || quiz.timing_settings?.opens_at || null) : (quiz.scheduled_at || null),
+      audience_scope: audienceScope,
+      target_cell_ids: targetCellIds,
+      due_date: quiz.due_date || quiz.timing_settings?.closes_at || quiz.timing_settings?.opens_at,
       status: "draft",
       results_released: false,
       timing_settings: quiz.timing_settings || {},
@@ -185,6 +192,7 @@ Deno.serve(async (req) => {
     if (!body.quizId) return fail("Quiz ID is required");
     const { data: quiz, error: quizError } = await db.from("learning_quizzes").select("*").eq("id", body.quizId).maybeSingle();
     if (quizError || !quiz || quiz.status !== "published") return fail("This quiz is not available", 404);
+    if (quiz.audience_scope === "selected_cells" && !(quiz.target_cell_ids || []).includes(profile.cell_id)) return fail("This quiz is not assigned to your cell.", 403);
     const timing = quiz.timing_settings || {};
     const now = new Date();
     const opensAt = timing.opens_at ? new Date(timing.opens_at) : null;
