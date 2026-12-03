@@ -50,6 +50,7 @@ export const LearningPortalView: React.FC<LearningPortalViewProps> = ({
   const { currentUser, isAdmin } = useAuth();
   const [activeSection, setActiveSection] = useState<LearningPortalSection>(initialSection);
   const sectionContentRef = useRef<HTMLDivElement>(null);
+  const previousSectionRef = useRef<LearningPortalSection>(initialSection);
 
   // Back navigation interceptor: return to Overview from any sub-section
   useBackHandler(() => {
@@ -105,6 +106,8 @@ export const LearningPortalView: React.FC<LearningPortalViewProps> = ({
   // On phones, move the selected learning workspace into view so it is not
   // left below the fold after switching sections from the horizontal tab rail.
   useEffect(() => {
+    if (previousSectionRef.current === activeSection) return;
+    previousSectionRef.current = activeSection;
     if (typeof window === 'undefined' || window.innerWidth > 760) return;
     const frame = window.requestAnimationFrame(() => {
       sectionContentRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
