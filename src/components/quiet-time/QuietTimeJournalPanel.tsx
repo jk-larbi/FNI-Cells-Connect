@@ -119,11 +119,11 @@ export const QuietTimeJournalPanel: React.FC = () => {
   if (loading) return <div className="rounded-2xl bg-white dark:bg-[#111d2b] p-5 text-sm text-slate-500">Loading journal records…</div>;
 
   return <section className="fni-quiet-time-journal space-y-4">
-    <div className="fni-quiet-time-hero rounded-2xl bg-gradient-to-br from-[#173B8F] to-[#39216B] text-white p-5 sm:p-6">
-      <div className="flex items-center gap-2 text-[#F0D58A]"><NotebookPen size={19}/><span className="text-xs font-bold uppercase tracking-wider">Personal devotional journal</span></div>
-      <h2 className="mt-2 text-xl font-bold">{isAdmin ? 'Tutor Quiet Time submissions' : 'My Quiet Time journal'}</h2>
-      <p className="mt-1 text-sm text-blue-100">{isAdmin ? 'Review, search and respond to submitted Quiet Time records.' : 'Write your reflection, submit it privately to FNI leadership and keep a searchable record.'}</p>
-      <div className="mt-4 flex flex-wrap gap-3 text-xs text-blue-100"><span className="inline-flex items-center gap-1"><BookOpen size={13}/>{entries.length} saved records</span>{isAdmin && <span>{entries.filter(e=>e.status==='submitted').length} awaiting response</span>}</div>
+    <div className="fni-quiet-time-hero fni-quiet-time-journal-hero rounded-2xl bg-white text-[#142B4A] border border-[#DCE5F0] p-5 sm:p-6 shadow-sm">
+      <div className="flex items-center gap-2 text-[#8A6720]"><NotebookPen size={19}/><span className="text-xs font-extrabold uppercase tracking-[.14em] text-[#8A6720]">Personal devotional journal</span></div>
+      <h2 className="mt-2 text-xl font-extrabold tracking-tight text-[#142B4A]">{isAdmin ? 'Tutor Quiet Time submissions' : 'My Quiet Time journal'}</h2>
+      <p className="mt-1 text-sm leading-6 text-[#536273]">{isAdmin ? 'Review, search and respond to submitted Quiet Time records.' : 'Write your reflection, submit it privately to FNI leadership and keep a searchable record.'}</p>
+      <div className="mt-4 flex flex-wrap gap-3 text-xs font-semibold text-[#536273]"><span className="inline-flex items-center gap-1"><BookOpen size={13}/>{entries.length} saved records</span>{isAdmin && <span>{entries.filter(e=>e.status==='submitted').length} awaiting response</span>}</div>
     </div>
 
     {error && <div role="alert" className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700 dark:bg-red-950/30 dark:text-red-200">{error}</div>}
