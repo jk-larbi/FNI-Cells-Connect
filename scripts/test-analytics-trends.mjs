@@ -18,3 +18,12 @@ assert.match(styles, /#E5B85C/);
 assert.match(styles, /@media\(max-width:760px\)/);
 
 console.log('Ministry Analytics interactive trends regression checks passed.');
+
+
+const analytics = fs.readFileSync(new URL('../src/services/analyticsService.ts', import.meta.url), 'utf8');
+assert.match(analytics, /currentWeekStart\.setUTCDate/);
+assert.match(analytics, /nextWeekStart\.setUTCDate/);
+assert.match(analytics, /report\.meetingDate\.slice\(0, 10\)/);
+assert.match(analytics, /cell\.firebase_id/);
+assert.match(analytics, /submittedCurrentWeekCellIds/);
+assert.match(analytics, /meetingDay >= currentWeekStart \|\| meetingDay >= nextWeekStart/);
