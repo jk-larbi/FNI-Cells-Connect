@@ -434,6 +434,7 @@ export const AppLayout: React.FC<{ viewportState: VisualViewportState }> = ({ vi
             {isAdmin && effectiveTab === 'more-hub' && <MoreSettingsView
               onNavigate={navigateToTab}
               onOpenAdminSettings={openAdminSettings}
+              onOpenAccountSettings={() => setIsAccountSettingsOpen(true)}
               onOpenHelp={openHelpSupport}
             />}
 
@@ -501,6 +502,9 @@ export const AppLayout: React.FC<{ viewportState: VisualViewportState }> = ({ vi
                 )}
                 {effectiveTab === 'call-history' && (
                   <CallHistoryView onBack={handleGoBack} />
+                )}
+                {effectiveTab === 'cell-activity-history' && (
+                  <CellActivityHistoryView onBack={handleGoBack} />
                 )}
                 {effectiveTab === 'analytics' && (
                   <AnalyticsView onBack={handleGoBack} />
