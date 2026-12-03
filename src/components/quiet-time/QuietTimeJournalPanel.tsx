@@ -13,7 +13,7 @@ type Entry = {
 type Reply = { id: string; entry_id: string; sender_id: string; sender_name: string; sender_role: string; message: string; created_at: string };
 const EMPTY = { topic: '', scripture: '', resource: '', insight: '', key_takeaways: '', reflections: '', prayer: '' };
 const createRecordId = () => {
-  const cryptoApi = typeof globalThis !== 'undefined' ? globalThis.crypto : undefined;
+  const cryptoApi = typeof window !== 'undefined' ? window.crypto : undefined;
   if (cryptoApi?.randomUUID) return cryptoApi.randomUUID();
   const bytes = new Uint8Array(16);
   if (cryptoApi?.getRandomValues) cryptoApi.getRandomValues(bytes);
