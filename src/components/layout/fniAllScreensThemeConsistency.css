@@ -692,28 +692,28 @@ html.dark #root .fni-admin-stitch-shell .mobile-bottom-nav button[aria-current="
 }
 
 
-/* Dark mode icon visibility: keep every navigation and More icon fully opaque
-   and inherit the high-contrast semantic color from its icon tile. */
-html.dark #root :is(.fni-glass-sidebar,.fni-tutor-stitch-sidebar,.fni-more-settings) svg {
+/* Admin-only dark-mode icon visibility. Keep Tutor navigation styling
+   independent so its established visual design is not overridden here. */
+html.dark #root .fni-admin-stitch-shell .fni-glass-sidebar svg {
   opacity: 1 !important;
   visibility: visible !important;
   stroke: currentColor !important;
 }
-html.dark #root :is(.fni-glass-sidebar,.fni-tutor-stitch-sidebar) button svg {
+html.dark #root .fni-admin-stitch-shell .fni-glass-sidebar button svg {
   flex-shrink: 0;
 }
-html.dark #root :is(.fni-glass-sidebar,.fni-tutor-stitch-sidebar) button:not([aria-current="page"]) > :is(span,div) > svg {
+html.dark #root .fni-admin-stitch-shell .fni-glass-sidebar button:not([aria-current="page"]) > :is(span,div) > svg {
   color: inherit !important;
 }
-html.dark #root .fni-more-settings .fni-more-icon {
+html.dark #root .fni-admin-stitch-shell .fni-more-settings .fni-more-icon {
   color: #DCEBFA !important;
   background: #263B59 !important;
   border: 1px solid #456487 !important;
 }
-html.dark #root .fni-more-settings .fni-more-action > svg {
+html.dark #root .fni-admin-stitch-shell .fni-more-settings .fni-more-action > svg {
   color: #E5B85C !important;
 }
-html.dark #root .fni-glass-sidebar :is(button, a) :is(svg) {
+html.dark #root .fni-admin-stitch-shell .fni-glass-sidebar :is(button, a) :is(svg) {
   opacity: 1 !important;
   visibility: visible !important;
 }
