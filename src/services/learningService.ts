@@ -795,6 +795,7 @@ export class LearningService {
     releaseResults: boolean;
     adminUser: { id: string; full_name?: string };
   }): Promise<QuizAttempt> {
+    const before = (await this.getQuizAttempts()).find(a => a.id === data.attemptId);
     await invokeQuizAction({
       action: 'grade_attempt', attemptId: data.attemptId,
       questionGrades: data.questionGrades, feedback: data.feedback || '',
@@ -805,24 +806,45 @@ export class LearningService {
     if (!updated) throw new Error('The grading was saved but the updated attempt could not be reloaded.');
     if (data.releaseResults) {
       try {
+        const changed = Boolean(before?.results_released);
+        const key = 'quiz-result-' + updated.id + '-' + (updated.graded_at || updated.completed_at);
         await NotificationService.createNotification({
-          userId: updated.tutor_id,
-          title: 'Quiz Results Released: ' + (updated.quiz_title || 'Your Quiz'),
-          message: 'Your quiz results have been reviewed and released by FNI leadership. Score: ' + updated.score + '/' + updated.total_possible + ' (' + updated.percentage + '%).',
-          type: 'report_approved',
-          channel: 'in_app',
-          metadata: { category: 'learning', targetTab: 'learning-portal', section: 'quizzes', attemptId: updated.id },
+          id: key, idempotencyKey: key, userId: updated.tutor_id,
+          title: (changed ? 'Quiz Results Updated: ' : 'Quiz Results Released: ') + (updated.quiz_title || 'Your Quiz'),
+          message: changed
+            ? 'Your quiz result has been corrected and republished. Your latest score is ' + updated.score + '/' + updated.total_possible + ' (' + updated.percentage + '%).'
+            : 'Your quiz results have been reviewed and released. Score: ' + updated.score + '/' + updated.total_possible + ' (' + updated.percentage + '%).',
+          type: 'announcement', channel: 'in_app',
+          metadata: { category: 'quizzes', targetTab: 'learning-portal', section: 'quizzes', attemptId: updated.id },
         });
-      } catch (err) { console.warn('Notice dispatching quiz result release notification:', err); }
+      } catch (err) { console.warn('Notice dispatching quiz result notification:', err); }
     }
     return updated;
   }
 
-  /**
-   * Release results in bulk for all attempts of a specific quiz
-   */
+  static async releaseQuizResults(scope: { quizId?: string; attemptIds?: string[]; cellIds?: string[] }): Promise<number> {
+    const result = await invokeQuizAction<{ released: number; recipients: string[] }>({
+      action: 'release_results', ...scope,
+    });
+    for (const tutorId of result.recipients || []) {
+      const key = 'quiz-results-released-' + (scope.quizId || 'targeted') + '-' + tutorId + '-' + Date.now();
+      await NotificationService.createNotification({
+        id: key, idempotencyKey: key, userId: tutorId,
+        title: 'Quiz Results Released',
+        message: 'FNI leadership has released quiz results. Open My Results to review your score and feedback.',
+        type: 'announcement', channel: 'in_app',
+        metadata: { category: 'quizzes', targetTab: 'learning-portal', section: 'grades', quizId: scope.quizId },
+      });
+    }
+    return Number(result.released || 0);
+  }
+
   static async releaseAllQuizResults(quizId: string): Promise<void> {
-    await invokeQuizAction({ action: 'release_all', quizId });
+    await this.releaseQuizResults({ quizId });
+  }
+
+  static async getCommunityQuizAnalytics(): Promise<any> {
+    return invokeQuizAction({ action: 'get_community_analytics' });
   }
 
   static async getQuizAttempts(quizId?: string, tutorId?: string): Promise<QuizAttempt[]> {
