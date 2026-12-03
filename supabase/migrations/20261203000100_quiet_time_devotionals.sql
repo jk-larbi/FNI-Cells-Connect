@@ -125,7 +125,56 @@ create policy quiet_time_progress_tutor_own on public.quiet_time_reading_progres
 using (exists (select 1 from public.profiles p where p.id = tutor_id and p.supabase_user_id = (select auth.uid())))
 with check (exists (select 1 from public.profiles p where p.id = tutor_id and p.supabase_user_id = (select auth.uid())));
 
-do $$
+-- Publish scheduled devotionals automatically and announce each release to all portals.
+create extension if not exists pg_cron;
+
+create or replace function public.publish_due_quiet_time_notes()
+returns integer
+language plpgsql
+security invoker
+set search_path = public
+as $
+declare
+  published_count integer := 0;
+begin
+  with due as (
+    update public.quiet_time_notes
+       set status = 'published',
+           published_at = coalesce(published_at, now()),
+           updated_at = now()
+     where status = 'scheduled'
+       and scheduled_at <= now()
+     returning id, topic
+  )
+  insert into public.notifications
+    (id, user_id, title, message, type, channel, target_tab, metadata, created_at)
+  select
+    'quiet-time-published-' || due.id::text,
+    'all',
+    'New Quiet Time: ' || due.topic,
+    'A scheduled Quiet Time devotional is now available. Open Quiet Time to read and reflect.',
+    'learning_announcement',
+    'in_app',
+    'quiet-time',
+    jsonb_build_object('category','learning','targetTab','quiet-time','quietTimeId',due.id,'publication','scheduled'),
+    now()
+  from due
+  on conflict (id) do nothing;
+
+  get diagnostics published_count = row_count;
+  return published_count;
+end;
+$;
+
+revoke all on function public.publish_due_quiet_time_notes() from public, anon, authenticated;
+
+select cron.schedule(
+  'fni-quiet-time-auto-publish',
+  '* * * * *',
+  'select public.publish_due_quiet_time_notes();'
+);
+
+do $
 begin
   if exists (select 1 from pg_publication where pubname = 'supabase_realtime') then
     begin alter publication supabase_realtime add table public.quiet_time_notes; exception when duplicate_object then null; end;
