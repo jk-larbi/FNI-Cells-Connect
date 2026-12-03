@@ -46,7 +46,7 @@ assert.match(edge, /action === "get_community_analytics"/);
 assert.match(edge, /target_cell_ids/);
 assert.match(edge, /learning_quiz_result_audit/);
 assert.match(edge, /participants: new Set\(items\.map\(\(a: any\) => a\.tutor_id\)\)/);
-assert.match(edge, /filter\(\(cell: any\) => cell\.participants >= 3\)/);
+assert.match(edge, /filter\(\(cell: any\) => cell\.releasedParticipants >= 3\)/);
 
 assert.match(edge, /results_released/);
 assert.match(edge, /awaiting_results/);
