@@ -5,6 +5,7 @@ const migration = readFileSync('supabase/migrations/20261120145000_secure_learni
 const retryMigration = readFileSync('supabase/migrations/20261120145300_make_quiz_attempt_submission_idempotent.sql', 'utf8');
 const schedulingMigration = readFileSync('supabase/migrations/20261203150000_quiz_scheduling_audience_and_result_audit.sql', 'utf8');
 const attachmentMigration = readFileSync('supabase/migrations/20261203170000_quiz_private_attachments.sql', 'utf8');
+const lifecyclePushMigration = readFileSync('supabase/migrations/20261203180000_quiz_lifecycle_push_delivery.sql', 'utf8');
 const edge = readFileSync('supabase/functions/learning-portal/index.ts', 'utf8');
 const pushEdge = readFileSync('supabase/functions/fni-web-push/index.ts', 'utf8');
 const service = readFileSync('src/services/learningService.ts', 'utf8');
@@ -40,6 +41,12 @@ assert.match(attachmentMigration, /FNI admins upload quiz attachments/i);
 assert.match(attachmentMigration, /Eligible FNI users read quiz attachments/i);
 assert.ok(attachmentMigration.includes("p.role = 'tutor'"));
 assert.ok(attachmentMigration.includes("q.status = 'published'"));
+assert.match(lifecyclePushMigration, /create extension if not exists pg_net/i);
+assert.match(lifecyclePushMigration, /vault\.create_secret/i);
+assert.match(lifecyclePushMigration, /get_quiz_push_cron_token/i);
+assert.match(lifecyclePushMigration, /net\.http_post/i);
+assert.match(lifecyclePushMigration, /fni-quiz-push-dispatch/i);
+
 
 
 
@@ -89,6 +96,10 @@ assert.match(notificationService, /action: 'send_notification'/);
 assert.match(pushEdge, /action === "send_notification"/);
 assert.match(pushEdge, /device_tokens/);
 assert.match(pushEdge, /sendFcm/);
+assert.match(pushEdge, /x-fni-quiz-cron-token/);
+assert.match(pushEdge, /get_quiz_push_cron_token/);
+assert.match(pushEdge, /Invalid internal dispatcher token/);
+
 
 assert.match(service, /questions_uploaded/);
 assert.match(service, /releaseQuizResults/);
