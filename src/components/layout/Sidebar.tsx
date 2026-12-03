@@ -78,19 +78,9 @@ export const Sidebar: React.FC<SidebarProps> = ({
 }) => {
   const { currentUser, logout, isAdmin } = useAuth();
 
-  const [isCellsExpanded, setIsCellsExpanded] = useState<boolean>(() => {
-    return currentTab === 'cells-hub' || currentTab === 'cell-management' || currentTab === 'cell-leaders' || currentTab === 'cell-location-history';
-  });
-
   const [isReportsExpanded, setIsReportsExpanded] = useState<boolean>(() => {
     return currentTab === 'report-review' || currentTab === 'report-history' || currentTab === 'report-deadlines';
   });
-
-  useEffect(() => {
-    if (currentTab === 'cells-hub' || currentTab === 'cell-management' || currentTab === 'cell-leaders' || currentTab === 'cell-location-history') {
-      setIsCellsExpanded(true);
-    }
-  }, [currentTab]);
 
   useEffect(() => {
     if (currentTab === 'report-review' || currentTab === 'report-history' || currentTab === 'report-deadlines') {
@@ -100,7 +90,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
 
   // Administrator Navigation
   // Keep the administrator drawer concise with dedicated section pages.
-  const adminNavItems: { id: AppNavTab | 'cells-dropdown' | 'reports-dropdown'; label: string; icon: any; colorKey: IconColorKey; badge?: number }[] = [
+  const adminNavItems: { id: AppNavTab | 'reports-dropdown'; label: string; icon: any; colorKey: IconColorKey; badge?: number }[] = [
     { id: 'dashboard', label: 'Dashboard', icon: (props: any) => <AdminMaterialIcon name="grid_view" {...props} />, colorKey: 'gold' },
     { id: 'cells-hub', label: 'Cells', icon: (props: any) => <AdminMaterialIcon name="group" {...props} />, colorKey: 'teal' },
     { id: 'reports-hub', label: 'Reports', icon: (props: any) => <AdminMaterialIcon name="description" {...props} />, colorKey: 'emerald' },
@@ -127,13 +117,6 @@ export const Sidebar: React.FC<SidebarProps> = ({
     { id: 'cell-activity-history' as AppNavTab, label: 'Cell Activity History', icon: (props: any) => <AdminMaterialIcon name="history" {...props} />, colorKey: 'blue' },
     { id: 'notifications' as AppNavTab, label: 'Notifications', icon: (props: any) => <AdminMaterialIcon name="notifications" {...props} />, badge: unreadCount, colorKey: 'sky' },
     { id: 'my-account' as AppNavTab, label: 'My Account', icon: (props: any) => <AdminMaterialIcon name="account_circle" {...props} />, colorKey: 'teal' },
-  ];
-
-  // Submodules
-  const cellsSubItems: { id: AppNavTab; label: string; icon: any; colorKey: IconColorKey }[] = [
-    { id: 'cell-management' as AppNavTab, label: 'Cell Groups', icon: (props: any) => <AdminMaterialIcon name="group" {...props} />, colorKey: 'teal' },
-    { id: 'cell-leaders' as AppNavTab, label: 'Cell Leaders', icon: (props: any) => <AdminMaterialIcon name="supervisor_account" {...props} />, colorKey: 'teal' },
-    { id: 'cell-location-history' as AppNavTab, label: 'Location History', icon: (props: any) => <AdminMaterialIcon name="location_on" {...props} />, colorKey: 'cyan' },
   ];
 
   const reportsSubItems: { id: AppNavTab; label: string; icon: any; colorKey: IconColorKey }[] = [
@@ -256,9 +239,6 @@ export const Sidebar: React.FC<SidebarProps> = ({
               const isLearning = item.id === 'learning-portal';
               const isLearningActive = currentTab.startsWith('learning-') || currentTab === 'learning-portal';
 
-              const isCells = item.id === 'cells-dropdown';
-              const isCellsActive = currentTab === 'cells-hub' || currentTab === 'cell-management' || currentTab === 'cell-leaders' || currentTab === 'cell-location-history';
-
               const isReports = item.id === 'reports-dropdown';
               const isReportsActive = currentTab === 'report-review' || currentTab === 'report-history' || currentTab === 'report-deadlines';
 
@@ -272,7 +252,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                       : item.id === 'more-hub'
                         ? currentTab === 'more-hub' || currentTab === 'analytics' || currentTab === 'settings' || currentTab === 'notifications' || currentTab.startsWith('learning-')
                         : currentTab === item.id
-                : isLearning ? isLearningActive : isCells ? isCellsActive : isReports ? isReportsActive : currentTab === item.id;
+                : isLearning ? isLearningActive : isReports ? isReportsActive : currentTab === item.id;
 
               // Collapsed Slim Rail Item
               if (isCollapsed) {
@@ -281,8 +261,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                     <button
                       type="button"
                       onClick={() => {
-                        if (isCells) onSelectTab('cells-hub');
-                        else if (isReports) onSelectTab('report-review');
+                        if (isReports) onSelectTab('report-review');
                         else if (isLearning) onSelectTab('learning-portal');
                         else onSelectTab(item.id as AppNavTab);
                         onCloseMobile();
@@ -311,89 +290,6 @@ export const Sidebar: React.FC<SidebarProps> = ({
                         </span>
                       )}
                     </div>
-                  </div>
-                );
-              }
-
-              // Expanded State: Cells Dropdown
-              if (isCells) {
-                return (
-                  <div key={item.id} className="space-y-1">
-                    <div
-                      className={`w-full flex items-center justify-between px-3 py-2.5 rounded-2xl text-sm font-bold transition-all cursor-pointer ${
-                        isCellsActive
-                          ? 'bg-[#142B4A] text-white shadow-sm'
-                          : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100 dark:text-slate-300 dark:hover:text-white dark:hover:bg-white/5'
-                      }`}
-                    >
-                      <button
-                        type="button"
-                        onClick={() => {
-                          onSelectTab('cells-hub');
-                          setIsCellsExpanded(true);
-                          onCloseMobile();
-                        }}
-                        className="flex items-center gap-2.5 min-w-0 flex-1 text-left cursor-pointer"
-                      >
-                        <span className={`w-11 h-11 rounded-2xl flex items-center justify-center shrink-0 ${
-                          isCellsActive
-                            ? 'bg-white/15 text-[#C6A45A]'
-                            : `${ICON_STYLES[item.colorKey].bg} ${ICON_STYLES[item.colorKey].text}`
-                        } transition-colors`}>
-                          {isAdmin ? <AdminMaterialIcon name="group" className="w-4 h-4 shrink-0" /> : <TelegramCellsIcon className="w-4 h-4 shrink-0" />}
-                        </span>
-                        <span className="truncate">Cells</span>
-                      </button>
-
-                      <button
-                        type="button"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          setIsCellsExpanded(prev => !prev);
-                        }}
-                        className="p-1 rounded-lg text-slate-400 hover:text-white transition-colors cursor-pointer"
-                        title={isCellsExpanded ? 'Collapse sub-menu' : 'Expand sub-menu'}
-                      >
-                        {isCellsExpanded ? (
-                          <ChevronDown className="w-3.5 h-3.5 text-[#C6A45A]" />
-                        ) : (
-                          <ChevronRight className="w-3.5 h-3.5" />
-                        )}
-                      </button>
-                    </div>
-
-                    {isCellsExpanded && (
-                      <div className="pl-4 pr-1 py-1 space-y-1 border-l-2 border-[#C6A45A]/40 ml-3.5 my-1 animate-fade-in motion-reduce:animate-none">
-                        {cellsSubItems.map(sub => {
-                          const SubIcon = sub.icon;
-                          const isSubActive = currentTab === sub.id;
-                          return (
-                            <button
-                              key={sub.id}
-                              type="button"
-                              onClick={() => {
-                                onSelectTab(sub.id);
-                                onCloseMobile();
-                              }}
-                              className={`w-full flex items-center gap-2 px-2.5 py-1.5 rounded-xl text-[11px] font-semibold transition-all cursor-pointer ${
-                                isSubActive
-                                  ? 'bg-[#142B4A]/10 text-[#142B4A] dark:bg-white/10 dark:text-white font-bold'
-                                  : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800'
-                              }`}
-                            >
-                              <span className={`w-5 h-5 rounded-md flex items-center justify-center shrink-0 ${
-                                isSubActive
-                                  ? 'bg-[#142B4A]/15 text-[#C6A45A]'
-                                  : `${ICON_STYLES[sub.colorKey].bg} ${ICON_STYLES[sub.colorKey].text}`
-                              } transition-colors`}>
-                                <SubIcon className="w-3.5 h-3.5 shrink-0" />
-                              </span>
-                              <span className="truncate">{sub.label}</span>
-                            </button>
-                          );
-                        })}
-                      </div>
-                    )}
                   </div>
                 );
               }
