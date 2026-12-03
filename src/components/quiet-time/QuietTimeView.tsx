@@ -18,6 +18,17 @@ type QuietTimeSubmission = {
 type QuietTimeReply = { id: string; submission_id: string; sender_id: string; sender_name: string; sender_role: string; message: string; created_at: string };
 
 const EMPTY_FORM = { topic: '', scripture: '', resource: '', insight: '', key_takeaways: '', prayer: '' };
+const createRecordId = () => {
+  const cryptoApi = typeof window !== 'undefined' ? window.crypto : undefined;
+  if (cryptoApi?.randomUUID) return cryptoApi.randomUUID();
+  const bytes = new Uint8Array(16);
+  if (cryptoApi?.getRandomValues) cryptoApi.getRandomValues(bytes);
+  else for (let index = 0; index < bytes.length; index += 1) bytes[index] = Math.floor(Math.random() * 256);
+  bytes[6] = (bytes[6] & 0x0f) | 0x40;
+  bytes[8] = (bytes[8] & 0x3f) | 0x80;
+  const hex = Array.from(bytes, value => value.toString(16).padStart(2, '0')).join('');
+  return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20)}`;
+};
 const dateLabel = (value?: string | null) => value ? new Date(value).toLocaleDateString('en-GH', { day: 'numeric', month: 'short', year: 'numeric' }) : '';
 
 export const QuietTimeView: React.FC = () => {
@@ -82,12 +93,12 @@ export const QuietTimeView: React.FC = () => {
       const scheduledIso = scheduledAt ? new Date(scheduledAt).toISOString() : null;
       const publishedAt = status === 'published' ? new Date().toISOString() : null;
       const { data: note, error: noteError } = await supabase.from('quiet_time_notes').insert({
-        ...form, id: crypto.randomUUID(), status, scheduled_at: scheduledIso, published_at: publishedAt,
+        ...form, id: createRecordId(), status, scheduled_at: scheduledIso, published_at: publishedAt,
         created_by: currentUser.id, created_by_name: currentUser.full_name || 'FNI Admin',
       }).select().single();
       if (noteError) throw noteError;
       const questionRows = questionDrafts.flatMap((question, index) => question.trim() ? [{
-        id: crypto.randomUUID(), note_id: note.id, question: question.trim(), sort_order: index,
+        id: createRecordId(), note_id: note.id, question: question.trim(), sort_order: index,
       }] : []);
       if (questionRows.length) {
         const { error: questionError } = await supabase.from('quiet_time_questions').insert(questionRows);
@@ -114,7 +125,7 @@ export const QuietTimeView: React.FC = () => {
     setSaving(true); setError('');
     try {
       const { error: insertError } = await supabase.from('quiet_time_submissions').insert({
-        id: crypto.randomUUID(), note_id: selected.id, question_id: question.id,
+        id: createRecordId(), note_id: selected.id, question_id: question.id,
         tutor_id: currentUser.id, tutor_name: currentUser.full_name || 'Tutor',
         cell_name: (currentUser as any).cell_name || null, answer, status: 'awaiting_admin_response',
       });
@@ -137,7 +148,7 @@ export const QuietTimeView: React.FC = () => {
     setSaving(true); setError('');
     try {
       const { error: replyError } = await supabase.from('quiet_time_replies').insert({
-        id: crypto.randomUUID(), submission_id: submission.id, sender_id: currentUser.id,
+        id: createRecordId(), submission_id: submission.id, sender_id: currentUser.id,
         sender_name: currentUser.full_name || (isAdmin ? 'FNI Admin' : 'Tutor'),
         sender_role: isAdmin ? 'admin' : 'tutor', message,
       });
