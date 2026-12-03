@@ -100,9 +100,9 @@ export const Sidebar: React.FC<SidebarProps> = ({
 
   // Administrator Navigation
   // Keep the administrator drawer concise with dedicated section pages.
-  const adminNavItems: { id: AppNavTab | 'cells-dropdown' | 'reports-dropdown'; label: string; icon: any; colorKey: IconColorKey; badge?: number }[] = [
+  const adminNavItems: { id: AppNavTab | 'reports-dropdown'; label: string; icon: any; colorKey: IconColorKey; badge?: number }[] = [
     { id: 'dashboard', label: 'Dashboard', icon: (props: any) => <AdminMaterialIcon name="grid_view" {...props} />, colorKey: 'gold' },
-    { id: 'cells-dropdown', label: 'Cells', icon: (props: any) => <AdminMaterialIcon name="group" {...props} />, colorKey: 'teal' },
+    { id: 'cells-hub', label: 'Cells', icon: (props: any) => <AdminMaterialIcon name="group" {...props} />, colorKey: 'teal' },
     { id: 'reports-hub', label: 'Reports', icon: (props: any) => <AdminMaterialIcon name="description" {...props} />, colorKey: 'emerald' },
     { id: 'evangelism', label: 'Evangelism', icon: (props: any) => <AdminMaterialIcon name="favorite_border" {...props} />, colorKey: 'flame' },
     { id: 'ministry-hub', label: 'Ministry', icon: (props: any) => <AdminMaterialIcon name="account_balance_wallet" {...props} />, colorKey: 'slate' },
@@ -114,7 +114,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
   // Tutor Navigation
   const tutorNavItems: { id: AppNavTab; label: string; icon: any; isExpandable?: boolean; badge?: number; colorKey: IconColorKey }[] = [
     { id: 'my-dashboard' as AppNavTab, label: 'My Dashboard', icon: (props: any) => <AdminMaterialIcon name="grid_view" {...props} />, colorKey: 'gold' },
-    { id: 'my-cell' as AppNavTab, label: 'My Cell', icon: (props: any) => <AdminMaterialIcon name="groups" {...props} />, colorKey: 'teal' },
+    { id: 'my-cell' as AppNavTab, label: 'Cells', icon: (props: any) => <AdminMaterialIcon name="groups" {...props} />, colorKey: 'teal' },
     { id: 'submit-cell-meeting-report' as AppNavTab, label: 'Submit Meeting Report', icon: (props: any) => <AdminMaterialIcon name="assignment_add" {...props} />, colorKey: 'emerald' },
     { id: 'submit-evangelism-report' as AppNavTab, label: 'Submit Evangelism Report', icon: (props: any) => <AdminMaterialIcon name="volunteer_activism" {...props} />, colorKey: 'flame' },
     { id: 'my-reports' as AppNavTab, label: 'My Reports', icon: (props: any) => <AdminMaterialIcon name="description" {...props} />, colorKey: 'emerald' },
@@ -263,7 +263,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
               const isReportsActive = currentTab === 'report-review' || currentTab === 'report-history' || currentTab === 'report-deadlines';
 
               const isActive = isAdmin
-                ? item.id === 'cells-dropdown'
+                ? item.id === 'cells-hub'
                   ? ['cells-hub', 'cell-management', 'cell-leaders', 'cell-location-history'].includes(currentTab)
                   : item.id === 'reports-hub'
                     ? ['reports-hub', 'report-review', 'report-history', 'received-reports', 'report-deadlines'].includes(currentTab)
