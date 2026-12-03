@@ -6,6 +6,7 @@ import './components/layout/fniDesignSystem.css';
 import './components/layout/fniTutorNavigationReadability.css';
 import './components/layout/fniDarkModeOverrides.css';
 import './components/layout/fniAllScreensThemeConsistency.css';
+import './components/layout/fniContrastReadability.css';
 
 ReactDOM.createRoot(document.getElementById('root') as HTMLElement).render(
   <React.StrictMode>
