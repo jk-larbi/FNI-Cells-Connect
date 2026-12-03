@@ -19,7 +19,7 @@ type QuietTimeReply = { id: string; submission_id: string; sender_id: string; se
 
 const EMPTY_FORM = { topic: '', scripture: '', resource: '', insight: '', key_takeaways: '', prayer: '' };
 const createRecordId = () => {
-  const cryptoApi = typeof globalThis !== 'undefined' ? globalThis.crypto : undefined;
+  const cryptoApi = typeof window !== 'undefined' ? window.crypto : undefined;
   if (cryptoApi?.randomUUID) return cryptoApi.randomUUID();
   const bytes = new Uint8Array(16);
   if (cryptoApi?.getRandomValues) cryptoApi.getRandomValues(bytes);
