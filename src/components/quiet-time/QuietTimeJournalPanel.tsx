@@ -12,9 +12,26 @@ type Entry = {
 };
 type Reply = { id: string; entry_id: string; sender_id: string; sender_name: string; sender_role: string; message: string; created_at: string };
 const EMPTY = { topic: '', scripture: '', resource: '', insight: '', key_takeaways: '', reflections: '', prayer: '' };
-const today = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'Africa/Accra', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
+const createRecordId = () => {
+  const cryptoApi = typeof globalThis !== 'undefined' ? globalThis.crypto : undefined;
+  if (cryptoApi?.randomUUID) return cryptoApi.randomUUID();
+  const bytes = new Uint8Array(16);
+  if (cryptoApi?.getRandomValues) cryptoApi.getRandomValues(bytes);
+  else for (let index = 0; index < bytes.length; index += 1) bytes[index] = Math.floor(Math.random() * 256);
+  bytes[6] = (bytes[6] & 0x0f) | 0x40;
+  bytes[8] = (bytes[8] & 0x3f) | 0x80;
+  const hex = Array.from(bytes, value => value.toString(16).padStart(2, '0')).join('');
+  return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20)}`;
+};
+const today = () => {
+  const parts = new Intl.DateTimeFormat('en-GB', {
+    timeZone: 'Africa/Accra', year: 'numeric', month: '2-digit', day: '2-digit',
+  }).formatToParts(new Date());
+  const part = (type: string) => parts.find(item => item.type === type)?.value || '';
+  return `${part('year')}-${part('month')}-${part('day')}`;
+};
 const dateLabel = (value: string) => new Date(value + (value.length === 10 ? 'T12:00:00' : '')).toLocaleDateString('en-GH', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'Africa/Accra' });
-const stamp = (value: string) => new Date(value).toLocaleString('en-GH', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Africa/Accra' });
+const stamp = (value: string) => new Date(value).toLocaleString('en-GH', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', timeZone: 'Africa/Accra' });
 
 export const QuietTimeJournalPanel: React.FC = () => {
   const { currentUser, isAdmin } = useAuth();
@@ -52,7 +69,7 @@ export const QuietTimeJournalPanel: React.FC = () => {
     setSaving(true); setError('');
     try {
       const { error: insertError } = await supabase.from('quiet_time_journal_entries').insert({
-        id: crypto.randomUUID(), tutor_id: currentUser.id, tutor_name: currentUser.full_name || 'Tutor',
+        id: createRecordId(), tutor_id: currentUser.id, tutor_name: currentUser.full_name || 'Tutor',
         cell_name: (currentUser as any).cell_name || null, date_of_quiet_time: date, ...form, status: 'submitted',
       });
       if (insertError) throw insertError;
@@ -74,7 +91,7 @@ export const QuietTimeJournalPanel: React.FC = () => {
     setSaving(true); setError('');
     try {
       const { error: insertError } = await supabase.from('quiet_time_journal_replies').insert({
-        id: crypto.randomUUID(), entry_id: entry.id, sender_id: currentUser.id,
+        id: createRecordId(), entry_id: entry.id, sender_id: currentUser.id,
         sender_name: currentUser.full_name || (isAdmin ? 'FNI Admin' : 'Tutor'),
         sender_role: isAdmin ? 'admin' : 'tutor', message,
       });
