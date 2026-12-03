@@ -331,14 +331,17 @@ jobs:
               print("FNI startup permission request is already configured.")
               raise SystemExit(0)
 
-          imports = """import android.Manifest;
-          import android.content.pm.PackageManager;
-          import android.os.Build;
-          import android.os.Bundle;
-          import java.util.ArrayList;
-          import java.util.List;
-          """
+          imports = "\\n".join([
+              "import android.Manifest;",
+              "import android.content.pm.PackageManager;",
+              "import android.os.Build;",
+              "import android.os.Bundle;",
+              "import java.util.ArrayList;",
+              "import java.util.List;"
+          ]) + "\\n"
           package_end = source.find("\\n")
+          if package_end < 0:
+              raise SystemExit("Generated MainActivity has no package declaration.")
           source = source[:package_end + 1] + imports + source[package_end + 1:]
 
           class_marker = "public class MainActivity extends BridgeActivity {"
