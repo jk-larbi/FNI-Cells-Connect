@@ -572,3 +572,121 @@ body:has(#root .fni-auth-portal) {
   overflow: visible !important;
   text-overflow: clip !important;
 }
+
+
+/* Administrator dark-mode parity layer.
+   Match the Tutor workspace's restrained Stitch palette and surface hierarchy
+   across legacy Admin screens without changing their light theme or workflows. */
+html.dark #root .fni-admin-stitch-shell {
+  --fni-stitch-canvas: #0D1420;
+  --fni-stitch-surface: #121B29;
+  --fni-stitch-container: #182638;
+  --fni-stitch-border: #2B3A4D;
+  --fni-stitch-text: #F1F5F9;
+  --fni-stitch-muted: #A8B6C8;
+  --fni-stitch-primary: #8BB5DC;
+  --fni-stitch-gold: #E5B85C;
+  background: #0D1420 !important;
+  color: #F1F5F9 !important;
+}
+html.dark #root .fni-admin-stitch-shell .fni-app-body,
+html.dark #root .fni-admin-stitch-shell .fni-app-main {
+  background: #0D1420 !important;
+  color: #F1F5F9 !important;
+}
+html.dark #root .fni-admin-stitch-shell .fni-app-main :is(
+  .bg-white,.bg-white\/90,.bg-white\/95,.bg-gray-50,.bg-slate-50,
+  [class~="bg-[#FFFFFF]"],[class~="bg-[#FAFAF8]"],
+  [class~="bg-[#F7F9FC]"],[class~="bg-[#F5F7FA]"],
+  [class~="bg-[#F8FAFC]"]
+) {
+  background: #121B29 !important;
+  border-color: #2B3A4D !important;
+}
+html.dark #root .fni-admin-stitch-shell .fni-app-main :is(
+  .bg-gray-100,.bg-slate-100,[class~="bg-[#EEF2F7]"],
+  [class~="bg-[#EDF5FC]"],[class~="bg-[#E9EDF1]"]
+) {
+  background: #182638 !important;
+  border-color: #2B3A4D !important;
+}
+html.dark #root .fni-admin-stitch-shell .fni-app-main :is(
+  [class~="text-[#142B4A]"],[class~="text-[#142842]"],
+  [class~="text-[#182230]"],[class~="text-[#203D63]"],
+  [class~="text-[#2B3947]"],[class~="text-[#354454]"],
+  .text-slate-950,.text-slate-900,.text-slate-800,
+  .text-gray-950,.text-gray-900,.text-gray-800,.text-black
+) { color: #F1F5F9 !important; }
+html.dark #root .fni-admin-stitch-shell .fni-app-main :is(
+  [class~="text-[#667085]"],[class~="text-[#5A6B7C]"],
+  [class~="text-[#64748B]"],[class~="text-[#536273]"],
+  [class~="text-[#718096]"],[class~="text-[#7A8795]"],
+  .text-slate-700,.text-slate-600,.text-slate-500,
+  .text-gray-700,.text-gray-600,.text-gray-500
+) { color: #A8B6C8 !important; }
+html.dark #root .fni-admin-stitch-shell .fni-app-main :is(
+  [class~="text-[#C6A45A]"],[class~="text-[#A88743]"],
+  [class~="text-[#84672D]"],[class~="text-[#D9BD7B]"],
+  [class~="text-[#8E6C23]"]
+) { color: #E5B85C !important; }
+html.dark #root .fni-admin-stitch-shell .fni-app-main :is(
+  .fni-glass-card,.fni-glass-panel,
+  [class*="rounded-xl"][class*="border"]:not(button),
+  [class*="rounded-2xl"][class*="border"]:not(button)
+) {
+  background-color: #121B29 !important;
+  border-color: #2B3A4D !important;
+  color: #F1F5F9 !important;
+  box-shadow: none !important;
+}
+html.dark #root .fni-admin-stitch-shell .fni-app-main :is(
+  input:not([type="checkbox"]):not([type="radio"]),select,textarea
+) {
+  background: #0D1420 !important;
+  color: #F1F5F9 !important;
+  border-color: #35465C !important;
+  caret-color: #F1F5F9;
+}
+html.dark #root .fni-admin-stitch-shell .fni-app-main :is(input,textarea)::placeholder {
+  color: #A8B6C8 !important;
+  opacity: 1 !important;
+}
+html.dark #root .fni-admin-stitch-shell .fni-app-main select option {
+  background: #121B29 !important;
+  color: #F1F5F9 !important;
+}
+html.dark #root .fni-admin-stitch-shell .fni-app-main :is(input,select,textarea):focus-visible {
+  outline: 2px solid #E5B85C !important;
+  outline-offset: 2px;
+}
+html.dark #root .fni-admin-stitch-shell .fni-app-main table thead tr {
+  background: #182638 !important;
+  color: #A8B6C8 !important;
+}
+html.dark #root .fni-admin-stitch-shell .fni-app-main table tbody tr {
+  background: #121B29 !important;
+  border-color: #2B3A4D !important;
+}
+html.dark #root .fni-admin-stitch-shell .fni-app-main table tbody tr:hover {
+  background: #182638 !important;
+}
+html.dark #root .fni-admin-stitch-shell .fni-glass-header,
+html.dark #root .fni-admin-stitch-shell .fni-glass-sidebar,
+html.dark #root .fni-admin-stitch-shell .fni-sidebar-brand-header {
+  background: #121B29 !important;
+  color: #F1F5F9 !important;
+  border-color: #2B3A4D !important;
+}
+html.dark #root .fni-admin-stitch-shell .mobile-bottom-nav {
+  background: #121B29 !important;
+  border-color: #2B3A4D !important;
+}
+html.dark #root .fni-admin-stitch-shell .mobile-bottom-nav button {
+  color: #A8B6C8 !important;
+}
+html.dark #root .fni-admin-stitch-shell .mobile-bottom-nav button[aria-current="page"] {
+  color: #E5B85C !important;
+}
+html.dark #root .fni-admin-stitch-shell .mobile-bottom-nav button[aria-current="page"] svg {
+  color: #E5B85C !important;
+}
