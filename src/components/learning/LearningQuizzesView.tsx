@@ -2106,6 +2106,15 @@ export const LearningQuizzesView: React.FC<LearningQuizzesViewProps> = ({
                             {q.points} Pts
                           </span>
                         </div>
+                        {(q.instructions || q.attachments?.length) && (
+                          <div className="space-y-1 text-[11px] text-[#667085] dark:text-slate-300">
+                            {q.instructions && <p>{q.instructions}</p>}
+                            {q.attachments?.filter(a => /^https?:\/\//i.test(a.url)).map((attachment, attachmentIndex) => (
+                              <a key={attachment.id || attachmentIndex} href={attachment.url} target="_blank" rel="noopener noreferrer"
+                                className="inline-flex text-[#173B8F] dark:text-blue-300 font-bold underline">{attachment.name || 'Open question resource'}</a>
+                            ))}
+                          </div>
+                        )}
 
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1">
                           {['A', 'B', 'C', 'D'].map((letter, optIdx) => {
@@ -2167,6 +2176,15 @@ export const LearningQuizzesView: React.FC<LearningQuizzesViewProps> = ({
                             {q.points} Pts
                           </span>
                         </div>
+                        {(q.instructions || q.attachments?.length) && (
+                          <div className="space-y-1 text-[11px] text-[#667085] dark:text-slate-300">
+                            {q.instructions && <p>{q.instructions}</p>}
+                            {q.attachments?.filter(a => /^https?:\/\//i.test(a.url)).map((attachment, attachmentIndex) => (
+                              <a key={attachment.id || attachmentIndex} href={attachment.url} target="_blank" rel="noopener noreferrer"
+                                className="inline-flex text-[#173B8F] dark:text-blue-300 font-bold underline">{attachment.name || 'Open question resource'}</a>
+                            ))}
+                          </div>
+                        )}
 
                         <textarea
                           rows={4}
