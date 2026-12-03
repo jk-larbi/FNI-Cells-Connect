@@ -12120,3 +12120,43 @@ html:not(.dark) .fni-glass-sidebar .fni-sidebar-brand-header .text-white\/80,
 html:not(.dark) .fni-glass-sidebar .fni-sidebar-brand-header .text-white\/85 {
   color: #142B4A !important;
 }
+
+
+/* Shared high-contrast primary actions for reports and live location. */
+.fni-primary-action {
+  color: #FFFFFF !important;
+}
+.fni-primary-action:disabled {
+  color: #FFFFFF !important;
+  opacity: .62;
+}
+
+/* Follow-up status filters: readable selected and unselected states in both themes. */
+.fni-followup-filter-active {
+  background: #142B4A !important;
+  color: #FFFFFF !important;
+  border: 1px solid #142B4A !important;
+}
+.fni-followup-filter-inactive {
+  background: #F1F4F8 !important;
+  color: #344054 !important;
+  border: 1px solid #E1E7EF !important;
+}
+.fni-followup-filter-inactive:hover {
+  background: #E5ECF5 !important;
+  color: #142B4A !important;
+}
+.dark .fni-followup-filter-active {
+  background: #D9BD7B !important;
+  color: #142B4A !important;
+  border-color: #D9BD7B !important;
+}
+.dark .fni-followup-filter-inactive {
+  background: #172437 !important;
+  color: #D0D9E5 !important;
+  border-color: #33445B !important;
+}
+.dark .fni-followup-filter-inactive:hover {
+  background: #253145 !important;
+  color: #FFFFFF !important;
+}
