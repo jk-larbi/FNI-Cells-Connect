@@ -174,11 +174,11 @@ select cron.schedule(
   'select public.publish_due_quiet_time_notes();'
 );
 
-do $
+do $quiet_time_pub$
 begin
   if exists (select 1 from pg_publication where pubname = 'supabase_realtime') then
     begin alter publication supabase_realtime add table public.quiet_time_notes; exception when duplicate_object then null; end;
     begin alter publication supabase_realtime add table public.quiet_time_submissions; exception when duplicate_object then null; end;
     begin alter publication supabase_realtime add table public.quiet_time_replies; exception when duplicate_object then null; end;
   end if;
-end $$;
+end $quiet_time_pub$;
