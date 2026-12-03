@@ -138,8 +138,10 @@ export const LearningQuizzesView: React.FC<LearningQuizzesViewProps> = ({
   const [allAttempts, setAllAttempts] = useState<QuizAttempt[]>([]);
   const [monitoringQuizFilter, setMonitoringQuizFilter] = useState<string>('all');
   const [monitoringStatusFilter, setMonitoringStatusFilter] = useState<string>('all');
+  const [monitoringCellFilter, setMonitoringCellFilter] = useState<string>('all');
   const [monitoringSearch, setMonitoringSearch] = useState<string>('');
   const [isLoadingAttempts, setIsLoadingAttempts] = useState(false);
+  const [isReleasingResults, setIsReleasingResults] = useState(false);
 
   // Admin Manual Grading Modal
   const [gradingAttempt, setGradingAttempt] = useState<QuizAttempt | null>(null);
@@ -177,6 +179,11 @@ export const LearningQuizzesView: React.FC<LearningQuizzesViewProps> = ({
     return false;
   }, Boolean(isPreviewReviewOpen || gradingAttempt || viewingAttempt || isQuizFormOpen || activeQuizForTest));
 
+  useEffect(() => {
+    if (!isAdmin) return;
+    LearningService.getQuizTargetCells().then(setTargetCells).catch(error => console.warn('Could not load cell list:', error));
+  }, [isAdmin]);
+
   // Load Tutor Attempts
   useEffect(() => {
     if (!isAdmin && currentUser?.id) {
@@ -211,6 +218,20 @@ export const LearningQuizzesView: React.FC<LearningQuizzesViewProps> = ({
       setAllAttempts(atts);
     } finally {
       setIsLoadingAttempts(false);
+    }
+  };
+
+  const handleReleaseResults = async (scope: { quizId?: string; attemptIds?: string[]; cellIds?: string[] }) => {
+    setIsReleasingResults(true);
+    try {
+      const released = await LearningService.releaseQuizResults(scope);
+      alert(released + ' result(s) released successfully.');
+      await loadAllAdminAttempts();
+      onRefresh();
+    } catch (error: any) {
+      alert(error?.message || 'Could not release quiz results.');
+    } finally {
+      setIsReleasingResults(false);
     }
   };
 
@@ -1061,6 +1082,19 @@ export const LearningQuizzesView: React.FC<LearningQuizzesViewProps> = ({
                 <option value="submitted_late">Submitted Late</option>
                 <option value="time_expired">Time Expired</option>
               </select>
+              <select value={monitoringCellFilter} onChange={e => setMonitoringCellFilter(e.target.value)}
+                className="px-3 py-1.5 rounded-xl border border-[#E3E8EF] dark:border-[#26384d] text-xs font-semibold bg-[#F5F7FA] dark:bg-[#172437] text-[#182230] dark:text-white">
+                <option value="all">All Cells</option>
+                {targetCells.map(cell => <option key={cell.id} value={cell.id}>{cell.name}</option>)}
+              </select>
+              <button type="button" disabled={isReleasingResults || (monitoringQuizFilter === 'all' && monitoringCellFilter === 'all')}
+                onClick={() => handleReleaseResults({
+                  quizId: monitoringQuizFilter !== 'all' ? monitoringQuizFilter : undefined,
+                  cellIds: monitoringCellFilter !== 'all' ? [monitoringCellFilter] : undefined,
+                })}
+                className="px-3 py-1.5 rounded-xl bg-[#142B4A] text-white text-xs font-bold disabled:opacity-40">
+                {isReleasingResults ? 'Releasing…' : 'Release Results'}
+              </button>
             </div>
           </div>
 
@@ -1141,6 +1175,13 @@ export const LearningQuizzesView: React.FC<LearningQuizzesViewProps> = ({
                             <Award className="w-3.5 h-3.5 text-[#C6A45A]" />
                             <span>{att.grading_status === 'awaiting_grading' ? 'Grade Work' : 'Review'}</span>
                           </button>
+                          {att.grading_status === 'graded' && !att.results_released && (
+                            <button type="button" disabled={isReleasingResults}
+                              onClick={() => handleReleaseResults({ attemptIds: [att.id] })}
+                              className="ml-1 px-2.5 py-1.5 rounded-xl border border-amber-300 text-amber-800 dark:text-amber-200 text-[11px] font-bold disabled:opacity-40">
+                              Release
+                            </button>
+                          )}
                         </td>
                       </tr>
                     ))}
