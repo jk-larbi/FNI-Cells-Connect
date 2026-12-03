@@ -34,14 +34,15 @@ export interface DownloadProgress {
 }
 
 const MANIFEST_URLS = [
-  // 1. Direct GitHub Pages hosted manifest
+  // Always ask GitHub for the current release first. The Pages manifests can
+  // lag behind a release because the APK workflow publishes its manifest as a
+  // release asset; checking those static files first can hide newer APKs.
+  'https://api.github.com/repos/jk-larbi/FNI-Cells-Connect/releases/latest',
+  // Fallbacks for temporary GitHub API outages or web-only deployments.
   'https://jk-larbi.github.io/FNI-Cells-Connect/fni-app-update.json',
   'https://jk-larbi.github.io/FNI-Cells-Connect/fni-cells-update.json',
-  // 2. Relative URL if running within GitHub Pages / web context
   '/fni-app-update.json',
   '/fni-cells-update.json',
-  // 3. Official GitHub releases API fallback
-  'https://api.github.com/repos/jk-larbi/FNI-Cells-Connect/releases/latest',
 ];
 
 const LAST_CHECK_KEY = 'fni_last_update_check_timestamp';

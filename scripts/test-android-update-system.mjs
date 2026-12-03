@@ -34,6 +34,16 @@ assert(manifest.apkUrl.includes('FNI-Cells-Connect-Android.apk'), 'apkUrl points
 assert(Array.isArray(manifest.releaseNotes) && manifest.releaseNotes.length > 0, 'releaseNotes has bullet points');
 assert(typeof manifest.isMandatory === 'boolean', 'isMandatory boolean flag is set');
 
+// TEST 1B: The update screen must be reachable from the shared account settings menu.
+const profileSettingsPath = path.resolve('src/components/profile/ProfileSettingsModal.tsx');
+const profileSettingsSource = fs.readFileSync(profileSettingsPath, 'utf8');
+assert(profileSettingsSource.includes("setCurrentSection('app_updates')"), 'shared account settings menu exposes App Updates');
+assert(profileSettingsSource.includes("currentSection === 'app_updates' &&"), 'shared account settings renders the App Updates screen');
+assert(profileSettingsSource.includes('Check for new versions, review release notes'), 'App Updates entry explains its purpose');
+const updateServicePath = path.resolve('src/services/appUpdateService.ts');
+const updateServiceSource = fs.readFileSync(updateServicePath, 'utf8');
+assert(updateServiceSource.indexOf('api.github.com/repos/jk-larbi/FNI-Cells-Connect/releases/latest') < updateServiceSource.indexOf('fni-app-update.json'), 'latest GitHub release is checked before potentially stale static manifests');
+
 // TEST 2: Semver comparison logic
 console.log('\nTest 2: Verifying Semantic Version Comparison Logic...');
 function semverCompare(v1, v2) {
