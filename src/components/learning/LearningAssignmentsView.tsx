@@ -378,7 +378,7 @@ export const LearningAssignmentsView: React.FC<LearningAssignmentsViewProps> = (
             onClick={() => setActiveTabFilter('all')}
             className={`px-3 py-1.5 rounded-lg transition-all cursor-pointer ${
               activeTabFilter === 'all'
-                ? 'bg-[#142B4A] text-white shadow-2xs'
+                ? 'bg-[#DCEAF6] text-[#142B4A] dark:bg-[#253145] dark:text-[#E8EDF5]'
                 : 'hover:text-[#182230] dark:hover:text-white'
             }`}
           >
@@ -388,7 +388,7 @@ export const LearningAssignmentsView: React.FC<LearningAssignmentsViewProps> = (
             onClick={() => setActiveTabFilter('pending')}
             className={`px-3 py-1.5 rounded-lg transition-all cursor-pointer ${
               activeTabFilter === 'pending'
-                ? 'bg-[#142B4A] text-white shadow-2xs'
+                ? 'bg-[#DCEAF6] text-[#142B4A] dark:bg-[#253145] dark:text-[#E8EDF5]'
                 : 'hover:text-[#182230] dark:hover:text-white'
             }`}
           >
@@ -398,7 +398,7 @@ export const LearningAssignmentsView: React.FC<LearningAssignmentsViewProps> = (
             onClick={() => setActiveTabFilter('submitted')}
             className={`px-3 py-1.5 rounded-lg transition-all cursor-pointer ${
               activeTabFilter === 'submitted'
-                ? 'bg-[#142B4A] text-white shadow-2xs'
+                ? 'bg-[#DCEAF6] text-[#142B4A] dark:bg-[#253145] dark:text-[#E8EDF5]'
                 : 'hover:text-[#182230] dark:hover:text-white'
             }`}
           >
@@ -408,7 +408,7 @@ export const LearningAssignmentsView: React.FC<LearningAssignmentsViewProps> = (
             onClick={() => setActiveTabFilter('graded')}
             className={`px-3 py-1.5 rounded-lg transition-all cursor-pointer ${
               activeTabFilter === 'graded'
-                ? 'bg-[#142B4A] text-white shadow-2xs'
+                ? 'bg-[#DCEAF6] text-[#142B4A] dark:bg-[#253145] dark:text-[#E8EDF5]'
                 : 'hover:text-[#182230] dark:hover:text-white'
             }`}
           >
@@ -801,7 +801,7 @@ export const LearningAssignmentsView: React.FC<LearningAssignmentsViewProps> = (
                       onClick={() => setFormMaxAttempts(opt.value)}
                       className={`py-2 px-3 rounded-xl font-bold text-center transition-all cursor-pointer ${
                         formMaxAttempts === opt.value
-                          ? 'bg-[#142B4A] text-white shadow-2xs'
+                          ? 'bg-[#DCEAF6] text-[#142B4A] dark:bg-[#253145] dark:text-[#E8EDF5]'
                           : 'bg-white dark:bg-[#111c2d] text-[#667085] hover:bg-slate-100 dark:hover:bg-slate-800 border border-[#E3E8EF] dark:border-[#26384d]'
                       }`}
                     >
