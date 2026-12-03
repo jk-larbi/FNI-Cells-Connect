@@ -169,7 +169,7 @@ export const LearningPortalView: React.FC<LearningPortalViewProps> = ({
                   <span className="fni-learning-nav-count">{assignments.filter(a => a.status === 'published').length}</span>
                 )}
                 {sec.id === 'quizzes' && quizzes.filter(q => q.status === 'published' || q.status === 'scheduled').length > 0 && (
-                  <span className="fni-learning-nav-count">{quizzes.filter(q => q.status === 'published').length}</span>
+                  <span className="fni-learning-nav-count">{quizzes.filter(q => q.status === 'published' || q.status === 'scheduled').length}</span>
                 )}
               </button>
             );
