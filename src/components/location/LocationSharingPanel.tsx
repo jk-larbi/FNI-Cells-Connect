@@ -573,7 +573,7 @@ export const LocationSharingPanel: React.FC<Props> = ({ mode, cellId }) => {
               <option value="cell_meeting">Cell meeting</option>
             </select>
           </label>
-          <button onClick={startSharing} disabled={busy} className="h-11 px-5 rounded-xl bg-[#142B4A] hover:bg-[#203D63] disabled:opacity-60 text-white text-sm font-bold flex items-center justify-center gap-2"><Play className="w-4 h-4 text-[#C6A45A]" /> {busy ? 'Starting…' : 'Start sharing location'}</button>
+          <button onClick={startSharing} disabled={busy} className="fni-primary-action h-11 px-5 rounded-xl bg-[#142B4A] hover:bg-[#203D63] disabled:opacity-60 text-white text-sm font-bold flex items-center justify-center gap-2"><Play className="w-4 h-4 text-[#C6A45A]" /> {busy ? 'Starting…' : 'Start sharing location'}</button>
         </div>
       )}
       <div className="mt-3 flex items-start gap-2 text-[11px] text-[#667085]"><ShieldCheck className="w-4 h-4 shrink-0 text-emerald-600" /><span>GPS updates add breadcrumb dots as you move (small GPS drift is filtered). Location is not collected before you start or after you stop. Background tracking depends on device permissions and operating-system support.</span></div>

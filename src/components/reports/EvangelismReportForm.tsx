@@ -728,7 +728,7 @@ export const EvangelismReportForm: React.FC<EvangelismReportFormProps> = ({
             size="md"
             isLoading={isSubmitting}
             leftIcon={<Send className="w-4 h-4" />}
-            className="w-full sm:w-auto rounded-xl px-6 py-2.5"
+            className="fni-primary-action !text-white w-full sm:w-auto rounded-xl px-6 py-2.5"
           >
             Submit Evangelism Report
           </Button>
