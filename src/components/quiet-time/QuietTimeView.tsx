@@ -46,11 +46,13 @@ export const QuietTimeView: React.FC = () => {
       if (fetchError) throw fetchError;
       setNotes((data || []) as QuietTimeNote[]);
       if (isAdmin) {
-        const [{ data: subs, error: subError }, { data: msgs, error: msgError }] = await Promise.all([
+        const [{ data: qs, error: qError }, { data: subs, error: subError }, { data: msgs, error: msgError }] = await Promise.all([
+          supabase.from('quiet_time_questions').select('*').order('sort_order'),
           supabase.from('quiet_time_submissions').select('*').order('created_at', { ascending: false }),
           supabase.from('quiet_time_replies').select('*').order('created_at', { ascending: true }),
         ]);
-        if (subError) throw subError; if (msgError) throw msgError;
+        if (qError) throw qError; if (subError) throw subError; if (msgError) throw msgError;
+        setQuestions((qs || []) as QuietTimeQuestion[]);
         setSubmissions((subs || []) as QuietTimeSubmission[]); setReplies((msgs || []) as QuietTimeReply[]);
       } else {
         const [{ data: qs, error: qError }, { data: subs, error: subError }, { data: msgs, error: msgError }] = await Promise.all([
