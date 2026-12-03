@@ -403,7 +403,9 @@ export const AppLayout: React.FC<{ viewportState: VisualViewportState }> = ({ vi
           <main className={`fni-app-main fni-page-${effectiveTab} flex-1 min-w-0 ${
             effectiveTab === 'messages'
               ? 'p-0 max-w-none pb-0 h-[calc(100dvh-4rem)] overflow-hidden w-full'
-              : 'p-2.5 sm:p-6 lg:p-8 max-w-7xl mx-auto w-full pb-[calc(6rem+env(safe-area-inset-bottom))] md:pb-8 overflow-x-hidden'
+              : viewportState.isKeyboardVisible
+                ? 'p-2.5 sm:p-6 lg:p-8 max-w-7xl mx-auto w-full pb-2 md:pb-8 overflow-x-hidden'
+                : 'p-2.5 sm:p-6 lg:p-8 max-w-7xl mx-auto w-full pb-[calc(6rem+env(safe-area-inset-bottom))] md:pb-8 overflow-x-hidden'
           } ${effectiveTab === 'messages' ? 'fni-messaging-route-main' : ''}`}>
             {/* Administrator section landing pages */}
             {isAdmin && effectiveTab === 'cells-hub' && <SectionHub
@@ -630,7 +632,7 @@ export const AppLayout: React.FC<{ viewportState: VisualViewportState }> = ({ vi
       <nav
         aria-label="Mobile navigation"
         className={`mobile-bottom-nav ${!isAdmin ? 'fni-tutor-mobile-nav' : ''} fixed bottom-0 inset-x-0 z-30 md:hidden grid ${isAdmin ? 'grid-cols-4' : 'grid-cols-5'} border-t border-[#E3E8EF] dark:border-[#1e2d42] bg-white/95 dark:bg-[#0d1624]/95 backdrop-blur-lg shadow-[0_-8px_24px_rgba(20,43,74,0.08)] pb-[max(0.5rem,env(safe-area-inset-bottom))] ${
-          (isMobileChatOpen && effectiveTab === 'messages') || (activeSession && !isCallMinimized) ? 'hidden' : ''
+          viewportState.isKeyboardVisible || (isMobileChatOpen && effectiveTab === 'messages') || (activeSession && !isCallMinimized) ? 'hidden' : ''
         }`}
       >
         {(isAdmin

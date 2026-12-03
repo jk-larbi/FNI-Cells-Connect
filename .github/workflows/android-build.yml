@@ -177,6 +177,7 @@ jobs:
           for permission in [
               "android.permission.ACCESS_COARSE_LOCATION",
               "android.permission.ACCESS_FINE_LOCATION",
+              "android.permission.CAMERA",
               "android.permission.ACCESS_BACKGROUND_LOCATION",
               "android.permission.FOREGROUND_SERVICE",
               "android.permission.FOREGROUND_SERVICE_LOCATION",
@@ -313,6 +314,84 @@ jobs:
           if checked.get(f"{{{android_ns}}}roundIcon") != "@mipmap/ic_launcher_round":
               raise SystemExit("Manifest is not configured to use the FNI round launcher icon")
           print("Verified FNI launcher icon files and AndroidManifest icon bindings.")
+          PY
+
+      - name: Configure Android first-launch permission prompts
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+
+          java_root = Path("android/app/src/main/java")
+          candidates = list(java_root.rglob("MainActivity.java"))
+          if len(candidates) != 1:
+              raise SystemExit(f"Expected one generated MainActivity.java, found {len(candidates)}")
+          activity = candidates[0]
+          source = activity.read_text()
+          if "FNI_STARTUP_PERMISSION_REQUEST" in source:
+              print("FNI startup permission request is already configured.")
+              raise SystemExit(0)
+
+          imports = "\n".join([
+              "import android.Manifest;",
+              "import android.content.pm.PackageManager;",
+              "import android.os.Build;",
+              "import android.os.Bundle;",
+              "import java.util.ArrayList;",
+              "import java.util.List;"
+          ]) + "\n"
+          package_end = source.find("\n")
+          if package_end < 0:
+              raise SystemExit("Generated MainActivity has no package declaration.")
+          source = source[:package_end + 1] + imports + source[package_end + 1:]
+
+          class_marker = "public class MainActivity extends BridgeActivity {"
+          if class_marker not in source:
+              raise SystemExit("Generated MainActivity does not match the expected Capacitor Java template.")
+
+          startup_code = """
+              private static final int FNI_STARTUP_PERMISSION_REQUEST = 7314;
+
+              @Override
+              public void onCreate(Bundle savedInstanceState) {
+                  super.onCreate(savedInstanceState);
+                  requestFniStartupPermissions();
+              }
+
+              private void requestFniStartupPermissions() {
+                  if (Build.VERSION.SDK_INT < Build.VERSION_CODES.M) return;
+
+                  // Ask once on first launch. Users can change denied permissions
+                  // later from Android Settings > Apps > FNI Cells Connect > Permissions.
+                  android.content.SharedPreferences preferences =
+                      getSharedPreferences("fni_startup_permissions", MODE_PRIVATE);
+                  if (preferences.getBoolean("prompt_shown", false)) return;
+
+                  List<String> missing = new ArrayList<>();
+                  String[] requested = new String[] {
+                      Manifest.permission.CAMERA,
+                      Manifest.permission.RECORD_AUDIO,
+                      Manifest.permission.ACCESS_COARSE_LOCATION,
+                      Manifest.permission.ACCESS_FINE_LOCATION
+                  };
+                  for (String permission : requested) {
+                      if (checkSelfPermission(permission) != PackageManager.PERMISSION_GRANTED) {
+                          missing.add(permission);
+                      }
+                  }
+                  if (Build.VERSION.SDK_INT >= 33 &&
+                      checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
+                      missing.add(Manifest.permission.POST_NOTIFICATIONS);
+                  }
+
+                  if (!missing.isEmpty()) {
+                      preferences.edit().putBoolean("prompt_shown", true).apply();
+                      requestPermissions(missing.toArray(new String[0]), FNI_STARTUP_PERMISSION_REQUEST);
+                  }
+              }
+          """
+          source = source.replace(class_marker, class_marker + startup_code, 1)
+          activity.write_text(source)
+          print(f"Configured first-launch camera, microphone, location and notification permissions in {activity}.")
           PY
 
       - name: Configure permanent Android release signing
