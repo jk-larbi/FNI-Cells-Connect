@@ -137,7 +137,7 @@ begin
 
     if quiz_row.status = 'published'
       and close_at is not null
-      and close_at between now() - interval '5 minutes' and now()
+      and close_at between now() - interval '15 minutes' and now()
     then
       insert into public.notifications (id,user_id,title,message,type,channel,target_tab,metadata,is_read,created_at)
       select
@@ -160,6 +160,7 @@ end;
 $$;
 
 revoke all on function private.emit_quiz_lifecycle_notifications() from public, anon, authenticated;
+grant usage on schema private to service_role;
 grant execute on function private.emit_quiz_lifecycle_notifications() to service_role;
 
 do $$
