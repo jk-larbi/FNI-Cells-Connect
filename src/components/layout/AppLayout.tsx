@@ -367,7 +367,7 @@ export const AppLayout: React.FC<{ viewportState: VisualViewportState }> = ({ vi
   const isLearningTab = effectiveTab.startsWith('learning-') || effectiveTab === 'learning-portal';
 
   return (
-    <div className={`fni-app-shell ${isAdmin ? 'fni-admin-stitch-shell' : 'fni-tutor-stitch-shell'} min-h-screen bg-white dark:bg-[#0a111c] flex flex-col text-[#182230] dark:text-slate-100 overflow-x-hidden w-full max-w-full ${effectiveTab === 'messages' ? 'fni-messaging-route' : ''}`}>
+    <div className={`fni-app-shell fni-portal-stitch-shell ${isAdmin ? 'fni-admin-stitch-shell' : 'fni-tutor-stitch-shell'} min-h-screen bg-white dark:bg-[#0a111c] flex flex-col text-[#182230] dark:text-slate-100 overflow-x-hidden w-full max-w-full ${effectiveTab === 'messages' ? 'fni-messaging-route' : ''}`}>
       <div className="fni-app-body flex flex-1 min-h-0 w-full min-w-0">
         {/* Keep the Communication Hub to two panes: conversation list + active chat.
             The app-wide navigation sidebar is hidden while messaging is open. */}
