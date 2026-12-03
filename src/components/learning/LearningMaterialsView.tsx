@@ -181,7 +181,7 @@ export const LearningMaterialsView: React.FC = () => {
               onClick={() => setCategoryFilter(cat.id)}
               className={`px-3 py-1.5 rounded-xl transition-all whitespace-nowrap cursor-pointer ${
                 categoryFilter === cat.id
-                  ? 'bg-[#142B4A] text-white shadow-2xs'
+                  ? 'bg-[#DCEAF6] text-[#142B4A] dark:bg-[#253145] dark:text-[#E8EDF5]'
                   : 'bg-[#F5F7FA] dark:bg-[#172437] hover:text-[#182230] dark:hover:text-white'
               }`}
             >
