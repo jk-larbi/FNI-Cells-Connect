@@ -12442,8 +12442,7 @@ html.dark .fni-tutor-stitch-sidebar .fni-sidebar-brand-mark {
     overflow: visible !important;
   }
 
-  .fni-learning-stitch .fni-learning-section-content,
-  .fni-learning-stitch .fni-learning-section-content > * {
+  .fni-learning-stitch .fni-learning-section-content {
     display: block !important;
     flex: 0 0 auto !important;
     width: 100% !important;
@@ -12454,6 +12453,14 @@ html.dark .fni-tutor-stitch-sidebar .fni-sidebar-brand-mark {
     padding-top: 0 !important;
     overflow: visible !important;
     scroll-margin-top: 12px;
+  }
+
+  .fni-learning-stitch .fni-learning-section-content > * {
+    flex: 0 0 auto !important;
+    width: 100%;
+    min-height: 0 !important;
+    max-height: none !important;
+    overflow: visible !important;
   }
 
   .fni-learning-stitch .fni-learning-mobile-nav {
