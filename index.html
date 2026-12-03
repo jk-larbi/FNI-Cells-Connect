@@ -45,28 +45,43 @@
         box-sizing: border-box;
       }
       #fni-initial-splash .splash-logo {
-        width: 88px;
-        height: 88px;
-        border-radius: 24px;
-        box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45), 0 0 0 1px rgba(198, 164, 90, 0.35);
-        object-fit: cover;
-        margin-bottom: 20px;
+        width: 112px;
+        height: 112px;
+        border-radius: 28px;
+        padding: 5px;
+        box-sizing: border-box;
+        background: #ffffff;
+        border: 1px solid rgba(217, 189, 123, 0.9);
+        box-shadow: 0 14px 36px rgba(0, 0, 0, 0.42), 0 0 0 5px rgba(217, 189, 123, 0.12);
+        object-fit: contain;
+        margin-bottom: 22px;
         animation: fniPulse 2s ease-in-out infinite;
       }
       #fni-initial-splash .splash-title {
-        font-size: 17px;
-        font-weight: 800;
-        letter-spacing: 0.08em;
+        font-size: clamp(32px, 8vw, 42px);
+        line-height: 1;
+        font-weight: 900;
+        letter-spacing: 0.16em;
         text-transform: uppercase;
         color: #ffffff;
-        margin: 0 0 4px 0;
+        text-shadow: 0 3px 18px rgba(0, 0, 0, 0.35);
+        margin: 0;
+      }
+      #fni-initial-splash .splash-product {
+        font-size: 13px;
+        font-weight: 800;
+        letter-spacing: 0.24em;
+        text-transform: uppercase;
+        color: #F1D99E;
+        margin: 8px 0 5px;
       }
       #fni-initial-splash .splash-subtitle {
-        font-size: 11px;
-        font-weight: 600;
-        letter-spacing: 0.04em;
-        color: #C6A45A;
-        margin: 0 0 24px 0;
+        font-size: 10px;
+        font-weight: 700;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        color: #D9BD7B;
+        margin: 0 0 26px 0;
       }
       #fni-initial-splash .splash-bar {
         width: 120px;
@@ -100,8 +115,9 @@
   <body class="bg-canvas text-slate-800 antialiased font-sans selection:bg-gold-100 selection:text-navy-900 min-h-screen">
     <div id="root">
       <div id="fni-initial-splash" aria-label="Loading FNI Cells Connect">
-        <img class="splash-logo" src="%BASE_URL%apple-touch-icon.png" alt="FNI Logo" />
-        <h1 class="splash-title">FNI Cells Connect</h1>
+        <img class="splash-logo" src="%BASE_URL%fni-official-logo.jpg" alt="Forerunners Network International logo" />
+        <h1 class="splash-title">FNI</h1>
+        <p class="splash-product">Cells Connect</p>
         <p class="splash-subtitle">Forerunners Network International</p>
         <div class="splash-bar" aria-hidden="true"></div>
       </div>
