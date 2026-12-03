@@ -999,9 +999,9 @@ export const LearningQuizzesView: React.FC<LearningQuizzesViewProps> = ({
                 {[
                   ['Participants', communityAnalytics.participants],
                   ['Completed attempts', communityAnalytics.completedAttempts],
-                  ['Community average', communityAnalytics.averageScore + '%'],
-                  ['Highest score', communityAnalytics.highestScore + '%'],
-                  ['Pass rate', communityAnalytics.passRate + '%'],
+                  ['Community average', communityAnalytics.releasedResultsCount ? communityAnalytics.averageScore + '%' : 'Pending'],
+                  ['Highest score', communityAnalytics.releasedResultsCount ? communityAnalytics.highestScore + '%' : 'Pending'],
+                  ['Pass rate', communityAnalytics.releasedResultsCount ? communityAnalytics.passRate + '%' : 'Pending'],
                 ].map(([label, value]) => (
                   <div key={String(label)} className="fni-glass-card p-4">
                     <span className="block text-[10px] font-bold uppercase tracking-wide text-[#667085] dark:text-slate-400">{label}</span>
@@ -1009,6 +1009,12 @@ export const LearningQuizzesView: React.FC<LearningQuizzesViewProps> = ({
                   </div>
                 ))}
               </div>
+              {communityAnalytics.releasedResultsCount === 0 ? (
+                <div className="rounded-2xl border border-amber-200 dark:border-amber-900 bg-amber-50/70 dark:bg-amber-950/20 p-5 text-sm text-amber-900 dark:text-amber-200">
+                  Quiz participation is recorded, but no scores have been released yet. Score distribution, averages and cell comparisons will appear after authorised result publication.
+                </div>
+              ) : (
+                <>
               <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
                 <div className="fni-glass-card p-4">
                   <h4 className="text-sm font-bold text-[#142B4A] dark:text-white mb-3">Score distribution</h4>
@@ -1076,6 +1082,8 @@ export const LearningQuizzesView: React.FC<LearningQuizzesViewProps> = ({
                   </div>
                 ) : <p className="text-xs text-[#667085]">Cell comparisons appear when at least three tutors in a cell have released results, protecting individual privacy.</p>}
               </div>
+                </>
+              )}
             </>
           )}
         </div>
