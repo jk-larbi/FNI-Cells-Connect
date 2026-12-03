@@ -12335,3 +12335,66 @@ html.dark .fni-tutor-stitch-sidebar .fni-sidebar-brand-mark {
   background: #FFFFFF !important;
   border-color: #D8C18B !important;
 }
+
+
+/* Learning portal mobile workspace: keep the page in normal document flow.
+   The outer app shell is a flex layout; allowing this route to size to its
+   content prevents the learning panels from being clipped in a nested viewport. */
+.fni-app-body:has(.fni-learning-stitch) {
+  min-height: 0 !important;
+}
+.fni-app-main:has(.fni-learning-stitch) {
+  display: block !important;
+  min-height: 0 !important;
+  height: auto !important;
+  overflow-x: hidden !important;
+  overflow-y: visible !important;
+}
+.fni-learning-stitch,
+.fni-learning-stitch .fni-learning-workspace,
+.fni-learning-stitch .fni-learning-main,
+.fni-learning-stitch .fni-learning-section-content {
+  min-height: 0 !important;
+  height: auto !important;
+}
+.fni-learning-stitch .fni-learning-main {
+  justify-content: flex-start !important;
+}
+.fni-learning-stitch .fni-learning-section-content {
+  align-self: stretch;
+  margin-top: 0 !important;
+  padding-top: 0 !important;
+  overflow: visible !important;
+  scroll-margin-top: 76px;
+}
+@media (max-width: 760px) {
+  .fni-app-main:has(.fni-learning-stitch) {
+    padding: 0 0 calc(6rem + env(safe-area-inset-bottom)) !important;
+    max-width: none !important;
+    width: 100% !important;
+  }
+  .fni-learning-stitch {
+    overflow: visible !important;
+  }
+  .fni-learning-stitch .fni-learning-workspace,
+  .fni-learning-stitch .fni-learning-main,
+  .fni-learning-stitch .fni-learning-section-content {
+    overflow: visible !important;
+  }
+  .fni-learning-stitch .fni-learning-main {
+    padding-top: 12px !important;
+    padding-bottom: 24px !important;
+    gap: 12px !important;
+  }
+  .fni-learning-stitch .fni-learning-section-content > * {
+    max-width: 100%;
+  }
+  .fni-learning-stitch .fni-learning-mobile-nav {
+    display: flex !important;
+    flex-wrap: nowrap !important;
+    overflow-x: auto !important;
+    overflow-y: hidden !important;
+    -webkit-overflow-scrolling: touch;
+    touch-action: pan-x;
+  }
+}
