@@ -1429,6 +1429,15 @@ export const LearningQuizzesView: React.FC<LearningQuizzesViewProps> = ({
                         className="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#111c2d] text-xs font-semibold focus:outline-none"
                       />
 
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                        <textarea rows={2} value={q.instructions || ''} placeholder="Optional instructions for this question"
+                          onChange={e => setMcqQuestions(prev => { const next = [...prev]; next[idx].instructions = e.target.value; return next; })}
+                          className="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#111c2d] text-xs" />
+                        <input type="url" value={q.attachments?.[0]?.url || ''} placeholder="Optional resource / attachment URL"
+                          onChange={e => setMcqQuestions(prev => { const next = [...prev]; next[idx].attachments = e.target.value ? [{ name: 'Question resource', url: e.target.value }] : []; return next; })}
+                          className="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#111c2d] text-xs" />
+                      </div>
+
                       {/* 4 Options: A, B, C, D */}
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1">
                         {['A', 'B', 'C', 'D'].map((letter, optIdx) => {
@@ -1568,6 +1577,15 @@ export const LearningQuizzesView: React.FC<LearningQuizzesViewProps> = ({
                           placeholder={`Enter subjective question prompt #${idx + 1}...`}
                           className="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#111c2d] text-xs font-semibold focus:outline-none"
                         />
+
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                          <textarea rows={2} value={q.instructions || ''} placeholder="Optional instructions for this question"
+                            onChange={e => setSubjectiveQuestions(prev => { const next = [...prev]; next[idx].instructions = e.target.value; return next; })}
+                            className="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#111c2d] text-xs" />
+                          <input type="url" value={q.attachments?.[0]?.url || ''} placeholder="Optional resource / attachment URL"
+                            onChange={e => setSubjectiveQuestions(prev => { const next = [...prev]; next[idx].attachments = e.target.value ? [{ name: 'Question resource', url: e.target.value }] : []; return next; })}
+                            className="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#111c2d] text-xs" />
+                        </div>
 
                         {/* Marking Method Switcher */}
                         <div className="pt-1">
