@@ -134,9 +134,9 @@ export const LearningPortalView: React.FC<LearningPortalViewProps> = ({
   const sections: { id: LearningPortalSection; label: string; icon: React.ComponentType<{ className?: string }> }[] = [
     { id: 'overview', label: 'Overview', icon: LayoutDashboard },
     { id: 'assignments', label: isAdmin ? 'Set Assignment' : 'Assignments', icon: BookOpen },
-    { id: 'quizzes', label: isAdmin ? 'Set Quiz' : 'Quizzes', icon: FileCheck2 },
+    { id: 'quizzes', label: isAdmin ? 'Set Quiz' : 'Upcoming Quizzes', icon: FileCheck2 },
     { id: 'participation', label: isAdmin ? 'Tutor Participation' : 'My Activity', icon: Users },
-    { id: 'grades', label: isAdmin ? 'Tutor Performance' : 'My Performance', icon: BarChart3 },
+    { id: 'grades', label: isAdmin ? 'Tutor Performance' : 'My Results & Performance', icon: BarChart3 },
     { id: 'events', label: 'Training Schedule', icon: Calendar },
     { id: 'materials', label: isAdmin ? 'Manage Materials' : 'Learning Materials', icon: Library },
     { id: 'gallery', label: 'Media Gallery', icon: ImageIcon },
@@ -168,8 +168,8 @@ export const LearningPortalView: React.FC<LearningPortalViewProps> = ({
                 {sec.id === 'assignments' && assignments.filter(a => a.status === 'published').length > 0 && (
                   <span className="fni-learning-nav-count">{assignments.filter(a => a.status === 'published').length}</span>
                 )}
-                {sec.id === 'quizzes' && quizzes.filter(q => q.status === 'published').length > 0 && (
-                  <span className="fni-learning-nav-count">{quizzes.filter(q => q.status === 'published').length}</span>
+                {sec.id === 'quizzes' && quizzes.filter(q => q.status === 'published' || q.status === 'scheduled').length > 0 && (
+                  <span className="fni-learning-nav-count">{quizzes.filter(q => q.status === 'published' || q.status === 'scheduled').length}</span>
                 )}
               </button>
             );
@@ -235,7 +235,7 @@ export const LearningPortalView: React.FC<LearningPortalViewProps> = ({
               const count = sec.id === 'assignments'
                 ? assignments.filter(item => item.status === 'published').length
                 : sec.id === 'quizzes'
-                  ? quizzes.filter(item => item.status === 'published').length
+                  ? quizzes.filter(item => item.status === 'published' || item.status === 'scheduled').length
                   : 0;
               return (
                 <button key={sec.id} type="button" onClick={() => setActiveSection(sec.id)}

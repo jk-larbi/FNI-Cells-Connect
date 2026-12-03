@@ -112,8 +112,12 @@ Deno.serve(async (req) => {
     const quiz = body.quiz;
     const questions = Array.isArray(body.questions) ? body.questions : [];
     if (!quiz?.id || !String(quiz.title || "").trim()) return fail("Quiz title and ID are required");
-    const desiredStatus = ["draft", "published", "archived"].includes(quiz.status) ? quiz.status : "draft";
-    if (desiredStatus === "published" && questions.length === 0) return fail("Add at least one question before publishing this quiz");
+    const desiredStatus = ["draft", "scheduled", "published", "archived"].includes(quiz.status) ? quiz.status : "draft";
+    if (desiredStatus === "published" && questions.length === 0) return fail("Upload at least one question before publishing this quiz");
+    const audienceScope = quiz.audience_scope === "selected_cells" ? "selected_cells" : "all_tutors";
+    const targetCellIds = Array.isArray(quiz.target_cell_ids) ? [...new Set(quiz.target_cell_ids.map((id: unknown) => String(id)))].filter(Boolean) : [];
+    if (audienceScope === "selected_cells" && targetCellIds.length === 0) return fail("Select at least one target cell.");
+    if (desiredStatus === "scheduled" && !quiz.timing_settings?.opens_at) return fail("A scheduled date and start time are required.");
     const quizRow = {
       id: String(quiz.id),
       title: String(quiz.title).trim(),
@@ -127,7 +131,10 @@ Deno.serve(async (req) => {
       has_mcq: Boolean(quiz.has_mcq),
       has_subjective: Boolean(quiz.has_subjective),
       published_at: quiz.published_at || null,
-      due_date: quiz.due_date,
+      scheduled_at: desiredStatus === "scheduled" ? (quiz.scheduled_at || quiz.timing_settings?.opens_at || null) : (quiz.scheduled_at || null),
+      audience_scope: audienceScope,
+      target_cell_ids: targetCellIds,
+      due_date: quiz.due_date || quiz.timing_settings?.closes_at || quiz.timing_settings?.opens_at,
       status: "draft",
       results_released: false,
       timing_settings: quiz.timing_settings || {},
@@ -151,6 +158,8 @@ Deno.serve(async (req) => {
       questionRows.push({
         id: qid, quiz_id: quizRow.id, section,
         question_text: String(q.question_text || ""),
+        instructions: String(q.instructions || ""),
+        attachments: Array.isArray(q.attachments) ? q.attachments : [],
         question_type: questionType,
         options: Array.isArray(q.options) ? q.options : [],
         points: Number(q.points || 10),
@@ -185,6 +194,7 @@ Deno.serve(async (req) => {
     if (!body.quizId) return fail("Quiz ID is required");
     const { data: quiz, error: quizError } = await db.from("learning_quizzes").select("*").eq("id", body.quizId).maybeSingle();
     if (quizError || !quiz || quiz.status !== "published") return fail("This quiz is not available", 404);
+    if (quiz.audience_scope === "selected_cells" && !(quiz.target_cell_ids || []).includes(profile.cell_id)) return fail("This quiz is not assigned to your cell.", 403);
     const timing = quiz.timing_settings || {};
     const now = new Date();
     const opensAt = timing.opens_at ? new Date(timing.opens_at) : null;
@@ -233,7 +243,7 @@ Deno.serve(async (req) => {
       session.question_ids = questionIds;
     }
     const { data: sessionQuestions, error: questionError } = await db.from("learning_quiz_questions")
-      .select("id,quiz_id,section,question_text,question_type,options,points,marking_method")
+      .select("id,quiz_id,section,question_text,instructions,attachments,question_type,options,points,marking_method")
       .in("id", questionIds).order("created_at", { ascending: true });
     if (questionError || !sessionQuestions?.length) return fail("The questions for this quiz session could not be loaded", 500);
     return json({
@@ -491,30 +501,129 @@ Deno.serve(async (req) => {
       grades[q.id] = grade;
     }
     const percentage = total > 0 ? Math.round((score / total) * 100) : 0;
+    const { data: previousAuditState } = await db.from("learning_quiz_attempts")
+      .select("score,total_possible,feedback").eq("id", attempt.id).maybeSingle();
+    const nextFeedback = String(body.feedback || "");
+    const auditAction = attempt.grading_status === "graded" ? "score_corrected" : "graded";
     const { error: updateError } = await db.from("learning_quiz_attempts").update({
       question_grades: grades, score, total_possible: total, percentage,
       passed: percentage >= Number((await db.from("learning_quizzes").select("passing_score").eq("id", attempt.quiz_id).single()).data?.passing_score || 70),
-      status: "graded", grading_status: "graded", results_released: Boolean(body.releaseResults),
-      feedback: String(body.feedback || ""), graded_by: profile.full_name || profile.id, graded_at: new Date().toISOString(),
+      status: "graded", grading_status: "graded", results_released: Boolean(body.releaseResults), released_at: body.releaseResults ? new Date().toISOString() : null,
+      feedback: nextFeedback, graded_by: profile.full_name || profile.id, graded_at: new Date().toISOString(),
     }).eq("id", attempt.id);
     if (updateError) return fail("Could not save grading: " + updateError.message, 500);
+    const { error: auditError } = await db.from("learning_quiz_result_audit").insert({
+      quiz_id: attempt.quiz_id, attempt_id: attempt.id, tutor_id: attempt.tutor_id, changed_by: profile.id,
+      action: auditAction, previous_score: previousAuditState?.score ?? null, new_score: score,
+      previous_total: previousAuditState?.total_possible ?? null, new_total: total,
+      previous_feedback: previousAuditState?.feedback ?? null, new_feedback: nextFeedback,
+      details: { released: Boolean(body.releaseResults), question_count: questions.length },
+    });
+    if (auditError) console.error("Quiz result audit write failed:", auditError.message);
     await syncState(attempt.quiz_id, attempt.tutor_id, body.releaseResults ? "results_released" : "graded", attempt.id);
     return json({ success: true });
   }
 
-  if (action === "release_all") {
+  if (action === "release_all" || action === "release_results") {
     const denied = requireAdmin(); if (denied) return denied;
-    if (!body.quizId) return fail("Quiz ID is required");
-    const { data: attempts, error } = await db.from("learning_quiz_attempts").select("id,tutor_id")
-      .eq("quiz_id", body.quizId).eq("grading_status", "graded");
+    if (action === "release_all" && !body.quizId) return fail("Quiz ID is required");
+    const attemptIds = Array.isArray(body.attemptIds) ? body.attemptIds.map((id: unknown) => String(id)) : [];
+    const cellIds = Array.isArray(body.cellIds) ? body.cellIds.map((id: unknown) => String(id)) : [];
+    let query = db.from("learning_quiz_attempts").select("id,quiz_id,tutor_id,cell_id,score,total_possible,feedback")
+      .eq("grading_status", "graded").eq("results_released", false);
+    if (body.quizId) query = query.eq("quiz_id", body.quizId);
+    if (attemptIds.length) query = query.in("id", attemptIds);
+    if (cellIds.length) query = query.in("cell_id", cellIds);
+    if (action === "release_results" && !body.quizId && !attemptIds.length && !cellIds.length) {
+      return fail("Choose a quiz, one or more attempts, or target cells.");
+    }
+    const { data: attempts, error } = await query;
     if (error) return fail("Could not load quiz attempts", 500);
     for (const attempt of attempts || []) {
-      const { error: updateError } = await db.from("learning_quiz_attempts").update({ results_released: true }).eq("id", attempt.id);
-      if (updateError) return fail("Could not release all quiz results", 500);
-      await syncState(body.quizId, attempt.tutor_id, "results_released", attempt.id);
+      const { error: updateError } = await db.from("learning_quiz_attempts")
+        .update({ results_released: true, released_at: new Date().toISOString() }).eq("id", attempt.id);
+      if (updateError) return fail("Could not release quiz results", 500);
+      const { error: auditError } = await db.from("learning_quiz_result_audit").insert({
+        quiz_id: attempt.quiz_id, attempt_id: attempt.id, tutor_id: attempt.tutor_id, changed_by: profile.id,
+        action: "released", previous_score: attempt.score, new_score: attempt.score,
+        previous_total: attempt.total_possible, new_total: attempt.total_possible,
+        previous_feedback: attempt.feedback, new_feedback: attempt.feedback,
+        details: { release_scope: attemptIds.length ? "individual" : cellIds.length ? "selected_cells" : "quiz" },
+      });
+      if (auditError) console.error("Quiz release audit write failed:", auditError.message);
+      await syncState(attempt.quiz_id, attempt.tutor_id, "results_released", attempt.id);
     }
-    await db.from("learning_quizzes").update({ results_released: true }).eq("id", body.quizId);
-    return json({ success: true, released: (attempts || []).length });
+    if (body.quizId && !cellIds.length && !attemptIds.length) {
+      await db.from("learning_quizzes").update({ results_released: true }).eq("id", body.quizId);
+    }
+    return json({ success: true, released: (attempts || []).length, recipients: (attempts || []).map((a: any) => a.tutor_id) });
+  }
+
+  if (action === "get_community_analytics") {
+    if (!isAdmin && profile.role !== "tutor") return fail("Tutor access required", 403);
+    const { data: attempts, error } = await db.from("learning_quiz_attempts")
+      .select("quiz_id,cell_id,cell_name,tutor_id,score,total_possible,percentage,completed_at,results_released,grading_status")
+      .not("completed_at", "is", null);
+    if (error) return fail("Could not load community quiz analytics", 500);
+    const rows = attempts || [];
+    const releasedRows = rows.filter((a: any) => a.results_released && a.grading_status === 'graded');
+    const quizIds = [...new Set(rows.map((a: any) => a.quiz_id))];
+    const { data: quizRows } = quizIds.length
+      ? await db.from("learning_quizzes").select("id,title,passing_score,audience_scope,target_cell_ids").in("id", quizIds)
+      : { data: [] as any[] };
+    const titleMap = new Map((quizRows || []).map((q: any) => [q.id, q]));
+    const { data: activeTutors } = await db.from("profiles").select("id,cell_id")
+      .eq("role", "tutor").eq("is_active", true);
+    const aggregate = (scoreItems: any[], participationItems: any[] = scoreItems) => {
+      const scores = scoreItems.map((a: any) => Number(a.percentage || 0));
+      const marks = scoreItems.reduce((sum: number, a: any) => sum + Number(a.score || 0), 0);
+      const possible = scoreItems.reduce((sum: number, a: any) => sum + Number(a.total_possible || 0), 0);
+      const passCount = scoreItems.filter((a: any) => {
+        const quiz: any = titleMap.get(a.quiz_id);
+        return Number(a.percentage || 0) >= Number(quiz?.passing_score ?? 70);
+      }).length;
+      return {
+        participants: new Set(participationItems.map((a: any) => a.tutor_id)).size,
+        releasedParticipants: new Set(scoreItems.map((a: any) => a.tutor_id)).size,
+        completedAttempts: participationItems.length,
+        releasedResultsCount: scoreItems.length,
+        averageScore: scores.length ? Math.round(scores.reduce((x, y) => x + y, 0) / scores.length) : 0,
+        highestScore: scores.length ? Math.max(...scores) : 0,
+        lowestScore: scores.length ? Math.min(...scores) : 0,
+        passRate: scoreItems.length ? Math.round(passCount / scoreItems.length * 100) : 0,
+        marksAccumulated: marks, marksPossible: possible,
+      };
+    };
+    const byQuiz = quizIds.map((id: string) => {
+      const items = rows.filter((a: any) => a.quiz_id === id);
+      const releasedItems = releasedRows.filter((a: any) => a.quiz_id === id);
+      const quiz: any = titleMap.get(id);
+      const eligibleParticipants = quiz?.audience_scope === "selected_cells"
+        ? (activeTutors || []).filter((t: any) => (quiz.target_cell_ids || []).includes(t.cell_id)).length
+        : (activeTutors || []).length;
+      const latestCompletedAt = items.map((a: any) => a.completed_at).sort().pop() || null;
+      const stats = aggregate(releasedItems, items);
+      return {
+        quizId: id, title: quiz?.title || "Quiz", ...stats,
+        eligibleParticipants,
+        completionRate: eligibleParticipants ? Math.round(stats.participants / eligibleParticipants * 100) : 0,
+        latestCompletedAt,
+      };
+    }).sort((a: any, b: any) => String(a.latestCompletedAt || "").localeCompare(String(b.latestCompletedAt || "")));
+    const cellNames = [...new Set(rows.map((a: any) => a.cell_name || "Unassigned"))];
+    const byCell = cellNames.map((cell: string) => {
+      const cellRows = rows.filter((a: any) => (a.cell_name || "Unassigned") === cell);
+      const releasedCellRows = releasedRows.filter((a: any) => (a.cell_name || "Unassigned") === cell);
+      return { cellName: cell, ...aggregate(releasedCellRows, cellRows) };
+    }).filter((cell: any) => cell.releasedParticipants >= 3);
+    const distribution = [
+      { band: "0–49%", count: releasedRows.filter((a: any) => Number(a.percentage) < 50).length },
+      { band: "50–69%", count: releasedRows.filter((a: any) => Number(a.percentage) >= 50 && Number(a.percentage) < 70).length },
+      { band: "70–79%", count: releasedRows.filter((a: any) => Number(a.percentage) >= 70 && Number(a.percentage) < 80).length },
+      { band: "80–89%", count: releasedRows.filter((a: any) => Number(a.percentage) >= 80 && Number(a.percentage) < 90).length },
+      { band: "90–100%", count: releasedRows.filter((a: any) => Number(a.percentage) >= 90).length },
+    ];
+    return json({ ...aggregate(releasedRows, rows), byQuiz, byCell, distribution, generatedAt: new Date().toISOString() });
   }
 
   return fail("Unsupported learning quiz action", 400);

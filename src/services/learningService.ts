@@ -103,7 +103,7 @@ export class LearningService {
       if (supabase) {
         let query = supabase.from('learning_assignments').select('*').order('created_at', { ascending: false });
         if (!isAdmin) {
-          query = query.eq('status', 'published');
+          query = query.in('status', ['scheduled', 'published']);
         }
         const { data, error } = await query;
         if (!error && data) {
@@ -571,6 +571,9 @@ export class LearningService {
             due_date: d.due_date,
             status: d.status || 'draft',
             results_released: Boolean(d.results_released),
+            audience_scope: d.audience_scope || 'all_tutors',
+            target_cell_ids: Array.isArray(d.target_cell_ids) ? d.target_cell_ids : [],
+            scheduled_at: d.scheduled_at || undefined,
             timing_settings: d.timing_settings || undefined,
             created_by: d.created_by,
             created_at: d.created_at,
@@ -585,15 +588,22 @@ export class LearningService {
     }
 
     const local = readLocal<Quiz[]>(KEYS.QUIZZES, INITIAL_QUIZZES);
-    return isAdmin ? local : local.filter(q => q.status === 'published');
+    return isAdmin ? local : local.filter(q => q.status === 'scheduled' || q.status === 'published');
   }
 
+  static async getQuizTargetCells(): Promise<Array<{ id: string; name: string }>> {
+    if (!supabase) return [];
+    const { data, error } = await supabase.from('cells').select('id,name')
+      .eq('is_active', true).eq('is_archived', false).order('name', { ascending: true });
+    if (error) throw new Error(error.message);
+    return (data || []).map((cell: any) => ({ id: String(cell.id), name: String(cell.name) }));
+  }
   static async getQuizQuestions(quizId: string, isTutor = false): Promise<QuizQuestion[]> {
     if (isTutor) {
       if (!supabase) throw new Error('Quiz questions are unavailable while offline.');
       const { data, error } = await supabase
         .from('learning_quiz_questions')
-        .select('id,quiz_id,section,question_text,question_type,options,points,marking_method,created_at')
+        .select('id,quiz_id,section,question_text,question_type,options,points,marking_method,instructions,attachments,created_at')
         .eq('quiz_id', quizId)
         .eq('is_active', true)
         .order('created_at', { ascending: true });
@@ -602,6 +612,7 @@ export class LearningService {
         id: d.id, quiz_id: d.quiz_id, section: d.section, question_text: d.question_text,
         question_type: d.question_type, options: Array.isArray(d.options) ? d.options : [],
         points: Number(d.points || 10), marking_method: d.marking_method || undefined,
+        instructions: d.instructions || undefined, attachments: Array.isArray(d.attachments) ? d.attachments : [],
       }));
     }
 
@@ -610,6 +621,7 @@ export class LearningService {
       id: d.id, quiz_id: d.quiz_id, section: d.section, question_text: d.question_text,
       question_type: d.question_type, options: Array.isArray(d.options) ? d.options : [],
       points: Number(d.points || 10), marking_method: d.marking_method || undefined,
+      instructions: d.instructions || undefined, attachments: Array.isArray(d.attachments) ? d.attachments : [],
       correct_answer: d.correct_answer, explanation: d.explanation,
       expected_answer: d.expected_answer,
       acceptable_alternatives: d.acceptable_alternatives || [], keywords: d.keywords || [],
@@ -643,12 +655,16 @@ export class LearningService {
     const record: Quiz = {
       id, title: quiz.title?.trim() || 'Untitled Quiz', description: quiz.description?.trim() || '',
       instructions: quiz.instructions?.trim() || '', time_limit_minutes: timingSettings.time_limit_minutes,
-      passing_score: Number(quiz.passing_score ?? 70), total_points: mcqPoints + subjectivePoints || 100,
+      passing_score: Number(quiz.passing_score ?? 70), total_points: mcqPoints + subjectivePoints || Number(quiz.total_points || 100),
       mcq_points: mcqPoints, subjective_points: subjectivePoints,
       has_mcq: mcqQuestions.length > 0, has_subjective: subjectiveQuestions.length > 0,
       published_at: quiz.status === 'published' ? (quiz.published_at || nowIso) : undefined,
       due_date: timingSettings.closes_at || new Date(Date.now() + 7 * 86400000).toISOString(),
-      status: quiz.status || 'draft', results_released: false, timing_settings: timingSettings,
+      status: quiz.status || 'draft', results_released: false,
+      audience_scope: quiz.audience_scope || 'all_tutors',
+      target_cell_ids: quiz.audience_scope === 'selected_cells' ? (quiz.target_cell_ids || []) : [],
+      scheduled_at: quiz.scheduled_at || (quiz.status === 'scheduled' ? timingSettings.opens_at : undefined),
+      timing_settings: timingSettings,
       created_by: quiz.created_by || currentUser.id, created_at: quiz.created_at || nowIso, updated_at: nowIso,
     };
     const preparedQuestions: Partial<QuizQuestion>[] = questions.map((q, idx) => ({
@@ -661,21 +677,52 @@ export class LearningService {
       options: q.options || [],
     }));
 
+    let previousStatus: string | null = null;
+    if (supabase) {
+      const { data: previous } = await supabase.from('learning_quizzes').select('status').eq('id', id).maybeSingle();
+      previousStatus = previous?.status || null;
+    }
+    if (record.audience_scope === 'selected_cells' && (record.target_cell_ids || []).length === 0) {
+      throw new Error('Select at least one cell for a cell-targeted quiz.');
+    }
+    if (record.status === 'scheduled' && !record.timing_settings?.opens_at) {
+      throw new Error('Choose the scheduled quiz date and start time.');
+    }
     await invokeQuizAction({ action: 'save_quiz', quiz: record, questions: preparedQuestions });
 
     const current = readLocal<Quiz[]>(KEYS.QUIZZES, INITIAL_QUIZZES);
     const index = current.findIndex(q => q.id === id);
     if (index >= 0) current[index] = record; else current.unshift(record);
     writeLocal(KEYS.QUIZZES, current);
-    if (record.status === 'published') {
+    const event = record.status === 'scheduled' && previousStatus !== 'scheduled'
+      ? 'scheduled'
+      : record.status === 'published' && previousStatus !== 'published' && preparedQuestions.length > 0
+        ? 'questions_uploaded'
+        : null;
+    if (event) {
       try {
-        await NotificationService.createNotification({
-          userId: 'tutor_community', title: 'New Quiz Available: ' + record.title,
-          message: 'A new learning quiz has been published for cell tutors. Total marks: ' + record.total_points + '. Due: ' + new Date(record.due_date).toLocaleDateString() + '.',
-          type: 'announcement', channel: 'in_app',
-          metadata: { category: 'learning', targetTab: 'learning-portal', section: 'quizzes', quizId: record.id },
-        });
-      } catch (err) { console.warn('Notice dispatching quiz notification:', err); }
+        let recipients: Array<{ id: string }> = [{ id: 'tutor_community' }];
+        if (record.audience_scope === 'selected_cells' && supabase) {
+          const { data: eligible } = await supabase.from('profiles').select('id')
+            .eq('role', 'tutor').eq('is_active', true).in('cell_id', record.target_cell_ids || []);
+          recipients = (eligible || []).map((profile: any) => ({ id: String(profile.id) }));
+        }
+        const scheduledDate = record.timing_settings?.opens_at
+          ? new Date(record.timing_settings.opens_at).toLocaleString('en-GB', { timeZone: 'Africa/Accra', dateStyle: 'long', timeStyle: 'short' }) + ' Ghana time'
+          : 'the scheduled date';
+        for (const recipient of recipients) {
+          const idempotencyKey = 'quiz-' + event + '-' + record.id + '-' + recipient.id;
+          await NotificationService.createNotification({
+            id: idempotencyKey, idempotencyKey, userId: recipient.id,
+            title: event === 'scheduled' ? 'Quiz Scheduled: ' + record.title : 'Quiz Questions Uploaded: ' + record.title,
+            message: event === 'scheduled'
+              ? 'A quiz has been scheduled for ' + scheduledDate + '. Total marks: ' + record.total_points + '. Questions have not yet been uploaded.'
+              : 'The questions for ' + record.title + ' are now available. Scheduled start: ' + scheduledDate + '.',
+            type: 'announcement', channel: 'in_app',
+            metadata: { category: 'quizzes', targetTab: 'learning-portal', section: 'quizzes', quizId: record.id, quizEvent: event, cellIds: record.target_cell_ids },
+          });
+        }
+      } catch (err) { console.warn('Quiz notification delivery notice:', err); }
     }
     return record;
   }
@@ -750,6 +797,7 @@ export class LearningService {
     releaseResults: boolean;
     adminUser: { id: string; full_name?: string };
   }): Promise<QuizAttempt> {
+    const before = (await this.getQuizAttempts()).find(a => a.id === data.attemptId);
     await invokeQuizAction({
       action: 'grade_attempt', attemptId: data.attemptId,
       questionGrades: data.questionGrades, feedback: data.feedback || '',
@@ -760,24 +808,45 @@ export class LearningService {
     if (!updated) throw new Error('The grading was saved but the updated attempt could not be reloaded.');
     if (data.releaseResults) {
       try {
+        const changed = Boolean(before?.results_released);
+        const key = 'quiz-result-' + updated.id + '-' + (updated.graded_at || updated.completed_at);
         await NotificationService.createNotification({
-          userId: updated.tutor_id,
-          title: 'Quiz Results Released: ' + (updated.quiz_title || 'Your Quiz'),
-          message: 'Your quiz results have been reviewed and released by FNI leadership. Score: ' + updated.score + '/' + updated.total_possible + ' (' + updated.percentage + '%).',
-          type: 'report_approved',
-          channel: 'in_app',
-          metadata: { category: 'learning', targetTab: 'learning-portal', section: 'quizzes', attemptId: updated.id },
+          id: key, idempotencyKey: key, userId: updated.tutor_id,
+          title: (changed ? 'Quiz Results Updated: ' : 'Quiz Results Released: ') + (updated.quiz_title || 'Your Quiz'),
+          message: changed
+            ? 'Your quiz result has been corrected and republished. Your latest score is ' + updated.score + '/' + updated.total_possible + ' (' + updated.percentage + '%).'
+            : 'Your quiz results have been reviewed and released. Score: ' + updated.score + '/' + updated.total_possible + ' (' + updated.percentage + '%).',
+          type: 'announcement', channel: 'in_app',
+          metadata: { category: 'quizzes', targetTab: 'learning-portal', section: 'quizzes', attemptId: updated.id },
         });
-      } catch (err) { console.warn('Notice dispatching quiz result release notification:', err); }
+      } catch (err) { console.warn('Notice dispatching quiz result notification:', err); }
     }
     return updated;
   }
 
-  /**
-   * Release results in bulk for all attempts of a specific quiz
-   */
+  static async releaseQuizResults(scope: { quizId?: string; attemptIds?: string[]; cellIds?: string[] }): Promise<number> {
+    const result = await invokeQuizAction<{ released: number; recipients: string[] }>({
+      action: 'release_results', ...scope,
+    });
+    for (const tutorId of result.recipients || []) {
+      const key = 'quiz-results-released-' + (scope.quizId || 'targeted') + '-' + tutorId + '-' + Date.now();
+      await NotificationService.createNotification({
+        id: key, idempotencyKey: key, userId: tutorId,
+        title: 'Quiz Results Released',
+        message: 'FNI leadership has released quiz results. Open My Results to review your score and feedback.',
+        type: 'announcement', channel: 'in_app',
+        metadata: { category: 'quizzes', targetTab: 'learning-portal', section: 'grades', quizId: scope.quizId },
+      });
+    }
+    return Number(result.released || 0);
+  }
+
   static async releaseAllQuizResults(quizId: string): Promise<void> {
-    await invokeQuizAction({ action: 'release_all', quizId });
+    await this.releaseQuizResults({ quizId });
+  }
+
+  static async getCommunityQuizAnalytics(): Promise<any> {
+    return invokeQuizAction({ action: 'get_community_analytics' });
   }
 
   static async getQuizAttempts(quizId?: string, tutorId?: string): Promise<QuizAttempt[]> {

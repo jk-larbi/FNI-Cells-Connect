@@ -19,7 +19,7 @@ export type ParticipationStatus =
   | 'Graded'
   | 'Quiz completed';
 
-export type QuizStatus = 'draft' | 'published' | 'archived';
+export type QuizStatus = 'draft' | 'scheduled' | 'published' | 'archived';
 export type QuestionType = 'multiple_choice' | 'true_false' | 'short_answer' | 'written';
 
 export type LearningPortalSection =
@@ -103,6 +103,8 @@ export interface QuizQuestion {
   quiz_id: string;
   section?: QuizSectionType; // 'mcq' | 'subjective'
   question_text: string;
+  instructions?: string;
+  attachments?: AttachmentItem[];
   question_type: QuestionType; // 'multiple_choice' | 'true_false' | 'written'
   options?: string[]; // for multiple_choice & true_false [A, B, C, D]
   correct_answer?: string | number; // index (0..3) for MCQ, or expected answer for subjective auto
@@ -146,6 +148,9 @@ export interface Quiz {
   due_date: string;
   status: QuizStatus;
   results_released: boolean;
+  audience_scope?: 'all_tutors' | 'selected_cells';
+  target_cell_ids?: string[];
+  scheduled_at?: string;
   timing_settings?: QuizTimingSettings;
   created_by: string;
   created_at: string;
@@ -191,6 +196,7 @@ export interface QuizAttempt {
   status: QuizAttemptStatus;
   grading_status?: 'graded' | 'awaiting_grading';
   results_released?: boolean;
+  released_at?: string;
   feedback?: string;
   graded_by?: string;
   graded_at?: string;

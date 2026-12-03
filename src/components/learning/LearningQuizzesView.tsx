@@ -46,6 +46,7 @@ import {
   QuestionGradingDetail,
 } from '../../types/learning';
 import { LearningService } from '../../services/learningService';
+import { BarChart, Bar, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import './learningQuizzesStitch.css';
 
 interface LearningQuizzesViewProps {
@@ -60,9 +61,11 @@ export const LearningQuizzesView: React.FC<LearningQuizzesViewProps> = ({
   const { currentUser, isAdmin } = useAuth();
 
   // Top-level Navigation Mode (Catalog vs Admin Tutor Attempts)
-  const [activeTab, setActiveTab] = useState<'catalog' | 'monitoring'>('catalog');
+  const [activeTab, setActiveTab] = useState<'catalog' | 'monitoring' | 'community'>('catalog');
+  const [communityAnalytics, setCommunityAnalytics] = useState<any>(null);
+  const [isLoadingCommunityAnalytics, setIsLoadingCommunityAnalytics] = useState(false);
   const [catalogSearch, setCatalogSearch] = useState('');
-  const [statusFilter, setStatusFilter] = useState<'all' | 'published' | 'draft' | 'archived'>('all');
+  const [statusFilter, setStatusFilter] = useState<'all' | 'scheduled' | 'published' | 'draft' | 'archived'>('all');
 
   // =========================================================================
   // ADMIN QUIZ BUILDER STATE
@@ -76,6 +79,10 @@ export const LearningQuizzesView: React.FC<LearningQuizzesViewProps> = ({
   const [quizDescription, setQuizDescription] = useState('');
   const [quizInstructions, setQuizInstructions] = useState('');
   const [quizPassingScore, setQuizPassingScore] = useState('70');
+  const [quizTotalMarks, setQuizTotalMarks] = useState('100');
+  const [audienceScope, setAudienceScope] = useState<'all_tutors' | 'selected_cells'>('all_tutors');
+  const [targetCellIds, setTargetCellIds] = useState<string[]>([]);
+  const [targetCells, setTargetCells] = useState<Array<{ id: string; name: string }>>([]);
 
   // Section 1: MCQs
   const [mcqQuestions, setMcqQuestions] = useState<Partial<QuizQuestion>[]>([
@@ -131,8 +138,10 @@ export const LearningQuizzesView: React.FC<LearningQuizzesViewProps> = ({
   const [allAttempts, setAllAttempts] = useState<QuizAttempt[]>([]);
   const [monitoringQuizFilter, setMonitoringQuizFilter] = useState<string>('all');
   const [monitoringStatusFilter, setMonitoringStatusFilter] = useState<string>('all');
+  const [monitoringCellFilter, setMonitoringCellFilter] = useState<string>('all');
   const [monitoringSearch, setMonitoringSearch] = useState<string>('');
   const [isLoadingAttempts, setIsLoadingAttempts] = useState(false);
+  const [isReleasingResults, setIsReleasingResults] = useState(false);
 
   // Admin Manual Grading Modal
   const [gradingAttempt, setGradingAttempt] = useState<QuizAttempt | null>(null);
@@ -170,6 +179,11 @@ export const LearningQuizzesView: React.FC<LearningQuizzesViewProps> = ({
     return false;
   }, Boolean(isPreviewReviewOpen || gradingAttempt || viewingAttempt || isQuizFormOpen || activeQuizForTest));
 
+  useEffect(() => {
+    if (!isAdmin) return;
+    LearningService.getQuizTargetCells().then(setTargetCells).catch(error => console.warn('Could not load cell list:', error));
+  }, [isAdmin]);
+
   // Load Tutor Attempts
   useEffect(() => {
     if (!isAdmin && currentUser?.id) {
@@ -178,6 +192,17 @@ export const LearningQuizzesView: React.FC<LearningQuizzesViewProps> = ({
       });
     }
   }, [isAdmin, currentUser, quizzes]);
+
+  useEffect(() => {
+    if (activeTab !== 'community') return;
+    let cancelled = false;
+    setIsLoadingCommunityAnalytics(true);
+    LearningService.getCommunityQuizAnalytics()
+      .then(data => { if (!cancelled) setCommunityAnalytics(data); })
+      .catch(error => { console.warn('Community quiz analytics unavailable:', error); if (!cancelled) setCommunityAnalytics(null); })
+      .finally(() => { if (!cancelled) setIsLoadingCommunityAnalytics(false); });
+    return () => { cancelled = true; };
+  }, [activeTab]);
 
   // Load All Attempts for Admin
   useEffect(() => {
@@ -193,6 +218,20 @@ export const LearningQuizzesView: React.FC<LearningQuizzesViewProps> = ({
       setAllAttempts(atts);
     } finally {
       setIsLoadingAttempts(false);
+    }
+  };
+
+  const handleReleaseResults = async (scope: { quizId?: string; attemptIds?: string[]; cellIds?: string[] }) => {
+    setIsReleasingResults(true);
+    try {
+      const released = await LearningService.releaseQuizResults(scope);
+      alert(released + ' result(s) released successfully.');
+      await loadAllAdminAttempts();
+      onRefresh();
+    } catch (error: any) {
+      alert(error?.message || 'Could not release quiz results.');
+    } finally {
+      setIsReleasingResults(false);
     }
   };
 
@@ -279,12 +318,16 @@ export const LearningQuizzesView: React.FC<LearningQuizzesViewProps> = ({
 
   // Open Quiz Builder Form
   const handleOpenCreateQuiz = async (q?: Quiz) => {
+    try { setTargetCells(await LearningService.getQuizTargetCells()); } catch (error) { console.warn('Could not load target cells:', error); }
     if (q) {
       setEditingQuiz(q);
       setQuizTitle(q.title);
       setQuizDescription(q.description);
       setQuizInstructions(q.instructions || '');
       setQuizPassingScore(String(q.passing_score || 70));
+      setQuizTotalMarks(String(q.total_points || 100));
+      setAudienceScope(q.audience_scope || 'all_tutors');
+      setTargetCellIds(q.target_cell_ids || []);
 
       const timing = q.timing_settings;
       setTimeLimitMinutes(timing?.time_limit_minutes ? String(timing.time_limit_minutes) : String(q.time_limit_minutes || 15));
@@ -314,6 +357,9 @@ export const LearningQuizzesView: React.FC<LearningQuizzesViewProps> = ({
       setQuizDescription('');
       setQuizInstructions('');
       setQuizPassingScore('70');
+      setQuizTotalMarks('100');
+      setAudienceScope('all_tutors');
+      setTargetCellIds([]);
       setTimeLimitMinutes('15');
       setCustomTimeLimit('');
       setMaxAttempts('1');
@@ -381,17 +427,31 @@ export const LearningQuizzesView: React.FC<LearningQuizzesViewProps> = ({
     ]);
   };
 
-  // Save Quiz (Draft or Published)
-  const handleSaveQuiz = async (publishStatus: 'draft' | 'published') => {
+  // Ghana uses UTC year-round; keep date-time inputs anchored to Africa/Accra.
+  const toAccraIso = (value: string) => value ? new Date(value + ':00+00:00').toISOString() : '';
+
+  // Schedule and question publication are intentionally separate actions.
+  const handleSaveQuiz = async (publishStatus: 'draft' | 'scheduled' | 'published') => {
     if (!quizTitle.trim()) {
       alert('Please provide a Quiz Title.');
       setBuilderTab('general');
       return;
     }
 
-    const allQuestions = [...mcqQuestions, ...subjectiveQuestions];
-    if (allQuestions.length === 0) {
-      alert('Please add at least one question (MCQ or Subjective).');
+    const allQuestions = [...mcqQuestions, ...subjectiveQuestions].filter(q => String(q.question_text || '').trim().length > 0);
+    const questionsToSave = publishStatus === 'scheduled' ? [] : allQuestions;
+    if (publishStatus === 'published' && allQuestions.length === 0) {
+      alert('Upload at least one question before publishing the quiz.');
+      return;
+    }
+    if (publishStatus === 'scheduled' && !opensAt) {
+      alert('Choose the scheduled date and start time under Timing & Submission.');
+      setBuilderTab('timing');
+      return;
+    }
+    if (audienceScope === 'selected_cells' && targetCellIds.length === 0) {
+      alert('Select at least one target cell.');
+      setBuilderTab('general');
       return;
     }
 
@@ -408,11 +468,15 @@ export const LearningQuizzesView: React.FC<LearningQuizzesViewProps> = ({
           description: quizDescription,
           instructions: quizInstructions,
           passing_score: Number(quizPassingScore) || 70,
+          total_points: Number(quizTotalMarks) || 100,
+          audience_scope: audienceScope,
+          target_cell_ids: audienceScope === 'selected_cells' ? targetCellIds : [],
+          scheduled_at: publishStatus === 'scheduled' ? toAccraIso(opensAt) : editingQuiz?.scheduled_at,
           status: publishStatus,
-          due_date: closesAt ? new Date(closesAt).toISOString() : new Date(Date.now() + 7 * 86400000).toISOString(),
+          due_date: closesAt ? toAccraIso(closesAt) : new Date(Date.now() + 7 * 86400000).toISOString(),
           timing_settings: {
-            opens_at: opensAt ? new Date(opensAt).toISOString() : new Date().toISOString(),
-            closes_at: closesAt ? new Date(closesAt).toISOString() : new Date(Date.now() + 7 * 86400000).toISOString(),
+            opens_at: opensAt ? toAccraIso(opensAt) : new Date().toISOString(),
+            closes_at: closesAt ? toAccraIso(closesAt) : new Date(Date.now() + 7 * 86400000).toISOString(),
             timezone: 'Africa/Accra',
             time_limit_minutes: effectiveDuration,
             max_attempts: Number(maxAttempts) || 1,
@@ -424,7 +488,7 @@ export const LearningQuizzesView: React.FC<LearningQuizzesViewProps> = ({
             result_release_policy: resultReleasePolicy,
           },
         },
-        allQuestions,
+        questionsToSave,
         currentUser || { id: 'admin-1' }
       );
 
@@ -613,39 +677,25 @@ export const LearningQuizzesView: React.FC<LearningQuizzesViewProps> = ({
           </p>
         </div>
 
-        {/* Admin Navigation Tabs & Action */}
-        <div className="flex items-center gap-2">
-          {isAdmin && (
-            <div className="flex items-center bg-[#F5F7FA] dark:bg-[#172437] p-1 rounded-xl border border-[#E3E8EF] dark:border-[#26384d]">
-              <button
-                type="button"
-                onClick={() => setActiveTab('catalog')}
-                className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
-                  activeTab === 'catalog'
-                    ? 'bg-[#142B4A] text-white shadow-2xs'
-                    : 'text-[#667085] dark:text-slate-400 hover:text-[#182230]'
-                }`}
-              >
-                Quiz List
-              </button>
-              <button
-                type="button"
-                onClick={() => setActiveTab('monitoring')}
-                className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5 ${
-                  activeTab === 'monitoring'
-                    ? 'bg-[#142B4A] text-white shadow-2xs'
-                    : 'text-[#667085] dark:text-slate-400 hover:text-[#182230]'
-                }`}
-              >
+        {/* Quiz, results and community navigation */}
+        <div className="flex flex-wrap items-center gap-2">
+          <div className="flex items-center gap-1 bg-[#F5F7FA] dark:bg-[#172437] p-1 rounded-xl border border-[#E3E8EF] dark:border-[#26384d]">
+            <button type="button" onClick={() => setActiveTab('catalog')}
+              className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${activeTab === 'catalog' ? 'bg-[#142B4A] text-white shadow-2xs' : 'text-[#667085] dark:text-slate-400'}`}>
+              {isAdmin ? 'Quiz List' : 'Upcoming Quizzes'}
+            </button>
+            {isAdmin && (
+              <button type="button" onClick={() => setActiveTab('monitoring')}
+                className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5 ${activeTab === 'monitoring' ? 'bg-[#142B4A] text-white shadow-2xs' : 'text-[#667085] dark:text-slate-400'}`}>
                 <span>Attempt Monitoring</span>
-                {pendingGradingCount > 0 && (
-                  <span className="px-1.5 py-0.2 rounded-full bg-amber-500 text-white text-[10px] font-black">
-                    {pendingGradingCount}
-                  </span>
-                )}
+                {pendingGradingCount > 0 && <span className="px-1.5 py-0.2 rounded-full bg-amber-500 text-white text-[10px] font-black">{pendingGradingCount}</span>}
               </button>
-            </div>
-          )}
+            )}
+            <button type="button" onClick={() => setActiveTab('community')}
+              className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${activeTab === 'community' ? 'bg-[#142B4A] text-white shadow-2xs' : 'text-[#667085] dark:text-slate-400'}`}>
+              Community Results
+            </button>
+          </div>
 
           {isAdmin && (
             <button
@@ -680,7 +730,7 @@ export const LearningQuizzesView: React.FC<LearningQuizzesViewProps> = ({
 
             {isAdmin && (
               <div className="flex items-center gap-1.5">
-                {(['all', 'published', 'draft', 'archived'] as const).map(status => (
+                {(['all', 'scheduled', 'published', 'draft', 'archived'] as const).map(status => (
                   <button
                     key={status}
                     type="button"
@@ -724,6 +774,22 @@ export const LearningQuizzesView: React.FC<LearningQuizzesViewProps> = ({
                 const nowIso = new Date().toISOString();
                 const isNotYetOpen = timing?.opens_at && nowIso < timing.opens_at;
                 const isClosed = timing?.closes_at && nowIso > timing.closes_at;
+                const quizAttemptsForStatus = isAdmin ? allAttempts.filter(a => a.quiz_id === quiz.id) : myAttempts;
+                const hasPendingResults = Boolean(isClosed) && quizAttemptsForStatus.some(a => !a.results_released);
+                const allQuizResultsReleased = quizAttemptsForStatus.length > 0 && quizAttemptsForStatus.every(a => a.results_released);
+                const lifecycleLabel = quiz.status === 'scheduled'
+                  ? 'SCHEDULED'
+                  : quiz.status === 'draft'
+                    ? 'DRAFT'
+                    : hasPendingResults
+                      ? 'RESULTS PENDING RELEASE'
+                      : (quiz.results_released || allQuizResultsReleased)
+                        ? 'RESULTS RELEASED'
+                        : isClosed
+                          ? 'COMPLETED'
+                          : isNotYetOpen
+                            ? 'QUESTIONS UPLOADED'
+                            : 'ONGOING';
 
                 return (
                   <div
@@ -736,15 +802,19 @@ export const LearningQuizzesView: React.FC<LearningQuizzesViewProps> = ({
                         <div className="flex flex-wrap items-center gap-1.5">
                           {quiz.status === 'published' ? (
                             <span className="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-300 text-[10px] font-black border border-emerald-200 dark:border-emerald-800">
-                              PUBLISHED
+                              {lifecycleLabel}
                             </span>
+                          ) : quiz.status === 'scheduled' ? (
+                            <span className="px-2 py-0.5 rounded-full bg-amber-50 text-amber-800 dark:bg-amber-950/40 dark:text-amber-300 text-[10px] font-black border border-amber-200 dark:border-amber-800">SCHEDULED</span>
                           ) : (
                             <span className="px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300 text-[10px] font-bold">
                               DRAFT
                             </span>
                           )}
 
-                          {quiz.has_mcq && quiz.has_subjective ? (
+                          {!quiz.has_mcq && !quiz.has_subjective ? (
+                            <span className="px-2 py-0.5 rounded-full bg-amber-50 text-amber-800 dark:bg-amber-950/30 dark:text-amber-200 text-[10px] font-bold">Questions Pending</span>
+                          ) : quiz.has_mcq && quiz.has_subjective ? (
                             <span className="px-2 py-0.5 rounded-full bg-violet-50 text-violet-800 dark:bg-violet-950/40 dark:text-violet-300 text-[10px] font-bold">
                               MCQ + Written
                             </span>
@@ -771,6 +841,11 @@ export const LearningQuizzesView: React.FC<LearningQuizzesViewProps> = ({
                       <p className="text-xs text-[#667085] dark:text-slate-400 mt-1 line-clamp-2">
                         {quiz.description || 'Comprehensive institutional training quiz.'}
                       </p>
+                      {quiz.status === 'scheduled' && (
+                        <div className="mt-2 rounded-xl border border-amber-200 dark:border-amber-900/70 bg-amber-50/70 dark:bg-amber-950/20 px-3 py-2 text-[11px] text-amber-900 dark:text-amber-200">
+                          <strong>Questions not uploaded yet.</strong> Scheduled for {timing?.opens_at ? new Date(timing.opens_at).toLocaleString('en-GB', { timeZone: 'Africa/Accra', dateStyle: 'medium', timeStyle: 'short' }) + ' Ghana time' : 'date to be confirmed'}.
+                        </div>
+                      )}
 
                       {/* Metrics Info */}
                       <div className="grid grid-cols-2 gap-2 my-3 p-2.5 rounded-xl bg-[#F5F7FA] dark:bg-[#172437] text-[11px]">
@@ -842,8 +917,10 @@ export const LearningQuizzesView: React.FC<LearningQuizzesViewProps> = ({
 
                           <button
                             type="button"
+                            disabled={quiz.status !== 'published' || (!quiz.has_mcq && !quiz.has_subjective)}
                             onClick={() => handleStartQuiz(quiz)}
-                            className="px-3 py-1.5 rounded-xl bg-[#142B4A] hover:bg-[#203D63] text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer"
+                            className="px-3 py-1.5 rounded-xl bg-[#142B4A] hover:bg-[#203D63] text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+                            title={quiz.status !== 'published' ? 'Publish questions before starting a test run' : 'Preview this quiz'}
                           >
                             <Play className="w-3 h-3 text-[#C6A45A]" />
                             <span>Test Run</span>
@@ -861,7 +938,9 @@ export const LearningQuizzesView: React.FC<LearningQuizzesViewProps> = ({
                             </button>
                           )}
 
-                          {isNotYetOpen ? (
+                          {quiz.status === 'scheduled' ? (
+                            <span className="text-[11px] text-amber-700 dark:text-amber-300 font-bold">Questions not uploaded yet</span>
+                          ) : isNotYetOpen ? (
                             <span className="text-[11px] text-amber-600 font-bold">
                               Opens {new Date(timing!.opens_at!).toLocaleDateString()}
                             </span>
@@ -897,6 +976,119 @@ export const LearningQuizzesView: React.FC<LearningQuizzesViewProps> = ({
       {/* ========================================================================= */}
       {/* 3. TAB 2: ADMIN ATTEMPT MONITORING & GRADING QUEUE                         */}
       {/* ========================================================================= */}
+      {activeTab === 'community' && (
+        <div className="space-y-4 fni-performance-view">
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+            <div>
+              <h3 className="text-lg font-black text-[#142B4A] dark:text-white">Community Performance</h3>
+              <p className="text-xs text-[#667085] dark:text-slate-400">Aggregated results from released quizzes only. Individual tutor scores are never shown here.</p>
+            </div>
+            <span className="text-[10px] font-semibold text-[#667085] dark:text-slate-400">Ghana time · Updated when opened</span>
+          </div>
+          {isLoadingCommunityAnalytics ? (
+            <div className="p-10 text-center text-sm text-[#667085]">Loading community results…</div>
+          ) : !communityAnalytics || communityAnalytics.completedAttempts === 0 ? (
+            <div className="p-10 text-center rounded-2xl border border-[#E3E8EF] dark:border-[#26384d] bg-white dark:bg-[#111c2d]">
+              <Award className="w-10 h-10 mx-auto mb-3 text-[#C6A45A]" />
+              <h4 className="font-bold text-sm text-[#142B4A] dark:text-white">No released results yet</h4>
+              <p className="text-xs text-[#667085] mt-1">Community statistics will appear after administration releases quiz results.</p>
+            </div>
+          ) : (
+            <>
+              <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
+                {[
+                  ['Participants', communityAnalytics.participants],
+                  ['Completed attempts', communityAnalytics.completedAttempts],
+                  ['Community average', communityAnalytics.releasedResultsCount ? communityAnalytics.averageScore + '%' : 'Pending'],
+                  ['Highest score', communityAnalytics.releasedResultsCount ? communityAnalytics.highestScore + '%' : 'Pending'],
+                  ['Pass rate', communityAnalytics.releasedResultsCount ? communityAnalytics.passRate + '%' : 'Pending'],
+                ].map(([label, value]) => (
+                  <div key={String(label)} className="fni-glass-card p-4">
+                    <span className="block text-[10px] font-bold uppercase tracking-wide text-[#667085] dark:text-slate-400">{label}</span>
+                    <strong className="block mt-1 text-2xl font-black text-[#142B4A] dark:text-white">{value}</strong>
+                  </div>
+                ))}
+              </div>
+              {communityAnalytics.releasedResultsCount === 0 ? (
+                <div className="rounded-2xl border border-amber-200 dark:border-amber-900 bg-amber-50/70 dark:bg-amber-950/20 p-5 text-sm text-amber-900 dark:text-amber-200">
+                  Quiz participation is recorded, but no scores have been released yet. Score distribution, averages and cell comparisons will appear after authorised result publication.
+                </div>
+              ) : (
+                <>
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                <div className="fni-glass-card p-4">
+                  <h4 className="text-sm font-bold text-[#142B4A] dark:text-white mb-3">Score distribution</h4>
+                  <div className="h-60">
+                    <ResponsiveContainer width="100%" height="100%">
+                      <BarChart data={communityAnalytics.distribution || []}>
+                        <CartesianGrid strokeDasharray="3 3" vertical={false} />
+                        <XAxis dataKey="band" tick={{ fontSize: 10 }} />
+                        <YAxis allowDecimals={false} tick={{ fontSize: 10 }} />
+                        <Tooltip />
+                        <Bar dataKey="count" name="Attempts" fill="#8BB5DC" radius={[6, 6, 0, 0]} />
+                      </BarChart>
+                    </ResponsiveContainer>
+                  </div>
+                </div>
+                <div className="fni-glass-card p-4">
+                  <h4 className="text-sm font-bold text-[#142B4A] dark:text-white mb-3">Average score by quiz</h4>
+                  <div className="h-60">
+                    <ResponsiveContainer width="100%" height="100%">
+                      <BarChart data={communityAnalytics.byQuiz || []}>
+                        <CartesianGrid strokeDasharray="3 3" vertical={false} />
+                        <XAxis dataKey="title" tick={{ fontSize: 9 }} interval={0} angle={-12} textAnchor="end" height={58} />
+                        <YAxis domain={[0, 100]} tick={{ fontSize: 10 }} />
+                        <Tooltip />
+                        <Bar dataKey="averageScore" name="Average score (%)" fill="#C6A45A" radius={[6, 6, 0, 0]} />
+                      </BarChart>
+                    </ResponsiveContainer>
+                  </div>
+                </div>
+              </div>
+              <div className="fni-glass-card p-4">
+                <h4 className="text-sm font-bold text-[#142B4A] dark:text-white mb-3">Participation and performance by quiz</h4>
+                <div className="overflow-x-auto">
+                  <table className="w-full text-xs">
+                    <thead><tr className="text-left text-[#667085] border-b border-slate-200 dark:border-slate-700">
+                      <th className="py-2 pr-3">Quiz</th><th className="py-2 pr-3">Participants</th><th className="py-2 pr-3">Attempts</th><th className="py-2 pr-3">Completion</th><th className="py-2 pr-3">Average</th>
+                    </tr></thead>
+                    <tbody>{(communityAnalytics.byQuiz || []).map((quiz: any) => (
+                      <tr key={quiz.quizId} className="border-b border-slate-100 dark:border-slate-800">
+                        <td className="py-3 pr-3 font-bold text-[#142B4A] dark:text-white">{quiz.title}</td>
+                        <td className="py-3 pr-3">{quiz.participants}/{quiz.eligibleParticipants}</td>
+                        <td className="py-3 pr-3">{quiz.completedAttempts}</td>
+                        <td className="py-3 pr-3">{quiz.completionRate}%</td>
+                        <td className="py-3 pr-3 font-bold">{quiz.averageScore}%</td>
+                      </tr>
+                    ))}</tbody>
+                  </table>
+                </div>
+              </div>
+              <div className="fni-glass-card p-4">
+                <h4 className="text-sm font-bold text-[#142B4A] dark:text-white mb-3">Cell performance comparison</h4>
+                {(communityAnalytics.byCell || []).length ? (
+                  <div className="overflow-x-auto">
+                    <table className="w-full text-xs">
+                      <thead><tr className="text-left text-[#667085] border-b border-slate-200 dark:border-slate-700">
+                        <th className="py-2 pr-3">Cell</th><th className="py-2 pr-3">Participants</th><th className="py-2 pr-3">Average</th><th className="py-2 pr-3">Pass rate</th>
+                      </tr></thead>
+                      <tbody>{communityAnalytics.byCell.map((cell: any) => (
+                        <tr key={cell.cellName} className="border-b border-slate-100 dark:border-slate-800">
+                          <td className="py-3 pr-3 font-bold text-[#142B4A] dark:text-white">{cell.cellName}</td>
+                          <td className="py-3 pr-3">{cell.participants}</td><td className="py-3 pr-3 font-bold">{cell.averageScore}%</td><td className="py-3 pr-3">{cell.passRate}%</td>
+                        </tr>
+                      ))}</tbody>
+                    </table>
+                  </div>
+                ) : <p className="text-xs text-[#667085]">Cell comparisons appear when at least three tutors in a cell have released results, protecting individual privacy.</p>}
+              </div>
+                </>
+              )}
+            </>
+          )}
+        </div>
+      )}
+
       {activeTab === 'monitoring' && isAdmin && (
         <div className="space-y-4">
           {/* Filters */}
@@ -938,6 +1130,19 @@ export const LearningQuizzesView: React.FC<LearningQuizzesViewProps> = ({
                 <option value="submitted_late">Submitted Late</option>
                 <option value="time_expired">Time Expired</option>
               </select>
+              <select value={monitoringCellFilter} onChange={e => setMonitoringCellFilter(e.target.value)}
+                className="px-3 py-1.5 rounded-xl border border-[#E3E8EF] dark:border-[#26384d] text-xs font-semibold bg-[#F5F7FA] dark:bg-[#172437] text-[#182230] dark:text-white">
+                <option value="all">All Cells</option>
+                {targetCells.map(cell => <option key={cell.id} value={cell.id}>{cell.name}</option>)}
+              </select>
+              <button type="button" disabled={isReleasingResults || (monitoringQuizFilter === 'all' && monitoringCellFilter === 'all')}
+                onClick={() => handleReleaseResults({
+                  quizId: monitoringQuizFilter !== 'all' ? monitoringQuizFilter : undefined,
+                  cellIds: monitoringCellFilter !== 'all' ? [monitoringCellFilter] : undefined,
+                })}
+                className="px-3 py-1.5 rounded-xl bg-[#142B4A] text-white text-xs font-bold disabled:opacity-40">
+                {isReleasingResults ? 'Releasing…' : 'Release Results'}
+              </button>
             </div>
           </div>
 
@@ -1018,6 +1223,13 @@ export const LearningQuizzesView: React.FC<LearningQuizzesViewProps> = ({
                             <Award className="w-3.5 h-3.5 text-[#C6A45A]" />
                             <span>{att.grading_status === 'awaiting_grading' ? 'Grade Work' : 'Review'}</span>
                           </button>
+                          {att.grading_status === 'graded' && !att.results_released && (
+                            <button type="button" disabled={isReleasingResults}
+                              onClick={() => handleReleaseResults({ attemptIds: [att.id] })}
+                              className="ml-1 px-2.5 py-1.5 rounded-xl border border-amber-300 text-amber-800 dark:text-amber-200 text-[11px] font-bold disabled:opacity-40">
+                              Release
+                            </button>
+                          )}
                         </td>
                       </tr>
                     ))}
@@ -1109,6 +1321,39 @@ export const LearningQuizzesView: React.FC<LearningQuizzesViewProps> = ({
                     />
                   </div>
 
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                      <label className="block text-xs font-bold text-[#182230] dark:text-white mb-1">Total Marks</label>
+                      <input type="number" min="1" value={quizTotalMarks} onChange={e => setQuizTotalMarks(e.target.value)}
+                        className="w-full px-3.5 py-2.5 rounded-xl border border-[#E3E8EF] dark:border-[#26384d] bg-white dark:bg-[#172437] text-xs sm:text-sm" />
+                      <p className="text-[10px] text-[#667085] mt-1">Used as the scheduled total until questions are uploaded.</p>
+                    </div>
+                    <div>
+                      <label className="block text-xs font-bold text-[#182230] dark:text-white mb-1">Target Audience</label>
+                      <select value={audienceScope} onChange={e => setAudienceScope(e.target.value as 'all_tutors' | 'selected_cells')}
+                        className="w-full px-3.5 py-2.5 rounded-xl border border-[#E3E8EF] dark:border-[#26384d] bg-white dark:bg-[#172437] text-xs sm:text-sm">
+                        <option value="all_tutors">All active tutors</option>
+                        <option value="selected_cells">Selected cells only</option>
+                      </select>
+                    </div>
+                  </div>
+                  {audienceScope === 'selected_cells' && (
+                    <div className="rounded-xl border border-[#E3E8EF] dark:border-[#26384d] p-3 space-y-2">
+                      <p className="text-xs font-bold text-[#182230] dark:text-white">Choose eligible cells</p>
+                      {targetCells.length === 0 ? <p className="text-xs text-amber-700">No active cells could be loaded. Try again after reconnecting.</p> : (
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                          {targetCells.map(cell => (
+                            <label key={cell.id} className="flex items-center gap-2 text-xs text-[#182230] dark:text-white">
+                              <input type="checkbox" checked={targetCellIds.includes(cell.id)}
+                                onChange={e => setTargetCellIds(current => e.target.checked ? [...current, cell.id] : current.filter(id => id !== cell.id))}
+                                className="h-4 w-4 accent-[#173B8F]" />
+                              {cell.name}
+                            </label>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+                  )}
                   <div>
                     <label className="block text-xs font-bold text-[#182230] dark:text-white mb-1">
                       Instructions for Tutors
@@ -1212,6 +1457,15 @@ export const LearningQuizzesView: React.FC<LearningQuizzesViewProps> = ({
                         placeholder={`Enter question text #${idx + 1}...`}
                         className="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#111c2d] text-xs font-semibold focus:outline-none"
                       />
+
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                        <textarea rows={2} value={q.instructions || ''} placeholder="Optional instructions for this question"
+                          onChange={e => setMcqQuestions(prev => { const next = [...prev]; next[idx].instructions = e.target.value; return next; })}
+                          className="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#111c2d] text-xs" />
+                        <input type="url" value={q.attachments?.[0]?.url || ''} placeholder="Optional resource / attachment URL"
+                          onChange={e => setMcqQuestions(prev => { const next = [...prev]; next[idx].attachments = e.target.value ? [{ name: 'Question resource', url: e.target.value }] : []; return next; })}
+                          className="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#111c2d] text-xs" />
+                      </div>
 
                       {/* 4 Options: A, B, C, D */}
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1">
@@ -1352,6 +1606,15 @@ export const LearningQuizzesView: React.FC<LearningQuizzesViewProps> = ({
                           placeholder={`Enter subjective question prompt #${idx + 1}...`}
                           className="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#111c2d] text-xs font-semibold focus:outline-none"
                         />
+
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                          <textarea rows={2} value={q.instructions || ''} placeholder="Optional instructions for this question"
+                            onChange={e => setSubjectiveQuestions(prev => { const next = [...prev]; next[idx].instructions = e.target.value; return next; })}
+                            className="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#111c2d] text-xs" />
+                          <input type="url" value={q.attachments?.[0]?.url || ''} placeholder="Optional resource / attachment URL"
+                            onChange={e => setSubjectiveQuestions(prev => { const next = [...prev]; next[idx].attachments = e.target.value ? [{ name: 'Question resource', url: e.target.value }] : []; return next; })}
+                            className="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#111c2d] text-xs" />
+                        </div>
 
                         {/* Marking Method Switcher */}
                         <div className="pt-1">
@@ -1767,7 +2030,7 @@ export const LearningQuizzesView: React.FC<LearningQuizzesViewProps> = ({
                 </span>
               </div>
 
-              <div className="grid grid-cols-3 sm:flex items-center gap-2">
+              <div className="grid grid-cols-4 sm:flex items-center gap-2">
                 <button
                   type="button"
                   onClick={() => setIsQuizFormOpen(false)}
@@ -1786,11 +2049,19 @@ export const LearningQuizzesView: React.FC<LearningQuizzesViewProps> = ({
                 <button
                   type="button"
                   disabled={isSavingQuiz}
+                  onClick={() => handleSaveQuiz('scheduled')}
+                  className="px-3 py-2.5 sm:px-4 sm:py-2 rounded-xl border border-amber-300 dark:border-amber-800 text-xs font-bold text-amber-800 dark:text-amber-200 hover:bg-amber-50 dark:hover:bg-amber-950/30 text-center cursor-pointer transition-colors disabled:opacity-50"
+                >
+                  Schedule
+                </button>
+                <button
+                  type="button"
+                  disabled={isSavingQuiz}
                   onClick={() => handleSaveQuiz('published')}
                   className="px-4 py-2.5 sm:px-5 sm:py-2 rounded-xl bg-[#142B4A] hover:bg-[#203D63] text-white text-xs font-bold shadow-sm flex items-center justify-center gap-1.5 cursor-pointer transition-colors disabled:opacity-50"
                 >
                   <Send className="w-3.5 h-3.5 text-[#C6A45A]" />
-                  <span>{isSavingQuiz ? 'Saving...' : 'Publish'}</span>
+                  <span>{isSavingQuiz ? 'Saving...' : 'Publish Questions'}</span>
                 </button>
               </div>
             </div>
@@ -1864,6 +2135,15 @@ export const LearningQuizzesView: React.FC<LearningQuizzesViewProps> = ({
                             {q.points} Pts
                           </span>
                         </div>
+                        {(q.instructions || q.attachments?.length) && (
+                          <div className="space-y-1 text-[11px] text-[#667085] dark:text-slate-300">
+                            {q.instructions && <p>{q.instructions}</p>}
+                            {q.attachments?.filter(a => /^https?:\/\//i.test(a.url)).map((attachment, attachmentIndex) => (
+                              <a key={attachment.id || attachmentIndex} href={attachment.url} target="_blank" rel="noopener noreferrer"
+                                className="inline-flex text-[#173B8F] dark:text-blue-300 font-bold underline">{attachment.name || 'Open question resource'}</a>
+                            ))}
+                          </div>
+                        )}
 
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1">
                           {['A', 'B', 'C', 'D'].map((letter, optIdx) => {
@@ -1925,6 +2205,15 @@ export const LearningQuizzesView: React.FC<LearningQuizzesViewProps> = ({
                             {q.points} Pts
                           </span>
                         </div>
+                        {(q.instructions || q.attachments?.length) && (
+                          <div className="space-y-1 text-[11px] text-[#667085] dark:text-slate-300">
+                            {q.instructions && <p>{q.instructions}</p>}
+                            {q.attachments?.filter(a => /^https?:\/\//i.test(a.url)).map((attachment, attachmentIndex) => (
+                              <a key={attachment.id || attachmentIndex} href={attachment.url} target="_blank" rel="noopener noreferrer"
+                                className="inline-flex text-[#173B8F] dark:text-blue-300 font-bold underline">{attachment.name || 'Open question resource'}</a>
+                            ))}
+                          </div>
+                        )}
 
                         <textarea
                           rows={4}

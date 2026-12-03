@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import {
   BarChart3,
   Award,
@@ -194,6 +195,26 @@ export const LearningGradesView: React.FC<LearningGradesViewProps> = ({ assignme
             visibleQuizAttempts.length
         )
       : 0;
+  const highestQuizPct = visibleQuizAttempts.length ? Math.max(...visibleQuizAttempts.map(a => Number(a.percentage || 0))) : 0;
+  const lowestQuizPct = visibleQuizAttempts.length ? Math.min(...visibleQuizAttempts.map(a => Number(a.percentage || 0))) : 0;
+  const totalQuizMarks = visibleQuizAttempts.reduce((sum, attempt) => sum + Number(attempt.score || 0), 0);
+  const quizHistoryData = [...visibleQuizAttempts]
+    .sort((a, b) => new Date(a.completed_at).getTime() - new Date(b.completed_at).getTime())
+    .map((attempt, index) => ({
+      quiz: attempt.quiz_title || 'Quiz ' + (index + 1),
+      score: Number(attempt.percentage || 0),
+      date: new Date(attempt.completed_at).toLocaleDateString('en-GB', { timeZone: 'Africa/Accra' }),
+    }));
+  const scoreChange = quizHistoryData.length > 1
+    ? quizHistoryData[quizHistoryData.length - 1].score - quizHistoryData[quizHistoryData.length - 2].score
+    : null;
+  const scoreChangeLabel = scoreChange === null
+    ? 'Need two results'
+    : scoreChange > 0
+      ? '+' + scoreChange + '% improvement'
+      : scoreChange < 0
+        ? scoreChange + '% decline'
+        : 'No change';
 
   return (
     <div className="fni-performance-view space-y-6 animate-fade-in pb-12">
@@ -278,6 +299,45 @@ export const LearningGradesView: React.FC<LearningGradesViewProps> = ({ assignme
         </div>
       </div>
 
+      <div className="fni-glass-card bg-white dark:bg-[#111c2d] rounded-3xl border border-slate-200/80 dark:border-white/10 p-4">
+        <div className="flex items-center justify-between gap-3 mb-3">
+          <div>
+            <h3 className="font-bold text-sm text-[#142B4A] dark:text-white">Quiz Performance Trend</h3>
+            <p className="text-[11px] text-slate-500 dark:text-slate-400">Your released quiz scores in completion order.</p>
+          </div>
+          <span className="text-xs font-black text-[#C6A45A]">{totalQuizMarks} marks accumulated</span>
+        </div>
+        {quizHistoryData.length ? (
+          <div className="h-56">
+            <ResponsiveContainer width="100%" height="100%">
+              <LineChart data={quizHistoryData}>
+                <CartesianGrid strokeDasharray="3 3" vertical={false} />
+                <XAxis dataKey="quiz" tick={{ fontSize: 10 }} />
+                <YAxis domain={[0, 100]} tick={{ fontSize: 10 }} />
+                <Tooltip formatter={(value: any) => [value + '%', 'Score']} labelFormatter={(label: any, payload: any[]) => payload?.[0]?.payload?.date || label} />
+                <Line type="monotone" dataKey="score" stroke="#C6A45A" strokeWidth={3} dot={{ r: 4 }} activeDot={{ r: 6 }} />
+              </LineChart>
+            </ResponsiveContainer>
+          </div>
+        ) : (
+          <p className="py-8 text-center text-xs text-slate-500">Your performance trend will appear after your first result is released.</p>
+        )}
+      </div>
+
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+        {[
+          ['Highest quiz score', highestQuizPct + '%'],
+          ['Lowest quiz score', lowestQuizPct + '%'],
+          ['Total marks accumulated', totalQuizMarks],
+          ['Change vs previous quiz', scoreChangeLabel],
+        ].map(([label, value]) => (
+          <div key={label} className="fni-glass-card rounded-2xl p-4 border border-slate-200/80 dark:border-white/10">
+            <span className="block text-[10px] font-extrabold uppercase tracking-wider text-slate-500">{label}</span>
+            <strong className="block mt-1 text-xl font-black text-[#142B4A] dark:text-white">{value}</strong>
+          </div>
+        ))}
+      </div>
+
       {/* Tabs Switcher: Assignments vs Quizzes */}
       <div className="flex items-center gap-2 p-1.5 rounded-2xl fni-glass-panel border border-slate-200/80 dark:border-white/10 w-fit">
         <button
@@ -303,7 +363,7 @@ export const LearningGradesView: React.FC<LearningGradesViewProps> = ({ assignme
           }`}
         >
           <FileCheck2 className="w-3.5 h-3.5" />
-          <span>Quiz Scores ({filteredQuizAttempts.length})</span>
+          <span>{isAdmin ? 'Tutor Results' : 'My Results'} ({filteredQuizAttempts.length})</span>
         </button>
       </div>
 
@@ -312,7 +372,7 @@ export const LearningGradesView: React.FC<LearningGradesViewProps> = ({ assignme
         <div className="p-4 border-b border-slate-200/80 dark:border-white/10 flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2">
             <h3 className="font-bold text-sm text-[#142B4A] dark:text-white">
-              {activeTab === 'assignments' ? 'Evaluated Assignments Log' : 'Evaluated Quiz Attempts Log'}
+              {activeTab === 'assignments' ? 'Evaluated Assignments Log' : 'Results Notice Board'}
             </h3>
           </div>
 
@@ -658,6 +718,9 @@ export const LearningGradesView: React.FC<LearningGradesViewProps> = ({ assignme
               <p className="text-slate-500">
                 Attempt #{inspectingQuizAttempt.attempt_number || 1} • Completed on {new Date(inspectingQuizAttempt.completed_at).toLocaleString()}
               </p>
+              {inspectingQuizAttempt.results_released && inspectingQuizAttempt.released_at && (
+                <p className="text-xs font-semibold text-emerald-700 dark:text-emerald-300">Results released on {new Date(inspectingQuizAttempt.released_at).toLocaleString('en-GB', { timeZone: 'Africa/Accra' })} Ghana time</p>
+              )}
               <div className="flex items-center gap-3 pt-1">
                 <span className="font-black text-base text-emerald-600">
                   {inspectingQuizAttempt.score} / {inspectingQuizAttempt.total_possible} ({inspectingQuizAttempt.percentage}%)
