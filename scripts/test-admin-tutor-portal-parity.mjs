@@ -22,7 +22,6 @@ for (const title of [
   'Cell activity history',
   'Evangelism',
   'Contacts & follow-ups',
-  'Follow-ups',
   'Offering ledger',
   'Teaching materials',
   'Calls & meetings',
