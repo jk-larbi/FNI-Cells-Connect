@@ -98,6 +98,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
     { id: 'ministry-hub', label: 'Ministry', icon: (props: any) => <AdminMaterialIcon name="account_balance_wallet" {...props} />, colorKey: 'slate' },
     { id: 'messages' as AppNavTab, label: 'Communications Hub', icon: (props: any) => <AdminMaterialIcon name="forum" {...props} />, colorKey: 'azure' },
     { id: 'quiet-time', label: 'Quiet Time', icon: (props: any) => <AdminMaterialIcon name="menu_book" {...props} />, colorKey: 'gold' },
+    { id: 'learning-portal', label: 'Learning Portal', icon: (props: any) => <AdminMaterialIcon name="school" {...props} />, colorKey: 'purple' },
     { id: 'more-hub', label: 'More', icon: (props: any) => <AdminMaterialIcon name="more_horiz" {...props} />, colorKey: 'slate' },
   ];
 
