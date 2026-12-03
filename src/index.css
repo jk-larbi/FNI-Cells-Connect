@@ -12112,3 +12112,11 @@ html.dark .fni-learning-stitch .fni-discussion-reply-box button{background:#3921
     max-height: 100svh !important;
   }
 }
+
+
+/* Light-mode hamburger drawer brand identity: keep the FNI name legible on its pale header. */
+html:not(.dark) .fni-glass-sidebar .fni-sidebar-brand-header .text-white,
+html:not(.dark) .fni-glass-sidebar .fni-sidebar-brand-header .text-white\/80,
+html:not(.dark) .fni-glass-sidebar .fni-sidebar-brand-header .text-white\/85 {
+  color: #142B4A !important;
+}
