@@ -69,3 +69,84 @@ grant all on public.learning_quiz_result_audit to service_role;
 
 grant select on public.learning_quizzes to authenticated;
 grant select on public.learning_quiz_questions to authenticated;
+
+
+-- Background lifecycle notifications use the existing notifications table and
+-- deterministic IDs, so the five-minute worker cannot create duplicate notices.
+create schema if not exists private;
+revoke all on schema private from public, anon, authenticated;
+
+create or replace function private.emit_quiz_lifecycle_notifications()
+returns void
+language plpgsql
+security definer
+set search_path = pg_catalog, public, private
+as $$
+declare
+  quiz_row record;
+  open_at timestamptz;
+  close_at timestamptz;
+begin
+  for quiz_row in
+    select id,title,status,scheduled_at,timing_settings,audience_scope,target_cell_ids
+    from public.learning_quizzes
+    where status in ('scheduled','published')
+  loop
+    open_at := coalesce(quiz_row.scheduled_at, nullif(quiz_row.timing_settings->>'opens_at','')::timestamptz);
+    close_at := nullif(quiz_row.timing_settings->>'closes_at','')::timestamptz;
+
+    if open_at is not null
+      and open_at between now() + interval '23 hours 55 minutes' and now() + interval '24 hours 5 minutes'
+    then
+      insert into public.notifications (id,user_id,title,message,type,channel,target_tab,metadata,is_read,created_at)
+      select
+        'quiz-reminder-' || quiz_row.id || '-' || p.id,
+        p.id,
+        'Quiz Reminder: ' || quiz_row.title,
+        'Your quiz is scheduled for tomorrow. Open Upcoming Quizzes to review the instructions and availability.',
+        'announcement','in_app','learning-portal',
+        jsonb_build_object('category','quizzes','targetTab','learning-portal','section','quizzes','quizId',quiz_row.id,'quizEvent','reminder'),
+        false,now()
+      from public.profiles p
+      where p.role = 'tutor' and p.is_active = true
+        and (quiz_row.audience_scope = 'all_tutors' or p.cell_id = any(quiz_row.target_cell_ids))
+      on conflict (id) do nothing;
+    end if;
+
+    if quiz_row.status = 'published'
+      and close_at is not null
+      and close_at between now() - interval '5 minutes' and now()
+    then
+      insert into public.notifications (id,user_id,title,message,type,channel,target_tab,metadata,is_read,created_at)
+      select
+        'quiz-completed-' || quiz_row.id || '-' || a.tutor_id,
+        a.tutor_id,
+        'Quiz Completed: ' || quiz_row.title,
+        'The quiz period has ended. Your submitted attempt is saved; results will appear after they are released.',
+        'announcement','in_app','learning-portal',
+        jsonb_build_object('category','quizzes','targetTab','learning-portal','section','grades','quizId',quiz_row.id,'quizEvent','completed'),
+        false,now()
+      from (
+        select distinct tutor_id
+        from public.learning_quiz_attempts
+        where quiz_id = quiz_row.id
+      ) a
+      on conflict (id) do nothing;
+    end if;
+  end loop;
+end;
+$$;
+
+revoke all on function private.emit_quiz_lifecycle_notifications() from public, anon, authenticated;
+grant execute on function private.emit_quiz_lifecycle_notifications() to service_role;
+
+do $$
+begin
+  if not exists (select 1 from cron.job where jobname = 'fni-quiz-lifecycle-notifications') then
+    perform cron.schedule(
+      'fni-quiz-lifecycle-notifications',
+      '*/5 * * * *',
+      'select private.emit_quiz_lifecycle_notifications();'
+    );
+  end if;
+end $$;
