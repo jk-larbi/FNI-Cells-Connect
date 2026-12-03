@@ -1038,6 +1038,25 @@ export const LearningQuizzesView: React.FC<LearningQuizzesViewProps> = ({
                 </div>
               </div>
               <div className="fni-glass-card p-4">
+                <h4 className="text-sm font-bold text-[#142B4A] dark:text-white mb-3">Participation and performance by quiz</h4>
+                <div className="overflow-x-auto">
+                  <table className="w-full text-xs">
+                    <thead><tr className="text-left text-[#667085] border-b border-slate-200 dark:border-slate-700">
+                      <th className="py-2 pr-3">Quiz</th><th className="py-2 pr-3">Participants</th><th className="py-2 pr-3">Attempts</th><th className="py-2 pr-3">Completion</th><th className="py-2 pr-3">Average</th>
+                    </tr></thead>
+                    <tbody>{(communityAnalytics.byQuiz || []).map((quiz: any) => (
+                      <tr key={quiz.quizId} className="border-b border-slate-100 dark:border-slate-800">
+                        <td className="py-3 pr-3 font-bold text-[#142B4A] dark:text-white">{quiz.title}</td>
+                        <td className="py-3 pr-3">{quiz.participants}/{quiz.eligibleParticipants}</td>
+                        <td className="py-3 pr-3">{quiz.completedAttempts}</td>
+                        <td className="py-3 pr-3">{quiz.completionRate}%</td>
+                        <td className="py-3 pr-3 font-bold">{quiz.averageScore}%</td>
+                      </tr>
+                    ))}</tbody>
+                  </table>
+                </div>
+              </div>
+              <div className="fni-glass-card p-4">
                 <h4 className="text-sm font-bold text-[#142B4A] dark:text-white mb-3">Cell performance comparison</h4>
                 {(communityAnalytics.byCell || []).length ? (
                   <div className="overflow-x-auto">
