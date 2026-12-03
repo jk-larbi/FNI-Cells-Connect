@@ -1182,7 +1182,7 @@ export const LearningQuizzesView: React.FC<LearningQuizzesViewProps> = ({
                       <tr key={row.id}>
                         <td className="p-3 whitespace-nowrap text-[#667085]">{new Date(row.created_at).toLocaleString('en-GB', { timeZone: 'Africa/Accra' })}</td>
                         <td className="p-3"><strong className="block text-[#142B4A] dark:text-white">{row.quiz_title}</strong><span className="text-[#667085]">{row.tutor_name}</span></td>
-                        <td className="p-3"><span className="rounded-full px-2 py-1 bg-blue-50 dark:bg-blue-950/30 text-blue-800 dark:text-blue-200 font-bold">{String(row.action || '').replaceAll('_', ' ')}</span></td>
+                        <td className="p-3"><span className="rounded-full px-2 py-1 bg-blue-50 dark:bg-blue-950/30 text-blue-800 dark:text-blue-200 font-bold">{String(row.action || '').replace(/_/g, ' ')}</span></td>
                         <td className="p-3">{row.previous_score === null ? '—' : `${row.previous_score}/${row.previous_total ?? '—'}`}</td>
                         <td className="p-3 font-bold text-[#142B4A] dark:text-white">{row.new_score === null ? '—' : `${row.new_score}/${row.new_total ?? '—'}`}</td>
                         <td className="p-3">{row.changed_by_name}</td>
