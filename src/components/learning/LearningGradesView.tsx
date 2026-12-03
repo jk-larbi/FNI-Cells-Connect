@@ -361,7 +361,7 @@ export const LearningGradesView: React.FC<LearningGradesViewProps> = ({ assignme
         <div className="p-4 border-b border-slate-200/80 dark:border-white/10 flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2">
             <h3 className="font-bold text-sm text-[#142B4A] dark:text-white">
-              {activeTab === 'assignments' ? 'Evaluated Assignments Log' : 'Evaluated Quiz Attempts Log'}
+              {activeTab === 'assignments' ? 'Evaluated Assignments Log' : 'Results Notice Board'}
             </h3>
           </div>
 
@@ -707,6 +707,9 @@ export const LearningGradesView: React.FC<LearningGradesViewProps> = ({ assignme
               <p className="text-slate-500">
                 Attempt #{inspectingQuizAttempt.attempt_number || 1} • Completed on {new Date(inspectingQuizAttempt.completed_at).toLocaleString()}
               </p>
+              {inspectingQuizAttempt.results_released && inspectingQuizAttempt.released_at && (
+                <p className="text-xs font-semibold text-emerald-700 dark:text-emerald-300">Results released on {new Date(inspectingQuizAttempt.released_at).toLocaleString('en-GB', { timeZone: 'Africa/Accra' })} Ghana time</p>
+              )}
               <div className="flex items-center gap-3 pt-1">
                 <span className="font-black text-base text-emerald-600">
                   {inspectingQuizAttempt.score} / {inspectingQuizAttempt.total_possible} ({inspectingQuizAttempt.percentage}%)
