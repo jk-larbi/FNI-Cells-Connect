@@ -174,7 +174,7 @@ export const LearningEventsView: React.FC<LearningEventsViewProps> = ({
           onClick={() => setActiveFilter('upcoming')}
           className={`px-3 py-1.5 rounded-lg transition-all cursor-pointer ${
             activeFilter === 'upcoming'
-              ? 'bg-[#142B4A] text-white shadow-2xs'
+              ? 'bg-[#DCEAF6] text-[#142B4A] dark:bg-[#253145] dark:text-[#E8EDF5]'
               : 'hover:text-[#182230] dark:hover:text-white'
           }`}
         >
@@ -184,7 +184,7 @@ export const LearningEventsView: React.FC<LearningEventsViewProps> = ({
           onClick={() => setActiveFilter('past')}
           className={`px-3 py-1.5 rounded-lg transition-all cursor-pointer ${
             activeFilter === 'past'
-              ? 'bg-[#142B4A] text-white shadow-2xs'
+              ? 'bg-[#DCEAF6] text-[#142B4A] dark:bg-[#253145] dark:text-[#E8EDF5]'
               : 'hover:text-[#182230] dark:hover:text-white'
           }`}
         >
@@ -194,7 +194,7 @@ export const LearningEventsView: React.FC<LearningEventsViewProps> = ({
           onClick={() => setActiveFilter('all')}
           className={`px-3 py-1.5 rounded-lg transition-all cursor-pointer ${
             activeFilter === 'all'
-              ? 'bg-[#142B4A] text-white shadow-2xs'
+              ? 'bg-[#DCEAF6] text-[#142B4A] dark:bg-[#253145] dark:text-[#E8EDF5]'
               : 'hover:text-[#182230] dark:hover:text-white'
           }`}
         >
