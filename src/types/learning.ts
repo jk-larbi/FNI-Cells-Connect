@@ -19,7 +19,7 @@ export type ParticipationStatus =
   | 'Graded'
   | 'Quiz completed';
 
-export type QuizStatus = 'draft' | 'published' | 'archived';
+export type QuizStatus = 'draft' | 'scheduled' | 'published' | 'archived';
 export type QuestionType = 'multiple_choice' | 'true_false' | 'short_answer' | 'written';
 
 export type LearningPortalSection =
@@ -146,6 +146,9 @@ export interface Quiz {
   due_date: string;
   status: QuizStatus;
   results_released: boolean;
+  audience_scope?: 'all_tutors' | 'selected_cells';
+  target_cell_ids?: string[];
+  scheduled_at?: string;
   timing_settings?: QuizTimingSettings;
   created_by: string;
   created_at: string;
