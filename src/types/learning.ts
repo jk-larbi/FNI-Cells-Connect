@@ -196,6 +196,7 @@ export interface QuizAttempt {
   status: QuizAttemptStatus;
   grading_status?: 'graded' | 'awaiting_grading';
   results_released?: boolean;
+  released_at?: string;
   feedback?: string;
   graded_by?: string;
   graded_at?: string;
