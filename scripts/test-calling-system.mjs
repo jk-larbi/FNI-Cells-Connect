@@ -254,3 +254,9 @@ assert.match(livekitSource, /this\.signalingReady = this\.connectDirectHangupCha
 assert.match(livekitSource, /Promise\.race\(\[[\s\S]*?this\.signalingReady[\s\S]*?1800/, 'Call teardown must briefly wait for channel subscription before broadcasting hang-up');
 assert.match(livekitSource, /remoteHangupReceived/, 'Remote hang-up must suppress echo signals during cleanup');
 assert.match(livekitSource, /Promise\.all/, 'Media capture and token acquisition should run concurrently');
+
+assert.match(livekitSource, /!window\.isSecureContext/, 'media capture must reject insecure contexts with a clear diagnostic');
+assert.match(livekitSource, /navigator\.mediaDevices\?\.getUserMedia/, 'media capture must detect Android WebView environments without getUserMedia');
+assert.match(livekitSource, /Android reports that camera and microphone access are already allowed/, 'granted browser permissions must not produce a misleading re-grant instruction');
+assert.match(livekitSource, /Android Settings → Apps → FNI Cells Connect → Permissions/, 'denied Android permissions must provide exact recovery steps');
+console.log('Android media permission diagnostics and already-granted permission handling checks passed.');

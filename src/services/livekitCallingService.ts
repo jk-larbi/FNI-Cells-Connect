@@ -217,6 +217,13 @@ export class LivekitCallingService {
             : false,
       };
 
+      if (!window.isSecureContext) {
+        throw new Error('Camera and microphone access requires a secure app connection. Please update FNI Cells Connect and try again.');
+      }
+      if (!navigator.mediaDevices?.getUserMedia) {
+        throw new Error('This Android app environment does not currently expose camera and microphone capture. Update Android System WebView and reopen FNI Cells Connect.');
+      }
+
       const stream = await navigator.mediaDevices.getUserMedia(constraints);
       this.localStream = stream;
       this.callbacks.onLocalStreamAvailable?.(stream);
@@ -227,7 +234,30 @@ export class LivekitCallingService {
       return stream;
     } catch (err: any) {
       if (err.name === 'NotAllowedError' || err.name === 'PermissionDeniedError') {
-        throw new Error('Microphone or Camera permission was denied. Please allow device access in your browser settings.');
+        // Android WebView can reject getUserMedia even when the Android app-level
+        // CAMERA/RECORD_AUDIO grants are already enabled. Query the web permission
+        // state where supported so we do not send users through a needless
+        // "allow permission" loop when the OS grants are already present.
+        const permissionState = async (name: 'camera' | 'microphone'): Promise<PermissionState | 'unknown'> => {
+          try {
+            if (!navigator.permissions?.query) return 'unknown';
+            const status = await navigator.permissions.query({ name: name as PermissionName });
+            return status.state;
+          } catch {
+            return 'unknown';
+          }
+        };
+        const [cameraState, microphoneState] = await Promise.all([
+          callType === 'video' ? permissionState('camera') : Promise.resolve('granted' as PermissionState),
+          permissionState('microphone'),
+        ]);
+        if (cameraState === 'granted' && microphoneState === 'granted') {
+          throw new Error('Android reports that camera and microphone access are already allowed, but the in-app WebView refused media capture. Close other apps using the camera or microphone, fully close FNI Cells Connect, and reopen it. If this continues, update Android System WebView.');
+        }
+        if (cameraState === 'denied' || microphoneState === 'denied') {
+          throw new Error('FNI Cells Connect does not currently have the required Android camera or microphone access. Open Android Settings → Apps → FNI Cells Connect → Permissions and enable Camera and Microphone, then reopen the app.');
+        }
+        throw new Error('Android could not start camera or microphone access. Check that Camera and Microphone are enabled for FNI Cells Connect in Android Settings → Apps → Permissions, close any other app using them, and try again.');
       }
       if (err.name === 'NotFoundError') {
         throw new Error('No camera or microphone device found on this system.');

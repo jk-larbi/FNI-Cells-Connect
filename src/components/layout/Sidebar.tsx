@@ -106,6 +106,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
     { id: 'reports-hub', label: 'Reports', icon: (props: any) => <AdminMaterialIcon name="description" {...props} />, colorKey: 'emerald' },
     { id: 'evangelism', label: 'Evangelism', icon: (props: any) => <AdminMaterialIcon name="favorite_border" {...props} />, colorKey: 'flame' },
     { id: 'ministry-hub', label: 'Ministry', icon: (props: any) => <AdminMaterialIcon name="account_balance_wallet" {...props} />, colorKey: 'slate' },
+    { id: 'messages' as AppNavTab, label: 'Communications Hub', icon: (props: any) => <AdminMaterialIcon name="forum" {...props} />, colorKey: 'azure' },
     { id: 'quiet-time', label: 'Quiet Time', icon: (props: any) => <AdminMaterialIcon name="menu_book" {...props} />, colorKey: 'gold' },
     { id: 'more-hub', label: 'More', icon: (props: any) => <AdminMaterialIcon name="more_horiz" {...props} />, colorKey: 'slate' },
   ];
@@ -161,7 +162,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
       <aside
         className={`fixed top-0 bottom-0 left-0 pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)] ${
           'z-50 shadow-2xl'
-        } flex flex-col justify-between transition-all duration-200 ease-out motion-reduce:transition-none fni-glass-sidebar ${!isAdmin ? 'fni-tutor-stitch-sidebar' : ''} ${
+        } flex flex-col justify-between transition-all duration-200 ease-out motion-reduce:transition-none fni-glass-sidebar fni-tutor-stitch-sidebar ${
           isOpen
             ? 'translate-x-0'
             : isOverlayMode

@@ -36,3 +36,12 @@ assert.match(styles, /fni-auth-orbit/, 'auth portal must use the new subtle back
 assert.match(styles, /prefers-reduced-motion:reduce/, 'auth motion must respect reduced-motion preferences');
 assert.match(styles, /data-auth-view="admin-login".*?fni-auth-card/s, 'administrator login must receive the refreshed card styling');
 
+
+const sidebar = read('../src/components/layout/Sidebar.tsx');
+const header = read('../src/components/layout/Header.tsx');
+assert.match(sidebar, /id: 'messages' as AppNavTab, label: 'Communications Hub'/, 'administrator navigation must expose the Communications Hub directly');
+assert.match(sidebar, /fni-tutor-stitch-sidebar/, 'administrator and tutor sidebars must share the Stitch visual treatment');
+assert.match(header, /fni-tutor-stitch-header/, 'administrator and tutor headers must share the Stitch visual treatment');
+assert.match(styles, /\.fni-admin-stitch-shell \.fni-tutor-stitch-sidebar/, 'administrator portal must use the shared light Stitch sidebar');
+assert.match(styles, /html\.dark \.fni-admin-stitch-shell \.fni-tutor-stitch-sidebar/, 'shared administrator styling must retain dark-mode contrast');
+console.log('Administrator shared Stitch styling and direct Communications Hub navigation checks passed.');
