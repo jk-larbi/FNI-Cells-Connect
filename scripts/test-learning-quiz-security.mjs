@@ -27,6 +27,10 @@ assert.match(schedulingMigration, /learning_quiz_result_audit/i);
 assert.match(schedulingMigration, /enable row level security/i);
 assert.match(schedulingMigration, /revoke all on public\.learning_quiz_result_audit from anon, authenticated, public/i);
 assert.match(schedulingMigration, /attachments jsonb/i);
+assert.match(schedulingMigration, /create policy learning_quiz_questions_published_read/i);
+assert.match(schedulingMigration, /cron\.schedule/i);
+assert.match(schedulingMigration, /fni-quiz-lifecycle-notifications/i);
+assert.match(schedulingMigration, /interval '15 minutes'/i);
 
 
 assert.match(edge, /auth\.getUser\(\)/);
