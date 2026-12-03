@@ -522,19 +522,88 @@ Deno.serve(async (req) => {
     return json({ success: true });
   }
 
-  if (action === "release_all") {
+  if (action === "release_all" || action === "release_results") {
     const denied = requireAdmin(); if (denied) return denied;
-    if (!body.quizId) return fail("Quiz ID is required");
-    const { data: attempts, error } = await db.from("learning_quiz_attempts").select("id,tutor_id")
-      .eq("quiz_id", body.quizId).eq("grading_status", "graded");
+    if (action === "release_all" && !body.quizId) return fail("Quiz ID is required");
+    const attemptIds = Array.isArray(body.attemptIds) ? body.attemptIds.map((id: unknown) => String(id)) : [];
+    const cellIds = Array.isArray(body.cellIds) ? body.cellIds.map((id: unknown) => String(id)) : [];
+    let query = db.from("learning_quiz_attempts").select("id,quiz_id,tutor_id,cell_id,score,total_possible,feedback")
+      .eq("grading_status", "graded").eq("results_released", false);
+    if (body.quizId) query = query.eq("quiz_id", body.quizId);
+    if (attemptIds.length) query = query.in("id", attemptIds);
+    if (cellIds.length) query = query.in("cell_id", cellIds);
+    if (action === "release_results" && !body.quizId && !attemptIds.length && !cellIds.length) {
+      return fail("Choose a quiz, one or more attempts, or target cells.");
+    }
+    const { data: attempts, error } = await query;
     if (error) return fail("Could not load quiz attempts", 500);
     for (const attempt of attempts || []) {
-      const { error: updateError } = await db.from("learning_quiz_attempts").update({ results_released: true }).eq("id", attempt.id);
-      if (updateError) return fail("Could not release all quiz results", 500);
-      await syncState(body.quizId, attempt.tutor_id, "results_released", attempt.id);
+      const { error: updateError } = await db.from("learning_quiz_attempts")
+        .update({ results_released: true }).eq("id", attempt.id);
+      if (updateError) return fail("Could not release quiz results", 500);
+      const { error: auditError } = await db.from("learning_quiz_result_audit").insert({
+        quiz_id: attempt.quiz_id, attempt_id: attempt.id, tutor_id: attempt.tutor_id, changed_by: profile.id,
+        action: "released", previous_score: attempt.score, new_score: attempt.score,
+        previous_total: attempt.total_possible, new_total: attempt.total_possible,
+        previous_feedback: attempt.feedback, new_feedback: attempt.feedback,
+        details: { release_scope: attemptIds.length ? "individual" : cellIds.length ? "selected_cells" : "quiz" },
+      });
+      if (auditError) console.error("Quiz release audit write failed:", auditError.message);
+      await syncState(attempt.quiz_id, attempt.tutor_id, "results_released", attempt.id);
     }
-    await db.from("learning_quizzes").update({ results_released: true }).eq("id", body.quizId);
-    return json({ success: true, released: (attempts || []).length });
+    if (body.quizId && !cellIds.length && !attemptIds.length) {
+      await db.from("learning_quizzes").update({ results_released: true }).eq("id", body.quizId);
+    }
+    return json({ success: true, released: (attempts || []).length, recipients: (attempts || []).map((a: any) => a.tutor_id) });
+  }
+
+  if (action === "get_community_analytics") {
+    if (!isAdmin && profile.role !== "tutor") return fail("Tutor access required", 403);
+    const { data: attempts, error } = await db.from("learning_quiz_attempts")
+      .select("quiz_id,cell_id,cell_name,score,total_possible,percentage,completed_at")
+      .eq("results_released", true).eq("grading_status", "graded");
+    if (error) return fail("Could not load community quiz analytics", 500);
+    const rows = attempts || [];
+    const quizIds = [...new Set(rows.map((a: any) => a.quiz_id))];
+    const { data: quizRows } = quizIds.length
+      ? await db.from("learning_quizzes").select("id,title,passing_score").in("id", quizIds)
+      : { data: [] as any[] };
+    const titleMap = new Map((quizRows || []).map((q: any) => [q.id, q]));
+    const aggregate = (items: any[]) => {
+      const scores = items.map((a: any) => Number(a.percentage || 0));
+      const marks = items.reduce((sum: number, a: any) => sum + Number(a.score || 0), 0);
+      const possible = items.reduce((sum: number, a: any) => sum + Number(a.total_possible || 0), 0);
+      const passCount = items.filter((a: any) => {
+        const quiz: any = titleMap.get(a.quiz_id);
+        return Number(a.percentage || 0) >= Number(quiz?.passing_score ?? 70);
+      }).length;
+      return {
+        participants: new Set(items.map((a: any) => a.cell_id + ":" + a.quiz_id)).size,
+        completedAttempts: items.length,
+        averageScore: scores.length ? Math.round(scores.reduce((x, y) => x + y, 0) / scores.length) : 0,
+        highestScore: scores.length ? Math.max(...scores) : 0,
+        lowestScore: scores.length ? Math.min(...scores) : 0,
+        passRate: items.length ? Math.round(passCount / items.length * 100) : 0,
+        marksAccumulated: marks, marksPossible: possible,
+      };
+    };
+    const byQuiz = quizIds.map((id: string) => {
+      const items = rows.filter((a: any) => a.quiz_id === id);
+      const quiz: any = titleMap.get(id);
+      return { quizId: id, title: quiz?.title || "Quiz", ...aggregate(items) };
+    });
+    const cellNames = [...new Set(rows.map((a: any) => a.cell_name || "Unassigned"))];
+    const byCell = cellNames.map((cell: string) => ({
+      cellName: cell, ...aggregate(rows.filter((a: any) => (a.cell_name || "Unassigned") === cell)),
+    }));
+    const distribution = [
+      { band: "0–49%", count: rows.filter((a: any) => Number(a.percentage) < 50).length },
+      { band: "50–69%", count: rows.filter((a: any) => Number(a.percentage) >= 50 && Number(a.percentage) < 70).length },
+      { band: "70–79%", count: rows.filter((a: any) => Number(a.percentage) >= 70 && Number(a.percentage) < 80).length },
+      { band: "80–89%", count: rows.filter((a: any) => Number(a.percentage) >= 80 && Number(a.percentage) < 90).length },
+      { band: "90–100%", count: rows.filter((a: any) => Number(a.percentage) >= 90).length },
+    ];
+    return json({ ...aggregate(rows), byQuiz, byCell, distribution, generatedAt: new Date().toISOString() });
   }
 
   return fail("Unsupported learning quiz action", 400);
