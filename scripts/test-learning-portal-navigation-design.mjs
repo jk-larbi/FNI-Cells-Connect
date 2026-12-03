@@ -10,6 +10,7 @@ const design = read('../src/components/learning/learningPortalTutorDesign.css');
 
 assert.match(sidebar, /\{ id: 'cells-hub', label: 'Cells'/, 'Admin Cells navigation must open the Cells landing page directly.');
 assert.doesNotMatch(sidebar, /\{ id: 'cells-dropdown', label: 'Cells'/, 'Cells must not be declared as a dropdown.');
+assert.doesNotMatch(sidebar, /cells-dropdown|isCellsExpanded|cellsSubItems/, 'Cells dropdown state and submenu implementation must be removed.');
 assert.match(sidebar, /\{ id: 'my-cell' as AppNavTab, label: 'Cells'/, 'Tutor navigation must use the same Cells label.');
 assert.match(appLayout, /\{ id: 'my-cell' as AppNavTab, label: 'Cells'/, 'Tutor mobile navigation must use the same Cells label.');
 assert.match(portal, /learningPortalTutorDesign\.css/, 'The shared learning portal must load the tutor Stitch design.');
