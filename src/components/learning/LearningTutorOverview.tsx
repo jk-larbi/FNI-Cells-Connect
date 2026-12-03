@@ -43,6 +43,31 @@ export const LearningTutorOverview: React.FC<Props> = props => {
         <article><span>Completed activities</span><strong>{completedActivitiesCount}</strong><small>Assignments and quizzes completed</small></article>
       </section>
 
+      <section className="fni-lt-modules" aria-label="Learning spaces">
+        <div className="fni-lt-section-heading">
+          <div>
+            <h2>Your learning spaces</h2>
+            <p>Open a section to continue your learning and track your progress.</p>
+          </div>
+        </div>
+        <div className="fni-lt-module-grid">
+          {modules.map(module => {
+            const Icon = module.icon;
+            return (
+              <button type="button" key={module.id} className="fni-lt-module-card" onClick={() => onNavigateSection(module.id)}>
+                <span className="fni-lt-module-icon"><Icon className="h-4 w-4" /></span>
+                <span className="fni-lt-module-copy">
+                  <strong>{module.title}</strong>
+                  <small>{module.description}</small>
+                </span>
+                <span className="fni-lt-module-count">{typeof module.count === 'number' ? module.count : 0}</span>
+                <ChevronRight className="fni-lt-module-arrow h-4 w-4" />
+              </button>
+            );
+          })}
+        </div>
+      </section>
+
       <section className="fni-lt-two-column fni-lt-reference-panels">
         <article className="fni-lt-panel" aria-label="Pending assignments and quizzes">
           <div className="fni-lt-panel-heading"><div><div><h2>Pending assignments &amp; quizzes</h2><p>Published assessments that still need your attention.</p></div></div><button type="button" onClick={() => onNavigateSection('assignments')}>View all <ArrowUpRight className="h-4 w-4" /></button></div>
