@@ -425,7 +425,6 @@ Deno.serve(async (req) => {
     const { data: attempts, error } = await query;
     if (error) return fail("Could not load quiz attempts: " + error.message, 500);
     const rows = attempts || [];
-    const releasedRows = rows.filter((a: any) => a.results_released && a.grading_status === 'graded');
     const quizIds = [...new Set(rows.map((a: any) => a.quiz_id))];
     const keyMap = new Map<string, any>();
     if (quizIds.length) {
@@ -567,6 +566,7 @@ Deno.serve(async (req) => {
       .not("completed_at", "is", null);
     if (error) return fail("Could not load community quiz analytics", 500);
     const rows = attempts || [];
+    const releasedRows = rows.filter((a: any) => a.results_released && a.grading_status === 'graded');
     const quizIds = [...new Set(rows.map((a: any) => a.quiz_id))];
     const { data: quizRows } = quizIds.length
       ? await db.from("learning_quizzes").select("id,title,passing_score,audience_scope,target_cell_ids").in("id", quizIds)
