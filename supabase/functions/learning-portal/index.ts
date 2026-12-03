@@ -568,9 +568,11 @@ Deno.serve(async (req) => {
     const rows = attempts || [];
     const quizIds = [...new Set(rows.map((a: any) => a.quiz_id))];
     const { data: quizRows } = quizIds.length
-      ? await db.from("learning_quizzes").select("id,title,passing_score").in("id", quizIds)
+      ? await db.from("learning_quizzes").select("id,title,passing_score,audience_scope,target_cell_ids").in("id", quizIds)
       : { data: [] as any[] };
     const titleMap = new Map((quizRows || []).map((q: any) => [q.id, q]));
+    const { data: activeTutors } = await db.from("profiles").select("id,cell_id")
+      .eq("role", "tutor").eq("is_active", true);
     const aggregate = (items: any[]) => {
       const scores = items.map((a: any) => Number(a.percentage || 0));
       const marks = items.reduce((sum: number, a: any) => sum + Number(a.score || 0), 0);
@@ -592,8 +594,18 @@ Deno.serve(async (req) => {
     const byQuiz = quizIds.map((id: string) => {
       const items = rows.filter((a: any) => a.quiz_id === id);
       const quiz: any = titleMap.get(id);
-      return { quizId: id, title: quiz?.title || "Quiz", ...aggregate(items) };
-    });
+      const eligibleParticipants = quiz?.audience_scope === "selected_cells"
+        ? (activeTutors || []).filter((t: any) => (quiz.target_cell_ids || []).includes(t.cell_id)).length
+        : (activeTutors || []).length;
+      const latestCompletedAt = items.map((a: any) => a.completed_at).sort().pop() || null;
+      const stats = aggregate(items);
+      return {
+        quizId: id, title: quiz?.title || "Quiz", ...stats,
+        eligibleParticipants,
+        completionRate: eligibleParticipants ? Math.round(stats.participants / eligibleParticipants * 100) : 0,
+        latestCompletedAt,
+      };
+    }).sort((a: any, b: any) => String(a.latestCompletedAt || "").localeCompare(String(b.latestCompletedAt || "")));
     const cellNames = [...new Set(rows.map((a: any) => a.cell_name || "Unassigned"))];
     const byCell = cellNames.map((cell: string) => {
       const cellRows = rows.filter((a: any) => (a.cell_name || "Unassigned") === cell);
