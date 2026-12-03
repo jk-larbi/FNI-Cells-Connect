@@ -438,7 +438,8 @@ export const LearningQuizzesView: React.FC<LearningQuizzesViewProps> = ({
       return;
     }
 
-    const allQuestions = [...mcqQuestions, ...subjectiveQuestions];
+    const allQuestions = [...mcqQuestions, ...subjectiveQuestions].filter(q => String(q.question_text || '').trim().length > 0);
+    const questionsToSave = publishStatus === 'scheduled' ? [] : allQuestions;
     if (publishStatus === 'published' && allQuestions.length === 0) {
       alert('Upload at least one question before publishing the quiz.');
       return;
@@ -487,7 +488,7 @@ export const LearningQuizzesView: React.FC<LearningQuizzesViewProps> = ({
             result_release_policy: resultReleasePolicy,
           },
         },
-        allQuestions,
+        questionsToSave,
         currentUser || { id: 'admin-1' }
       );
 
@@ -809,7 +810,9 @@ export const LearningQuizzesView: React.FC<LearningQuizzesViewProps> = ({
                             </span>
                           )}
 
-                          {quiz.has_mcq && quiz.has_subjective ? (
+                          {!quiz.has_mcq && !quiz.has_subjective ? (
+                            <span className="px-2 py-0.5 rounded-full bg-amber-50 text-amber-800 dark:bg-amber-950/30 dark:text-amber-200 text-[10px] font-bold">Questions Pending</span>
+                          ) : quiz.has_mcq && quiz.has_subjective ? (
                             <span className="px-2 py-0.5 rounded-full bg-violet-50 text-violet-800 dark:bg-violet-950/40 dark:text-violet-300 text-[10px] font-bold">
                               MCQ + Written
                             </span>
