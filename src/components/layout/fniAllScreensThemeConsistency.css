@@ -690,3 +690,35 @@ html.dark #root .fni-admin-stitch-shell .mobile-bottom-nav button[aria-current="
 html.dark #root .fni-admin-stitch-shell .mobile-bottom-nav button[aria-current="page"] svg {
   color: #E5B85C !important;
 }
+
+
+/* Dark-mode navigation icon contrast: keep outline icons visible on both
+   inactive and active sidebar items without forcing outline paths to fill. */
+html.dark #root :is(.fni-glass-sidebar,.fni-tutor-stitch-sidebar) nav button svg {
+  display: block !important;
+  width: 1.125rem;
+  height: 1.125rem;
+  flex: 0 0 auto;
+  color: #C5D1DF !important;
+  stroke: currentColor !important;
+  opacity: 1 !important;
+}
+html.dark #root :is(.fni-glass-sidebar,.fni-tutor-stitch-sidebar) nav button svg :is(path,rect,circle,ellipse,polygon,line,polyline) {
+  stroke: currentColor !important;
+}
+html.dark #root :is(.fni-glass-sidebar,.fni-tutor-stitch-sidebar) nav button[aria-current="page"] svg {
+  color: #F0C66B !important;
+  stroke: currentColor !important;
+}
+html.dark #root :is(.fni-glass-sidebar,.fni-tutor-stitch-sidebar) nav button:not([aria-current="page"]) .text-slate-400,
+html.dark #root :is(.fni-glass-sidebar,.fni-tutor-stitch-sidebar) nav button:not([aria-current="page"]) .text-slate-500 {
+  color: #C5D1DF !important;
+}
+html.dark #root .fni-more-action .fni-more-icon svg {
+  color: #F0C66B !important;
+  stroke: currentColor !important;
+  opacity: 1 !important;
+}
+html.dark #root .fni-more-action .fni-more-icon svg :is(path,rect,circle,ellipse,polygon,line,polyline) {
+  stroke: currentColor !important;
+}
