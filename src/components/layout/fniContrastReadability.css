@@ -187,8 +187,6 @@ html:not(.dark) #root .fni-quiet-time-hero button.bg-white\/10 {
   min-width: 0;
   font-size: 16px;
   line-height: 1.45;
-  -webkit-appearance: none;
-  appearance: none;
 }
 #root .fni-quiet-time-journal textarea {
   min-height: 5.5rem;
