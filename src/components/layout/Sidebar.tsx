@@ -11,7 +11,7 @@ import {
   LayoutDashboard, Users, FileText, Heart, Wallet, MoreHorizontal,
   ClipboardPlus, HandHeart, GraduationCap, Contact, Headset, MessagesSquare,
   Video, History, Bell, UserCircle, UserCog, MapPin, CalendarDays,
-  ClipboardList, ClipboardCheck, BarChart3, BookOpen, BookHeart,
+  ClipboardList, ClipboardCheck, BarChart3, BookOpen,
 } from 'lucide-react';
 import {
   TelegramCellsIcon,
@@ -117,7 +117,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
     { id: 'reports-hub', label: 'Reports', icon: (props: any) => <AdminMaterialIcon name="description" {...props} />, colorKey: 'emerald' },
     { id: 'evangelism', label: 'Evangelism', icon: (props: any) => <AdminMaterialIcon name="favorite_border" {...props} />, colorKey: 'flame' },
     { id: 'ministry-hub', label: 'Ministry', icon: (props: any) => <AdminMaterialIcon name="account_balance_wallet" {...props} />, colorKey: 'slate' },
-    { id: 'quiet-time', label: 'Quiet Time', icon: BookHeart, colorKey: 'gold' },
+    { id: 'quiet-time', label: 'Quiet Time', icon: (props: any) => <AdminMaterialIcon name="menu_book" {...props} />, colorKey: 'gold' },
     { id: 'more-hub', label: 'More', icon: (props: any) => <AdminMaterialIcon name="more_horiz" {...props} />, colorKey: 'slate' },
   ];
 
@@ -129,7 +129,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
     { id: 'submit-evangelism-report' as AppNavTab, label: 'Submit Evangelism Report', icon: (props: any) => <AdminMaterialIcon name="volunteer_activism" {...props} />, colorKey: 'flame' },
     { id: 'my-reports' as AppNavTab, label: 'My Reports', icon: (props: any) => <AdminMaterialIcon name="description" {...props} />, colorKey: 'emerald' },
     { id: 'learning-portal' as AppNavTab, label: 'Learning Portal', icon: (props: any) => <AdminMaterialIcon name="school" {...props} />, isExpandable: true, colorKey: 'purple' },
-    { id: 'quiet-time' as AppNavTab, label: 'Quiet Time', icon: BookHeart, colorKey: 'gold' },
+    { id: 'quiet-time' as AppNavTab, label: 'Quiet Time', icon: (props: any) => <AdminMaterialIcon name="menu_book" {...props} />, colorKey: 'gold' },
     { id: 'evangelism-contacts' as AppNavTab, label: 'Evangelism Contacts', icon: (props: any) => <AdminMaterialIcon name="contact_phone" {...props} />, colorKey: 'teal' },
     { id: 'follow-ups' as AppNavTab, label: 'Follow-ups', icon: (props: any) => <AdminMaterialIcon name="support_agent" {...props} />, colorKey: 'teal' },
     { id: 'messages' as AppNavTab, label: 'Communications Hub', icon: (props: any) => <AdminMaterialIcon name="forum" {...props} />, colorKey: 'azure' },
