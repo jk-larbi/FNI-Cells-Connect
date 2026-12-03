@@ -508,7 +508,7 @@ Deno.serve(async (req) => {
     const { error: updateError } = await db.from("learning_quiz_attempts").update({
       question_grades: grades, score, total_possible: total, percentage,
       passed: percentage >= Number((await db.from("learning_quizzes").select("passing_score").eq("id", attempt.quiz_id).single()).data?.passing_score || 70),
-      status: "graded", grading_status: "graded", results_released: Boolean(body.releaseResults),
+      status: "graded", grading_status: "graded", results_released: Boolean(body.releaseResults), released_at: body.releaseResults ? new Date().toISOString() : null,
       feedback: nextFeedback, graded_by: profile.full_name || profile.id, graded_at: new Date().toISOString(),
     }).eq("id", attempt.id);
     if (updateError) return fail("Could not save grading: " + updateError.message, 500);
@@ -541,7 +541,7 @@ Deno.serve(async (req) => {
     if (error) return fail("Could not load quiz attempts", 500);
     for (const attempt of attempts || []) {
       const { error: updateError } = await db.from("learning_quiz_attempts")
-        .update({ results_released: true }).eq("id", attempt.id);
+        .update({ results_released: true, released_at: new Date().toISOString() }).eq("id", attempt.id);
       if (updateError) return fail("Could not release quiz results", 500);
       const { error: auditError } = await db.from("learning_quiz_result_audit").insert({
         quiz_id: attempt.quiz_id, attempt_id: attempt.id, tutor_id: attempt.tutor_id, changed_by: profile.id,
