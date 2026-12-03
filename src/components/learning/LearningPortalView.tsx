@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { useBackHandler } from '../../hooks/useBackHandler';
 import {
   GraduationCap,
@@ -49,6 +49,8 @@ export const LearningPortalView: React.FC<LearningPortalViewProps> = ({
 }) => {
   const { currentUser, isAdmin } = useAuth();
   const [activeSection, setActiveSection] = useState<LearningPortalSection>(initialSection);
+  const sectionContentRef = useRef<HTMLDivElement>(null);
+  const previousSectionRef = useRef<LearningPortalSection>(initialSection);
 
   // Back navigation interceptor: return to Overview from any sub-section
   useBackHandler(() => {
@@ -100,6 +102,18 @@ export const LearningPortalView: React.FC<LearningPortalViewProps> = ({
       setActiveSection(initialSection);
     }
   }, [initialSection]);
+
+  // On phones, move the selected learning workspace into view so it is not
+  // left below the fold after switching sections from the horizontal tab rail.
+  useEffect(() => {
+    if (previousSectionRef.current === activeSection) return;
+    previousSectionRef.current = activeSection;
+    if (typeof window === 'undefined' || window.innerWidth > 760) return;
+    const frame = window.requestAnimationFrame(() => {
+      sectionContentRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+    return () => window.cancelAnimationFrame(frame);
+  }, [activeSection]);
 
   const loadPortalData = async () => {
     setIsLoading(true);
@@ -248,7 +262,7 @@ export const LearningPortalView: React.FC<LearningPortalViewProps> = ({
             })}
           </nav>
 
-          <div className="fni-learning-section-content min-w-0">
+          <div ref={sectionContentRef} className="fni-learning-section-content min-w-0">
             {activeSection === 'overview' && (
               <LearningOverviewView
                 onNavigateSection={sec => setActiveSection(sec)}
