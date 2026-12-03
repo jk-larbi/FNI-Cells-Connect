@@ -559,6 +559,30 @@ Deno.serve(async (req) => {
     return json({ success: true, released: (attempts || []).length, recipients: (attempts || []).map((a: any) => a.tutor_id) });
   }
 
+  if (action === "get_result_audit") {
+    const denied = requireAdmin(); if (denied) return denied;
+    const { data: auditRows, error: auditReadError } = await db.from("learning_quiz_result_audit")
+      .select("id,quiz_id,attempt_id,tutor_id,changed_by,action,previous_score,new_score,previous_total,new_total,previous_feedback,new_feedback,details,created_at")
+      .order("created_at", { ascending: false })
+      .limit(300);
+    if (auditReadError) return fail("Could not load quiz result audit history", 500);
+    const rows = auditRows || [];
+    const profileIds = [...new Set(rows.flatMap((row: any) => [row.tutor_id, row.changed_by]).filter(Boolean))];
+    const quizIds = [...new Set(rows.map((row: any) => row.quiz_id).filter(Boolean))];
+    const [profilesResult, quizzesResult] = await Promise.all([
+      profileIds.length ? db.from("profiles").select("id,full_name").in("id", profileIds) : Promise.resolve({ data: [] }),
+      quizIds.length ? db.from("learning_quizzes").select("id,title").in("id", quizIds) : Promise.resolve({ data: [] }),
+    ]);
+    const names = new Map((profilesResult.data || []).map((item: any) => [item.id, item.full_name || item.id]));
+    const titles = new Map((quizzesResult.data || []).map((item: any) => [item.id, item.title || item.id]));
+    return json(rows.map((row: any) => ({
+      ...row,
+      quiz_title: titles.get(row.quiz_id) || row.quiz_id,
+      tutor_name: names.get(row.tutor_id) || row.tutor_id || "Unknown tutor",
+      changed_by_name: names.get(row.changed_by) || row.changed_by || "System",
+    })));
+  }
+
   if (action === "get_community_analytics") {
     if (!isAdmin && profile.role !== "tutor") return fail("Tutor access required", 403);
     const { data: attempts, error } = await db.from("learning_quiz_attempts")
