@@ -62,6 +62,7 @@ import { useCall } from '../../context/CallContext';
 import { NotificationCenterModal } from '../notifications/NotificationCenterModal';
 import { AccountSettingsModal } from '../auth/AccountSettingsModal';
 import { LearningPortalView } from '../learning/LearningPortalView';
+import { QuietTimeView } from '../quiet-time/QuietTimeView';
 import { LearningPortalSection } from '../../types/learning';
 import { LatestAndroidUpdate } from '../common/LatestAndroidUpdate';
 import type { VisualViewportState } from '../../hooks/useVisualViewport';
@@ -606,6 +607,9 @@ export const AppLayout: React.FC<{ viewportState: VisualViewportState }> = ({ vi
                 onToggleSidebar={() => setIsSidebarOpen(prev => !prev)}
               />
             )}
+
+            {/* Standalone Quiet Time module (not part of the Learning Portal carousel) */}
+            {effectiveTab === 'quiet-time' && <QuietTimeView />}
 
             {/* Shared notifications tab */}
             {effectiveTab === 'notifications' && (
