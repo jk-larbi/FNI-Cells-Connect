@@ -17,6 +17,17 @@ assert.match(navigationCss, /\.fni-glass-sidebar nav > button/, 'Sidebar typogra
 assert.doesNotMatch(navigationCss, /\.fni-tutor-stitch-sidebar/, 'Navigation typography must not be tutor-only.');
 
 for (const title of [
+  'Ministry settings',
+  'Security & access',
+  'Audit trail',
+  'Account & profile',
+  'Help & support',
+  'Analytics',
+]) {
+  assert.ok(more.includes("title: '" + title + "'"), 'Admin More must include ' + title + '.');
+}
+
+for (const title of [
   'Cell leaders',
   'Cell location history',
   'Cell activity history',
@@ -29,13 +40,14 @@ for (const title of [
   'Report history',
   'Reporting deadlines',
   'Learning Portal',
-  'Analytics',
   'Notifications',
-  'Account & profile',
-  'Help & support',
 ]) {
-  assert.ok(more.includes("title: '" + title + "'"), 'Admin More must include ' + title + '.');
+  assert.ok(!more.includes("title: '" + title + "'"), 'Admin More must not duplicate hamburger navigation item ' + title + '.');
 }
+
+assert.match(navigationCss, /\.fni-glass-sidebar nav > button/, 'Sidebar navigation must keep shared readable icon styling.');
+assert.match(read('../src/components/layout/fniAllScreensThemeConsistency.css'), /Dark mode icon visibility/, 'Dark mode must enforce visible navigation and More icons.');
+
 
 assert.match(more, /onOpenAccountSettings/, 'Admin More must expose the account/profile destination.');
 assert.match(appLayout, /onOpenAccountSettings=\{\(\) => \{ setAccountSettingsInitialSection\('menu'\); setIsAccountSettingsOpen\(true\); \}\}/, 'More must open the same account settings entry point as the sidebar.');
