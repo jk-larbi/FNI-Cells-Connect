@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 
 const migration = readFileSync('supabase/migrations/20261120145000_secure_learning_quiz_tables_and_answer_key_isolation.sql', 'utf8');
 const retryMigration = readFileSync('supabase/migrations/20261120145300_make_quiz_attempt_submission_idempotent.sql', 'utf8');
+const schedulingMigration = readFileSync('supabase/migrations/20261203150000_quiz_scheduling_audience_and_result_audit.sql', 'utf8');
 const edge = readFileSync('supabase/functions/learning-portal/index.ts', 'utf8');
 const service = readFileSync('src/services/learningService.ts', 'utf8');
 const quizView = readFileSync('src/components/learning/LearningQuizzesView.tsx', 'utf8');
@@ -20,6 +21,13 @@ assert.match(migration, /alter table public\.learning_quiz_answer_keys enable ro
 assert.match(migration, /learning_quiz_sync_state_owner_read/i);
 assert.match(migration, /updated_at timestamptz not null default now\(\)/i);
 assert.match(migration, /is_active boolean not null default true/i);
+assert.match(schedulingMigration, /status in \('draft','scheduled','published','archived'\)/i);
+assert.match(schedulingMigration, /audience_scope in \('all_tutors','selected_cells'\)/i);
+assert.match(schedulingMigration, /learning_quiz_result_audit/i);
+assert.match(schedulingMigration, /enable row level security/i);
+assert.match(schedulingMigration, /revoke all on public\.learning_quiz_result_audit from anon, authenticated, public/i);
+assert.match(schedulingMigration, /attachments jsonb/i);
+
 
 assert.match(edge, /auth\.getUser\(\)/);
 assert.match(edge, /ADMIN_ROLES/);
@@ -33,6 +41,13 @@ assert.match(edge, /is_active/);
 assert.match(edge, /scoreAutomaticText/);
 assert.match(edge, /action === "grade_attempt"/);
 assert.match(edge, /action === "release_all"/);
+assert.match(edge, /action === "release_results"/);
+assert.match(edge, /action === "get_community_analytics"/);
+assert.match(edge, /target_cell_ids/);
+assert.match(edge, /learning_quiz_result_audit/);
+assert.match(edge, /participants: new Set\(items\.map\(\(a: any\) => a\.tutor_id\)\)/);
+assert.match(edge, /filter\(\(cell: any\) => cell\.participants >= 3\)/);
+
 assert.match(edge, /results_released/);
 assert.match(edge, /awaiting_results/);
 assert.match(edge, /learning_quiz_answer_keys/);
@@ -41,8 +56,21 @@ assert.match(service, /functions\.invoke\('learning-portal'/);
 assert.doesNotMatch(service, /from\(['"]learning_quiz_answer_keys['"]\)/);
 assert.match(service, /action: 'submit_attempt'/);
 assert.match(service, /action: 'get_attempts'/);
+assert.match(service, /getQuizTargetCells/);
+assert.match(service, /questions_uploaded/);
+assert.match(service, /releaseQuizResults/);
+assert.match(service, /getCommunityQuizAnalytics/);
+assert.match(service, /Africa\/Accra/);
+
 assert.match(quizView, /startQuizAttempt\(quiz\.id/);
 assert.match(quizView, /quizSessionId/);
+assert.match(quizView, /handleSaveQuiz\('scheduled'\)/);
+assert.match(quizView, /Selected cells only/);
+assert.match(quizView, /Questions not uploaded yet/);
+assert.match(quizView, /Community Performance/);
+assert.match(quizView, /Release Results/);
+assert.match(quizView, /Publish Questions/);
+
 assert.match(quizView, /saveQuizDraftAnswers\(activeQuizForTest\.id/);
 assert.match(authContext, /fni_learning_quiz_questions_v2/);
 assert.match(authContext, /privilegedRoles/);
