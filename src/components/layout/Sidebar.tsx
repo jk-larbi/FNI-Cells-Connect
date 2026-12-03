@@ -250,7 +250,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                     : item.id === 'ministry-hub'
                       ? ['ministry-hub', 'follow-ups', 'finance', 'materials', 'messages', 'call-history'].includes(currentTab)
                       : item.id === 'more-hub'
-                        ? currentTab === 'more-hub' || currentTab === 'analytics' || currentTab === 'settings' || currentTab === 'notifications' || currentTab.startsWith('learning-')
+                        ? currentTab === 'more-hub' || currentTab === 'analytics' || currentTab === 'settings' || currentTab === 'notifications' || currentTab === 'cell-activity-history' || currentTab.startsWith('learning-')
                         : currentTab === item.id
                 : isLearning ? isLearningActive : isReports ? isReportsActive : currentTab === item.id;
 
