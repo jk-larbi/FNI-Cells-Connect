@@ -46,6 +46,7 @@ import {
   QuestionGradingDetail,
 } from '../../types/learning';
 import { LearningService } from '../../services/learningService';
+import { BarChart, Bar, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import './learningQuizzesStitch.css';
 
 interface LearningQuizzesViewProps {
@@ -60,7 +61,9 @@ export const LearningQuizzesView: React.FC<LearningQuizzesViewProps> = ({
   const { currentUser, isAdmin } = useAuth();
 
   // Top-level Navigation Mode (Catalog vs Admin Tutor Attempts)
-  const [activeTab, setActiveTab] = useState<'catalog' | 'monitoring'>('catalog');
+  const [activeTab, setActiveTab] = useState<'catalog' | 'monitoring' | 'community'>('catalog');
+  const [communityAnalytics, setCommunityAnalytics] = useState<any>(null);
+  const [isLoadingCommunityAnalytics, setIsLoadingCommunityAnalytics] = useState(false);
   const [catalogSearch, setCatalogSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState<'all' | 'scheduled' | 'published' | 'draft' | 'archived'>('all');
 
@@ -182,6 +185,17 @@ export const LearningQuizzesView: React.FC<LearningQuizzesViewProps> = ({
       });
     }
   }, [isAdmin, currentUser, quizzes]);
+
+  useEffect(() => {
+    if (activeTab !== 'community') return;
+    let cancelled = false;
+    setIsLoadingCommunityAnalytics(true);
+    LearningService.getCommunityQuizAnalytics()
+      .then(data => { if (!cancelled) setCommunityAnalytics(data); })
+      .catch(error => { console.warn('Community quiz analytics unavailable:', error); if (!cancelled) setCommunityAnalytics(null); })
+      .finally(() => { if (!cancelled) setIsLoadingCommunityAnalytics(false); });
+    return () => { cancelled = true; };
+  }, [activeTab]);
 
   // Load All Attempts for Admin
   useEffect(() => {
@@ -641,39 +655,25 @@ export const LearningQuizzesView: React.FC<LearningQuizzesViewProps> = ({
           </p>
         </div>
 
-        {/* Admin Navigation Tabs & Action */}
-        <div className="flex items-center gap-2">
-          {isAdmin && (
-            <div className="flex items-center bg-[#F5F7FA] dark:bg-[#172437] p-1 rounded-xl border border-[#E3E8EF] dark:border-[#26384d]">
-              <button
-                type="button"
-                onClick={() => setActiveTab('catalog')}
-                className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
-                  activeTab === 'catalog'
-                    ? 'bg-[#142B4A] text-white shadow-2xs'
-                    : 'text-[#667085] dark:text-slate-400 hover:text-[#182230]'
-                }`}
-              >
-                Quiz List
-              </button>
-              <button
-                type="button"
-                onClick={() => setActiveTab('monitoring')}
-                className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5 ${
-                  activeTab === 'monitoring'
-                    ? 'bg-[#142B4A] text-white shadow-2xs'
-                    : 'text-[#667085] dark:text-slate-400 hover:text-[#182230]'
-                }`}
-              >
+        {/* Quiz, results and community navigation */}
+        <div className="flex flex-wrap items-center gap-2">
+          <div className="flex items-center gap-1 bg-[#F5F7FA] dark:bg-[#172437] p-1 rounded-xl border border-[#E3E8EF] dark:border-[#26384d]">
+            <button type="button" onClick={() => setActiveTab('catalog')}
+              className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${activeTab === 'catalog' ? 'bg-[#142B4A] text-white shadow-2xs' : 'text-[#667085] dark:text-slate-400'}`}>
+              {isAdmin ? 'Quiz List' : 'Upcoming Quizzes'}
+            </button>
+            {isAdmin && (
+              <button type="button" onClick={() => setActiveTab('monitoring')}
+                className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5 ${activeTab === 'monitoring' ? 'bg-[#142B4A] text-white shadow-2xs' : 'text-[#667085] dark:text-slate-400'}`}>
                 <span>Attempt Monitoring</span>
-                {pendingGradingCount > 0 && (
-                  <span className="px-1.5 py-0.2 rounded-full bg-amber-500 text-white text-[10px] font-black">
-                    {pendingGradingCount}
-                  </span>
-                )}
+                {pendingGradingCount > 0 && <span className="px-1.5 py-0.2 rounded-full bg-amber-500 text-white text-[10px] font-black">{pendingGradingCount}</span>}
               </button>
-            </div>
-          )}
+            )}
+            <button type="button" onClick={() => setActiveTab('community')}
+              className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${activeTab === 'community' ? 'bg-[#142B4A] text-white shadow-2xs' : 'text-[#667085] dark:text-slate-400'}`}>
+              Community Results
+            </button>
+          </div>
 
           {isAdmin && (
             <button
@@ -934,6 +934,92 @@ export const LearningQuizzesView: React.FC<LearningQuizzesViewProps> = ({
       {/* ========================================================================= */}
       {/* 3. TAB 2: ADMIN ATTEMPT MONITORING & GRADING QUEUE                         */}
       {/* ========================================================================= */}
+      {activeTab === 'community' && (
+        <div className="space-y-4 fni-performance-view">
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+            <div>
+              <h3 className="text-lg font-black text-[#142B4A] dark:text-white">Community Performance</h3>
+              <p className="text-xs text-[#667085] dark:text-slate-400">Aggregated results from released quizzes only. Individual tutor scores are never shown here.</p>
+            </div>
+            <span className="text-[10px] font-semibold text-[#667085] dark:text-slate-400">Ghana time · Updated when opened</span>
+          </div>
+          {isLoadingCommunityAnalytics ? (
+            <div className="p-10 text-center text-sm text-[#667085]">Loading community results…</div>
+          ) : !communityAnalytics || communityAnalytics.completedAttempts === 0 ? (
+            <div className="p-10 text-center rounded-2xl border border-[#E3E8EF] dark:border-[#26384d] bg-white dark:bg-[#111c2d]">
+              <Award className="w-10 h-10 mx-auto mb-3 text-[#C6A45A]" />
+              <h4 className="font-bold text-sm text-[#142B4A] dark:text-white">No released results yet</h4>
+              <p className="text-xs text-[#667085] mt-1">Community statistics will appear after administration releases quiz results.</p>
+            </div>
+          ) : (
+            <>
+              <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
+                {[
+                  ['Participants', communityAnalytics.participants],
+                  ['Completed attempts', communityAnalytics.completedAttempts],
+                  ['Community average', communityAnalytics.averageScore + '%'],
+                  ['Highest score', communityAnalytics.highestScore + '%'],
+                  ['Pass rate', communityAnalytics.passRate + '%'],
+                ].map(([label, value]) => (
+                  <div key={String(label)} className="fni-glass-card p-4">
+                    <span className="block text-[10px] font-bold uppercase tracking-wide text-[#667085] dark:text-slate-400">{label}</span>
+                    <strong className="block mt-1 text-2xl font-black text-[#142B4A] dark:text-white">{value}</strong>
+                  </div>
+                ))}
+              </div>
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                <div className="fni-glass-card p-4">
+                  <h4 className="text-sm font-bold text-[#142B4A] dark:text-white mb-3">Score distribution</h4>
+                  <div className="h-60">
+                    <ResponsiveContainer width="100%" height="100%">
+                      <BarChart data={communityAnalytics.distribution || []}>
+                        <CartesianGrid strokeDasharray="3 3" vertical={false} />
+                        <XAxis dataKey="band" tick={{ fontSize: 10 }} />
+                        <YAxis allowDecimals={false} tick={{ fontSize: 10 }} />
+                        <Tooltip />
+                        <Bar dataKey="count" name="Attempts" fill="#8BB5DC" radius={[6, 6, 0, 0]} />
+                      </BarChart>
+                    </ResponsiveContainer>
+                  </div>
+                </div>
+                <div className="fni-glass-card p-4">
+                  <h4 className="text-sm font-bold text-[#142B4A] dark:text-white mb-3">Average score by quiz</h4>
+                  <div className="h-60">
+                    <ResponsiveContainer width="100%" height="100%">
+                      <BarChart data={communityAnalytics.byQuiz || []}>
+                        <CartesianGrid strokeDasharray="3 3" vertical={false} />
+                        <XAxis dataKey="title" tick={{ fontSize: 9 }} interval={0} angle={-12} textAnchor="end" height={58} />
+                        <YAxis domain={[0, 100]} tick={{ fontSize: 10 }} />
+                        <Tooltip />
+                        <Bar dataKey="averageScore" name="Average score (%)" fill="#C6A45A" radius={[6, 6, 0, 0]} />
+                      </BarChart>
+                    </ResponsiveContainer>
+                  </div>
+                </div>
+              </div>
+              <div className="fni-glass-card p-4">
+                <h4 className="text-sm font-bold text-[#142B4A] dark:text-white mb-3">Cell performance comparison</h4>
+                {(communityAnalytics.byCell || []).length ? (
+                  <div className="overflow-x-auto">
+                    <table className="w-full text-xs">
+                      <thead><tr className="text-left text-[#667085] border-b border-slate-200 dark:border-slate-700">
+                        <th className="py-2 pr-3">Cell</th><th className="py-2 pr-3">Participants</th><th className="py-2 pr-3">Average</th><th className="py-2 pr-3">Pass rate</th>
+                      </tr></thead>
+                      <tbody>{communityAnalytics.byCell.map((cell: any) => (
+                        <tr key={cell.cellName} className="border-b border-slate-100 dark:border-slate-800">
+                          <td className="py-3 pr-3 font-bold text-[#142B4A] dark:text-white">{cell.cellName}</td>
+                          <td className="py-3 pr-3">{cell.participants}</td><td className="py-3 pr-3 font-bold">{cell.averageScore}%</td><td className="py-3 pr-3">{cell.passRate}%</td>
+                        </tr>
+                      ))}</tbody>
+                    </table>
+                  </div>
+                ) : <p className="text-xs text-[#667085]">Cell comparisons appear when at least three tutors in a cell have released results, protecting individual privacy.</p>}
+              </div>
+            </>
+          )}
+        </div>
+      )}
+
       {activeTab === 'monitoring' && isAdmin && (
         <div className="space-y-4">
           {/* Filters */}
