@@ -1,0 +1,103 @@
+/* Keep this rollout scoped to the Admin overview. Existing routes and live
+   report/analytics services are shared with screens that ship separately. */
+#root .fni-admin-stitch-shell .fni-page-dashboard .fni-ministry-overview {
+  --overview-ink: #142842;
+  --overview-gold: #c6a45a;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+#root .fni-admin-stitch-shell .fni-page-dashboard .fni-ministry-overview > * {
+  min-width: 0;
+  margin-block: 0;
+}
+
+#root .fni-admin-stitch-shell .fni-page-dashboard .fni-ministry-overview > header > div:last-child {
+  align-self: flex-start;
+}
+
+/* The overview already has dedicated attendance and mission panels. Keep
+   their summary tiles desktop-only, where the four metrics fit in one row. */
+@media (max-width: 639px) {
+  html:not(.dark) #root .fni-admin-stitch-shell .fni-page-dashboard .fni-ministry-overview {
+    padding: 8px 8px 24px;
+  }
+
+  #root .fni-admin-stitch-shell .fni-page-dashboard .fni-ministry-overview > section[aria-label="Ministry totals"] > div {
+    display: none;
+  }
+
+  #root .fni-admin-stitch-shell .fni-page-dashboard .fni-ministry-overview > section[aria-label="Attendance trend for the last six weeks"] {
+    grid-row: 5;
+  }
+
+  html:not(.dark) #root .fni-admin-stitch-shell .fni-page-dashboard .fni-ministry-overview > section:first-of-type > button {
+    min-height: 44px;
+  }
+}
+
+@media (min-width: 1100px) {
+  #root .fni-admin-stitch-shell .fni-page-dashboard .fni-ministry-overview {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  }
+
+  #root .fni-admin-stitch-shell .fni-page-dashboard .fni-ministry-overview > * {
+    grid-column: 1 / -1;
+  }
+
+  #root .fni-admin-stitch-shell .fni-page-dashboard .fni-ministry-overview > section[aria-label="Ministry totals"] {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  #root .fni-admin-stitch-shell .fni-page-dashboard .fni-ministry-overview > section[aria-label="Attendance trend for the last six weeks"] {
+    grid-column: 1;
+  }
+
+  #root .fni-admin-stitch-shell .fni-page-dashboard .fni-ministry-overview > button.w-full.rounded-2xl {
+    grid-column: 2;
+  }
+
+  html:not(.dark) #root .fni-admin-stitch-shell .fni-page-dashboard .fni-ministry-overview > section:first-of-type {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    column-gap: 24px;
+    align-items: center;
+    border: 1px solid #eadbb7;
+    border-inline-start: 3px solid var(--overview-gold);
+    border-radius: 10px;
+    background: #faf6ec;
+    color: var(--overview-ink);
+  }
+
+  html:not(.dark) #root .fni-admin-stitch-shell .fni-page-dashboard .fni-ministry-overview > section:first-of-type > :is(p, h2) {
+    grid-column: 1;
+    color: var(--overview-ink);
+  }
+
+  html:not(.dark) #root .fni-admin-stitch-shell .fni-page-dashboard .fni-ministry-overview > section:first-of-type > button {
+    grid-area: 1 / 2 / span 3;
+    width: auto;
+    margin-top: 0;
+    background: var(--overview-ink);
+    color: #fff;
+  }
+
+  html:not(.dark) #root .fni-admin-stitch-shell .fni-page-dashboard .fni-ministry-overview > button.w-full.rounded-2xl {
+    /* Override the shared light-theme white-surface utility on this card only. */
+    background: var(--overview-ink) !important;
+    border-color: var(--overview-ink) !important;
+  }
+
+  html:not(.dark) #root .fni-admin-stitch-shell .fni-page-dashboard .fni-ministry-overview > button.w-full.rounded-2xl span {
+    color: #fff !important;
+    border-color: #536a84;
+  }
+
+  html:not(.dark) #root .fni-admin-stitch-shell .fni-page-dashboard .fni-ministry-overview > button.w-full.rounded-2xl .bg-white {
+    background: var(--overview-ink) !important;
+  }
+
+  html:not(.dark) #root .fni-admin-stitch-shell .fni-page-dashboard .fni-ministry-overview > button.w-full.rounded-2xl > span:last-child {
+    color: #ead49a !important;
+  }
+}
