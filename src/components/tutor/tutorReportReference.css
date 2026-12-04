@@ -1,0 +1,96 @@
+/* Keep all report rows, filters and the existing detail/edit actions. At phone
+   widths the table becomes a card stack in both themes, with no sideways scroll. */
+#root .fni-tutor-stitch-shell .fni-my-reports {
+  min-width: 0;
+  color: var(--tutor-strong);
+}
+
+#root .fni-tutor-stitch-shell .fni-my-reports .table-scroll-container {
+  overflow-x: auto;
+}
+
+#root .fni-tutor-stitch-shell .fni-my-reports tbody td:nth-child(4) > span {
+  padding: 4px 8px;
+  border-radius: 7px;
+}
+
+html:not(.dark) #root .fni-tutor-stitch-shell .fni-my-reports tbody tr:has(td:nth-child(4) > span[class~="text-[#C74646]"]) {
+  background: #fcf8ee;
+  border-color: #ede2c8;
+}
+
+html:not(.dark) #root .fni-tutor-stitch-shell .fni-my-reports tbody td:nth-child(4) > span[class~="text-[#C74646]"] {
+  background: #fff1d2;
+  color: #76520d !important;
+}
+
+html:not(.dark) #root .fni-tutor-stitch-shell .fni-my-reports tbody td:nth-child(4) > span[class~="text-[#23845B]"] {
+  background: #eaf5ef;
+  color: #217557 !important;
+}
+
+html:not(.dark) #root .fni-tutor-stitch-shell .fni-my-reports > .fixed > div > .bg-amber-50 {
+  background: #fcf8ee;
+  border-color: #ede2c8;
+}
+
+html:not(.dark) #root .fni-tutor-stitch-shell .fni-my-reports > .fixed > div > .bg-amber-50 > div:first-child {
+  color: #76520d !important;
+}
+
+@media (max-width: 767px) {
+  #root .fni-tutor-stitch-shell .fni-my-reports > div:has(>.relative > input) > div {
+    flex: 1 1 100%;
+    min-width: 0;
+    flex-wrap: wrap;
+  }
+
+  #root .fni-tutor-stitch-shell .fni-my-reports :is(input,button) {
+    min-height: 44px;
+  }
+
+  #root .fni-tutor-stitch-shell .fni-my-reports .table-scroll-container :is(table,tbody,tr,td) {
+    display: block;
+    width: 100%;
+    min-width: 0;
+  }
+
+  #root .fni-tutor-stitch-shell .fni-my-reports .table-scroll-container thead {
+    display: none;
+  }
+
+  #root .fni-tutor-stitch-shell .fni-my-reports .table-scroll-container tbody {
+    display: grid;
+    gap: 10px;
+    padding: 12px;
+  }
+
+  #root .fni-tutor-stitch-shell .fni-my-reports .table-scroll-container tbody tr {
+    padding: 8px 12px;
+    border: 1px solid var(--tutor-rule);
+    border-radius: 14px;
+    background-color: var(--tutor-paper);
+  }
+
+  #root .fni-tutor-stitch-shell .fni-my-reports .table-scroll-container tbody td {
+    padding: 6px 0;
+    white-space: normal;
+    border: 0;
+    overflow-wrap: anywhere;
+  }
+
+  #root .fni-tutor-stitch-shell .fni-my-reports .table-scroll-container tbody td:first-child:empty,
+  #root .fni-tutor-stitch-shell .fni-my-reports .table-scroll-container tbody td:first-child:has(> .rounded-full) {
+    display: none;
+  }
+
+  #root .fni-tutor-stitch-shell .fni-my-reports > .fixed > div {
+    max-height: min(90dvh, var(--fni-visible-viewport-height, 90dvh));
+    border-radius: 16px;
+  }
+
+  #root .fni-tutor-stitch-shell .fni-my-reports > .fixed > div > div:last-child {
+    align-items: stretch;
+    flex-wrap: wrap;
+  }
+}
