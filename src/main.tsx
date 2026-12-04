@@ -1,6 +1,8 @@
 import React from 'react';
 import ReactDOM from 'react-dom/client';
+import { Capacitor } from '@capacitor/core';
 import App from './App';
+import { getPortalDevice } from './utils/portalDevice';
 import './index.css';
 import './components/layout/fniDesignSystem.css';
 import './components/layout/fniTutorNavigationReadability.css';
@@ -9,6 +11,11 @@ import './components/layout/fniAllScreensThemeConsistency.css';
 import './components/layout/fniContrastReadability.css';
 import './components/dashboard/ministryOverviewResponsive.css';
 import './components/layout/portalDarkTheme.css';
+import './components/layout/portalDeviceLayout.css';
+
+document.documentElement.dataset.fniDevice = getPortalDevice(
+  Capacitor.getPlatform(), navigator.userAgent, navigator.maxTouchPoints,
+);
 
 ReactDOM.createRoot(document.getElementById('root') as HTMLElement).render(
   <React.StrictMode>

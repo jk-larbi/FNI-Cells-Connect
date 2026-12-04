@@ -1,0 +1,61 @@
+/* Use the same authenticated routes on all devices. Only phone-width chrome
+   changes; large iPad and Android displays retain the desktop layout. */
+@media (max-width: 767px) {
+  #root .fni-portal-stitch-shell {
+    --phone-nav-side: max(8px, env(safe-area-inset-left, 0px));
+    --phone-nav-end: max(8px, env(safe-area-inset-right, 0px));
+    --phone-nav-bottom: max(8px, env(safe-area-inset-bottom, 0px));
+    --phone-nav-active: #142b4a;
+    --phone-nav-indicator: #dce7f5;
+  }
+
+  html.dark #root .fni-portal-stitch-shell {
+    --phone-nav-active: #f8fafc;
+    --phone-nav-indicator: #334761;
+  }
+
+  #root .fni-app-shell.fni-portal-stitch-shell .mobile-bottom-nav {
+    padding-left: var(--phone-nav-side);
+    padding-right: var(--phone-nav-end);
+    padding-bottom: var(--phone-nav-bottom) !important;
+  }
+
+  #root .fni-app-shell.fni-portal-stitch-shell .mobile-bottom-nav > button {
+    min-height: 56px;
+  }
+
+  #root .fni-app-shell.fni-portal-stitch-shell .mobile-bottom-nav > button > span:nth-child(2) {
+    max-width: 100%;
+  }
+
+  /* Android uses a filled indicator behind the icon, not a full-cell fill. */
+  html[data-fni-device="android"] #root .fni-app-shell.fni-portal-stitch-shell .mobile-bottom-nav > button[aria-current="page"] {
+    background: transparent !important;
+  }
+
+  html[data-fni-device="android"] #root .fni-app-shell.fni-portal-stitch-shell .mobile-bottom-nav > button[aria-current="page"] > span:first-child {
+    width: min(52px, 100%);
+    border-radius: 999px;
+    background: var(--phone-nav-indicator) !important;
+  }
+
+  html[data-fni-device="android"] #root .fni-app-shell.fni-portal-stitch-shell .mobile-bottom-nav > button[aria-current="page"] > span:last-child {
+    display: none;
+  }
+
+  /* iPhone uses a clean tab row; the OS owns the home gesture indicator. */
+  html[data-fni-device="ios"] #root .fni-app-shell.fni-portal-stitch-shell .mobile-bottom-nav > button[aria-current="page"],
+  html[data-fni-device="ios"] #root .fni-app-shell.fni-portal-stitch-shell .mobile-bottom-nav > button[aria-current="page"] > span:first-child {
+    background: transparent !important;
+  }
+
+  html[data-fni-device="ios"] #root .fni-app-shell.fni-portal-stitch-shell .mobile-bottom-nav > button[aria-current="page"] > span:last-child {
+    background-color: var(--phone-nav-active) !important;
+  }
+
+  /* Keep Safari from zooming when a report, learning, or account field is
+     focused. The existing keyboard listener still manages nav visibility. */
+  html[data-fni-device="ios"] #root :is(.fni-app-main,.fni-auth-portal) :is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]):not([type="file"]),select,textarea) {
+    font-size: max(1rem, 16px);
+  }
+}
