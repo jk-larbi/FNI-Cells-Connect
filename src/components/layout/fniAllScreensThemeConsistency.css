@@ -850,3 +850,63 @@ html:not(.dark) #root :is(.fni-admin-stitch-shell,.fni-tutor-stitch-shell) .fni-
 html:not(.dark) #root :is(.fni-admin-stitch-shell,.fni-tutor-stitch-shell) .fni-primary-action :is(span,svg) {
   color: #FFFFFF !important;
 }
+
+
+/* Admin hamburger / desktop drawer — restrained light palette.
+   Keep this Admin-scoped so the Tutor Portal's established navigation remains intact. */
+html:not(.dark) #root .fni-admin-stitch-shell .fni-glass-sidebar {
+  background: #FFFFFF !important;
+  color: #0A2540 !important;
+  border-right: 1px solid #EAECEF !important;
+  box-shadow: 8px 0 28px rgba(10,37,64,.045) !important;
+}
+html:not(.dark) #root .fni-admin-stitch-shell .fni-glass-sidebar nav > button,
+html:not(.dark) #root .fni-admin-stitch-shell .fni-glass-sidebar nav > div > button,
+html:not(.dark) #root .fni-admin-stitch-shell .fni-glass-sidebar nav > div > div > button {
+  color: #7A8C9E !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  border-color: transparent !important;
+}
+html:not(.dark) #root .fni-admin-stitch-shell .fni-glass-sidebar nav button[aria-current="page"],
+html:not(.dark) #root .fni-admin-stitch-shell .fni-glass-sidebar nav button[class*="bg-[#142B4A]"],
+html:not(.dark) #root .fni-admin-stitch-shell .fni-glass-sidebar nav > div > div[class*="bg-[#142B4A]"] {
+  background: #E8EEF5 !important;
+  color: #0A2540 !important;
+  box-shadow: none !important;
+  border-color: #E8EEF5 !important;
+}
+html:not(.dark) #root .fni-admin-stitch-shell .fni-glass-sidebar nav button:hover {
+  background: #F4F6F9 !important;
+  color: #0A2540 !important;
+}
+html:not(.dark) #root .fni-admin-stitch-shell .fni-glass-sidebar nav button :is(svg) {
+  color: currentColor !important;
+  stroke: currentColor !important;
+  opacity: 1 !important;
+  visibility: visible !important;
+}
+html:not(.dark) #root .fni-admin-stitch-shell .fni-glass-sidebar nav button > div > span,
+html:not(.dark) #root .fni-admin-stitch-shell .fni-glass-sidebar nav button > span {
+  background: transparent !important;
+  color: inherit !important;
+}
+html:not(.dark) #root .fni-admin-stitch-shell .fni-glass-sidebar nav button[aria-current="page"] :is(span,svg),
+html:not(.dark) #root .fni-admin-stitch-shell .fni-glass-sidebar nav button[class*="bg-[#142B4A]"] :is(span,svg) {
+  color: #0A2540 !important;
+}
+html:not(.dark) #root .fni-admin-stitch-shell .fni-glass-sidebar .fni-sidebar-tooltip {
+  background: #0A2540 !important;
+  color: #FFFFFF !important;
+  border-color: #EAECEF !important;
+}
+html:not(.dark) #root .fni-admin-stitch-shell .fni-glass-sidebar .fni-sidebar-brand-header,
+html:not(.dark) #root .fni-admin-stitch-shell .fni-glass-sidebar > div:last-child {
+  background: #FFFFFF !important;
+  border-color: #EAECEF !important;
+}
+html:not(.dark) #root .fni-admin-stitch-shell .fni-glass-sidebar .fni-glass-panel {
+  background: #F4F6F9 !important;
+  border-color: #EAECEF !important;
+  color: #0A2540 !important;
+}
