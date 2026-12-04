@@ -8,6 +8,7 @@ import './components/layout/fniDarkModeOverrides.css';
 import './components/layout/fniAllScreensThemeConsistency.css';
 import './components/layout/fniContrastReadability.css';
 import './components/dashboard/ministryOverviewResponsive.css';
+import './components/quiet-time/quietTimePortal.css';
 
 ReactDOM.createRoot(document.getElementById('root') as HTMLElement).render(
   <React.StrictMode>

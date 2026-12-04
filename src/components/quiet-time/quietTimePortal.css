@@ -1,0 +1,158 @@
+/* Quiet Time uses the same canvas, typography and card treatment as the portal.
+   Keep these rules on the standalone route; journal and devotional behavior
+   remain in their respective views. */
+#root .fni-app-main.fni-page-quiet-time {
+  --qt-canvas: #f4f6f9;
+  --qt-surface: #fff;
+  --qt-inset: #f5f7fa;
+  --qt-line: #dce4ee;
+  --qt-ink: #142b4a;
+  --qt-muted: #536579;
+  --qt-accent: #795b1d;
+  --qt-accent-bg: #f8f0dc;
+  --qt-primary: #142b4a;
+  --qt-on-primary: #fff;
+  --qt-focus: #4a6c94;
+  background: var(--qt-canvas);
+  color: var(--qt-ink);
+}
+
+html.dark #root .fni-app-main.fni-page-quiet-time {
+  --qt-canvas: #0f172a;
+  --qt-surface: #121b29;
+  --qt-inset: #172235;
+  --qt-line: #3a4a60;
+  --qt-ink: #f8fafc;
+  --qt-muted: #bac7d7;
+  --qt-accent: #ecd49e;
+  --qt-accent-bg: #393024;
+  --qt-primary: #d4b58e;
+  --qt-on-primary: #142842;
+  --qt-focus: #e5c684;
+}
+
+#root .fni-app-main.fni-page-quiet-time > div {
+  max-width: 68rem;
+}
+
+/* Replace the old gradient and forced-white dark hero, not the surrounding app. */
+html #root .fni-app-shell .fni-app-main.fni-page-quiet-time .fni-quiet-time-primary-hero {
+  padding: 0 0 1rem;
+  border: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+html #root .fni-app-shell .fni-app-main.fni-page-quiet-time .fni-quiet-time-journal-hero {
+  border: 1px solid var(--qt-line) !important;
+  border-radius: 12px;
+  background: var(--qt-surface) !important;
+  box-shadow: none !important;
+}
+
+html #root .fni-app-shell .fni-app-main.fni-page-quiet-time .fni-quiet-time-hero :is(h1, h2) {
+  color: var(--qt-ink) !important;
+  -webkit-text-fill-color: currentColor !important;
+  font-family: 'Libre Franklin', sans-serif;
+  letter-spacing: -.025em;
+  line-height: 1.2;
+}
+
+html #root .fni-app-shell .fni-app-main.fni-page-quiet-time .fni-quiet-time-hero p,
+html #root .fni-app-shell .fni-app-main.fni-page-quiet-time .fni-quiet-time-journal-hero > div:last-child {
+  color: var(--qt-muted) !important;
+  -webkit-text-fill-color: currentColor !important;
+}
+
+html #root .fni-app-shell .fni-app-main.fni-page-quiet-time .fni-quiet-time-hero > div:first-child > :is(div, span, svg),
+html #root .fni-app-shell .fni-app-main.fni-page-quiet-time .fni-quiet-time-hero > div:first-child > div > span {
+  color: var(--qt-accent) !important;
+  -webkit-text-fill-color: currentColor !important;
+}
+
+#root .fni-app-main.fni-page-quiet-time :is(section,article,div,button)[class~="bg-white"]:not(.fni-quiet-time-primary-hero) {
+  min-width: 0;
+  border-color: var(--qt-line);
+  border-radius: 12px;
+  background-color: var(--qt-surface);
+  box-shadow: none;
+}
+
+#root .fni-app-main.fni-page-quiet-time :is(h2,h3,h4) {
+  color: var(--qt-ink);
+  overflow-wrap: anywhere;
+}
+
+#root .fni-app-main.fni-page-quiet-time :is(.text-slate-500, [class~="text-[#173B8F]"]) {
+  color: var(--qt-muted) !important;
+}
+
+#root .fni-app-main.fni-page-quiet-time [class~="text-[#B18A32]"] {
+  color: var(--qt-accent);
+}
+
+html #root .fni-app-shell .fni-app-main.fni-page-quiet-time button:is([class~="bg-[#173B8F]"], [class~="bg-[#142B4A]"]) {
+  border-radius: 8px;
+  background: var(--qt-primary) !important;
+  color: var(--qt-on-primary) !important;
+  -webkit-text-fill-color: currentColor !important;
+}
+
+#root .fni-app-main.fni-page-quiet-time button {
+  min-height: 44px;
+}
+
+#root .fni-app-main.fni-page-quiet-time :is(input,textarea,button):focus-visible {
+  outline: 2px solid var(--qt-focus);
+  outline-offset: 2px;
+}
+
+#root .fni-app-main.fni-page-quiet-time :is(input,textarea):not([type="checkbox"]) {
+  max-width: 100%;
+  min-width: 0;
+  border-color: var(--qt-line);
+  border-radius: 8px;
+}
+
+#root .fni-app-main.fni-page-quiet-time textarea {
+  background-color: var(--qt-inset);
+}
+
+#root .fni-app-main.fni-page-quiet-time button.w-full:has(h3) > div:first-child > span:first-child {
+  padding: 3px 8px;
+  border-radius: 5px;
+  background: var(--qt-accent-bg);
+  color: var(--qt-accent);
+}
+
+@media (max-width: 639px) {
+  html #root .fni-app-shell .fni-app-main.fni-page-quiet-time .fni-quiet-time-primary-hero {
+    padding-inline: 0;
+  }
+
+  #root .fni-app-main.fni-page-quiet-time .fni-quiet-time-primary-hero > div:first-child {
+    flex-wrap: wrap;
+  }
+
+  #root .fni-app-main.fni-page-quiet-time :is(input,textarea) {
+    font-size: 16px;
+  }
+}
+
+@media (min-width: 900px) {
+  #root .fni-app-main.fni-page-quiet-time > div > section:has(> button.w-full h3) {
+    display: grid;
+    grid-template-columns: repeat(2,minmax(0,1fr));
+    align-items: stretch;
+    gap: 12px;
+  }
+
+  #root .fni-app-main.fni-page-quiet-time > div > section:has(> button.w-full h3) > * {
+    min-width: 0;
+    margin-block: 0;
+  }
+
+  #root .fni-app-main.fni-page-quiet-time > div > section:has(> button.w-full h3) > div:first-child {
+    grid-column: 1 / -1;
+  }
+}
