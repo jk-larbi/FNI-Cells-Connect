@@ -229,3 +229,47 @@ html:not(.dark) #root .fni-quiet-time-hero button.bg-white\/10 {
     min-height: 46px;
   }
 }
+
+
+/* Dark-mode contrast repair: text and icons placed on branded blue/green
+   action surfaces must stay off-white, not inherit muted blue/green/gold
+   utility colours. This file is loaded after the other screen stylesheets. */
+html.dark #root :is(
+  [class*="bg-[#142B4A]"],[class*="bg-[#203D63]"],
+  [class*="bg-[#0F3E30]"],[class*="bg-[#10B981]"],
+  [class*="bg-blue-600"],[class*="bg-blue-700"],[class*="bg-blue-800"],
+  [class*="bg-indigo-600"],[class*="bg-indigo-700"],[class*="bg-indigo-800"],
+  [class*="bg-emerald-600"],[class*="bg-emerald-700"],
+  [class*="bg-green-600"],[class*="bg-green-700"]
+) {
+  color: #F8FAFC !important;
+}
+html.dark #root :is(
+  [class*="bg-[#142B4A]"],[class*="bg-[#203D63]"],
+  [class*="bg-[#0F3E30]"],[class*="bg-[#10B981]"],
+  [class*="bg-blue-600"],[class*="bg-blue-700"],[class*="bg-blue-800"],
+  [class*="bg-indigo-600"],[class*="bg-indigo-700"],[class*="bg-indigo-800"],
+  [class*="bg-emerald-600"],[class*="bg-emerald-700"],
+  [class*="bg-green-600"],[class*="bg-green-700"]
+) :is(h1,h2,h3,h4,h5,h6,p,span,strong,b,small,label,a,button,svg,svg *) {
+  color: #F8FAFC !important;
+  stroke: currentColor;
+}
+html.dark #root .fni-vision-soul-target-card,
+html.dark #root .fni-vision-soul-target-card :is(
+  .fni-vision-target-heading,.fni-vision-target-total,
+  .fni-vision-target-won,.fni-vision-target-progress,
+  .fni-vision-target-summary,.fni-vision-target-remaining,
+  .fni-vision-target-remaining-value,.fni-vision-target-sources,
+  span,strong,svg
+) {
+  color: #F8FAFC !important;
+}
+html.dark #root .fni-vision-soul-target-card .fni-vision-target-total,
+html.dark #root .fni-vision-soul-target-card .fni-vision-target-total svg {
+  color: #F8FAFC !important;
+}
+html.dark #root .fni-auth-portal[data-auth-view="tutor-signup"] .fni-auth-card form > button[type="submit"],
+html.dark #root .fni-auth-portal[data-auth-view="tutor-signup"] .fni-auth-card form > button[type="submit"] :is(span,svg) {
+  color: #F8FAFC !important;
+}

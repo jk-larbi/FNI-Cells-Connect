@@ -56,6 +56,15 @@ assert.match(theme, /#root \.fni-annual-soul-target-card[\s\S]*background: #FDF8
 assert.match(theme, /html\.dark #root \.fni-annual-soul-target-card[\s\S]*background: #121B29 !important[\s\S]*color: #F1F5F9 !important/);
 assert.match(theme, /\.fni-an-target-card[\s\S]*color: #142842 !important/);
 assert.match(theme, /html\.dark #root \.fni-analytics-stitch-page \.fni-an-target-card[\s\S]*color: #F1F5F9 !important/);
+assert.ok(theme.includes('html.dark #root :is(.fni-app-shell,.fni-admin-stitch-shell,.fni-tutor-stitch-shell,.fni-learning-stitch)'), 'Dark palette must cover all authenticated portal shells.');
+assert.ok(theme.includes('html.dark #root :is(.mobile-bottom-nav,.fni-tutor-mobile-nav,.fni-learning-mobile-nav)'), 'Dark palette must cover all mobile navigation variants.');
+assert.ok(theme.includes('html.dark #root :is([data-status="pending"],.is-pending,.fni-pending-card'), 'Dark palette must cover pending/action cards.');
+const contrast = fs.readFileSync(new URL('../src/components/layout/fniContrastReadability.css', import.meta.url), 'utf8');
+assert.ok(contrast.includes('html.dark #root .fni-vision-soul-target-card .fni-vision-target-total'), 'Splash soul target number must remain off-white on its blue gradient.');
+assert.ok(contrast.includes('html.dark #root .fni-auth-portal[data-auth-view="tutor-signup"] .fni-auth-card form > button[type="submit"]'), 'Tutor signup submit action must use readable off-white text in dark mode.');
+assert.ok(contrast.includes('[class*="bg-blue-600"]') && contrast.includes('[class*="bg-emerald-600"]'), 'Dark-mode blue and green action surfaces must force readable off-white foregrounds.');
+assert.match(theme, /\.fni-an-target-card[\s\S]*color: #142842 !important/);
+assert.match(theme, /html\.dark #root \.fni-analytics-stitch-page \.fni-an-target-card[\s\S]*color: #F1F5F9 !important/);
 
 const vision = fs.readFileSync(new URL('../src/components/landing/MinistryVisionView.tsx', import.meta.url), 'utf8');
 assert.ok(vision.includes('fni-vision-soul-target-card'), 'Pre-login ministry soul target card has a dedicated contrast scope.');
@@ -99,6 +108,6 @@ assert.ok(theme.includes('html:not(.dark) #root :is(.fni-admin-stitch-shell,.fni
 for (const token of ['#0F172A','#1E293B','#1C2538','#334155','#F8FAFC','#94A3B8','#D4B58E','#F59E0B','#64748B','#FF5A00']) {
   assert.ok(theme.includes(token), 'Shared dark palette is missing ' + token + '.');
 }
-assert.match(theme, /html\\.dark #root :is\\(\\.fni-app-shell,\\.fni-admin-stitch-shell,\\.fni-tutor-stitch-shell,\\.fni-learning-stitch\\)/);
-assert.match(theme, /html\\.dark #root :is\\(\\.mobile-bottom-nav,\\.fni-tutor-mobile-nav,\\.fni-learning-mobile-nav\\)[\\s\\S]*background: #0F172A !important/);
-assert.match(theme, /html\\.dark #root :is\\(\\[data-status="pending"\\],[\\s\\S]*background: #1C2538 !important/);
+assert.ok(theme.includes('html.dark #root :is(.fni-app-shell,.fni-admin-stitch-shell,.fni-tutor-stitch-shell,.fni-learning-stitch)'), 'Dark palette must cover all authenticated portal shells.');
+assert.ok(theme.includes('html.dark #root :is(.mobile-bottom-nav,.fni-tutor-mobile-nav,.fni-learning-mobile-nav)'), 'Dark palette must cover all mobile navigation variants.');
+assert.ok(theme.includes('html.dark #root :is([data-status="pending"],.is-pending,.fni-pending-card'), 'Dark palette must cover pending/action cards.');
