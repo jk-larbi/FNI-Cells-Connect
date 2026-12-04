@@ -1,0 +1,71 @@
+/* Shared responsive finishing pass for existing Admin portal routes. Keep
+   live states, permission checks and workflow controls in their own views. */
+@media (max-width: 767px) {
+  #root .fni-admin-stitch-shell .fni-more-group-list {
+    display: grid;
+    gap: 10px;
+    padding: 2px;
+    border: 0;
+    background: transparent;
+    overflow: visible;
+  }
+
+  #root .fni-admin-stitch-shell .fni-more-group-list .fni-more-action {
+    min-height: 66px;
+    border-width: 1px;
+    border-style: solid;
+    border-radius: 12px;
+  }
+
+  #root .fni-admin-stitch-shell .fni-rr-filter-row {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    margin-bottom: 0;
+  }
+
+  #root .fni-admin-stitch-shell .fni-rr-filter-row > .fni-rr-search,
+  #root .fni-admin-stitch-shell .fni-rr-filter-row > label:last-child {
+    grid-column: 1 / -1;
+  }
+
+  #root .fni-admin-stitch-shell .fni-rr-filter-row :is(input, select),
+  #root .fni-admin-stitch-shell .fni-rr-filter-row > label {
+    min-height: 44px;
+  }
+}
+
+#root .fni-admin-stitch-shell .fni-rr-filter-row > label:focus-within,
+#root .fni-admin-stitch-shell .fni-calls-search:focus-within {
+  outline: 2px solid #566e8c;
+  outline-offset: 2px;
+}
+
+html.dark #root .fni-admin-stitch-shell :is(.fni-rr-filter-row > label, .fni-calls-search):focus-within {
+  outline-color: #d4b58e;
+}
+
+/* Only pending reports get the warm 'needs attention' surface. */
+html:not(.dark) #root .fni-admin-stitch-shell .fni-rr-report-card:has(.fni-rr-status-pill:is(.is-approved, .is-returned)) {
+  background: #fff;
+  border-color: #dce3ec;
+}
+
+@media (max-width: 700px) {
+  #root .fni-admin-stitch-shell .fni-calls-reference-page .fni-calls-metrics {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  #root .fni-admin-stitch-shell .fni-calls-reference-page .fni-calls-record-info {
+    overflow-wrap: anywhere;
+  }
+
+  #root .fni-admin-stitch-shell .fni-calls-reference-page .fni-calls-record-actions button {
+    width: 36px;
+    height: 44px;
+  }
+
+  html:not(.dark) #root .fni-admin-stitch-shell .fni-calls-reference-page .fni-calls-reference-actions .fni-calls-clear {
+    background: #fff1ee;
+    color: #9f3029;
+  }
+}
