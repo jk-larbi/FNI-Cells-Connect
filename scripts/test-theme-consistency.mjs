@@ -77,3 +77,19 @@ assert.match(theme, /\.fni-auth-card > div:first-child > button span[\s\S]*visib
 assert.match(theme, /html:has\(#root \.fni-auth-portal\)/);
 
 console.log('FNI all-screen theme consistency regression checks passed.');
+
+
+// Light palette regression: the reference palette is scoped to both portals
+// and cannot alter dark mode or role-specific navigation/layout.
+const lightPalette = [
+  '#F4F6F9', '#FFFFFF', '#FDFBF5', '#EBF0F6', '#0A2540',
+  '#7A8C9E', '#C2A375', '#B57322', '#9CA3AF', '#FF7A00', '#EAECEF'
+];
+for (const token of lightPalette) {
+  assert.ok(theme.includes(token), 'Shared light palette is missing ' + token + '.');
+}
+assert.match(theme, /html:not\\(\\.dark\\) #root \\.fni-portal-stitch-shell/);
+assert.match(theme, /html:not\\(\\.dark\\) #root \\.fni-portal-stitch-shell[\\s\\S]*background: #F4F6F9 !important/);
+assert.match(theme, /html:not\\(\\.dark\\) #root \\.fni-portal-stitch-shell :is\\(\\.fni-glass-sidebar,\\.fni-tutor-stitch-sidebar\\)/);
+assert.match(theme, /html:not\\(\\.dark\\) #root \\.fni-portal-stitch-shell :is\\(\\.mobile-bottom-nav,\\.fni-tutor-mobile-nav\\)/);
+assert.match(theme, /html:not\\(\\.dark\\) #root \\.fni-portal-stitch-shell :is\\(\\.fni-glass-card,\\.fni-glass-panel/);
