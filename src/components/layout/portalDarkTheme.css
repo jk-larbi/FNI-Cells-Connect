@@ -1,0 +1,143 @@
+/* FNI dark appearance, shared by the authenticated Administrator and Tutor.
+   Keep the theme opt-in through ThemeContext; light and public pages are unchanged. */
+html.dark #root .fni-app-shell.fni-portal-stitch-shell {
+  --portal-night-canvas: #0f172a;
+  --portal-night-chrome: #162237;
+  --portal-night-surface: #1e293b;
+  --portal-night-inset: #111c2e;
+  --portal-night-raised: #263650;
+  --portal-night-line: #334761;
+  --portal-night-control: #526984;
+  --portal-night-ink: #f8fafc;
+  --portal-night-muted: #b7c5d7;
+  --portal-night-gold: #d9bd7b;
+  --portal-night-blue: #92bce8;
+  --portal-night-good: #82d5ac;
+  --portal-night-warm: #3c301c;
+  --portal-night-warm-ink: #f0ce90;
+  --portal-night-on-gold: #14243a;
+  color: var(--portal-night-ink);
+}
+
+html.dark #root .fni-app-shell.fni-portal-stitch-shell :is(.fni-app-body,.fni-app-main,.fni-learning-workspace,.fni-learning-main) {
+  background: var(--portal-night-canvas) !important;
+  color: var(--portal-night-ink) !important;
+}
+
+html.dark #root .fni-app-shell.fni-portal-stitch-shell :is(.fni-glass-header,.fni-glass-sidebar,.fni-sidebar-brand-header,.mobile-bottom-nav,.fni-learning-topbar,.fni-learning-sidebar,.fni-learning-mobile-nav) {
+  background: var(--portal-night-chrome) !important;
+  color: var(--portal-night-ink) !important;
+  border-color: var(--portal-night-line) !important;
+}
+
+html.dark #root .fni-app-shell.fni-portal-stitch-shell :is(.fni-glass-sidebar,.mobile-bottom-nav,.fni-learning-sidebar-nav,.fni-learning-mobile-nav) button:not([aria-current="page"]):not([data-active="true"]):not(.is-active) {
+  color: var(--portal-night-muted) !important;
+  -webkit-text-fill-color: currentColor;
+}
+
+html.dark #root .fni-app-shell.fni-portal-stitch-shell :is(.fni-glass-sidebar,.mobile-bottom-nav,.fni-learning-sidebar-nav,.fni-learning-mobile-nav) button:is([aria-current="page"],[data-active="true"],.is-active) {
+  background-color: var(--portal-night-raised) !important;
+  border-color: var(--portal-night-line) !important;
+  color: var(--portal-night-ink) !important;
+  -webkit-text-fill-color: currentColor;
+}
+
+html.dark #root .fni-app-shell.fni-portal-stitch-shell :is(.fni-glass-sidebar,.mobile-bottom-nav,.fni-learning-sidebar-nav,.fni-learning-mobile-nav) button:is([aria-current="page"],[data-active="true"],.is-active) svg {
+  color: var(--portal-night-gold) !important;
+}
+
+html.dark #root .fni-app-shell.fni-portal-stitch-shell :is(.fni-app-main,.fni-learning-stitch) :is(.text-slate-400,.text-slate-500,.text-gray-500,.text-gray-600,[class~="text-[#667085]"],[class~="text-[#5A6B7C]"],[class~="text-[#536273]"]) {
+  color: var(--portal-night-muted) !important;
+}
+
+html.dark #root .fni-app-shell.fni-portal-stitch-shell .fni-app-main :is(.fni-glass-card,.fni-glass-panel):not([hidden]),
+html.dark #root .fni-app-shell.fni-portal-stitch-shell :is(.fni-glass-card,.fni-glass-panel,.fni-section-hub-card,.fni-more-action,.fni-account-settings-dialog,.fni-notification-center,[role="dialog"],[role="alertdialog"],[role="menu"]) {
+  background-color: var(--portal-night-surface) !important;
+  border-color: var(--portal-night-line) !important;
+  color: var(--portal-night-ink) !important;
+}
+
+html.dark #root .fni-app-shell.fni-portal-stitch-shell .fni-app-main :is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]),select,textarea):not(.fni-messages-search-input) {
+  background-color: var(--portal-night-inset) !important;
+  border-color: var(--portal-night-control) !important;
+  color: var(--portal-night-ink) !important;
+  caret-color: var(--portal-night-ink);
+}
+
+html.dark #root .fni-app-shell.fni-portal-stitch-shell :is(input,textarea)::placeholder {
+  color: var(--portal-night-muted) !important;
+  opacity: 1;
+}
+
+html.dark #root .fni-app-shell.fni-portal-stitch-shell :is(button,a,select,input,textarea,[role="tab"]):focus-visible {
+  outline: 2px solid var(--portal-night-gold) !important;
+  outline-offset: 2px;
+}
+
+html.dark #root .fni-app-shell.fni-portal-stitch-shell [role="tablist"] [role="tab"]:not([aria-selected="true"]) {
+  color: var(--portal-night-muted) !important;
+}
+
+html.dark #root .fni-app-shell.fni-portal-stitch-shell [role="tablist"] [role="tab"][aria-selected="true"] {
+  background-color: var(--portal-night-raised) !important;
+  color: var(--portal-night-ink) !important;
+  box-shadow: inset 0 -2px var(--portal-night-gold) !important;
+}
+
+html.dark #root .fni-app-shell.fni-portal-stitch-shell .fni-report-form button[type="submit"]:not(:disabled),
+html.dark #root .fni-app-shell.fni-portal-stitch-shell .fni-ministry-overview > section:first-of-type > button {
+  background: var(--portal-night-gold) !important;
+  color: var(--portal-night-on-gold) !important;
+  -webkit-text-fill-color: currentColor !important;
+  border-color: var(--portal-night-gold) !important;
+}
+
+html.dark #root .fni-app-shell.fni-portal-stitch-shell .fni-ministry-overview > section:first-of-type > button :is(span,svg) {
+  color: var(--portal-night-on-gold) !important;
+  -webkit-text-fill-color: currentColor !important;
+}
+
+html.dark #root .fni-app-shell.fni-portal-stitch-shell .fni-ministry-overview > section:first-of-type,
+html.dark #root .fni-app-shell.fni-portal-stitch-shell .fni-rr-status-pill.is-pending {
+  background: var(--portal-night-warm) !important;
+  border-color: #66502b !important;
+  color: var(--portal-night-warm-ink) !important;
+}
+
+html.dark #root .fni-app-shell.fni-portal-stitch-shell .fni-ministry-overview > section:first-of-type > p {
+  color: var(--portal-night-warm-ink) !important;
+}
+
+html.dark #root .fni-app-shell.fni-portal-stitch-shell .fni-ministry-overview > button.w-full.rounded-2xl {
+  background-color: var(--portal-night-raised) !important;
+  border-color: var(--portal-night-line) !important;
+}
+
+html.dark #root .fni-app-shell.fni-portal-stitch-shell .fni-ministry-overview [aria-label^="Attendance trend"] [class~="bg-[#142842]"] {
+  background-color: var(--portal-night-blue) !important;
+}
+
+html.dark #root .fni-app-shell.fni-portal-stitch-shell .fni-ministry-overview [aria-label^="Attendance trend"] [class~="bg-[#8E6C23]"] {
+  background-color: var(--portal-night-gold) !important;
+}
+
+html.dark #root .fni-app-shell.fni-portal-stitch-shell .fni-ministry-overview [class~="text-[#23845B]"] {
+  color: var(--portal-night-good) !important;
+}
+
+/* Replace the legacy forced-white banner in this shared portal route. */
+html.dark #root .fni-app-shell.fni-portal-stitch-shell .fni-app-main.fni-page-quiet-time .fni-quiet-time-hero {
+  background: var(--portal-night-surface) !important;
+  border-color: var(--portal-night-line) !important;
+  box-shadow: none !important;
+}
+
+html.dark #root .fni-app-shell.fni-portal-stitch-shell .fni-app-main.fni-page-quiet-time .fni-quiet-time-hero :is(h1,h2,p) {
+  color: var(--portal-night-ink) !important;
+  -webkit-text-fill-color: currentColor !important;
+}
+
+html.dark #root .fni-app-shell.fni-portal-stitch-shell .fni-app-main.fni-page-quiet-time .fni-quiet-time-hero > div:first-child :is(span,svg) {
+  color: var(--portal-night-gold) !important;
+  -webkit-text-fill-color: currentColor !important;
+}
