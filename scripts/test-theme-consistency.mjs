@@ -88,7 +88,7 @@ const lightPalette = [
 for (const token of lightPalette) {
   assert.ok(theme.includes(token), 'Shared light palette is missing ' + token + '.');
 }
-assert.ok(theme.includes('html:not(.dark) #root .fni-portal-stitch-shell'), 'Light overrides must be restricted to light mode and the shared portal shell.');
-assert.ok(theme.includes('html:not(.dark) #root .fni-portal-stitch-shell :is(.fni-glass-sidebar,.fni-tutor-stitch-sidebar)'), 'Both role sidebars must use the light palette.');
-assert.ok(theme.includes('html:not(.dark) #root .fni-portal-stitch-shell :is(.mobile-bottom-nav,.fni-tutor-mobile-nav)'), 'Both role bottom navigation bars must use the light palette.');
-assert.ok(theme.includes('html:not(.dark) #root .fni-portal-stitch-shell :is(.fni-glass-card,.fni-glass-panel'), 'Shared portal cards must use the light palette.');
+assert.ok(theme.includes('html:not(.dark) #root :is(.fni-admin-stitch-shell,.fni-tutor-stitch-shell)'), 'Light overrides must target the actual Admin and Tutor portal shells in light mode.');
+assert.ok(theme.includes('html:not(.dark) #root :is(.fni-admin-stitch-shell,.fni-tutor-stitch-shell) :is(.fni-glass-sidebar,.fni-tutor-stitch-sidebar)'), 'Both role sidebars must use the light palette.');
+assert.ok(theme.includes('html:not(.dark) #root :is(.fni-admin-stitch-shell,.fni-tutor-stitch-shell) :is(.mobile-bottom-nav,.fni-tutor-mobile-nav)'), 'Both role bottom navigation bars must use the light palette.');
+assert.ok(theme.includes('html:not(.dark) #root :is(.fni-admin-stitch-shell,.fni-tutor-stitch-shell) :is(.fni-glass-card,.fni-glass-panel'), 'Shared portal cards must use the light palette.');
