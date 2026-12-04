@@ -114,13 +114,14 @@ export const MyReportsView: React.FC<MyReportsViewProps> = ({
     const matchesSearch =
       !q ||
       r.cellName.toLowerCase().includes(q) ||
+      r.tutorName.toLowerCase().includes(q) ||
       (r.reportType === 'evangelism' && (r as any).location?.toLowerCase().includes(q));
 
     const matchesStatus =
       statusFilter === 'all' ||
-      r.status === statusFilter ||
-      (statusFilter === 'Approved' && r.status === 'approved') ||
-      (statusFilter === 'Needs Correction' && r.status === 'needs_revision');
+      (statusFilter === 'Approved' && (r.status === 'Approved' || r.status === 'approved')) ||
+      (statusFilter === 'Needs Correction' && (r.status === 'Needs Correction' || r.status === 'needs_revision')) ||
+      (statusFilter === 'Newly Submitted' && (r.status === 'Newly Submitted' || r.status === 'submitted' || r.status === 'under_review'));
 
     return matchesSearch && matchesStatus;
   });
@@ -246,161 +247,63 @@ export const MyReportsView: React.FC<MyReportsViewProps> = ({
         </div>
       </div>
 
-      {/* Reports Table (Reference Image Styled!) */}
-      <div className="bg-white rounded-2xl border border-[#E3E8EF] shadow-sm overflow-hidden">
-        <div className="py-4 px-6 border-b border-[#E3E8EF] flex items-center justify-between">
-          <h2 className="text-base font-bold text-[#182230]">
-            Filed Returns ({filtered.length})
-          </h2>
-          <span className="text-xs text-[#667085]">
-            Reports marked "Needs Correction" can be revised and resubmitted
-          </span>
+      {/* Report cards — shared Reports visual language */}
+      <section className="fni-tutor-report-results" aria-label="Your submitted reports">
+        <div className="fni-tutor-report-results-heading">
+          <div>
+            <h2>My reports</h2>
+            <p>Track every report you have submitted for your cell.</p>
+          </div>
+          <span>{filtered.length} {filtered.length === 1 ? 'report' : 'reports'}</span>
         </div>
 
-        <div className="table-scroll-container">
-          <table className="w-full text-left text-xs border-collapse">
-            <thead>
-              <tr className="border-b border-[#E3E8EF] text-[11px] font-semibold uppercase tracking-wider text-[#667085] bg-[#F5F7FA]">
-                <th className="py-3 px-5 w-12 text-center">
-                  <div className="w-4 h-4 rounded-full border border-[#CBD5E1] mx-auto" />
-                </th>
-                <th className="py-3 px-4">REPORT & DATE</th>
-                <th className="py-3 px-4">ATTENDANCE / SOULS</th>
-                <th className="py-3 px-4">REVIEW OUTCOME</th>
-                <th className="py-3 px-4">TIMING</th>
-                <th className="py-3 px-4">SUBMITTED ON</th>
-                <th className="py-3 px-5 text-right">ACTION</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-[#E3E8EF]">
-              {filtered.length === 0 ? (
-                <tr>
-                  <td colSpan={7} className="py-12 text-center text-[#667085]">
-                    <FileCheck className="w-8 h-8 text-[#CBD5E1] mx-auto mb-2" />
-                    <p className="text-xs font-semibold">No returns found.</p>
-                  </td>
-                </tr>
-              ) : (
-                filtered.map(item => {
-                  const isNeedsCorrection =
-                    item.status === 'Needs Correction' || item.status === 'needs_revision';
-                  const isApproved = item.status === 'Approved' || item.status === 'approved';
-                  const isNewlySubmitted =
-                    item.status === 'Newly Submitted' || item.status === 'submitted' || item.status === 'under_review';
+        {isLoading ? (
+          <div className="fni-tutor-report-empty" role="status">Loading your reports…</div>
+        ) : filtered.length === 0 ? (
+          <div className="fni-tutor-report-empty">
+            <FileCheck className="w-7 h-7" />
+            <strong>No reports found</strong>
+            <span>Try changing the filter or clearing your search.</span>
+          </div>
+        ) : (
+          <div className="fni-tutor-report-list">
+            {filtered.map(item => {
+              const isMeeting = item.reportType === 'meeting';
+              const isNeedsCorrection = item.status === 'Needs Correction' || item.status === 'needs_revision';
+              const isApproved = item.status === 'Approved' || item.status === 'approved';
+              const isPending = item.status === 'Newly Submitted' || item.status === 'submitted' || item.status === 'under_review';
+              const statusLabel = isNeedsCorrection ? 'Returned for correction' : isApproved ? 'Approved' : isPending ? 'Awaiting review' : item.status;
+              const metric = isMeeting
+                ? `${Number((item as any).attendance || 0).toLocaleString()} attendees`
+                : `${Number((item as any).conversions || 0).toLocaleString()} souls won`;
+              const reportDate = isMeeting ? (item as any).meetingDate : (item as any).date;
 
-                  return (
-                    <tr
-                      key={item.id}
-                      onClick={() => setInspectingItem(item)}
-                      className={`cursor-pointer transition-colors ${
-                        isNeedsCorrection
-                          ? 'bg-[#FFF5F5] border-l-4 border-[#C74646]' // Exact reference image highlight row!
-                          : 'hover:bg-[#F5F7FA]'
-                      }`}
-                    >
-                      <td className="py-4 px-5 text-center">
-                        <div className="w-4 h-4 rounded-full border border-[#CBD5E1] mx-auto" />
-                      </td>
-
-                      <td className="py-4 px-4 whitespace-nowrap">
-                        <div className="flex items-center gap-3">
-                          <div className="w-9 h-9 rounded-full bg-[#142B4A] text-[#C6A45A] font-bold text-xs flex items-center justify-center shrink-0">
-                            {item.reportType === 'meeting' ? 'MR' : 'EV'}
-                          </div>
-                          <div>
-                            <div className="font-bold text-[#182230] leading-tight">
-                              {item.reportType === 'meeting' ? 'Cell Meeting Report' : 'Evangelism Report'}
-                            </div>
-                            <div className="text-[11px] text-[#667085] mt-0.5">
-                              {item.reportType === 'meeting'
-                                ? (item as any).meetingDate
-                                : (item as any).date}
-                            </div>
-                          </div>
-                        </div>
-                      </td>
-
-                      <td className="py-4 px-4 whitespace-nowrap">
-                        {item.reportType === 'meeting' ? (
-                          <div>
-                            <div className="font-bold text-[#182230]">
-                              {(item as any).attendance} Attended
-                            </div>
-                            <div className="text-[11px] text-[#667085]">
-                              {(item as any).members} Total Members
-                            </div>
-                          </div>
-                        ) : (
-                          <div>
-                            <div className="font-bold text-[#23845B]">
-                              +{(item as any).conversions} Conversions
-                            </div>
-                            <div className="text-[11px] text-[#667085]">
-                              {(item as any).peopleSpokenTo} Reached
-                            </div>
-                          </div>
-                        )}
-                      </td>
-
-                      <td className="py-4 px-4 whitespace-nowrap">
-                        {isApproved && (
-                          <span className="inline-flex items-center gap-1.5 font-medium text-[#23845B]">
-                            <span className="w-2 h-2 rounded-full bg-[#23845B]" />
-                            Approved
-                          </span>
-                        )}
-                        {isNewlySubmitted && (
-                          <span className="inline-flex items-center gap-1.5 font-medium text-[#D99A32]">
-                            <span className="w-2 h-2 rounded-full bg-[#D99A32]" />
-                            Awaiting Review
-                          </span>
-                        )}
-                        {isNeedsCorrection && (
-                          <span className="inline-flex items-center gap-1.5 font-medium text-[#C74646]">
-                            <span className="w-2 h-2 rounded-full bg-[#C74646]" />
-                            Needs Correction
-                          </span>
-                        )}
-                      </td>
-
-                      <td className="py-4 px-4 whitespace-nowrap">
-                        {item.late ? (
-                          <span className="inline-flex items-center gap-1.5 font-medium text-[#C74646]">
-                            <span className="w-2 h-2 rounded-full bg-[#C74646]" />
-                            Late Submission
-                          </span>
-                        ) : (
-                          <span className="inline-flex items-center gap-1.5 font-medium text-[#23845B]">
-                            <span className="w-2 h-2 rounded-full bg-[#23845B]" />
-                            On Track
-                          </span>
-                        )}
-                      </td>
-
-                      <td className="py-4 px-4 whitespace-nowrap text-[#667085]">
-                        {new Date(item.submittedAt).toLocaleDateString()}
-                      </td>
-
-                      <td className="py-4 px-5 whitespace-nowrap text-right">
-                        <button
-                          onClick={e => {
-                            e.stopPropagation();
-                            setInspectingItem(item);
-                          }}
-                          className="w-8 h-8 rounded-full bg-sky-50 text-sky-600 hover:bg-sky-100 inline-flex items-center justify-center transition-colors shadow-2xs"
-                          title="View Details & Comments"
-                        >
-                          <Eye className="w-3.5 h-3.5" />
-                        </button>
-                      </td>
-                    </tr>
-                  );
-                })
-              )}
-            </tbody>
-          </table>
-        </div>
-      </div>
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  className={`fni-tutor-report-card ${isNeedsCorrection ? 'is-returned' : isApproved ? 'is-approved' : 'is-pending'}`}
+                  onClick={() => setInspectingItem(item)}
+                >
+                  <span className="fni-tutor-report-card-content">
+                    <span className="fni-tutor-report-card-title">
+                      {isMeeting ? 'Cell Meeting Report' : 'Evangelism Report'}
+                    </span>
+                    <span className="fni-tutor-report-card-meta">
+                      {reportDate || 'Date not set'} · {item.cellName}
+                    </span>
+                    <span className="fni-tutor-report-card-metric">{metric}</span>
+                    <span className={`fni-tutor-report-card-status ${isNeedsCorrection ? 'is-returned' : isApproved ? 'is-approved' : 'is-pending'}`}>
+                      {statusLabel}
+                    </span>
+                  </span>
+                  <span className="fni-tutor-report-card-arrow" aria-hidden="true">›</span>
+                </button>
+              );
+            })}
+          </div>
+        )}
+      </section>
 
       {/* INSPECTION / CORRECTION MODAL */}
       {inspectingItem && (
