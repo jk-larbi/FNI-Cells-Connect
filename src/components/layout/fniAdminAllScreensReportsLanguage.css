@@ -238,3 +238,34 @@ html.dark .fni-admin-stitch-shell .fni-app-main [data-report-status="approved"] 
     -webkit-overflow-scrolling: touch;
   }
 }
+
+
+/* Admin solid-blue surfaces: keep every label readable in white.
+   This is scoped to the Admin workspace; pale-blue containers are excluded. */
+.fni-admin-stitch-shell .fni-app-main :is(
+  [class~="bg-[#142842]"],[class~="bg-[#142B4A]"],
+  [class~="bg-[#173B8F]"],[class~="bg-[#203D63]"],
+  .bg-blue-600,.bg-blue-700,.bg-blue-800,
+  .bg-indigo-600,.bg-indigo-700
+) {
+  color: #FFFFFF !important;
+}
+.fni-admin-stitch-shell .fni-app-main :is(
+  [class~="bg-[#142842]"],[class~="bg-[#142B4A]"],
+  [class~="bg-[#173B8F]"],[class~="bg-[#203D63]"],
+  .bg-blue-600,.bg-blue-700,.bg-blue-800,
+  .bg-indigo-600,.bg-indigo-700
+) * {
+  color: #FFFFFF !important;
+  -webkit-text-fill-color: #FFFFFF;
+}
+html.dark .fni-admin-stitch-shell .fni-app-main :is(
+  [class~="bg-[#142842]"],[class~="bg-[#142B4A]"],
+  [class~="bg-[#173B8F]"],[class~="bg-[#203D63]"],
+  .bg-blue-600,.bg-blue-700,.bg-blue-800,
+  .bg-indigo-600,.bg-indigo-700
+) {
+  background-color: #173B8F !important;
+  border-color: #315DAB !important;
+  color: #FFFFFF !important;
+}
