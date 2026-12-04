@@ -141,7 +141,7 @@ export const MyReportsView: React.FC<MyReportsViewProps> = ({
       </div>
 
       {/* ── Section Tab Switcher ── */}
-      <div className="flex items-center gap-0 border border-[#E3E8EF] rounded-2xl overflow-hidden shadow-sm bg-white dark:bg-[#111c2d]">
+      <div className="fni-tutor-report-type-tabs flex items-center gap-0 border border-[#E3E8EF] rounded-2xl overflow-hidden shadow-sm bg-white dark:bg-[#111c2d]">
         {/* ALL */}
         <button
           onClick={() => setTypeFilter('all')}
@@ -230,7 +230,7 @@ export const MyReportsView: React.FC<MyReportsViewProps> = ({
             className="w-full pl-10 pr-4 py-2 text-xs rounded-xl border border-[#E3E8EF] focus:outline-none focus:ring-2 focus:ring-[#142B4A]/20 focus:border-[#142B4A] text-[#182230] bg-white"
           />
         </div>
-        <div className="flex items-center gap-1.5">
+        <div className="fni-tutor-report-status-tabs flex items-center gap-1.5">
           {(['all', 'Newly Submitted', 'Approved', 'Needs Correction'] as const).map(st => (
             <button
               key={st}
@@ -241,7 +241,7 @@ export const MyReportsView: React.FC<MyReportsViewProps> = ({
                   : 'bg-[#F5F7FA] text-[#667085] hover:text-[#182230]'
               }`}
             >
-              {st === 'all' ? 'All Statuses' : st}
+              {st === 'all' ? 'All' : st === 'Newly Submitted' ? 'Pending' : st === 'Needs Correction' ? 'Returned' : st}
             </button>
           ))}
         </div>
