@@ -600,7 +600,7 @@ html.dark #root .fni-tutor-stitch-shell .fni-tutor-report-results-heading p,
 html.dark #root .fni-tutor-stitch-shell .fni-tutor-report-results-heading > span,
 html.dark #root .fni-tutor-stitch-shell .fni-tutor-report-card-meta,
 html.dark #root .fni-tutor-stitch-shell .fni-tutor-report-card-arrow,
-html.dark #fni-tutor-stitch-shell .fni-tutor-report-empty {
+html.dark #root .fni-tutor-stitch-shell .fni-tutor-report-empty {
   color: #A8B6C8;
 }
 
@@ -648,4 +648,71 @@ html.dark #root .fni-tutor-stitch-shell .fni-tutor-report-card.is-returned {
   #root .fni-tutor-stitch-shell .fni-my-reports .bg-white.p-3 > div:last-child {
     flex-wrap: wrap;
   }
+}
+
+
+#root .fni-tutor-stitch-shell .fni-my-reports .fni-tutor-report-type-tabs {
+  border-color: #E8EDF3;
+  border-radius: 16px;
+  background: #FFFFFF;
+  box-shadow: 0 1px 2px rgba(20,40,66,.04);
+}
+
+#root .fni-tutor-stitch-shell .fni-my-reports .fni-tutor-report-type-tabs button {
+  min-height: 48px;
+  background: #FFFFFF;
+  color: #5A6B7C;
+  font-size: 12px;
+}
+
+#root .fni-tutor-stitch-shell .fni-my-reports .fni-tutor-report-type-tabs button[class*="bg-[#142B4A]"],
+#root .fni-tutor-stitch-shell .fni-my-reports .fni-tutor-report-type-tabs button[class*="bg-[#C6A45A]"] {
+  background: #FFFFFF;
+  color: #142B4A;
+  box-shadow: inset 0 -2px 0 #C6A45A;
+}
+
+#root .fni-tutor-stitch-shell .fni-my-reports .fni-tutor-report-status-tabs button {
+  min-height: 38px;
+  padding: 0 13px;
+  border: 1px solid transparent;
+  border-radius: 9999px;
+  background: transparent;
+  color: #5A6B7C;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+#root .fni-tutor-stitch-shell .fni-my-reports .fni-tutor-report-status-tabs button[class*="bg-[#142B4A]"] {
+  border-color: #E8EDF3;
+  background: #FFFFFF;
+  color: #142B4A;
+  box-shadow: 0 1px 2px rgba(20,40,66,.05);
+}
+
+html.dark #root .fni-tutor-stitch-shell .fni-my-reports .fni-tutor-report-type-tabs {
+  background: #161E2B;
+  border-color: #2E3B4E;
+}
+
+html.dark #root .fni-tutor-stitch-shell .fni-my-reports .fni-tutor-report-type-tabs button {
+  background: #161E2B;
+  color: #A8B6C8;
+}
+
+html.dark #root .fni-tutor-stitch-shell .fni-my-reports .fni-tutor-report-type-tabs button[class*="bg-[#142B4A]"],
+html.dark #root .fni-tutor-stitch-shell .fni-my-reports .fni-tutor-report-type-tabs button[class*="bg-[#C6A45A]"] {
+  background: #1E314C;
+  color: #E8EDF5;
+  box-shadow: inset 0 -2px 0 #EEC068;
+}
+
+html.dark #root .fni-tutor-stitch-shell .fni-my-reports .fni-tutor-report-status-tabs button {
+  color: #A8B6C8;
+}
+
+html.dark #root .fni-tutor-stitch-shell .fni-my-reports .fni-tutor-report-status-tabs button[class*="bg-[#142B4A]"] {
+  background: #161E2B;
+  border-color: #2E3B4E;
+  color: #E8EDF5;
 }
