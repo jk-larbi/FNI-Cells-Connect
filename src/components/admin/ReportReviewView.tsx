@@ -91,7 +91,7 @@ export const ReportReviewView: React.FC<ReportReviewViewProps> = ({
   const [statusFilter, setStatusFilter] = useState<string>('Newly Submitted');
   const [deadlineFilter, setDeadlineFilter] = useState<'all' | 'on_time' | 'late'>('all');
   const [searchQuery, setSearchQuery] = useState('');
-  const [sortBy, setSortBy] = useState<'newest' | 'oldest' | 'attendance' | 'souls' | 'cell'>('newest');
+  const [sortBy, setSortBy] = useState<'newest' | 'oldest' | 'attendance' | 'souls' | 'cell'>('oldest');
 
   // Bulk Selection
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
@@ -567,7 +567,7 @@ export const ReportReviewView: React.FC<ReportReviewViewProps> = ({
     setStatusFilter('all');
     setDeadlineFilter('all');
     setSearchQuery('');
-    setSortBy('newest');
+    setSortBy('oldest');
   };
 
   const hasActiveFilters =
@@ -575,7 +575,7 @@ export const ReportReviewView: React.FC<ReportReviewViewProps> = ({
     statusFilter !== 'all' ||
     deadlineFilter !== 'all' ||
     searchQuery !== '' ||
-    sortBy !== 'newest';
+    sortBy !== 'oldest';
 
   if (reviewOutcome === 'approved' && lastReviewedReport) {
     const approvedAttendance = lastReviewedReport.reportType === 'meeting' ? Number((lastReviewedReport as any).attendance) || 0 : null;
@@ -613,9 +613,9 @@ export const ReportReviewView: React.FC<ReportReviewViewProps> = ({
     <div className="fni-report-review-stitch">
       <header className="fni-rr-header">
         <div>
-          <p className="fni-rr-eyebrow">ADMIN WORKSPACE / PERFORMANCE</p>
+          <p className="fni-rr-eyebrow">ADMIN WORKSPACE · LIVE DATA</p>
           <h1>Review reports</h1>
-          <p>Review cell meeting and evangelism submissions, approve them or return them with clear guidance.</p>
+          <p>Start with the oldest report awaiting a decision.</p>
         </div>
         <div className="fni-rr-header-actions">
           <button type="button" onClick={() => void loadData(true)} disabled={isRefreshing}>
