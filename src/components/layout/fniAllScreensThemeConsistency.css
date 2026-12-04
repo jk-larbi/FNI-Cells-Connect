@@ -910,3 +910,223 @@ html:not(.dark) #root .fni-admin-stitch-shell .fni-glass-sidebar .fni-glass-pane
   border-color: #EAECEF !important;
   color: #0A2540 !important;
 }
+
+
+/* Unified DARK palette — all authenticated FNI portals.
+   This final layer supersedes older midnight shades while preserving each
+   portal's distinct layout, navigation structure and role-specific styling. */
+html.dark {
+  color-scheme: dark;
+  --fni-stitch-canvas: #0F172A;
+  --fni-stitch-surface: #1E293B;
+  --fni-stitch-container: #1E293B;
+  --fni-stitch-border: #334155;
+  --fni-stitch-text: #F8FAFC;
+  --fni-stitch-muted: #94A3B8;
+  --fni-stitch-primary: #D4B58E;
+  --fni-stitch-gold: #D4B58E;
+  --fni-stitch-alert: #F59E0B;
+}
+html.dark body,
+html.dark #root,
+html.dark #root :is(.fni-app-shell,.fni-admin-stitch-shell,.fni-tutor-stitch-shell,.fni-learning-stitch) {
+  background: #0F172A !important;
+  color: #F8FAFC !important;
+}
+html.dark #root :is(.fni-app-main,.fni-admin-main,.fni-tutor-main,.fni-app-body,.fni-learning-workspace,.fni-learning-main,.fni-learning-section-content) {
+  background: #0F172A !important;
+  color: #F8FAFC !important;
+}
+html.dark #root :is(.fni-glass-header,.fni-tutor-stitch-header,.fni-app-header,.fni-learning-topbar,header.sticky) {
+  background: #0F172A !important;
+  color: #F8FAFC !important;
+  border-color: #334155 !important;
+  box-shadow: none !important;
+}
+html.dark #root :is(.fni-glass-sidebar,.fni-tutor-stitch-sidebar,.fni-learning-sidebar,.fni-sidebar-brand-header) {
+  background: #1E293B !important;
+  color: #F8FAFC !important;
+  border-color: #334155 !important;
+}
+html.dark #root :is(
+  .fni-glass-card,.fni-glass-panel,.fni-account-settings-dialog,
+  .fni-notification-center,.fni-an-chart-panel,.fni-an-distribution-panel,
+  .fni-an-report-total,.fni-an-insight-wide,.fni-la-chart-card,
+  .fni-la-policy-note,.fni-lt-module-card,.fni-discussion-card,
+  .fni-discussion-compose,.fni-discussion-detail,.fni-discussion-reply,
+  .fni-offering-kpi,.fni-offering-breakdown,.fni-offering-ledger,
+  .fni-audit-mobile-search,.fni-auth-card,.fni-learning-card,
+  .fni-learning-section-card,.fni-section-hub-card,.fni-more-action
+) {
+  background: #1E293B !important;
+  border: 1px solid #334155 !important;
+  color: #F8FAFC !important;
+  box-shadow: none !important;
+}
+html.dark #root :is([data-status="pending"],.is-pending,.fni-pending-card,.fni-action-required-card,.fni-pending-review-card) {
+  background: #1C2538 !important;
+  border-color: #334155 !important;
+  color: #F8FAFC !important;
+}
+html.dark #root :is(.fni-glass-card,.fni-glass-panel,.fni-learning-card,.fni-section-hub-card,.fni-more-action) {
+  border-radius: 16px;
+}
+html.dark #root :is(
+  .bg-white,.bg-white\/90,.bg-white\/95,.bg-gray-50,.bg-slate-50,
+  .bg-gray-100,.bg-slate-100,[class~="bg-[#FFFFFF]"],
+  [class~="bg-[#FAFAF8]"],[class~="bg-[#F7F9FC]"],
+  [class~="bg-[#F5F7FA]"],[class~="bg-[#F8FAFC]"],
+  [class~="bg-[#EEF2F7]"],[class~="bg-[#EDF5FC]"]
+) {
+  background-color: #1E293B !important;
+  border-color: #334155 !important;
+}
+html.dark #root :is(
+  [class~="text-[#142B4A]"],[class~="text-[#142842]"],
+  [class~="text-[#182230]"],[class~="text-[#203D63]"],
+  [class~="text-[#2B3947]"],[class~="text-[#354454]"],
+  .text-slate-950,.text-slate-900,.text-slate-800,
+  .text-gray-950,.text-gray-900,.text-gray-800,.text-black
+) { color: #F8FAFC !important; }
+html.dark #root :is(
+  [class~="text-[#667085]"],[class~="text-[#5A6B7C]"],
+  [class~="text-[#64748B]"],[class~="text-[#536273]"],
+  [class~="text-[#718096]"],[class~="text-[#7A8795]"],
+  .text-slate-700,.text-slate-600,.text-slate-500,
+  .text-gray-700,.text-gray-600,.text-gray-500
+) { color: #94A3B8 !important; }
+html.dark #root :is(
+  [class~="text-[#C6A45A]"],[class~="text-[#A88743]"],
+  [class~="text-[#84672D]"],[class~="text-[#D9BD7B]"],
+  [class~="text-[#8E6C23]"]
+) { color: #D4B58E !important; }
+html.dark #root :is(.text-amber-700,.text-amber-800,.text-orange-700,[data-status="pending"] .status-label,.fni-pending-card .status-label) {
+  color: #F59E0B !important;
+}
+html.dark #root :is(input:not([type="checkbox"]):not([type="radio"]),select,textarea) {
+  background: #0F172A !important;
+  color: #F8FAFC !important;
+  border-color: #334155 !important;
+  caret-color: #F8FAFC;
+}
+html.dark #root :is(input,textarea)::placeholder { color: #94A3B8 !important; opacity: 1 !important; }
+html.dark #root select option { background: #1E293B !important; color: #F8FAFC !important; }
+html.dark #root :is(input,select,textarea,button,a):focus-visible {
+  outline: 2px solid #D4B58E !important;
+  outline-offset: 2px;
+}
+html.dark #root :is([role="dialog"],[role="alertdialog"],[role="menu"],[role="listbox"],[data-radix-popper-content-wrapper]) {
+  background: #1E293B !important;
+  color: #F8FAFC !important;
+  border-color: #334155 !important;
+}
+html.dark #root :is([role="tablist"],.fni-tabs,.fni-filter-tabs,.fni-learning-mobile-nav) {
+  background: #0F172A !important;
+  border-color: #334155 !important;
+}
+html.dark #root :is([role="tab"][aria-selected="true"],[role="tab"][data-state="active"],.fni-tab-active,.fni-filter-active,.fni-learning-sidebar-nav button.is-active,.fni-learning-mobile-nav button.is-active) {
+  background: #334155 !important;
+  color: #F8FAFC !important;
+  border-color: #334155 !important;
+  box-shadow: none !important;
+}
+html.dark #root :is([role="tab"],.fni-learning-sidebar-nav button,.fni-learning-mobile-nav button) {
+  color: #64748B !important;
+}
+html.dark #root :is(.mobile-bottom-nav,.fni-tutor-mobile-nav,.fni-learning-mobile-nav) {
+  background: #0F172A !important;
+  border-color: #1E293B !important;
+  box-shadow: none !important;
+}
+html.dark #root :is(.mobile-bottom-nav,.fni-tutor-mobile-nav,.fni-learning-mobile-nav) button {
+  color: #64748B !important;
+}
+html.dark #root :is(.mobile-bottom-nav,.fni-tutor-mobile-nav,.fni-learning-mobile-nav) button[aria-current="page"],
+html.dark #root :is(.mobile-bottom-nav,.fni-tutor-mobile-nav,.fni-learning-mobile-nav) button.is-active {
+  color: #F8FAFC !important;
+}
+html.dark #root :is(.mobile-bottom-nav,.fni-tutor-mobile-nav,.fni-learning-mobile-nav) button[aria-current="page"] svg,
+html.dark #root :is(.mobile-bottom-nav,.fni-tutor-mobile-nav,.fni-learning-mobile-nav) button.is-active svg {
+  color: #F8FAFC !important;
+}
+html.dark #root :is(.fni-glass-sidebar,.fni-tutor-stitch-sidebar,.fni-learning-sidebar) button[aria-current="page"],
+html.dark #root :is(.fni-glass-sidebar,.fni-tutor-stitch-sidebar,.fni-learning-sidebar) button[data-active="true"] {
+  background: #334155 !important;
+  color: #F8FAFC !important;
+  border-color: #334155 !important;
+  box-shadow: none !important;
+}
+html.dark #root :is(.fni-glass-sidebar,.fni-tutor-stitch-sidebar,.fni-learning-sidebar) :is(svg,button svg) {
+  color: currentColor !important;
+  stroke: currentColor !important;
+  opacity: 1 !important;
+  visibility: visible !important;
+}
+html.dark #root :is(.fni-glass-header,.fni-tutor-stitch-header,.fni-app-header) button[title="Notifications & Dispatches"] {
+  background: #1E293B !important;
+  color: #F8FAFC !important;
+  border-color: #334155 !important;
+}
+html.dark #root :is(.notification-dot,.fni-notification-dot,[data-notification-dot="true"]) {
+  background: #FF5A00 !important;
+  border-color: #0F172A !important;
+}
+html.dark #root :is(hr,table th,table td) { border-color: #334155 !important; }
+html.dark #root table thead tr { background: #334155 !important; color: #94A3B8 !important; }
+html.dark #root table tbody tr { background: #1E293B !important; border-color: #334155 !important; }
+html.dark #root table tbody tr:hover { background: #334155 !important; }
+html.dark #root .fni-learning-stitch {
+  --learn-ink: #F8FAFC !important;
+  --learn-muted: #94A3B8 !important;
+  --learn-blue: #D4B58E !important;
+  --learn-canvas: #0F172A !important;
+  --learn-surface: #1E293B !important;
+  --learn-border: #334155 !important;
+  background: #0F172A !important;
+  color: #F8FAFC !important;
+}
+html.dark #root .fni-learning-stitch :is(.fni-learning-topbar,.fni-learning-sidebar,.fni-learning-mobile-nav) {
+  background: #0F172A !important;
+  color: #F8FAFC !important;
+  border-color: #334155 !important;
+  box-shadow: none !important;
+}
+html.dark #root .fni-learning-stitch :is(.fni-learning-sidebar-brand strong,.fni-learning-sidebar-user-copy strong,.fni-learning-topbar strong,.fni-learning-page-heading h1,.fni-learning-page-heading h2,.fni-learning-page-heading h3,.fni-learning-breadcrumb strong) {
+  color: #F8FAFC !important;
+}
+html.dark #root .fni-learning-stitch :is(.fni-learning-sidebar-brand span,.fni-learning-sidebar-caption,.fni-learning-sidebar-user-copy span,.fni-learning-breadcrumb,.fni-learning-page-heading p) {
+  color: #94A3B8 !important;
+}
+html.dark #root .fni-learning-stitch :is(.fni-glass-card,.fni-glass-panel,.fni-la-kpi,.fni-la-module-card,.fni-la-chart-card,.fni-la-alerts,.fni-la-table-wrap,.fni-lt-kpis article,.fni-lt-module-card,.fni-lt-panel,.fni-learning-card,.fni-discussion-card,.fni-discussion-reply,.fni-stitch-assignment,.fni-learning-section-card) {
+  background: #1E293B !important;
+  color: #F8FAFC !important;
+  border-color: #334155 !important;
+  box-shadow: none !important;
+}
+html.dark #root .fni-learning-stitch :is(.fni-la-chart-card,.fni-la-score-summary>div,.fni-la-trend-summary>div,.fni-la-table-wrap th) {
+  background: #334155 !important;
+  color: #F8FAFC !important;
+  border-color: #334155 !important;
+}
+html.dark #root .fni-learning-stitch :is(p,small,label,.fni-la-table-wrap td,.fni-learning-card-description) { color: #94A3B8 !important; }
+html.dark #root .fni-auth-portal .fni-auth-card { background: #1E293B !important; border-color: #334155 !important; }
+html.dark #root .fni-auth-portal :is(.fni-auth-footer-copy,p,small,label) { color: #94A3B8 !important; }
+html.dark #root .fni-section-hub-header,
+html.dark #root .fni-more-header { background: #0F172A !important; border-color: #334155 !important; color: #F8FAFC !important; }
+html.dark #root .fni-section-hub-card,
+html.dark #root .fni-more-action { background: #1E293B !important; border-color: #334155 !important; color: #F8FAFC !important; box-shadow: none !important; }
+html.dark #root .fni-section-hub-card:hover,
+html.dark #root .fni-more-action:hover { background: #334155 !important; }
+html.dark #root .fni-more-icon { background: #334155 !important; color: #D4B58E !important; }
+html.dark #root .fni-more-title { color: #F8FAFC !important; }
+html.dark #root .fni-more-description { color: #94A3B8 !important; }
+html.dark #root .fni-annual-soul-target-card,
+html.dark #root .fni-analytics-stitch-page .fni-an-target-card {
+  background: #1E293B !important;
+  border-color: #334155 !important;
+  color: #F8FAFC !important;
+}
+html.dark #root .fni-annual-soul-target-card :is(h1,h2,h3,strong,b),
+html.dark #root .fni-analytics-stitch-page .fni-an-target-card strong { color: #F8FAFC !important; }
+html.dark #root .fni-annual-soul-target-card :is(span,p,small,label),
+html.dark #root .fni-analytics-stitch-page .fni-an-target-card :is(span,small,p) { color: #94A3B8 !important; }
