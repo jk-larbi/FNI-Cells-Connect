@@ -92,3 +92,13 @@ assert.ok(theme.includes('html:not(.dark) #root :is(.fni-admin-stitch-shell,.fni
 assert.ok(theme.includes('html:not(.dark) #root :is(.fni-admin-stitch-shell,.fni-tutor-stitch-shell) :is(.fni-glass-sidebar,.fni-tutor-stitch-sidebar)'), 'Both role sidebars must use the light palette.');
 assert.ok(theme.includes('html:not(.dark) #root :is(.fni-admin-stitch-shell,.fni-tutor-stitch-shell) :is(.mobile-bottom-nav,.fni-tutor-mobile-nav)'), 'Both role bottom navigation bars must use the light palette.');
 assert.ok(theme.includes('html:not(.dark) #root :is(.fni-admin-stitch-shell,.fni-tutor-stitch-shell) :is(.fni-glass-card,.fni-glass-panel'), 'Shared portal cards must use the light palette.');
+
+
+// Dark palette regression: the supplied slate system applies to every portal
+// without touching the light-mode-only selectors or collapsing role layouts.
+for (const token of ['#0F172A','#1E293B','#1C2538','#334155','#F8FAFC','#94A3B8','#D4B58E','#F59E0B','#64748B','#FF5A00']) {
+  assert.ok(theme.includes(token), 'Shared dark palette is missing ' + token + '.');
+}
+assert.match(theme, /html\\.dark #root :is\\(\\.fni-app-shell,\\.fni-admin-stitch-shell,\\.fni-tutor-stitch-shell,\\.fni-learning-stitch\\)/);
+assert.match(theme, /html\\.dark #root :is\\(\\.mobile-bottom-nav,\\.fni-tutor-mobile-nav,\\.fni-learning-mobile-nav\\)[\\s\\S]*background: #0F172A !important/);
+assert.match(theme, /html\\.dark #root :is\\(\\[data-status="pending"\\],[\\s\\S]*background: #1C2538 !important/);
