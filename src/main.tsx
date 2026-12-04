@@ -12,6 +12,7 @@ import './components/layout/fniContrastReadability.css';
 import './components/dashboard/ministryOverviewResponsive.css';
 import './components/layout/portalDarkTheme.css';
 import './components/layout/portalDeviceLayout.css';
+import './components/admin/adminReportReference.css';
 
 document.documentElement.dataset.fniDevice = getPortalDevice(
   Capacitor.getPlatform(), navigator.userAgent, navigator.maxTouchPoints,
