@@ -12,8 +12,10 @@ import {
   LocalVideoTrack,
 } from 'livekit-client';
 import { supabase } from '../lib/supabase';
+import { Capacitor } from '@capacitor/core';
 import { CallType, CallingTokenResponse } from '../types/calling';
 import { CallService, FniCallSignal } from './callService';
+import { FniAndroid } from './androidNativeBridge';
 
 export type CallConnectionState =
   | 'idle'
@@ -222,6 +224,22 @@ export class LivekitCallingService {
       }
       if (!navigator.mediaDevices?.getUserMedia) {
         throw new Error('This Android app environment does not currently expose camera and microphone capture. Update Android System WebView and reopen FNI Cells Connect.');
+      }
+
+      // Pre-grant Android app permissions before the WebView asks for media.
+      // Capacitor's BridgeWebChromeClient then grants the matching WebView
+      // resources only after the OS-level permission has been approved.
+      if (Capacitor.isNativePlatform() && Capacitor.getPlatform() === 'android') {
+        const audioPermissions = await FniAndroid.requestCallAudioPermissions();
+        if (!audioPermissions.microphone) {
+          throw new Error('Microphone permission was not granted. Open Android Settings → Apps → FNI Cells Connect → Permissions and allow Microphone.');
+        }
+        if (callType === 'video') {
+          const videoPermissions = await FniAndroid.requestCallVideoPermissions();
+          if (!videoPermissions.camera) {
+            throw new Error('Camera permission was not granted. Open Android Settings → Apps → FNI Cells Connect → Permissions and allow Camera.');
+          }
+        }
       }
 
       const stream = await navigator.mediaDevices.getUserMedia(constraints);
