@@ -1,5 +1,6 @@
 package com.forerunnersnetwork.fnicellsconnect;
 
+import android.app.ActivityManager;
 import android.app.Notification;
 import android.app.NotificationChannel;
 import android.app.NotificationManager;
@@ -27,7 +28,21 @@ public class FniMessagingService extends MessagingService {
         super.onMessageReceived(remoteMessage);
         Map<String, String> data = remoteMessage.getData();
         if (!"incoming_call".equals(data.get("type"))) return;
+        // The in-app realtime listener already renders the call UI while FNI
+        // is visible; reserve the system call notification for background use.
+        if (isAppForeground()) return;
         showIncomingCall(data);
+    }
+
+    private boolean isAppForeground() {
+        ActivityManager manager = (ActivityManager) getSystemService(Context.ACTIVITY_SERVICE);
+        if (manager == null) return false;
+        for (ActivityManager.RunningAppProcessInfo process : manager.getRunningAppProcesses()) {
+            if (getPackageName().equals(process.processName)) {
+                return process.importance == ActivityManager.RunningAppProcessInfo.IMPORTANCE_FOREGROUND;
+            }
+        }
+        return false;
     }
 
     private void showIncomingCall(Map<String, String> data) {
