@@ -37,7 +37,9 @@ public class FniMessagingService extends MessagingService {
     private boolean isAppForeground() {
         ActivityManager manager = (ActivityManager) getSystemService(Context.ACTIVITY_SERVICE);
         if (manager == null) return false;
-        for (ActivityManager.RunningAppProcessInfo process : manager.getRunningAppProcesses()) {
+        java.util.List<ActivityManager.RunningAppProcessInfo> processes = manager.getRunningAppProcesses();
+        if (processes == null) return false;
+        for (ActivityManager.RunningAppProcessInfo process : processes) {
             if (getPackageName().equals(process.processName)) {
                 return process.importance == ActivityManager.RunningAppProcessInfo.IMPORTANCE_FOREGROUND;
             }
