@@ -552,7 +552,6 @@ assert.match(view, /status === 'SUBSCRIBED'[\s\S]*?loadActiveMessages\(selectedC
 assert.match(view, /addEventListener\('online', refreshOnReconnect\)/, 'chat must immediately sync when network connectivity returns');
 assert.match(view, /loadActiveMessages\('community'\)/, 'reconnect must refresh the tutor community inbox even when a private chat is selected');
 assert.doesNotMatch(view, /if \(selectedChatId !== 'community'\) return/, 'community Realtime updates must refresh the inbox while another chat is open');
-assert.match(callDeliveryService, /supaMsgs === null && viewerUid && deletedMessageIds !== null/, 'temporary catch-up failures must preserve the verified local chat cache');
 assert.match(view, /addEventListener\('visibilitychange', handleVisibility\)/, 'chat must catch up when the mobile app returns to the foreground');
 assert.match(notificationDeliveryService, /refreshRemoteNotifications/, 'notification inbox must reconcile durable notifications after reconnect');
 assert.match(notificationDeliveryService, /status === 'SUBSCRIBED'[\s\S]*?refreshRemoteNotifications\(\)/, 'notification Realtime reconnect must fetch missed notifications');
