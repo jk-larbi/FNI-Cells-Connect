@@ -247,7 +247,9 @@ export const LearningPortalView: React.FC<LearningPortalViewProps> = ({
                   : 0;
               return (
                 <button key={sec.id} type="button" onClick={() => setActiveSection(sec.id)}
-                  aria-current={isActive ? 'page' : undefined} className={isActive ? 'is-active' : ''}>
+                  aria-current={isActive ? 'page' : undefined}
+                  data-learning-section={sec.id}
+                  className={[isActive ? 'is-active' : '', sec.id === 'discussions' ? 'fni-learning-mobile-nav-discussions' : ''].filter(Boolean).join(' ')}>
                   <Icon className="fni-learning-mobile-nav-icon" aria-hidden="true" />
                   <span>{sec.label}</span>
                   {count > 0 && <span className="fni-learning-mobile-count">{count}</span>}
