@@ -542,3 +542,16 @@ assert.match(accountAdmin, /Decision history/, 'completed account deletion decis
 assert.match(accountDeleteFunction, /if \(!callerIsAdmin\)/, 'only administrators may execute account deletion');
 assert.match(accountDeleteFunction, /supabase_user_id/, 'account deletion must resolve the Supabase Auth UUID separately from the profile ID');
 console.log('Link/media preview visibility, light-mode composer contrast, and approval-gated account deletion regression checks passed.');
+
+const callDeliveryService = read('../src/services/messagingService.ts');
+const notificationDeliveryService = read('../src/services/notificationService.ts');
+assert.match(supabase, /static async getCommunityMessagesSince\(after: string\)/, 'community chat must provide paginated server-side catch-up after a saved cursor');
+assert.match(supabase, /\.gte\('created_at', after\)/, 'catch-up must query messages committed while the client was offline');
+assert.match(callDeliveryService, /getCommunityMessagesSince\(catchupAfter\)/, 'cached tutors must fetch all missed community messages after reconnect');
+assert.match(view, /status === 'SUBSCRIBED'[\s\S]*?loadActiveMessages\(selectedChatId\)/, 'Realtime resubscription must reconcile missed messages from the database');
+assert.match(view, /addEventListener\('online', refreshOnReconnect\)/, 'chat must immediately sync when network connectivity returns');
+assert.match(view, /addEventListener\('visibilitychange', handleVisibility\)/, 'chat must catch up when the mobile app returns to the foreground');
+assert.match(notificationDeliveryService, /refreshRemoteNotifications/, 'notification inbox must reconcile durable notifications after reconnect');
+assert.match(notificationDeliveryService, /status === 'SUBSCRIBED'[\s\S]*?refreshRemoteNotifications\(\)/, 'notification Realtime reconnect must fetch missed notifications');
+assert.match(notificationDeliveryService, /addEventListener\('online', handleReconnect\)/, 'notification inbox must refresh as soon as the device reconnects');
+console.log('Offline message catch-up, reconnect recovery, and durable notification regression checks passed.');
