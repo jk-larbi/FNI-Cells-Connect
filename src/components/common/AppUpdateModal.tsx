@@ -215,6 +215,14 @@ export const AppUpdateModal: React.FC = () => {
           <div className="p-3 rounded-2xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-900 text-rose-700 dark:text-rose-300 text-xs">
             <p className="font-semibold mb-1">Download Error:</p>
             <p>{errorMessage}</p>
+            <a
+              href={manifest.apkUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex min-h-10 items-center justify-center mt-3 px-3 rounded-xl bg-white dark:bg-white/10 border border-rose-300 dark:border-rose-800 font-bold text-rose-800 dark:text-rose-200"
+            >
+              Download APK directly
+            </a>
           </div>
         )}
 
