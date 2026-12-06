@@ -20,6 +20,7 @@ export interface AndroidPermissionSnapshot {
 interface FniAndroidPlugin {
   requestRuntimePermissions(): Promise<AndroidPermissionSnapshot>;
   getPermissionStatus(): Promise<AndroidPermissionSnapshot>;
+  createIncomingCallChannel(): Promise<void>;
   openAppSettings(): Promise<void>;
   openNotificationSettings(): Promise<void>;
   openFullScreenIntentSettings(): Promise<void>;
