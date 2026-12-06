@@ -80,6 +80,11 @@ const servicePath = path.resolve('src/services/appUpdateService.ts');
 assert(fs.existsSync(servicePath), 'src/services/appUpdateService.ts exists');
 
 const serviceContent = fs.readFileSync(servicePath, 'utf8');
+const nativePluginPath = path.resolve('native/android/FniAndroidPlugin.java');
+const nativePluginContent = fs.readFileSync(nativePluginPath, 'utf8');
+assert(nativePluginContent.includes('readDownloadId(PluginCall call)'), 'Native updater accepts numeric or string DownloadManager IDs');
+assert(nativePluginContent.includes('call.getData().opt("downloadId")'), 'Native updater reads the download ID robustly from bridge payloads');
+
 assert(serviceContent.includes('checkForUpdate'), 'appUpdateService has checkForUpdate method');
 assert(serviceContent.includes('downloadAndInstall'), 'appUpdateService has downloadAndInstall method');
 assert(serviceContent.includes('FniAndroid.downloadApk'), 'Native Android updates use the operating system DownloadManager');
