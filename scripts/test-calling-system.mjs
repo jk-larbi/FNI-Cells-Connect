@@ -273,6 +273,6 @@ assert.match(livekitSource, /!window\.isSecureContext/, 'media capture must reje
 assert.match(livekitSource, /navigator\.mediaDevices\?\.getUserMedia/, 'media capture must detect Android WebView environments without getUserMedia');
 assert.match(livekitSource, /Android reports that camera and microphone access are already allowed/, 'granted browser permissions must not produce a misleading re-grant instruction');
 assert.match(livekitSource, /Android Settings → Apps → FNI Cells Connect → Permissions/, 'denied Android permissions must provide exact recovery steps');
-assert.match(livekitSource, /requestCallAudioPermissions/, 'Android must request microphone permission before WebView media capture');
-assert.match(livekitSource, /requestCallVideoPermissions/, 'Android video calls must request camera permission before WebView media capture');
+assert.match(livekitSource, /Capacitor's BridgeWebChromeClient handles WebView media permission/, 'Capacitor WebView must own the Android camera and microphone permission request');
+assert.doesNotMatch(livekitSource, /FniAndroid\.requestCall(Audio|Video)Permissions/, 'Calling must not launch a duplicate native permission prompt before WebView capture');
 console.log('Android media permission diagnostics and already-granted permission handling checks passed.');
