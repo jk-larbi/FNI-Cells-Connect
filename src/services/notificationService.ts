@@ -1080,25 +1080,44 @@ export class NotificationService {
     const emitVisible = (items: NotificationItem[], dismissed = getLocalDismissedIds(userId)) => callback(this.filterForUser(items, userId, role).filter(item => !dismissed.has(item.id)));
     emitVisible(getStoredNotifications());
 
-    // 2. Fetch from Supabase
-    if (isSupabaseConfigured && supabase) {
-      SupabaseService.getNotifications(userId)
-        .then(async remoteItems => {
-          // A successful empty response is authoritative: do not resurrect stale
-          // messages or notifications from this browser's local cache.
-          if (remoteItems !== null) {
-            const authoritative = [...remoteItems].sort(
-              (a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime()
-            );
-            setStoredNotifications(authoritative);
-            const dismissed = await this.loadDismissedIds(userId);
-            emitVisible(authoritative, dismissed);
+    // Notifications are durable in Postgres. Realtime is only the fast path;
+    // reconcile the inbox after reconnect/resume to recover events missed offline.
+    let refreshInFlight: Promise<void> | null = null;
+    let lastRefreshAt = 0;
+    const refreshRemoteNotifications = (): Promise<void> => {
+      if (!isSupabaseConfigured || !supabase) return Promise.resolve();
+      if (refreshInFlight) return refreshInFlight;
+      if (Date.now() - lastRefreshAt < 1500) return Promise.resolve();
+      lastRefreshAt = Date.now();
+      const requestStartedAt = lastRefreshAt;
+      refreshInFlight = (async () => {
+        const remoteItems = await SupabaseService.getNotifications(userId);
+        if (remoteItems === null) return;
+        const authoritative = [...remoteItems].sort(
+          (a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime()
+        );
+        // Preserve notifications that arrived over Realtime while the inbox
+        // snapshot was in flight, without retaining arbitrary stale local rows.
+        const mergedById = new Map(authoritative.map(item => [item.id, item]));
+        getStoredNotifications().forEach(item => {
+          if (Date.parse(item.created_at) >= requestStartedAt - 3000 && !mergedById.has(item.id)) {
+            mergedById.set(item.id, item);
           }
-        })
-        .catch(err => {
-          console.warn('Supabase notifications initial fetch notice:', err);
         });
-    }
+        const merged = [...mergedById.values()].sort(
+          (a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime()
+        );
+        setStoredNotifications(merged);
+        const dismissed = await this.loadDismissedIds(userId);
+        emitVisible(merged, dismissed);
+      })().catch(err => {
+        console.warn('Supabase notifications reconnect catch-up notice:', err);
+      }).finally(() => {
+        refreshInFlight = null;
+      });
+      return refreshInFlight;
+    };
+    void refreshRemoteNotifications();
 
     // 3. Register local broadcast subscriber
     const localCallback = (all: NotificationItem[]) => {
@@ -1160,10 +1179,23 @@ export class NotificationService {
               emitVisible(getStoredNotifications(), dismissed);
             }
           )
-          .subscribe();
+          .subscribe(status => {
+            if (status === 'SUBSCRIBED') void refreshRemoteNotifications();
+          });
       } catch (e) {
         console.warn('Supabase Realtime notifications subscription note:', e);
       }
+    }
+
+    const handleReconnect = () => {
+      if (navigator.onLine) void refreshRemoteNotifications();
+    };
+    const handleVisibility = () => {
+      if (document.visibilityState === 'visible') handleReconnect();
+    };
+    if (typeof window !== 'undefined') {
+      window.addEventListener('online', handleReconnect);
+      document.addEventListener('visibilitychange', handleVisibility);
     }
 
     // Return cleanup unsubscribe function
@@ -1171,6 +1203,8 @@ export class NotificationService {
       SUBSCRIBERS.delete(localCallback);
       if (typeof window !== 'undefined') {
         window.removeEventListener('storage', handleStorage);
+        window.removeEventListener('online', handleReconnect);
+        document.removeEventListener('visibilitychange', handleVisibility);
       }
       if (channel && supabase) {
         supabase.removeChannel(channel).catch(() => {});
