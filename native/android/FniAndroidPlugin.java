@@ -1,11 +1,15 @@
 package com.forerunnersnetwork.fnicellsconnect;
 
 import android.Manifest;
+import android.app.Notification;
+import android.app.NotificationChannel;
 import android.app.NotificationManager;
 import android.content.Context;
 import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.net.Uri;
+import android.media.AudioAttributes;
+import android.media.RingtoneManager;
 import android.os.Build;
 import android.os.Bundle;
 import android.provider.Settings;
@@ -89,6 +93,30 @@ public class FniAndroidPlugin extends Plugin {
 
     private boolean granted(Context context, String permission) {
         return ContextCompat.checkSelfPermission(context, permission) == PackageManager.PERMISSION_GRANTED;
+    }
+
+    @PluginMethod
+    public void createIncomingCallChannel(PluginCall call) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            NotificationManager manager = (NotificationManager) getContext().getSystemService(Context.NOTIFICATION_SERVICE);
+            if (manager != null && manager.getNotificationChannel("fni_incoming_calls") == null) {
+                NotificationChannel channel = new NotificationChannel(
+                    "fni_incoming_calls",
+                    "FNI Incoming Calls",
+                    NotificationManager.IMPORTANCE_HIGH
+                );
+                channel.setDescription("Ringing alerts for incoming FNI voice and video calls");
+                channel.enableVibration(true);
+                channel.setVibrationPattern(new long[] { 0, 700, 450, 700, 450, 900 });
+                channel.setLockscreenVisibility(Notification.VISIBILITY_PUBLIC);
+                channel.setSound(
+                    RingtoneManager.getDefaultUri(RingtoneManager.TYPE_RINGTONE),
+                    new AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_NOTIFICATION_RINGTONE).build()
+                );
+                manager.createNotificationChannel(channel);
+            }
+        }
+        call.resolve();
     }
 
     @PluginMethod
