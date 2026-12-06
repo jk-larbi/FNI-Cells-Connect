@@ -70,54 +70,73 @@ async function getFcmAccessToken(): Promise<{ token: string; projectId: string }
 }
 async function sendFcm(token: string, payload: { title: string; body: string; data?: Record<string, unknown> }) {
   const credentials = await getFcmAccessToken();
-  const isCall = payload.data?.type === "incoming_call" || payload.data?.type === "missed_call" || payload.data?.category === "calls";
-  const channelId = isCall ? "fni_calls" : String(payload.data?.channelId || "fni_updates");
+  const notificationType = String(payload.data?.type || "");
+  const isIncomingCall = notificationType === "incoming_call";
+  const isCall = isIncomingCall || notificationType === "missed_call" || payload.data?.category === "calls";
+  const channelId = isIncomingCall ? "fni_incoming_calls" : isCall ? "fni_calls" : String(payload.data?.channelId || "fni_updates");
 
   const data = Object.fromEntries(Object.entries(payload.data || {}).map(([key, value]) => [
     key, typeof value === "string" ? value : JSON.stringify(value ?? ""),
   ]));
 
+  // Incoming calls must be data-only on Android. That wakes the native
+  // FirebaseMessagingService even when the WebView is backgrounded or killed,
+  // allowing it to post a full-screen call notification with Answer/Decline.
+  const message: any = {
+    token,
+    data: {
+      ...data,
+      title: payload.title.slice(0, 140),
+      body: payload.body.slice(0, 500),
+      channelId,
+      sound: "default",
+      priority: isCall ? "high" : "normal",
+    },
+    android: {
+      priority: "HIGH",
+      ttl: isIncomingCall ? "60s" : "86400s",
+    },
+    apns: {
+      headers: {
+        "apns-priority": "10",
+        "apns-push-type": "alert",
+      },
+      payload: {
+        aps: {
+          alert: {
+            title: payload.title.slice(0, 140),
+            body: payload.body.slice(0, 500),
+          },
+          sound: "default",
+          badge: 1,
+        },
+      },
+    },
+  };
+
+  // Ordinary messages keep an OS-rendered notification payload so Android
+  // displays them without requiring the FNI app process to be alive.
+  // Incoming calls deliberately omit this block to avoid the generic FCM
+  // notification taking over from the native call-style notification.
+  if (!isIncomingCall) {
+    message.notification = {
+      title: payload.title.slice(0, 140),
+      body: payload.body.slice(0, 500),
+    };
+    message.android.notification = {
+      channel_id: channelId,
+      sound: "default",
+      default_sound: true,
+      default_vibrate_timings: true,
+      notification_priority: isCall ? "PRIORITY_MAX" : "PRIORITY_HIGH",
+      visibility: "PUBLIC",
+    };
+  }
+
   const response = await fetch(`https://fcm.googleapis.com/v1/projects/${credentials.projectId}/messages:send`, {
     method: "POST",
     headers: { Authorization: `Bearer ${credentials.token}`, "Content-Type": "application/json" },
-    body: JSON.stringify({
-      message: {
-        token,
-        notification: {
-          title: payload.title.slice(0, 140),
-          body: payload.body.slice(0, 500)
-        },
-        data: {
-          ...data,
-          channelId,
-          sound: "default",
-          priority: isCall ? "high" : "normal",
-        },
-        android: {
-          priority: "HIGH",
-          notification: {
-            channel_id: isCall ? "fni_calls" : "fni_updates", // Standard notification channel_id: "fni_updates"
-            sound: "default",
-            default_sound: true,
-            default_vibrate_timings: true,
-            notification_priority: isCall ? "PRIORITY_MAX" : "PRIORITY_HIGH",
-            visibility: "PUBLIC",
-          },
-        },
-        apns: {
-          payload: {
-            aps: {
-              alert: {
-                title: payload.title.slice(0, 140),
-                body: payload.body.slice(0, 500),
-              },
-              sound: "default",
-              badge: 1,
-            },
-          },
-        },
-      },
-    }),
+    body: JSON.stringify({ message }),
   });
   const result = await response.json().catch(() => ({}));
   if (!response.ok) {
@@ -445,7 +464,13 @@ Deno.serve(async req => {
       .select("id,user_id,token,legacy_data").in("user_id", recipientIds);
     if (deviceError) return json({ error: "Could not load registered browser devices" }, 500);
 
-    let deliveryMetadata = notification.metadata || {};
+    // Include the notification's canonical type in push metadata. Incoming
+    // call records store callId/callerName/callType in metadata while the
+    // "incoming_call" discriminator is the top-level notification.type.
+    let deliveryMetadata = {
+      ...(notification.metadata || {}),
+      type: String(notification.type || notification.metadata?.type || "system_alert"),
+    };
     if (deliveryMetadata.category === "location") {
       const sessionId = String(deliveryMetadata.sessionId || "");
       const { data: ownedSession, error: sessionError } = await db.from("location_share_sessions")

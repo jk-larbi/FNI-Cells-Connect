@@ -1,0 +1,114 @@
+name: Validate FNI Android native build
+
+on:
+  pull_request:
+    branches:
+      - main
+    paths:
+      - 'native/android/**'
+      - 'scripts/install-android-native.py'
+      - '.github/workflows/android-build.yml'
+      - '.github/workflows/android-pr-validation.yml'
+      - 'src/**'
+      - 'supabase/functions/fni-web-push/index.ts'
+      - 'package.json'
+      - 'package-lock.json'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: fni-android-pr-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  android-debug:
+    name: Compile native Android debug APK
+    runs-on: ubuntu-latest
+    env:
+      ANDROID_HOME: /usr/local/lib/android/sdk
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Set up Java 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Locate Android SDK
+        run: |
+          test -d "$ANDROID_HOME" || (echo "Android SDK not found at $ANDROID_HOME" && exit 1)
+          SDKMANAGER="$(find "$ANDROID_HOME/cmdline-tools" -type f -name sdkmanager | sort -V | tail -n 1)"
+          test -n "$SDKMANAGER" || (echo "Android SDK command-line tools were not found" && exit 1)
+          echo "$(dirname "$SDKMANAGER")" >> "$GITHUB_PATH"
+          echo "$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"
+          echo "SDKMANAGER=$SDKMANAGER" >> "$GITHUB_ENV"
+
+      - name: Install Android SDK packages
+        run: |
+          yes | "$SDKMANAGER" --licenses
+          "$SDKMANAGER" --install "platform-tools" "platforms;android-35" "build-tools;35.0.0"
+
+      - name: Install dependencies and Capacitor
+        run: |
+          npm install --package-lock-only --ignore-scripts
+          npm ci
+          npm install --no-save --package-lock=false @capacitor/core@^8 @capacitor/android@^8 @capacitor/cli@^8 @capacitor-community/background-geolocation@1.3.1 @capacitor/local-notifications@^8 @capacitor/filesystem@^8 @capacitor/share@^8
+
+      - name: Run application regression suite
+        run: npm test
+
+      - name: Build web bundle for Android
+        run: npm run build
+        env:
+          CAPACITOR_BUILD: 'true'
+          VITE_ANDROID_APP_VERSION: '1.0.0'
+          VITE_SUPABASE_URL: https://cjskjazsrrbfyjepwyxa.supabase.co
+          VITE_SUPABASE_ANON_KEY: sb_publishable_0nQJMgCvgruw3CXX9YpBIg_Jq2rAx-Q
+
+      - name: Generate Android project and add Firebase configuration
+        run: |
+          if [ ! -d "android" ]; then
+            npx cap add android
+          fi
+          test -f firebase/google-services.json || (echo "Missing firebase/google-services.json" && exit 1)
+          cp firebase/google-services.json android/app/google-services.json
+          npx cap sync android
+
+      - name: Configure Maven Central mirror
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          for path in Path("android").rglob("*"):
+              if path.suffix not in {".gradle", ".kts"} or not path.is_file():
+                  continue
+              source = path.read_text()
+              replacement = 'maven { url "https://maven-central.storage-download.googleapis.com/maven2/" }; mavenCentral()'
+              updated = source.replace("mavenCentral()", replacement)
+              if updated != source:
+                  path.write_text(updated)
+          PY
+
+      - name: Install FNI Android permissions and background call receiver
+        run: python3 scripts/install-android-native.py
+
+      - name: Compile Android debug APK
+        run: |
+          cd android
+          ./gradlew --no-daemon assembleDebug
+
+      - name: Upload Android debug APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: fni-android-debug-validation
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 7

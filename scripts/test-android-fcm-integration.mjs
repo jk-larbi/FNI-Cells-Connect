@@ -77,7 +77,8 @@ runTest('TEST 6: Supabase fni-web-push edge function implements FCM HTTP v1 mess
   const edgeFn = fs.readFileSync('supabase/functions/fni-web-push/index.ts', 'utf8');
   assert(edgeFn.includes('https://fcm.googleapis.com/v1/projects/'), 'FCM HTTP v1 URL missing from edge function');
   assert(edgeFn.includes('FCM_SERVICE_ACCOUNT_JSON'), 'FCM_SERVICE_ACCOUNT_JSON secret lookup missing');
-  assert(edgeFn.includes("channel_id: \"fni_updates\""), 'channel_id fni_updates missing from FCM payload');
+  assert(edgeFn.includes('String(payload.data?.channelId || "fni_updates")'), 'Default FNI updates channel selection missing from FCM payload');
+  assert(edgeFn.includes('channel_id: channelId'), 'Dynamic Android notification channel assignment missing from FCM payload');
   assert(edgeFn.includes("priority: \"HIGH\""), 'Android HIGH priority missing from FCM payload');
 });
 
