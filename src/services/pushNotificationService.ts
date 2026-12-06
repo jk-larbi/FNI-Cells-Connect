@@ -525,6 +525,7 @@ export class PushNotificationService {
         lights: true,
         lightColor: '#C6A45A',
       });
+      await FniAndroid.createIncomingCallChannel();
     } catch (e) {
       console.warn('Could not initialize native Android notification channels:', e);
     }
