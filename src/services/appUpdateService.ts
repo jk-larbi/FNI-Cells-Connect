@@ -346,6 +346,14 @@ export class AppUpdateService {
   }
 
   static async installDownloadedApk(): Promise<void> {
+    if (!this.isNativeCapacitor()) {
+      const manifest = this.cachedManifest;
+      if (manifest && typeof window !== 'undefined') {
+        window.open(manifest.apkUrl, '_blank', 'noopener');
+        return;
+      }
+      throw new Error('Please check for updates again to reopen the APK download.');
+    }
     if (this.nativeDownloadId === null) {
       try {
         const savedId = localStorage.getItem('fni_pending_apk_download_id');
