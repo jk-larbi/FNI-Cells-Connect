@@ -201,7 +201,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                 <img
                   src={`${import.meta.env.BASE_URL}fni-official-logo.jpg`}
                   alt="FNI Logo"
-                  className="w-full h-full object-contain p-0.5"
+                  className="block w-full h-full object-cover object-center p-0"
                 />
               </div>
               <div className="flex flex-col min-w-0">
