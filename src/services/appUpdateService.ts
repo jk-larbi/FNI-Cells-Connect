@@ -285,7 +285,10 @@ export class AppUpdateService {
         const filename = `FNI-Cells-Connect-v${manifest.latestVersion}-${Date.now()}.apk`;
         const started = await FniAndroid.downloadApk({ url: manifest.apkUrl, filename });
         this.nativeDownloadId = started.downloadId;
-        try { localStorage.setItem('fni_pending_apk_download_id', String(started.downloadId)); } catch {}
+        try {
+          localStorage.setItem('fni_pending_apk_download_id', String(started.downloadId));
+          if (manifest.sha256) localStorage.setItem('fni_pending_apk_sha256', manifest.sha256);
+        } catch {}
         const startedAt = Date.now();
         let completed = false;
 
@@ -352,7 +355,9 @@ export class AppUpdateService {
     if (this.nativeDownloadId === null || !Number.isFinite(this.nativeDownloadId)) {
       throw new Error('No completed FNI update download was found. Check for updates and download it again.');
     }
-    const state = await FniAndroid.getApkDownloadStatus({ downloadId: this.nativeDownloadId });
+    let expectedSha256: string | undefined;
+    try { expectedSha256 = localStorage.getItem('fni_pending_apk_sha256') || undefined; } catch {}
+    const state = await FniAndroid.getApkDownloadStatus({ downloadId: this.nativeDownloadId, sha256: expectedSha256 });
     if (state.status !== 'successful') {
       throw new Error('The APK is not fully downloaded yet. Please wait for the download to finish.');
     }
