@@ -1515,11 +1515,6 @@ export class MessagingService {
         CellService.getActiveCells(),
         SupabaseService.getCommunityDeletedMessageIds(),
       ]);
-      if (supaMsgs === null && viewerUid && deletedMessageIds !== null) {
-        // Preserve the already-verified local inbox if a transient reconnect
-        // query fails; server tombstones were refreshed, so deleted posts stay hidden.
-        return cachedForCatchup;
-      }
       if (supaMsgs !== null) {
         const allowedMemberIds = new Set((directory || []).map(member => member.id));
         const currentProfile = AuthService.getCurrentProfile();
