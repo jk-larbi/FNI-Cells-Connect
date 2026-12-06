@@ -5,7 +5,8 @@ import fsSync from 'node:fs';
 import assert from 'assert';
 
 const livekitTokenFunction = fsSync.readFileSync(new URL('../supabase/functions/livekit-token/index.ts', import.meta.url), 'utf8');
-assert.match(livekitTokenFunction, /auth\.getUser\(accessToken\)/, 'LiveKit token function must validate the JWT explicitly instead of relying on an empty Edge Function auth session');
+assert.match(livekitTokenFunction, /\/auth\/v1\/user/, 'LiveKit token function must validate the bearer JWT with the Supabase Auth user endpoint');
+assert.doesNotMatch(livekitTokenFunction, /auth\.getUser\(accessToken\)/, 'LiveKit token validation must not depend on a server-side AuthClient session store');
 assert.ok(livekitTokenFunction.includes("authHeader.replace(/^Bearer\\s+/i, '')"), 'LiveKit token function must extract the bearer token from the request');
 
 console.log('LiveKit Edge Function caller-token validation checks passed.');
@@ -266,4 +267,6 @@ assert.match(livekitSource, /!window\.isSecureContext/, 'media capture must reje
 assert.match(livekitSource, /navigator\.mediaDevices\?\.getUserMedia/, 'media capture must detect Android WebView environments without getUserMedia');
 assert.match(livekitSource, /Android reports that camera and microphone access are already allowed/, 'granted browser permissions must not produce a misleading re-grant instruction');
 assert.match(livekitSource, /Android Settings → Apps → FNI Cells Connect → Permissions/, 'denied Android permissions must provide exact recovery steps');
+assert.match(livekitSource, /requestCallAudioPermissions/, 'Android must request microphone permission before WebView media capture');
+assert.match(livekitSource, /requestCallVideoPermissions/, 'Android video calls must request camera permission before WebView media capture');
 console.log('Android media permission diagnostics and already-granted permission handling checks passed.');
