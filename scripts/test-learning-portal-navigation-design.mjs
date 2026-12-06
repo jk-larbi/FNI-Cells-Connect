@@ -7,6 +7,9 @@ const appLayout = read('../src/components/layout/AppLayout.tsx');
 const portal = read('../src/components/learning/LearningPortalView.tsx');
 const tutorOverview = read('../src/components/learning/LearningTutorOverview.tsx');
 const design = read('../src/components/learning/learningPortalTutorDesign.css');
+const adminSettings = read('../src/components/admin/AdminSettingsView.tsx');
+const adminResponsive = read('../src/components/admin/adminSettingsResponsive.css');
+
 
 assert.match(sidebar, /\{ id: 'cells-hub', label: 'Cells'/, 'Admin Cells navigation must open the Cells landing page directly.');
 assert.doesNotMatch(sidebar, /\{ id: 'cells-dropdown', label: 'Cells'/, 'Cells must not be declared as a dropdown.');
@@ -19,5 +22,10 @@ assert.match(tutorOverview, /Your learning spaces/, 'Tutor overview must expose 
 assert.match(design, /@media\(max-width:1023px\)/, 'Learning portal must include mobile-specific layout rules.');
 assert.match(design, /html\.dark/, 'Learning portal must support dark mode.');
 assert.match(design, /overflow-x:auto/, 'Mobile learning section tabs must remain horizontally scrollable.');
+assert.match(design, /@media screen and \(max-width: 767px\)/, 'Learning portal must explicitly support portrait phone widths.');
+assert.match(design, /grid-template-columns: minmax\(0, 1fr\)/, 'Learning content must collapse to a single column on narrow screens.');
+assert.match(adminSettings, /adminSettingsResponsive\.css/, 'Admin Settings must load its dedicated mobile layout.');
+assert.match(adminResponsive, /grid-template-columns: repeat\(3, minmax\(0, 1fr\)\)/, 'Admin Settings tabs must fit the phone width without desktop-style scrolling.');
+
 
 console.log('Learning portal redesign and direct Cells navigation checks passed.');
