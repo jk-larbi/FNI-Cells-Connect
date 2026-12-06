@@ -436,7 +436,7 @@ jobs:
                   raise SystemExit("MainActivity onCreate marker was not found.")
               source = source.replace(
                   marker,
-                  "registerPlugin(FniAndroidPlugin.class);\\n                  " + marker,
+                  "registerPlugin(FniAndroidPlugin.class);\n                  " + marker,
                   1,
               )
           lock_screen = """
@@ -455,7 +455,7 @@ jobs:
           if "FNI_CALL_LOCKSCREEN_READY" not in source:
               source = source.replace(
                   "super.onCreate(savedInstanceState);",
-                  "super.onCreate(savedInstanceState);\\n                  // FNI_CALL_LOCKSCREEN_READY\\n" + lock_screen,
+                  "super.onCreate(savedInstanceState);\n                  // FNI_CALL_LOCKSCREEN_READY\n" + lock_screen,
                   1,
               )
           activity.write_text(source)
