@@ -4,6 +4,7 @@ import fs from 'node:fs';
 const plugin = fs.readFileSync('native/android/FniAndroidPlugin.java', 'utf8');
 const receiver = fs.readFileSync('native/android/FniMessagingService.java', 'utf8');
 const workflow = fs.readFileSync('.github/workflows/android-build.yml', 'utf8');
+const installer = fs.readFileSync('scripts/install-android-native.py', 'utf8');
 const pushService = fs.readFileSync('src/services/pushNotificationService.ts', 'utf8');
 const bridge = fs.readFileSync('src/services/androidNativeBridge.ts', 'utf8');
 const calls = fs.readFileSync('src/context/CallContext.tsx', 'utf8');
