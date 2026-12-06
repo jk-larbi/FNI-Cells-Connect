@@ -73,7 +73,7 @@ async function sendFcm(token: string, payload: { title: string; body: string; da
   const notificationType = String(payload.data?.type || "");
   const isIncomingCall = notificationType === "incoming_call";
   const isCall = isIncomingCall || notificationType === "missed_call" || payload.data?.category === "calls";
-  const channelId = isCall ? "fni_calls" : String(payload.data?.channelId || "fni_updates");
+  const channelId = isIncomingCall ? "fni_incoming_calls" : isCall ? "fni_calls" : String(payload.data?.channelId || "fni_updates");
 
   const data = Object.fromEntries(Object.entries(payload.data || {}).map(([key, value]) => [
     key, typeof value === "string" ? value : JSON.stringify(value ?? ""),
