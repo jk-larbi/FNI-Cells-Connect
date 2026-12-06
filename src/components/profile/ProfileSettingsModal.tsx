@@ -1387,14 +1387,49 @@ export const ProfileSettingsModal: React.FC<ProfileSettingsProps> = ({
 
                   <div className="flex items-center gap-2">
                     {Capacitor.isNativePlatform() && (
-                      <button
-                        type="button"
-                        onClick={() => PushNotificationService.openDeviceNotificationSettings()}
-                        className="px-2 py-1 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-[10px] font-bold text-slate-700 dark:text-slate-200 hover:bg-slate-50 flex items-center gap-1 cursor-pointer"
-                      >
-                        <Settings className="w-3 h-3 text-[#C6A45A]" />
-                        <span>Settings</span>
-                      </button>
+                      <>
+                        <button
+                          type="button"
+                          onClick={() => void PushNotificationService.openDeviceNotificationSettings()}
+                          className="px-2 py-1 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-[10px] font-bold text-slate-700 dark:text-slate-200 hover:bg-slate-50 flex items-center gap-1 cursor-pointer"
+                        >
+                          <Settings className="w-3 h-3 text-[#C6A45A]" />
+                          <span>Notifications</span>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={async () => {
+                            try {
+                              const status = await PushNotificationService.requestAndroidRuntimePermissions();
+                              if (!status) return;
+                              const ready = status.camera && status.microphone && status.fineLocation && status.notifications;
+                              setPushStatusNotice(ready
+                                ? 'Camera, microphone, location and notification permissions are enabled.'
+                                : 'Some permissions are still off. Open Android App Settings and enable the permissions you need.');
+                            } catch (error: any) {
+                              setPushStatusNotice(error?.message || 'Could not request Android permissions.');
+                            }
+                          }}
+                          className="px-2 py-1 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-[10px] font-bold text-slate-700 dark:text-slate-200 hover:bg-slate-50 flex items-center gap-1 cursor-pointer"
+                        >
+                          <ShieldCheck className="w-3 h-3 text-[#C6A45A]" />
+                          <span>Permissions</span>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={async () => {
+                            try {
+                              await PushNotificationService.openFullScreenIntentSettings();
+                            } catch (error: any) {
+                              setPushStatusNotice(error?.message || 'Could not open incoming-call access settings.');
+                            }
+                          }}
+                          className="px-2 py-1 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-[10px] font-bold text-slate-700 dark:text-slate-200 hover:bg-slate-50 flex items-center gap-1 cursor-pointer"
+                        >
+                          <Phone className="w-3 h-3 text-[#C6A45A]" />
+                          <span>Call screen</span>
+                        </button>
+                      </>
                     )}
 
                     {isPushEnabled && (
