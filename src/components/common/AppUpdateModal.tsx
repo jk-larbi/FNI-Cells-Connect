@@ -64,10 +64,14 @@ export const AppUpdateModal: React.FC = () => {
     if (!manifest) return;
     setErrorMessage(null);
     try {
-      await AppUpdateService.downloadAndInstall(manifest, p => {
-        setProgress(p);
-      });
-      // Show installer permission guide in case Android presents security prompt
+      if (status === 'ready-to-install') {
+        await AppUpdateService.installDownloadedApk();
+      } else {
+        await AppUpdateService.downloadAndInstall(manifest, p => {
+          setProgress(p);
+        });
+      }
+      // Show installer permission guide if Android requires the one-time approval.
       setShowPermissionHelp(true);
     } catch (err: any) {
       setErrorMessage(err?.message || 'Download was interrupted. Please check network connection and retry.');
