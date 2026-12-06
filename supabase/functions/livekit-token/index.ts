@@ -24,7 +24,7 @@ serve(async (req) => {
       });
     }
 
-    const accessToken = authHeader.replace(/^Bearer\\s+/i, '').trim();
+    const accessToken = authHeader.replace(/^Bearer\s+/i, '').trim();
     if (!accessToken) {
       return new Response(JSON.stringify({ error: 'Invalid authorization token' }), {
         status: 401,
