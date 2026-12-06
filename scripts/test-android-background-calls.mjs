@@ -1,0 +1,42 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+
+const plugin = fs.readFileSync('native/android/FniAndroidPlugin.java', 'utf8');
+const receiver = fs.readFileSync('native/android/FniMessagingService.java', 'utf8');
+const workflow = fs.readFileSync('.github/workflows/android-build.yml', 'utf8');
+const pushService = fs.readFileSync('src/services/pushNotificationService.ts', 'utf8');
+const bridge = fs.readFileSync('src/services/androidNativeBridge.ts', 'utf8');
+const calls = fs.readFileSync('src/context/CallContext.tsx', 'utf8');
+const edge = fs.readFileSync('supabase/functions/fni-web-push/index.ts', 'utf8');
+
+assert.match(plugin, /requestRuntimePermissions/);
+assert.match(plugin, /openAppSettings/);
+assert.match(plugin, /openNotificationSettings/);
+assert.match(plugin, /openFullScreenIntentSettings/);
+assert.match(plugin, /ACTION_MANAGE_APP_USE_FULL_SCREEN_INTENT/);
+assert.match(plugin, /getPendingIncomingCall/);
+assert.match(receiver, /extends MessagingService/);
+assert.match(receiver, /setFullScreenIntent/);
+assert.match(receiver, /"Answer"/);
+assert.match(receiver, /"Decline"/);
+assert.match(receiver, /"incoming_call"/);
+assert.match(workflow, /FniAndroidPlugin\.class/);
+assert.match(workflow, /FniMessagingService/);
+assert.match(workflow, /android\.permission\.USE_FULL_SCREEN_INTENT/);
+assert.match(pushService, /FniAndroid\.openNotificationSettings\(\)/);
+assert.match(pushService, /requestAndroidRuntimePermissions/);
+assert.match(bridge, /registerPlugin<FniAndroidPlugin>\('FniAndroid'\)/);
+assert.match(calls, /getPendingIncomingCall/);
+assert.match(calls, /payload\.action === 'answer'/);
+assert.match(calls, /payload\.action === 'decline'/);
+
+const sendFcmStart = edge.indexOf('async function sendFcm(');
+const sendFcmEnd = edge.indexOf('async function getPushServer()', sendFcmStart);
+assert.ok(sendFcmStart >= 0 && sendFcmEnd > sendFcmStart, 'sendFcm function must exist');
+const sendFcm = edge.slice(sendFcmStart, sendFcmEnd);
+assert.match(sendFcm, /const isIncomingCall = notificationType === "incoming_call"/);
+assert.match(sendFcm, /if \(!isIncomingCall\)\s*\{\s*message\.notification/s);
+assert.match(sendFcm, /ttl: isIncomingCall \? "60s" : "86400s"/);
+assert.match(sendFcm, /priority: "HIGH"/);
+
+console.log('Android permission settings and background incoming-call regression checks passed.');
