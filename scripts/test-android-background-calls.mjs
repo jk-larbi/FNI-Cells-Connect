@@ -28,7 +28,7 @@ assert.match(receiver, /"incoming_call"/);
 assert.match(workflow, /scripts\/install-android-native\.py/);
 assert.match(installer, /FniAndroidPlugin\.class/);
 assert.match(installer, /FniMessagingService/);
-assert.match(installer, /firebase-messaging:25\\.0\\.1/);
+assert.match(installer, /firebase-messaging:25\.0\.1/);
 assert.match(installer, /android\.permission\.USE_FULL_SCREEN_INTENT/);
 assert.match(pushService, /FniAndroid\.openNotificationSettings\(\)/);
 assert.match(pushService, /requestAndroidRuntimePermissions/);
