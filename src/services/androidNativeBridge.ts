@@ -21,6 +21,9 @@ interface FniAndroidPlugin {
   requestRuntimePermissions(): Promise<AndroidPermissionSnapshot>;
   getPermissionStatus(): Promise<AndroidPermissionSnapshot>;
   createIncomingCallChannel(): Promise<void>;
+  downloadApk(options: { url: string; filename: string }): Promise<{ downloadId: number }>;
+  getApkDownloadStatus(options: { downloadId: number; sha256?: string }): Promise<{ status: string; downloadedBytes: number; totalBytes: number; reason?: number; sha256Verified?: boolean }>;
+  openDownloadedApk(options: { downloadId: number }): Promise<{ permissionRequired: boolean }>;
   openAppSettings(): Promise<void>;
   openNotificationSettings(): Promise<void>;
   openFullScreenIntentSettings(): Promise<void>;
