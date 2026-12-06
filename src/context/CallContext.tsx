@@ -1,4 +1,7 @@
 import React, { createContext, useContext, useState, useEffect, useRef, useCallback } from 'react';
+import { Capacitor } from '@capacitor/core';
+import { FniAndroid } from '../services/androidNativeBridge';
+import { supabase } from '../lib/supabase';
 import { useAuth } from './AuthContext';
 import {
   CallSession,
@@ -86,6 +89,7 @@ export const CallProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const durationTimerRef = useRef<number | null>(null);
   const endingCallRef = useRef(false);
   const remoteAudioRef = useRef<HTMLAudioElement | null>(null);
+  const pendingNativeAnswerRef = useRef<string | null>(null);
 
   // Initialize hidden audio element for remote audio playback
   useEffect(() => {
@@ -159,6 +163,71 @@ export const CallProvider: React.FC<{ children: React.ReactNode }> = ({ children
       CallSignalingService.stopRingtone();
     };
   }, [currentUser?.id, activeSession, incomingSession]);
+
+  // A native FCM call notification can launch or foreground the Android app.
+  // Resolve the call from Supabase (never trust notification text as call data),
+  // verify the intended recipient and block list, then show the existing call UI.
+  useEffect(() => {
+    if (!currentUser?.id || Capacitor.getPlatform() !== 'android' || !supabase) return;
+    let disposed = false;
+    let listener: { remove: () => Promise<void> } | null = null;
+
+    const handleNativeCall = async (payload: { callId?: string; action?: string }) => {
+      if (disposed || !payload.callId) return;
+      try {
+        const { data, error } = await supabase
+          .from('call_sessions')
+          .select('*')
+          .eq('id', payload.callId)
+          .eq('receiver_id', currentUser.id)
+          .maybeSingle();
+        if (error || !data) return;
+        const session = data as CallSession;
+        if (session.status !== 'ringing') return;
+
+        if (payload.action === 'decline') {
+          await CallSignalingService.declineCall(session.id, 'declined');
+          await CallSignalingService.recordCallHistory(session, 0);
+          return;
+        }
+
+        if (activeSession) {
+          await CallSignalingService.declineCall(session.id, 'busy');
+          return;
+        }
+
+        const blocked = await CallSignalingService.isUserBlocked(currentUser.id, session.caller_id);
+        if (blocked) {
+          await CallSignalingService.declineCall(session.id, 'declined');
+          return;
+        }
+
+        if (payload.action === 'answer') pendingNativeAnswerRef.current = session.id;
+        setIncomingSession(session);
+        CallSignalingService.startIncomingRingtone();
+      } catch (error) {
+        console.warn('Could not restore incoming FNI call from Android notification:', error);
+      }
+    };
+
+    const setupNativeCallListener = async () => {
+      try {
+        listener = await FniAndroid.addListener('incomingCallAction', payload => {
+          void handleNativeCall(payload);
+        });
+        const pending = await FniAndroid.getPendingIncomingCall();
+        if (pending?.callId) await handleNativeCall(pending);
+      } catch (error) {
+        console.warn('Android incoming-call bridge is unavailable:', error);
+      }
+    };
+
+    void setupNativeCallListener();
+    return () => {
+      disposed = true;
+      if (listener) void listener.remove();
+    };
+  }, [currentUser?.id, activeSession]);
 
   // Duration Timer
   useEffect(() => {
@@ -434,6 +503,15 @@ export const CallProvider: React.FC<{ children: React.ReactNode }> = ({ children
       alert(err.message || 'Failed to connect incoming call.');
     }
   };
+
+  // The Answer action on the native Android call notification is an explicit
+  // user action. Complete the existing LiveKit acceptance flow once its call
+  // session has been restored into React state.
+  useEffect(() => {
+    if (!incomingSession || pendingNativeAnswerRef.current !== incomingSession.id) return;
+    pendingNativeAnswerRef.current = null;
+    void acceptIncomingCall();
+  }, [incomingSession]);
 
   // ---------------------------------------------------------------------------
   // 7. DECLINE INCOMING CALL
