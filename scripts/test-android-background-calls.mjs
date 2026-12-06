@@ -18,6 +18,7 @@ assert.match(plugin, /ACTION_MANAGE_APP_USE_FULL_SCREEN_INTENT/);
 assert.match(plugin, /getPendingIncomingCall/);
 assert.match(receiver, /extends MessagingService/);
 assert.match(receiver, /setFullScreenIntent/);
+assert.match(receiver, /fni_incoming_calls/);
 assert.match(receiver, /"Answer"/);
 assert.match(receiver, /"Decline"/);
 assert.match(receiver, /"incoming_call"/);
