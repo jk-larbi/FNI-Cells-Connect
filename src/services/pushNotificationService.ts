@@ -552,6 +552,9 @@ export class PushNotificationService {
     if (typeof window === 'undefined') return;
     if (isNativeAndroid()) {
       try {
+        // Ensure Android has a dedicated incoming-call channel before opening
+        // Settings so the user can configure it even before the first call.
+        await FniAndroid.createIncomingCallChannel().catch(() => {});
         await FniAndroid.openNotificationSettings();
       } catch (error) {
         console.warn('Could not open Android notification settings:', error);
