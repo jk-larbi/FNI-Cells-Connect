@@ -1,7 +1,14 @@
+import fs from 'node:fs';
 // Automated Test Suite: FNI Cells Connect In-App Voice & Video Calling System
 // Tests session lifecycles, group meetings, cell integration, call history, and access rules.
 
 import assert from 'assert';
+
+const livekitTokenFunction = fs.readFileSync(new URL('../supabase/functions/livekit-token/index.ts', import.meta.url), 'utf8');
+assert.match(livekitTokenFunction, /auth\.getUser\(accessToken\)/, 'LiveKit token function must validate the JWT explicitly instead of relying on an empty Edge Function auth session');
+assert.match(livekitTokenFunction, /authHeader\.replace\(\/\^Bearer\\\\s\+\/i, ''\)/, 'LiveKit token function must extract the bearer token from the request');
+
+console.log('LiveKit Edge Function caller-token validation checks passed.');
 
 console.log('================================================================');
 console.log('FNI CELLS CONNECT — IN-APP CALLING & MEETING TEST SUITE');
