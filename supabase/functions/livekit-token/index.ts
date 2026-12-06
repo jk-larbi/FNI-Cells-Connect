@@ -24,6 +24,14 @@ serve(async (req) => {
       });
     }
 
+    const accessToken = authHeader.replace(/^Bearer\\s+/i, '').trim();
+    if (!accessToken) {
+      return new Response(JSON.stringify({ error: 'Invalid authorization token' }), {
+        status: 401,
+        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      });
+    }
+
     const supabaseClient = createClient(
       Deno.env.get('SUPABASE_URL') ?? '',
       Deno.env.get('SUPABASE_ANON_KEY') ?? '',
@@ -33,9 +41,10 @@ serve(async (req) => {
     const {
       data: { user },
       error: userError,
-    } = await supabaseClient.auth.getUser();
+    } = await supabaseClient.auth.getUser(accessToken);
 
     if (userError || !user) {
+      console.warn('LiveKit caller JWT validation failed:', userError?.message || 'No user returned');
       return new Response(JSON.stringify({ error: 'Unauthorized FNI user' }), {
         status: 401,
         headers: { ...corsHeaders, 'Content-Type': 'application/json' },
