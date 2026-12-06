@@ -320,11 +320,21 @@ html.dark .fni-admin-stitch-shell .fni-app-main :is(
 
 /* Admin dark-mode neutral icons should not inherit barely visible slate greys.
    Preserve explicit semantic success, warning and error colours. */
-html.dark #root .fni-admin-stitch-shell .fni-app-main svg:not([class*="text-emerald"]):not([class*="text-green"]):not([class*="text-rose"]):not([class*="text-red"]):not([class*="text-amber"]):not([class*="text-yellow"]) {
+html.dark #root .fni-admin-stitch-shell :is(.fni-app-main,.fni-glass-sidebar,.fni-glass-header) svg:not([class*="text-emerald"]):not([class*="text-green"]):not([class*="text-rose"]):not([class*="text-red"]):not([class*="text-amber"]):not([class*="text-yellow"]) {
   color: #D6E7F8 !important;
   stroke: currentColor !important;
   opacity: 1 !important;
   visibility: visible !important;
+}
+html.dark #root .fni-admin-stitch-shell .mobile-bottom-nav button:not([aria-current="page"]) svg {
+  color: #D6E7F8 !important;
+  stroke: currentColor !important;
+  opacity: 1 !important;
+}
+html.dark #root .fni-admin-stitch-shell .mobile-bottom-nav button[aria-current="page"] svg {
+  color: #E5B85C !important;
+  stroke: currentColor !important;
+  opacity: 1 !important;
 }
 html.dark #root .fni-admin-stitch-shell .fni-app-main svg[class*="text-slate-400"],
 html.dark #root .fni-admin-stitch-shell .fni-app-main svg[class*="text-slate-500"],
