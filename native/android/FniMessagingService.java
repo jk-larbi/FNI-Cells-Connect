@@ -21,7 +21,7 @@ import com.google.firebase.messaging.RemoteMessage;
 import java.util.Map;
 
 public class FniMessagingService extends MessagingService {
-    private static final String CALL_CHANNEL_ID = "fni_calls";
+    private static final String CALL_CHANNEL_ID = "fni_incoming_calls";
 
     @Override
     public void onMessageReceived(@NonNull RemoteMessage remoteMessage) {
@@ -106,7 +106,7 @@ public class FniMessagingService extends MessagingService {
         if (manager == null || manager.getNotificationChannel(CALL_CHANNEL_ID) != null) return;
         NotificationChannel channel = new NotificationChannel(
             CALL_CHANNEL_ID, "FNI Calls & Meetings", NotificationManager.IMPORTANCE_HIGH);
-        channel.setDescription("Incoming FNI voice and video calls");
+        channel.setDescription("Ringing alerts for incoming FNI voice and video calls");
         channel.enableVibration(true);
         channel.setVibrationPattern(new long[] { 0, 700, 450, 700, 450, 900 });
         channel.setLockscreenVisibility(Notification.VISIBILITY_PUBLIC);
