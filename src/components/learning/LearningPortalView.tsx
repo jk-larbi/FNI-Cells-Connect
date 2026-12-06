@@ -150,6 +150,12 @@ export const LearningPortalView: React.FC<LearningPortalViewProps> = ({
     { id: 'discussions', label: 'Questions & Discussions', icon: MessageCircle },
   ];
 
+  // Put Questions & Discussions first on phones so it is immediately discoverable.
+  const mobileSections = [
+    ...sections.filter(sec => sec.id === 'discussions'),
+    ...sections.filter(sec => sec.id !== 'discussions'),
+  ];
+
   return (
     <div className="fni-learning-stitch min-h-full flex flex-col lg:flex-row">
       <aside className="fni-learning-sidebar hidden lg:flex" aria-label="Learning administration menu">
@@ -237,7 +243,7 @@ export const LearningPortalView: React.FC<LearningPortalViewProps> = ({
           </section>
 
           <nav className="fni-learning-mobile-nav" aria-label="Learning sections">
-            {sections.map(sec => {
+            {mobileSections.map(sec => {
               const Icon = sec.icon;
               const isActive = activeSection === sec.id;
               const count = sec.id === 'assignments'

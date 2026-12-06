@@ -34,6 +34,8 @@ assert.match(design, /overflow: visible !important/, 'Mobile learning navigation
 assert.match(portal, /data-learning-section=\{sec\.id\}/, 'Mobile learning navigation must expose a stable section identifier.');
 assert.match(portal, /fni-learning-mobile-nav-discussions/, 'Questions & Discussions must have a dedicated mobile navigation class.');
 assert.match(design, /grid-column: 1 \/ -1 !important/, 'Questions & Discussions must occupy a visible full-width mobile row.');
+assert.match(portal, /const mobileSections = \[\s*\.\.\.sections\.filter\(sec => sec\.id === 'discussions'\)/, 'Questions & Discussions must be the first mobile learning destination.');
+assert.match(portal, /mobileSections\.map\(sec =>/, 'The mobile navigation must render the prioritized mobile section order.');
 assert.match(design, /data-learning-section="discussions"/, 'The Questions & Discussions navigation item must be explicitly targeted on mobile.');
 assert.match(sidebar, /object-cover object-center p-0/, 'The FNI logo must fill its sidebar brand mark.');
 assert.match(read('../src/components/calling/ActiveVideoCallModal.tsx'), /flipCamera\(\)/, 'Direct video calls must expose front/rear camera switching.');
