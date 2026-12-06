@@ -2748,8 +2748,13 @@ export const MessagingView: React.FC<MessagingViewProps> = ({
         // Realtime gives immediate delivery while connected. On every fresh
         // subscription (including automatic reconnect), reconcile from the
         // durable message table so events missed offline are never lost.
-        if (status === 'SUBSCRIBED' && navigator.onLine && selectedChatId) {
-          void loadActiveMessages(selectedChatId);
+        if (status === 'SUBSCRIBED' && navigator.onLine) {
+          void (async () => {
+            if (selectedChatId) await loadActiveMessages(selectedChatId);
+            // Always reconcile the all-tutor community inbox, even when the
+            // tutor opens the app directly into a private conversation.
+            if (selectedChatId !== 'community') await loadActiveMessages('community');
+          })();
         }
       });
 
@@ -2773,9 +2778,13 @@ export const MessagingView: React.FC<MessagingViewProps> = ({
     // Realtime is the fast path; this is a quiet safety-net for silent socket
     // drops and mobile background/resume transitions.
     const pollTimer = setInterval(() => {
-      if (document.visibilityState === 'visible' && navigator.onLine && selectedChatId) {
-        void loadActiveMessages(selectedChatId);
-      }
+      if (document.visibilityState !== 'visible' || !navigator.onLine) return;
+      void (async () => {
+        if (selectedChatId) await loadActiveMessages(selectedChatId);
+        // Recover missed community messages after silent mobile socket drops,
+        // even if a private chat remains open for the entire session.
+        if (selectedChatId !== 'community') await loadActiveMessages('community');
+      })();
     }, 30000);
 
     return () => {
