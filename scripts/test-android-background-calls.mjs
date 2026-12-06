@@ -59,3 +59,14 @@ assert.match(plugin, /openDownloadedApk/);
 assert.match(bridge, /downloadApk/);
 assert.match(bridge, /getApkDownloadStatus/);
 assert.match(bridge, /openDownloadedApk/);
+
+assert.match(receiver, /RingtoneManager\.getDefaultUri\(RingtoneManager\.TYPE_RINGTONE\)/,
+  'Incoming calls must use the handset default ringtone');
+assert.match(receiver, /AudioAttributes\.USAGE_NOTIFICATION_RINGTONE/,
+  'Incoming call channel must use ringtone audio attributes');
+assert.match(installer, /onNewIntent\(android\.content\.Intent intent\)/,
+  'Reused Android activity must reapply full-screen call handling');
+assert.match(installer, /FLAG_SHOW_WHEN_LOCKED/);
+assert.match(installer, /FLAG_TURN_SCREEN_ON/);
+assert.match(installer, /FNI_CALL_LOCKSCREEN_NEW_INTENT_READY/);
+console.log('Android ringtone and lock-screen incoming-call checks passed.');
