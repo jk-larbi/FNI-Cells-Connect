@@ -490,3 +490,132 @@ html.dark .fni-learning-stitch .fni-learning-progress-pill{background:#5D4200;bo
   #root .fni-learning-stitch .fni-learning-mobile-nav { gap: 6px !important; padding: 8px !important; }
   #root .fni-learning-stitch .fni-learning-mobile-nav button { padding: 7px !important; font-size: 9px !important; }
 }
+
+
+/* Final mobile pass: keep the Learning Portal heading and every section link
+   close together, and prevent any navigation item from being clipped. */
+@media screen and (max-width: 767px) {
+  #root .fni-learning-stitch .fni-learning-main {
+    gap: 7px !important;
+    padding-top: 8px !important;
+    padding-bottom: calc(24px + env(safe-area-inset-bottom)) !important;
+  }
+
+  #root .fni-learning-stitch .fni-learning-page-heading {
+    flex: 0 0 auto !important;
+    gap: 4px !important;
+    margin: 0 !important;
+    padding: 0 0 7px !important;
+  }
+
+  #root .fni-learning-stitch .fni-learning-page-heading > div {
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+
+  #root .fni-learning-stitch .fni-learning-page-heading .fni-learning-eyebrow {
+    margin: 0 0 3px !important;
+    line-height: 1.2 !important;
+  }
+
+  #root .fni-learning-stitch .fni-learning-page-heading h1 {
+    margin: 0 !important;
+    line-height: 1.15 !important;
+  }
+
+  #root .fni-learning-stitch .fni-learning-page-heading p:not(.fni-learning-eyebrow) {
+    margin: 4px 0 0 !important;
+    line-height: 1.35 !important;
+  }
+
+  #root .fni-learning-stitch .fni-learning-mobile-nav {
+    display: grid !important;
+    position: relative !important;
+    flex: 0 0 auto !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    grid-auto-rows: minmax(42px, auto) !important;
+    align-content: start !important;
+    align-items: stretch !important;
+    justify-items: stretch !important;
+    gap: 6px !important;
+    width: 100% !important;
+    height: auto !important;
+    max-height: none !important;
+    min-height: 0 !important;
+    margin: 0 !important;
+    padding: 6px !important;
+    overflow: visible !important;
+    white-space: normal !important;
+    border: 1px solid #DCE3EC !important;
+    border-radius: 12px !important;
+    background: #FFFFFF !important;
+  }
+
+  #root .fni-learning-stitch .fni-learning-mobile-nav > button {
+    display: flex !important;
+    position: relative !important;
+    flex: none !important;
+    align-self: stretch !important;
+    justify-self: stretch !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: none !important;
+    min-height: 42px !important;
+    height: auto !important;
+    margin: 0 !important;
+    padding: 7px 8px !important;
+    gap: 6px !important;
+    justify-content: flex-start !important;
+    align-items: center !important;
+    overflow: visible !important;
+    white-space: normal !important;
+    overflow-wrap: anywhere !important;
+    text-align: left !important;
+    line-height: 1.25 !important;
+    font-size: 10px !important;
+  }
+
+  #root .fni-learning-stitch .fni-learning-mobile-nav > button > span:not(.fni-learning-mobile-count) {
+    display: block !important;
+    flex: 1 1 auto !important;
+    min-width: 0 !important;
+    white-space: normal !important;
+    overflow: visible !important;
+    overflow-wrap: anywhere !important;
+  }
+
+  #root .fni-learning-stitch .fni-learning-mobile-nav .fni-learning-mobile-count {
+    flex: 0 0 auto !important;
+    margin-left: auto !important;
+  }
+
+  #root .fni-learning-stitch .fni-learning-section-content {
+    flex: 0 0 auto !important;
+    margin-top: 0 !important;
+    padding-top: 0 !important;
+  }
+
+  html.dark #root .fni-learning-stitch .fni-learning-mobile-nav {
+    background: #161E2B !important;
+    border-color: #354863 !important;
+  }
+}
+
+@media screen and (max-width: 380px) {
+  #root .fni-learning-stitch .fni-learning-main {
+    padding-left: 8px !important;
+    padding-right: 8px !important;
+    gap: 6px !important;
+  }
+
+  #root .fni-learning-stitch .fni-learning-mobile-nav {
+    gap: 5px !important;
+    padding: 5px !important;
+  }
+
+  #root .fni-learning-stitch .fni-learning-mobile-nav > button {
+    min-height: 40px !important;
+    padding: 6px !important;
+    font-size: 9px !important;
+  }
+}
