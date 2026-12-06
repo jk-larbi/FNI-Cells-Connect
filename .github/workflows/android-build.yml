@@ -487,14 +487,21 @@ jobs:
           application = root.find("application")
           if application is None:
               raise SystemExit("AndroidManifest.xml has no application element.")
+          # The Capacitor push plugin declares its MessagingService in the
+          # library manifest, so it may not yet exist in the app manifest.
+          # Add a manifest-merger remove marker by exact class name either way.
           default_service_found = False
+          default_service_name = "com.capacitorjs.plugins.pushnotifications.MessagingService"
           for service in application.findall("service"):
               name = service.get(f"{{{android_ns}}}name", "")
               if "pushnotifications.MessagingService" in name:
                   service.set(f"{{{tools_ns}}}node", "remove")
                   default_service_found = True
           if not default_service_found:
-              raise SystemExit("Capacitor's Firebase MessagingService was not found; refusing to create a duplicate FCM receiver.")
+              ET.SubElement(application, "service", {
+                  f"{{{android_ns}}}name": default_service_name,
+                  f"{{{tools_ns}}}node": "remove",
+              })
 
           custom_service = ET.SubElement(application, "service", {
               f"{{{android_ns}}}name": package_name + ".FniMessagingService",
