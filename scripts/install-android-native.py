@@ -97,6 +97,36 @@ if "FNI_CALL_LOCKSCREEN_READY" not in source:
     source = source.replace(marker, marker + chr(10) + "        // FNI_CALL_LOCKSCREEN_READY" + chr(10) + lock_screen, 1)
 activity.write_text(source)
 
+# Android may reuse an existing MainActivity when a full-screen call intent
+# arrives. Re-apply lock-screen flags in onNewIntent as well as onCreate so
+# incoming calls can wake and present the call screen over the keyguard.
+new_intent_marker = "FNI_CALL_LOCKSCREEN_NEW_INTENT_READY"
+if new_intent_marker not in source:
+    new_intent_handler = """
+    @Override
+    protected void onNewIntent(android.content.Intent intent) {
+        super.onNewIntent(intent);
+        setIntent(intent);
+        if (intent != null && intent.hasExtra("fni_call_id")) {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O_MR1) {
+                setShowWhenLocked(true);
+                setTurnScreenOn(true);
+            }
+            getWindow().addFlags(
+                android.view.WindowManager.LayoutParams.FLAG_SHOW_WHEN_LOCKED |
+                android.view.WindowManager.LayoutParams.FLAG_TURN_SCREEN_ON |
+                android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON
+            );
+        }
+    }
+    // FNI_CALL_LOCKSCREEN_NEW_INTENT_READY
+"""
+    class_end = source.rfind("}")
+    if class_end < 0:
+        raise SystemExit("Could not find the end of MainActivity for the incoming-call intent handler.")
+    source = source[:class_end] + new_intent_handler + source[class_end:]
+    activity.write_text(source)
+
 manifest_path = Path("android/app/src/main/AndroidManifest.xml")
 tree = ET.parse(manifest_path)
 root = tree.getroot()
