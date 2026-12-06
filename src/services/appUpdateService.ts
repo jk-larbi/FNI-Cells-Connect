@@ -1,6 +1,5 @@
 import { Capacitor } from '@capacitor/core';
-import { Filesystem, Directory } from '@capacitor/filesystem';
-import { Share } from '@capacitor/share';
+import { FniAndroid } from './androidNativeBridge';
 
 export interface AppUpdateManifest {
   appId: string;
@@ -57,7 +56,7 @@ export class AppUpdateService {
   private static cachedManifest: AppUpdateManifest | null = null;
   private static listeners: Set<(status: UpdateCheckStatus, manifest?: AppUpdateManifest | null) => void> = new Set();
   private static progressListeners: Set<(progress: DownloadProgress) => void> = new Set();
-  private static downloadedFileUri: string | null = null;
+  private static nativeDownloadId: number | null = null;
 
   // ---------------------------------------------------------------------------
   // 1. VERSION UTILITIES & SEMVER COMPARISON
@@ -277,101 +276,63 @@ export class AppUpdateService {
     this.notifyProgress({ percent: 0, loadedBytes: 0, totalBytes: 0 });
 
     try {
-      // 1. Fetch APK stream
-      const response = await fetch(manifest.apkUrl, {
-        headers: { Accept: 'application/vnd.android.package-archive' },
-      });
+      // Android WebViews cannot reliably fetch GitHub's redirected release
+      // asset because the final CDN response is not consistently CORS-enabled.
+      // Use Android DownloadManager so the OS downloads the APK and owns the
+      // completed-download notification and public Downloads file.
+      if (this.isNativeCapacitor() && Capacitor.getPlatform() === 'android') {
+        const filename = `FNI-Cells-Connect-v${manifest.latestVersion}.apk`;
+        const started = await FniAndroid.downloadApk({ url: manifest.apkUrl, filename });
+        this.nativeDownloadId = started.downloadId;
+        const startedAt = Date.now();
+        let completed = false;
 
-      if (!response.ok || !response.body) {
-        throw new Error(`Download failed with server status ${response.status}: ${response.statusText}`);
-      }
-
-      const contentLength = response.headers.get('content-length');
-      const totalBytes = contentLength ? parseInt(contentLength, 10) : 15_000_000;
-      let loadedBytes = 0;
-
-      const reader = response.body.getReader();
-      const chunks: Uint8Array[] = [];
-
-      while (true) {
-        const { done, value } = await reader.read();
-        if (done) break;
-        if (value) {
-          chunks.push(value);
-          loadedBytes += value.length;
-          const percent = totalBytes > 0 ? Math.min(Math.round((loadedBytes / totalBytes) * 100), 99) : 50;
-          const progressObj: DownloadProgress = { percent, loadedBytes, totalBytes };
-          this.notifyProgress(progressObj);
-          onProgress?.(progressObj);
-        }
-      }
-
-      // Merge chunks into complete binary buffer
-      const completeBuffer = new Uint8Array(loadedBytes);
-      let offset = 0;
-      for (const chunk of chunks) {
-        completeBuffer.set(chunk, offset);
-        offset += chunk.length;
-      }
-
-      this.notifyProgress({ percent: 100, loadedBytes, totalBytes });
-      this.notifyStatus('verifying');
-
-      // 2. Verify APK Magic Bytes (ZIP / APK header: PK\x03\x04 -> 0x50, 0x4B, 0x03, 0x04)
-      if (
-        completeBuffer.length < 4 ||
-        completeBuffer[0] !== 0x50 ||
-        completeBuffer[1] !== 0x4b ||
-        completeBuffer[2] !== 0x03 ||
-        completeBuffer[3] !== 0x04
-      ) {
-        throw new Error('Downloaded file failed APK integrity check: Invalid package archive header.');
-      }
-
-      // 3. Verify SHA-256 Checksum if provided in manifest
-      if (manifest.sha256 && manifest.sha256.trim().length === 64) {
-        const hashBuffer = await crypto.subtle.digest('SHA-256', completeBuffer);
-        const hashArray = Array.from(new Uint8Array(hashBuffer));
-        const computedHash = hashArray.map(b => b.toString(16).padStart(2, '0')).join('').toLowerCase();
-
-        if (computedHash !== manifest.sha256.trim().toLowerCase()) {
-          throw new Error(
-            `SHA-256 integrity mismatch. Expected ${manifest.sha256.slice(0, 12)}... but got ${computedHash.slice(0, 12)}...`
-          );
-        }
-      }
-
-      // 4. Save to Local Storage / Filesystem
-      const filename = `FNI-Cells-Connect-v${manifest.latestVersion}.apk`;
-
-      if (this.isNativeCapacitor()) {
-        try {
-          // Convert to base64 in chunks to prevent stack overflow
-          let binary = '';
-          const chunkSize = 8192;
-          for (let i = 0; i < completeBuffer.length; i += chunkSize) {
-            const sub = completeBuffer.subarray(i, Math.min(i + chunkSize, completeBuffer.length));
-            binary += String.fromCharCode.apply(null, sub as unknown as number[]);
-          }
-          const base64Data = btoa(binary);
-
-          const savedFile = await Filesystem.writeFile({
-            path: `Download/${filename}`,
-            data: base64Data,
-            directory: Directory.Documents,
-            recursive: true,
+        while (Date.now() - startedAt < 20 * 60 * 1000) {
+          const state = await FniAndroid.getApkDownloadStatus({
+            downloadId: started.downloadId,
+            sha256: manifest.sha256,
           });
+          const totalBytes = Math.max(state.totalBytes || 0, 0);
+          const loadedBytes = Math.max(state.downloadedBytes || 0, 0);
+          const percent = totalBytes > 0 ? Math.min(Math.round((loadedBytes / totalBytes) * 100), 99) : 0;
+          const progress = { percent, loadedBytes, totalBytes };
+          this.notifyProgress(progress);
+          onProgress?.(progress);
 
-          this.downloadedFileUri = savedFile.uri;
-        } catch (fsErr) {
-          console.warn('Filesystem write warning:', fsErr);
+          if (state.status === 'successful') {
+            completed = true;
+            this.notifyProgress({ percent: 100, loadedBytes, totalBytes });
+            break;
+          }
+          if (state.status === 'failed') {
+            throw new Error(`Android could not download the APK (Download Manager error ${state.reason ?? 'unknown'}). Check your connection and retry.`);
+          }
+          await new Promise(resolve => setTimeout(resolve, 900));
         }
+
+        if (!completed) {
+          throw new Error('The APK download is taking too long. Android may have paused it; check the Downloads notification and retry.');
+        }
+
+        this.notifyStatus('verifying');
+        // getApkDownloadStatus verifies the release SHA-256 in native Android
+        // before allowing the system package installer to open the file.
+        const install = await FniAndroid.openDownloadedApk({ downloadId: started.downloadId });
+        this.notifyStatus('ready-to-install');
+        if (install.permissionRequired) {
+          console.info('Android opened Install unknown apps settings. Enable permission, return to FNI, then tap Complete Installation.');
+        }
+        return;
       }
 
-      this.notifyStatus('ready-to-install');
-
-      // 5. Trigger Android Package Installation
-      await this.launchPackageInstaller(manifest.apkUrl, filename);
+      // Browser/PWA fallback: let the Android browser download the APK itself.
+      // Never stream a cross-origin GitHub APK through fetch in a WebView.
+      if (typeof window !== 'undefined') {
+        this.notifyStatus('ready-to-install');
+        window.open(manifest.apkUrl, '_blank', 'noopener');
+        return;
+      }
+      throw new Error('APK updates are only supported on Android devices.');
     } catch (err: any) {
       console.error('APK update error:', err);
       this.notifyStatus('download-failed');
@@ -379,28 +340,16 @@ export class AppUpdateService {
     }
   }
 
-  // ---------------------------------------------------------------------------
-  // 6. LAUNCH ANDROID PACKAGE INSTALLER
-  // ---------------------------------------------------------------------------
-  static async launchPackageInstaller(fallbackUrl: string, filename?: string) {
-    if (this.isNativeCapacitor() && this.downloadedFileUri) {
-      try {
-        await Share.share({
-          title: 'Install FNI Cells Connect Update',
-          text: 'Open with Package Installer to complete update.',
-          url: this.downloadedFileUri,
-          dialogTitle: 'Install FNI Cells Connect Update',
-        });
-        return;
-      } catch (shareErr) {
-        console.warn('Share intent fallback:', shareErr);
-      }
+  static async installDownloadedApk(): Promise<void> {
+    if (this.nativeDownloadId === null) {
+      throw new Error('No completed FNI update download was found. Check for updates and download it again.');
     }
-
-    // Direct Browser / Intent download fallback (Android system handles .apk directly)
-    if (typeof window !== 'undefined') {
-      window.open(fallbackUrl, '_system');
+    const result = await FniAndroid.openDownloadedApk({ downloadId: this.nativeDownloadId });
+    if (result.permissionRequired) {
+      this.notifyStatus('ready-to-install');
+      return;
     }
+    this.notifyStatus('ready-to-install');
   }
 
   static getStatus(): UpdateCheckStatus {
