@@ -1419,6 +1419,20 @@ export const ProfileSettingsModal: React.FC<ProfileSettingsProps> = ({
                           type="button"
                           onClick={async () => {
                             try {
+                              await PushNotificationService.openAndroidAppPermissionsSettings();
+                            } catch (error: any) {
+                              setPushStatusNotice(error?.message || 'Could not open FNI app permissions.');
+                            }
+                          }}
+                          className="px-2 py-1 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-[10px] font-bold text-slate-700 dark:text-slate-200 hover:bg-slate-50 flex items-center gap-1 cursor-pointer"
+                        >
+                          <Settings className="w-3 h-3 text-[#C6A45A]" />
+                          <span>App settings</span>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={async () => {
+                            try {
                               await PushNotificationService.openFullScreenIntentSettings();
                             } catch (error: any) {
                               setPushStatusNotice(error?.message || 'Could not open incoming-call access settings.');
