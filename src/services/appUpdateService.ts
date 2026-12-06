@@ -282,19 +282,44 @@ export class AppUpdateService {
       // Use Android DownloadManager so the OS downloads the APK and owns the
       // completed-download notification and public Downloads file.
       if (this.isNativeCapacitor() && Capacitor.getPlatform() === 'android') {
-        const filename = `FNI-Cells-Connect-v${manifest.latestVersion}-${Date.now()}.apk`;
-        const started = await FniAndroid.downloadApk({ url: manifest.apkUrl, filename });
-        this.nativeDownloadId = started.downloadId;
+        let downloadId = this.nativeDownloadId;
+        let state: Awaited<ReturnType<typeof FniAndroid.getApkDownloadStatus>> | null = null;
         try {
-          localStorage.setItem('fni_pending_apk_download_id', String(started.downloadId));
-          if (manifest.sha256) localStorage.setItem('fni_pending_apk_sha256', manifest.sha256);
+          const savedId = Number(localStorage.getItem('fni_pending_apk_download_id'));
+          const savedVersion = localStorage.getItem('fni_pending_apk_version');
+          if (downloadId === null && Number.isFinite(savedId) && savedId > 0 && savedVersion === manifest.latestVersion) {
+            downloadId = savedId;
+          }
         } catch {}
+        if (downloadId !== null) {
+          try {
+            state = await FniAndroid.getApkDownloadStatus({ downloadId, sha256: manifest.sha256 });
+            if (state.status === 'failed') {
+              downloadId = null;
+              state = null;
+            }
+          } catch {
+            downloadId = null;
+            state = null;
+          }
+        }
+        if (downloadId === null) {
+          const filename = `FNI-Cells-Connect-v${manifest.latestVersion}-${Date.now()}.apk`;
+          const started = await FniAndroid.downloadApk({ url: manifest.apkUrl, filename });
+          downloadId = started.downloadId;
+          try {
+            localStorage.setItem('fni_pending_apk_download_id', String(downloadId));
+            localStorage.setItem('fni_pending_apk_version', manifest.latestVersion);
+            if (manifest.sha256) localStorage.setItem('fni_pending_apk_sha256', manifest.sha256);
+          } catch {}
+        }
+        this.nativeDownloadId = downloadId;
         const startedAt = Date.now();
         let completed = false;
 
         while (Date.now() - startedAt < 20 * 60 * 1000) {
-          const state = await FniAndroid.getApkDownloadStatus({
-            downloadId: started.downloadId,
+          state = await FniAndroid.getApkDownloadStatus({
+            downloadId,
             sha256: manifest.sha256,
           });
           const totalBytes = Math.max(state.totalBytes || 0, 0);
@@ -322,7 +347,7 @@ export class AppUpdateService {
         this.notifyStatus('verifying');
         // getApkDownloadStatus verifies the release SHA-256 in native Android
         // before allowing the system package installer to open the file.
-        const install = await FniAndroid.openDownloadedApk({ downloadId: started.downloadId });
+        const install = await FniAndroid.openDownloadedApk({ downloadId });
         this.notifyStatus('ready-to-install');
         if (install.permissionRequired) {
           console.info('Android opened Install unknown apps settings. Enable permission, return to FNI, then tap Complete Installation.');
