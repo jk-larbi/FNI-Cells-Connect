@@ -44,7 +44,7 @@ public class FniAndroidPlugin extends Plugin {
     }
 
     @PermissionCallback
-    private void runtimePermissionsCallback(PluginCall call) {
+    public void runtimePermissionsCallback(PluginCall call) {
         call.resolve(permissionSnapshot());
     }
 
