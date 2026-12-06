@@ -28,6 +28,24 @@ drawable = Path("android/app/src/main/res/drawable")
 drawable.mkdir(parents=True, exist_ok=True)
 shutil.copy2(native_sources / "fni_notification_icon.xml", drawable / "fni_notification_icon.xml")
 
+# The Capacitor push plugin keeps Firebase Messaging as an implementation
+# dependency of its library. The app's custom FirebaseMessagingService extends
+# that API directly, so expose the same Firebase Messaging version to app code.
+app_gradle = Path("android/app/build.gradle")
+if not app_gradle.is_file():
+    raise SystemExit("android/app/build.gradle was not generated.")
+gradle_source = app_gradle.read_text()
+if "com.google.firebase:firebase-messaging" not in gradle_source:
+    dependency_block = "dependencies {"
+    if dependency_block not in gradle_source:
+        raise SystemExit("Could not find app dependencies block in android/app/build.gradle.")
+    gradle_source = gradle_source.replace(
+        dependency_block,
+        dependency_block + chr(10) + "    implementation 'com.google.firebase:firebase-messaging:25.0.1'",
+        1,
+    )
+    app_gradle.write_text(gradle_source)
+
 # Ensure the Android imports required by the custom call entry point exist.
 imports = []
 if "import android.os.Build;" not in source:
