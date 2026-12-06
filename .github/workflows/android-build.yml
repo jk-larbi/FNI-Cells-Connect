@@ -98,6 +98,9 @@ jobs:
       - name: Run chat messaging regression checks
         run: node scripts/test-chat-messaging-upgrades.mjs
 
+      - name: Run Android permission and background call regression checks
+        run: node scripts/test-android-background-calls.mjs
+
       - name: Build web app for Android
         run: npm run build
         env:
