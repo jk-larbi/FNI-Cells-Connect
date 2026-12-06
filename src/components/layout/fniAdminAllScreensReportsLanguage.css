@@ -278,7 +278,9 @@ html.dark .fni-admin-stitch-shell .fni-app-main :is(
   [class*="bg-[#203D63]"],[class*="bg-blue-600"],[class*="bg-blue-700"],
   [class*="bg-blue-800"],[class*="bg-indigo-600"],[class*="bg-indigo-700"],
   [class*="bg-indigo-800"],[class*="bg-sky-700"],[class*="bg-navy-900"],
-  [class*="bg-navy-950"]
+  [class*="bg-navy-950"],[class*="from-[#173B8F]"],[class*="from-blue-600"],
+  [class*="from-blue-700"],[class*="from-indigo-600"],[class*="to-blue-700"],
+  [class*="to-indigo-700"]
 ) {
   color: #FFFFFF !important;
   -webkit-text-fill-color: #FFFFFF;
@@ -335,6 +337,12 @@ html.dark #root .fni-admin-stitch-shell .mobile-bottom-nav button[aria-current="
   color: #E5B85C !important;
   stroke: currentColor !important;
   opacity: 1 !important;
+}
+html.dark #root .fni-admin-stitch-shell .fni-app-main .material-symbols-outlined {
+  color: #D6E7F8 !important;
+  -webkit-text-fill-color: #D6E7F8 !important;
+  opacity: 1 !important;
+  visibility: visible !important;
 }
 html.dark #root .fni-admin-stitch-shell .fni-app-main svg[class*="text-slate-400"],
 html.dark #root .fni-admin-stitch-shell .fni-app-main svg[class*="text-slate-500"],
