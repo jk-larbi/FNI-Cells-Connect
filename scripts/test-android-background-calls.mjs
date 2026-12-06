@@ -7,9 +7,15 @@ const workflow = fs.readFileSync('.github/workflows/android-build.yml', 'utf8');
 const installer = fs.readFileSync('scripts/install-android-native.py', 'utf8');
 const pushService = fs.readFileSync('src/services/pushNotificationService.ts', 'utf8');
 const bridge = fs.readFileSync('src/services/androidNativeBridge.ts', 'utf8');
+const callingService = fs.readFileSync('src/services/livekitCallingService.ts', 'utf8');
+
 const calls = fs.readFileSync('src/context/CallContext.tsx', 'utf8');
 const edge = fs.readFileSync('supabase/functions/fni-web-push/index.ts', 'utf8');
 
+assert.match(plugin, /private long readDownloadId\(PluginCall call\)/);
+assert.match(plugin, /call\.getData\(\)\.opt\("downloadId"\)/);
+assert.match(callingService, /Capacitor's BridgeWebChromeClient handles WebView media permission/);
+assert.doesNotMatch(callingService, /FniAndroid\.requestCall(Audio|Video)Permissions/);
 assert.match(plugin, /requestRuntimePermissions/);
 assert.match(plugin, /requestCallAudioPermissions/);
 assert.match(plugin, /requestCallVideoPermissions/);

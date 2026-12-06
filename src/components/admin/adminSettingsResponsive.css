@@ -1,0 +1,89 @@
+/* Portrait-first layout for the Admin Settings workspace only.
+   Keep the desktop settings grid intact; on phones, use full-width sections,
+   stacked controls and a compact three-tab switcher. */
+@media (max-width: 767px) {
+  #root .fni-admin-ministry-settings-view {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    overflow-x: clip;
+    padding-bottom: max(18px, env(safe-area-inset-bottom));
+  }
+
+  #root .fni-admin-ministry-settings-view .fni-ministry-settings-tabs {
+    display: grid !important;
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    width: 100% !important;
+    max-width: none !important;
+    min-width: 0 !important;
+    gap: 4px;
+    overflow: visible !important;
+    border-radius: 14px;
+  }
+
+  #root .fni-admin-ministry-settings-view .fni-ministry-settings-tabs > button {
+    display: flex !important;
+    flex: none !important;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: 4px;
+    width: 100%;
+    min-width: 0 !important;
+    min-height: 58px;
+    padding: 7px 3px !important;
+    border-radius: 11px;
+    font-size: 10px;
+    line-height: 1.15;
+    white-space: normal;
+    text-align: center;
+  }
+
+  #root .fni-admin-ministry-settings-view .fni-ministry-settings-tabs > button > span:last-child {
+    display: block;
+    max-width: 100%;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    text-align: center;
+  }
+
+  #root .fni-admin-ministry-settings-view :is(.grid-cols-2, .grid-cols-3, .grid-cols-4) {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+
+  #root .fni-admin-ministry-settings-view :is(.flex, .inline-flex) {
+    min-width: 0;
+  }
+
+  #root .fni-admin-ministry-settings-view :is(input, select, textarea) {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    min-height: 44px;
+    font-size: 16px;
+  }
+
+  #root .fni-admin-ministry-settings-view .fni-admin-security-app-update,
+  #root .fni-admin-ministry-settings-view :is(section, article, form, [role="tabpanel"]) {
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  #root .fni-admin-ministry-settings-view :is(p, h1, h2, h3, label, span, strong) {
+    overflow-wrap: anywhere;
+  }
+
+  #root .fni-admin-ministry-settings-view :is(.overflow-x-auto, .table-scroll-container) {
+    max-width: 100%;
+    overflow-x: auto !important;
+    -webkit-overflow-scrolling: touch;
+  }
+}
+
+@media (max-width: 380px) {
+  #root .fni-admin-ministry-settings-view .fni-ministry-settings-tabs > button {
+    min-height: 54px;
+    font-size: 9px;
+  }
+}

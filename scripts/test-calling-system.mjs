@@ -8,6 +8,12 @@ const livekitTokenFunction = fsSync.readFileSync(new URL('../supabase/functions/
 assert.match(livekitTokenFunction, /\/auth\/v1\/user/, 'LiveKit token function must validate the bearer JWT with the Supabase Auth user endpoint');
 assert.doesNotMatch(livekitTokenFunction, /auth\.getUser\(accessToken\)/, 'LiveKit token validation must not depend on a server-side AuthClient session store');
 assert.ok(livekitTokenFunction.includes("authHeader.replace(/^Bearer\\s+/i, '')"), 'LiveKit token function must extract the bearer token from the request');
+const callingService = fsSync.readFileSync(new URL('../src/services/livekitCallingService.ts', import.meta.url), 'utf8');
+assert.match(callingService, /supabase\.auth\.getSession\(\)/, 'Calling token requests must use the current authenticated session');
+assert.match(callingService, /supabase\.auth\.refreshSession\(\)/, 'Calling token requests must refresh near-expiry sessions');
+assert.match(callingService, /headers:\s*\{\s*Authorization:\s*`Bearer \$\{session\.access_token\}`\s*\}/, 'Calling token requests must explicitly attach the bearer JWT');
+assert.match(callingService, /response\.clone\(\)\.json\(\)/, 'Calling failures must expose the Edge Function response body');
+assert.doesNotMatch(callingService, /FniAndroid\.requestCall(Audio|Video)Permissions/, 'Do not start a second native permission flow before WebView getUserMedia');
 
 console.log('LiveKit Edge Function caller-token validation checks passed.');
 
@@ -267,6 +273,6 @@ assert.match(livekitSource, /!window\.isSecureContext/, 'media capture must reje
 assert.match(livekitSource, /navigator\.mediaDevices\?\.getUserMedia/, 'media capture must detect Android WebView environments without getUserMedia');
 assert.match(livekitSource, /Android reports that camera and microphone access are already allowed/, 'granted browser permissions must not produce a misleading re-grant instruction');
 assert.match(livekitSource, /Android Settings → Apps → FNI Cells Connect → Permissions/, 'denied Android permissions must provide exact recovery steps');
-assert.match(livekitSource, /requestCallAudioPermissions/, 'Android must request microphone permission before WebView media capture');
-assert.match(livekitSource, /requestCallVideoPermissions/, 'Android video calls must request camera permission before WebView media capture');
+assert.match(livekitSource, /Capacitor's BridgeWebChromeClient handles WebView media permission/, 'Capacitor WebView must own the Android camera and microphone permission request');
+assert.doesNotMatch(livekitSource, /FniAndroid\.requestCall(Audio|Video)Permissions/, 'Calling must not launch a duplicate native permission prompt before WebView capture');
 console.log('Android media permission diagnostics and already-granted permission handling checks passed.');

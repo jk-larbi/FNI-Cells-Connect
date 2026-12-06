@@ -58,6 +58,20 @@ export class AppUpdateService {
   private static progressListeners: Set<(progress: DownloadProgress) => void> = new Set();
   private static nativeDownloadId: number | null = null;
 
+  private static normalizeDownloadId(value: unknown): number | null {
+    const parsed = typeof value === 'number' ? value : Number(String(value ?? '').trim());
+    return Number.isSafeInteger(parsed) && parsed > 0 ? parsed : null;
+  }
+
+  private static clearPendingDownload(): void {
+    this.nativeDownloadId = null;
+    try {
+      localStorage.removeItem('fni_pending_apk_download_id');
+      localStorage.removeItem('fni_pending_apk_version');
+      localStorage.removeItem('fni_pending_apk_sha256');
+    } catch {}
+  }
+
   // ---------------------------------------------------------------------------
   // 1. VERSION UTILITIES & SEMVER COMPARISON
   // ---------------------------------------------------------------------------
@@ -284,44 +298,88 @@ export class AppUpdateService {
       if (this.isNativeCapacitor() && Capacitor.getPlatform() === 'android') {
         let downloadId = this.nativeDownloadId;
         let state: Awaited<ReturnType<typeof FniAndroid.getApkDownloadStatus>> | null = null;
+        let savedId: number | null = null;
+        let savedVersion: string | null = null;
         try {
-          const savedId = Number(localStorage.getItem('fni_pending_apk_download_id'));
-          const savedVersion = localStorage.getItem('fni_pending_apk_version');
-          if (downloadId === null && Number.isFinite(savedId) && savedId > 0 && savedVersion === manifest.latestVersion) {
-            downloadId = savedId;
-          }
+          savedId = this.normalizeDownloadId(localStorage.getItem('fni_pending_apk_download_id'));
+          savedVersion = localStorage.getItem('fni_pending_apk_version');
         } catch {}
+        // Never carry a previous release's Android download reference into a
+        // newer version check. DownloadManager IDs belong to a specific APK.
+        if (savedVersion !== manifest.latestVersion) {
+          this.clearPendingDownload();
+          downloadId = null;
+        } else if (downloadId === null) {
+          downloadId = savedId;
+        }
+        downloadId = this.normalizeDownloadId(downloadId);
         if (downloadId !== null) {
           try {
             state = await FniAndroid.getApkDownloadStatus({ downloadId, sha256: manifest.sha256 });
             if (state.status === 'failed') {
               downloadId = null;
               state = null;
+              this.clearPendingDownload();
             }
           } catch {
+            // A saved DownloadManager ID can disappear after Android cleanup,
+            // app reinstall, or an interrupted prior update. Start a fresh job.
             downloadId = null;
             state = null;
+            this.clearPendingDownload();
           }
         }
         if (downloadId === null) {
           const filename = `FNI-Cells-Connect-v${manifest.latestVersion}-${Date.now()}.apk`;
           const started = await FniAndroid.downloadApk({ url: manifest.apkUrl, filename });
-          downloadId = started.downloadId;
+          downloadId = this.normalizeDownloadId(started?.downloadId);
+          if (downloadId === null) {
+            throw new Error('Android did not return a valid download reference. Open the release page and download the APK directly.');
+          }
           try {
             localStorage.setItem('fni_pending_apk_download_id', String(downloadId));
             localStorage.setItem('fni_pending_apk_version', manifest.latestVersion);
             if (manifest.sha256) localStorage.setItem('fni_pending_apk_sha256', manifest.sha256);
           } catch {}
         }
+        downloadId = this.normalizeDownloadId(downloadId);
+        if (downloadId === null) {
+          this.clearPendingDownload();
+          throw new Error('The Android download reference was invalid. Please start the update again.');
+        }
         this.nativeDownloadId = downloadId;
         const startedAt = Date.now();
         let completed = false;
+        let recoveredMissingDownload = false;
 
         while (Date.now() - startedAt < 20 * 60 * 1000) {
-          state = await FniAndroid.getApkDownloadStatus({
-            downloadId,
-            sha256: manifest.sha256,
-          });
+          try {
+            state = await FniAndroid.getApkDownloadStatus({
+              downloadId,
+              sha256: manifest.sha256,
+            });
+          } catch (statusError) {
+            if (recoveredMissingDownload) throw statusError;
+            // Android may clear a queued item while the app is suspended. Start
+            // one fresh DownloadManager task instead of leaving the updater stuck.
+            recoveredMissingDownload = true;
+            this.clearPendingDownload();
+            const retry = await FniAndroid.downloadApk({
+              url: manifest.apkUrl,
+              filename: `FNI-Cells-Connect-v${manifest.latestVersion}-retry-${Date.now()}.apk`,
+            });
+            downloadId = this.normalizeDownloadId(retry?.downloadId);
+            if (downloadId === null) {
+              throw new Error('Android could not create a valid download reference. Open the release page and download the APK directly.');
+            }
+            this.nativeDownloadId = downloadId;
+            try {
+              localStorage.setItem('fni_pending_apk_download_id', String(downloadId));
+              localStorage.setItem('fni_pending_apk_version', manifest.latestVersion);
+              if (manifest.sha256) localStorage.setItem('fni_pending_apk_sha256', manifest.sha256);
+            } catch {}
+            continue;
+          }
           const totalBytes = Math.max(state.totalBytes || 0, 0);
           const loadedBytes = Math.max(state.downloadedBytes || 0, 0);
           const percent = totalBytes > 0 ? Math.min(Math.round((loadedBytes / totalBytes) * 100), 99) : 0;
@@ -381,12 +439,13 @@ export class AppUpdateService {
     }
     if (this.nativeDownloadId === null) {
       try {
-        const savedId = localStorage.getItem('fni_pending_apk_download_id');
-        if (savedId) this.nativeDownloadId = Number(savedId);
+        this.nativeDownloadId = this.normalizeDownloadId(localStorage.getItem('fni_pending_apk_download_id'));
       } catch {}
     }
-    if (this.nativeDownloadId === null || !Number.isFinite(this.nativeDownloadId)) {
-      throw new Error('No completed FNI update download was found. Check for updates and download it again.');
+    this.nativeDownloadId = this.normalizeDownloadId(this.nativeDownloadId);
+    if (this.nativeDownloadId === null) {
+      this.clearPendingDownload();
+      throw new Error('No valid Android download was found. Check for updates and download the APK again.');
     }
     let expectedSha256: string | undefined;
     try { expectedSha256 = localStorage.getItem('fni_pending_apk_sha256') || undefined; } catch {}

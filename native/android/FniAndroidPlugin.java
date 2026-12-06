@@ -274,10 +274,23 @@ public class FniAndroidPlugin extends Plugin {
         }
     }
 
+    private long readDownloadId(PluginCall call) {
+        try {
+            Object raw = call.getData().opt("downloadId");
+            if (raw instanceof Number) {
+                return ((Number) raw).longValue();
+            }
+            if (raw != null) {
+                return Long.parseLong(String.valueOf(raw).trim());
+            }
+        } catch (Exception ignored) {}
+        return -1L;
+    }
+
     @PluginMethod
     public void getApkDownloadStatus(PluginCall call) {
-        long downloadId = call.getLong("downloadId", -1L);
-        if (downloadId < 0) {
+        long downloadId = readDownloadId(call);
+        if (downloadId <= 0) {
             call.reject("A valid Android download ID is required.");
             return;
         }
@@ -345,9 +358,9 @@ public class FniAndroidPlugin extends Plugin {
 
     @PluginMethod
     public void openDownloadedApk(PluginCall call) {
-        long downloadId = call.getLong("downloadId", -1L);
+        long downloadId = readDownloadId(call);
         DownloadManager manager = (DownloadManager) getContext().getSystemService(Context.DOWNLOAD_SERVICE);
-        if (downloadId < 0 || manager == null) {
+        if (downloadId <= 0 || manager == null) {
             call.reject("The downloaded APK is not available.");
             return;
         }

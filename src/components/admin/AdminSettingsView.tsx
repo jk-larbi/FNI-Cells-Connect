@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import './adminSecurityStitch.css';
+import './adminSettingsResponsive.css';
 import { useAuth } from '../../context/AuthContext';
 import { useNotifications } from '../../context/NotificationContext';
 import { PushNotificationService } from '../../services/pushNotificationService';
