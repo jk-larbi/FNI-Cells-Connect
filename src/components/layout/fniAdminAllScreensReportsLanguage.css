@@ -278,7 +278,7 @@ html.dark .fni-admin-stitch-shell .fni-app-main :is(
   [class*="bg-[#203D63]"],[class*="bg-blue-600"],[class*="bg-blue-700"],
   [class*="bg-blue-800"],[class*="bg-indigo-600"],[class*="bg-indigo-700"],
   [class*="bg-indigo-800"],[class*="bg-sky-700"],[class*="bg-navy-900"],
-  [class*="bg-navy-950"],[class*="from-[#173B8F]"],[class*="from-blue-600"],
+  [class*="bg-navy-950"],[class*="from-[#173B8F]"],[class*="from-blue-600"],[class*="from-blue-700"],[class*="from-indigo-600"],[class*="to-blue-700"],[class*="to-indigo-700"],[class*="from-[#173B8F]"],[class*="from-blue-600"],
   [class*="from-blue-700"],[class*="from-indigo-600"],[class*="to-blue-700"],
   [class*="to-indigo-700"]
 ) {
@@ -290,7 +290,7 @@ html.dark .fni-admin-stitch-shell .fni-app-main :is(
   [class*="bg-[#203D63]"],[class*="bg-blue-600"],[class*="bg-blue-700"],
   [class*="bg-blue-800"],[class*="bg-indigo-600"],[class*="bg-indigo-700"],
   [class*="bg-indigo-800"],[class*="bg-sky-700"],[class*="bg-navy-900"],
-  [class*="bg-navy-950"]
+  [class*="bg-navy-950"],[class*="from-[#173B8F]"],[class*="from-blue-600"],[class*="from-blue-700"],[class*="from-indigo-600"],[class*="to-blue-700"],[class*="to-indigo-700"]
 ) :is(h1,h2,h3,h4,h5,h6,p,span,strong,b,small,label,a,button,svg,svg *) {
   color: #FFFFFF !important;
   -webkit-text-fill-color: #FFFFFF;
@@ -302,7 +302,7 @@ html.dark .fni-admin-stitch-shell .fni-app-main :is(
   [class*="bg-[#203D63]"],[class*="bg-blue-600"],[class*="bg-blue-700"],
   [class*="bg-blue-800"],[class*="bg-indigo-600"],[class*="bg-indigo-700"],
   [class*="bg-indigo-800"],[class*="bg-sky-700"],[class*="bg-navy-900"],
-  [class*="bg-navy-950"]
+  [class*="bg-navy-950"],[class*="from-[#173B8F]"],[class*="from-blue-600"],[class*="from-blue-700"],[class*="from-indigo-600"],[class*="to-blue-700"],[class*="to-indigo-700"]
 ) :is(input,textarea,select) {
   color: #FFFFFF !important;
   caret-color: #FFFFFF !important;
@@ -313,7 +313,7 @@ html.dark .fni-admin-stitch-shell .fni-app-main :is(
   [class*="bg-[#203D63]"],[class*="bg-blue-600"],[class*="bg-blue-700"],
   [class*="bg-blue-800"],[class*="bg-indigo-600"],[class*="bg-indigo-700"],
   [class*="bg-indigo-800"],[class*="bg-sky-700"],[class*="bg-navy-900"],
-  [class*="bg-navy-950"]
+  [class*="bg-navy-950"],[class*="from-[#173B8F]"],[class*="from-blue-600"],[class*="from-blue-700"],[class*="from-indigo-600"],[class*="to-blue-700"],[class*="to-indigo-700"]
 ) :is(input,textarea)::placeholder {
   color: rgba(255,255,255,.82) !important;
   -webkit-text-fill-color: rgba(255,255,255,.82) !important;
