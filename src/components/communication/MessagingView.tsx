@@ -2616,7 +2616,6 @@ export const MessagingView: React.FC<MessagingViewProps> = ({
       if (!messageId) return;
       const removeMessage = payload.eventType === 'DELETE' || Boolean(row.deleted_for_everyone_at);
       if (scope === 'community') {
-        if (selectedChatId !== 'community') return;
         if (removeMessage) {
           setCommunityMessages(previous => {
             const next = previous.filter(message => message.id !== messageId);
@@ -2755,7 +2754,13 @@ export const MessagingView: React.FC<MessagingViewProps> = ({
       });
 
     const refreshOnReconnect = () => {
-      if (navigator.onLine && selectedChatId) void loadActiveMessages(selectedChatId);
+      if (!navigator.onLine) return;
+      void (async () => {
+        if (selectedChatId) await loadActiveMessages(selectedChatId);
+        // Keep the community inbox current even while the tutor is viewing a
+        // private conversation; the admin's all-tutor messages are durable.
+        if (selectedChatId !== 'community') await loadActiveMessages('community');
+      })();
     };
     const handleFocus = () => refreshOnReconnect();
     const handleVisibility = () => {
