@@ -85,6 +85,7 @@ async function saveNativeToken(userId: string, token: string): Promise<void> {
   // is configured, but never report push as enabled when FCM v1 cannot send.
   localStorage.setItem(`${STORAGE_KEYS.TOKEN_PREFIX}${userId}`, token);
   if (data.fcmServerConfigured === false) {
+    PushNotificationService.setPreferences(userId, { pushEnabled: false });
     throw new Error('This phone has an FCM token, but Android push delivery is not configured on the FNI server. Add FCM_SERVICE_ACCOUNT_JSON to Supabase Edge Function secrets.');
   }
   PushNotificationService.setPreferences(userId, { pushEnabled: true });
@@ -337,7 +338,11 @@ export class PushNotificationService {
 
   static async hasActiveSubscription(userId?: string): Promise<boolean> {
     if (isNativeAndroid()) {
-      return Boolean(userId && localStorage.getItem(`${STORAGE_KEYS.TOKEN_PREFIX}${userId}`));
+      return Boolean(
+        userId &&
+        localStorage.getItem(`${STORAGE_KEYS.TOKEN_PREFIX}${userId}`) &&
+        this.getPreferences(userId).pushEnabled
+      );
     }
     if (!this.isPushSupported()) return false;
     try {
