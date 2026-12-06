@@ -4,10 +4,15 @@ import android.Manifest;
 import android.app.Notification;
 import android.app.NotificationChannel;
 import android.app.NotificationManager;
+import android.app.DownloadManager;
 import android.content.Context;
 import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.net.Uri;
+import android.os.Environment;
+import android.database.Cursor;
+import java.io.InputStream;
+import java.security.MessageDigest;
 import android.media.AudioAttributes;
 import android.media.RingtoneManager;
 import android.os.Build;
@@ -201,4 +206,141 @@ public class FniAndroidPlugin extends Plugin {
         intent.removeExtra("fni_call_action");
         return result;
     }
+
+    @PluginMethod
+    public void downloadApk(PluginCall call) {
+        String url = call.getString("url");
+        String filename = call.getString("filename", "FNI-Cells-Connect-update.apk");
+        if (url == null || !url.startsWith("https://")) {
+            call.reject("A secure HTTPS APK download URL is required.");
+            return;
+        }
+        try {
+            DownloadManager manager = (DownloadManager) getContext().getSystemService(Context.DOWNLOAD_SERVICE);
+            if (manager == null) {
+                call.reject("Android Download Manager is unavailable on this device.");
+                return;
+            }
+            DownloadManager.Request request = new DownloadManager.Request(Uri.parse(url));
+            request.setTitle("FNI Cells Connect update");
+            request.setDescription("Downloading the latest FNI Cells Connect APK");
+            request.setMimeType("application/vnd.android.package-archive");
+            request.setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED);
+            request.setAllowedOverMetered(true);
+            request.setAllowedOverRoaming(false);
+            request.setDestinationInExternalPublicDir(Environment.DIRECTORY_DOWNLOADS, filename);
+            long downloadId = manager.enqueue(request);
+            JSObject result = new JSObject();
+            result.put("downloadId", downloadId);
+            call.resolve(result);
+        } catch (Exception error) {
+            call.reject("Android could not start the APK download.", error);
+        }
+    }
+
+    @PluginMethod
+    public void getApkDownloadStatus(PluginCall call) {
+        long downloadId = call.getLong("downloadId", -1L);
+        if (downloadId < 0) {
+            call.reject("A valid Android download ID is required.");
+            return;
+        }
+        DownloadManager manager = (DownloadManager) getContext().getSystemService(Context.DOWNLOAD_SERVICE);
+        if (manager == null) {
+            call.reject("Android Download Manager is unavailable.");
+            return;
+        }
+        Cursor cursor = null;
+        try {
+            cursor = manager.query(new DownloadManager.Query().setFilterById(downloadId));
+            if (cursor == null || !cursor.moveToFirst()) {
+                call.reject("The Android APK download could not be found.");
+                return;
+            }
+            int status = cursor.getInt(cursor.getColumnIndexOrThrow(DownloadManager.COLUMN_STATUS));
+            long downloaded = cursor.getLong(cursor.getColumnIndexOrThrow(DownloadManager.COLUMN_BYTES_DOWNLOADED_SO_FAR));
+            long total = cursor.getLong(cursor.getColumnIndexOrThrow(DownloadManager.COLUMN_TOTAL_SIZE_BYTES));
+            JSObject result = new JSObject();
+            result.put("downloadedBytes", downloaded);
+            result.put("totalBytes", total);
+            if (status == DownloadManager.STATUS_SUCCESSFUL) {
+                Uri uri = manager.getUriForDownloadedFile(downloadId);
+                if (uri == null) {
+                    call.reject("Android completed the download but could not open the APK file.");
+                    return;
+                }
+                String expectedSha256 = call.getString("sha256");
+                if (expectedSha256 != null && expectedSha256.trim().length() == 64) {
+                    MessageDigest digest = MessageDigest.getInstance("SHA-256");
+                    try (InputStream input = getContext().getContentResolver().openInputStream(uri)) {
+                        if (input == null) throw new IllegalStateException("Could not read downloaded APK.");
+                        byte[] buffer = new byte[16384];
+                        int count;
+                        while ((count = input.read(buffer)) != -1) digest.update(buffer, 0, count);
+                    }
+                    StringBuilder actual = new StringBuilder();
+                    for (byte value : digest.digest()) actual.append(String.format(java.util.Locale.US, "%02x", value & 0xff));
+                    if (!actual.toString().equalsIgnoreCase(expectedSha256.trim())) {
+                        manager.remove(downloadId);
+                        call.reject("The downloaded APK failed its SHA-256 integrity check. Please retry.");
+                        return;
+                    }
+                    result.put("sha256Verified", true);
+                }
+                result.put("status", "successful");
+                result.put("uri", uri.toString());
+            } else if (status == DownloadManager.STATUS_FAILED) {
+                int reason = cursor.getInt(cursor.getColumnIndexOrThrow(DownloadManager.COLUMN_REASON));
+                result.put("status", "failed");
+                result.put("reason", reason);
+            } else if (status == DownloadManager.STATUS_PAUSED) {
+                result.put("status", "paused");
+                result.put("reason", cursor.getInt(cursor.getColumnIndexOrThrow(DownloadManager.COLUMN_REASON)));
+            } else {
+                result.put("status", status == DownloadManager.STATUS_PENDING ? "pending" : "running");
+            }
+            call.resolve(result);
+        } catch (Exception error) {
+            call.reject("Could not read Android APK download status.", error);
+        } finally {
+            if (cursor != null) cursor.close();
+        }
+    }
+
+    @PluginMethod
+    public void openDownloadedApk(PluginCall call) {
+        long downloadId = call.getLong("downloadId", -1L);
+        DownloadManager manager = (DownloadManager) getContext().getSystemService(Context.DOWNLOAD_SERVICE);
+        if (downloadId < 0 || manager == null) {
+            call.reject("The downloaded APK is not available.");
+            return;
+        }
+        try {
+            Uri apkUri = manager.getUriForDownloadedFile(downloadId);
+            if (apkUri == null) {
+                call.reject("The APK has not finished downloading.");
+                return;
+            }
+            if (Build.VERSION.SDK_INT >= 26 && !getContext().getPackageManager().canRequestPackageInstalls()) {
+                Intent settings = new Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
+                    Uri.parse("package:" + getContext().getPackageName()));
+                settings.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                getContext().startActivity(settings);
+                JSObject result = new JSObject();
+                result.put("permissionRequired", true);
+                call.resolve(result);
+                return;
+            }
+            Intent install = new Intent(Intent.ACTION_VIEW);
+            install.setDataAndType(apkUri, "application/vnd.android.package-archive");
+            install.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_ACTIVITY_NEW_TASK);
+            getContext().startActivity(install);
+            JSObject result = new JSObject();
+            result.put("permissionRequired", false);
+            call.resolve(result);
+        } catch (Exception error) {
+            call.reject("Android could not open the downloaded APK installer.", error);
+        }
+    }
+
 }

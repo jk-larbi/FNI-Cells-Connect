@@ -7,7 +7,7 @@
     "dev": "vite",
     "build": "tsc && vite build",
     "preview": "vite preview",
-    "test": "node scripts/test-fni-system.mjs && node scripts/test-calling-system.mjs && node scripts/test-android-background-calls.mjs && node scripts/test-learning-quiz-security.mjs && node scripts/test-chat-messaging-upgrades.mjs && node scripts/test-auth-portal-views.mjs && node scripts/test-private-chat-stitch.mjs && node scripts/test-bible-bot.mjs && node scripts/test-analytics-trends.mjs && node scripts/test-theme-consistency.mjs && node scripts/test-learning-portal-navigation-design.mjs && node scripts/test-admin-tutor-portal-parity.mjs",
+    "test": "node scripts/test-fni-system.mjs && node scripts/test-calling-system.mjs && node scripts/test-android-background-calls.mjs && node scripts/test-android-update-system.mjs && node scripts/test-learning-quiz-security.mjs && node scripts/test-chat-messaging-upgrades.mjs && node scripts/test-auth-portal-views.mjs && node scripts/test-private-chat-stitch.mjs && node scripts/test-bible-bot.mjs && node scripts/test-analytics-trends.mjs && node scripts/test-theme-consistency.mjs && node scripts/test-learning-portal-navigation-design.mjs && node scripts/test-admin-tutor-portal-parity.mjs",
     "test:reminders": "node scripts/test-activity-reminders.mjs",
     "test:calling": "node scripts/test-calling-system.mjs",
     "test:notifications": "node scripts/test-notification-system.mjs",
