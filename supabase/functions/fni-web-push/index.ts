@@ -464,7 +464,13 @@ Deno.serve(async req => {
       .select("id,user_id,token,legacy_data").in("user_id", recipientIds);
     if (deviceError) return json({ error: "Could not load registered browser devices" }, 500);
 
-    let deliveryMetadata = notification.metadata || {};
+    // Include the notification's canonical type in push metadata. Incoming
+    // call records store callId/callerName/callType in metadata while the
+    // "incoming_call" discriminator is the top-level notification.type.
+    let deliveryMetadata = {
+      ...(notification.metadata || {}),
+      type: String(notification.type || notification.metadata?.type || "system_alert"),
+    };
     if (deliveryMetadata.category === "location") {
       const sessionId = String(deliveryMetadata.sessionId || "");
       const { data: ownedSession, error: sessionError } = await db.from("location_share_sessions")
