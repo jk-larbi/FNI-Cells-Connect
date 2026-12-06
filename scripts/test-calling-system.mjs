@@ -280,7 +280,7 @@ console.log('Android media permission diagnostics and already-granted permission
 const callOverlaySource = fsSync.readFileSync(new URL('../src/components/calling/CallOverlay.tsx', import.meta.url), 'utf8');
 assert.match(callOverlaySource, /onPointerDown=\{handleDragStart\}/, 'minimized call window must support touch and pointer dragging');
 assert.match(callOverlaySource, /touchAction: 'none'/, 'the whole minimized call surface must accept touch dragging without browser scroll interception');
-assert.match(callOverlaySource, /onPointerMove=\{handleDragMove\}/, 'minimized call window must follow the user's finger while dragging');
+assert.match(callOverlaySource, /onPointerMove=\{handleDragMove\}/, 'minimized call window must track pointer movement while dragging');
 assert.match(callOverlaySource, /window\.innerWidth - width - 8/, 'dragged call window must remain within the horizontal screen bounds');
 assert.match(callOverlaySource, /window\.innerHeight - height - 8/, 'dragged call window must remain within the vertical screen bounds');
 assert.match(callOverlaySource, /miniVideoRef/, 'minimized video calls must retain a live picture-in-picture preview');
