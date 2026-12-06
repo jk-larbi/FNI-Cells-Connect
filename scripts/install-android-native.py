@@ -136,6 +136,9 @@ ET.register_namespace("android", android_ns)
 ET.register_namespace("tools", tools_ns)
 
 required_permissions = [
+    "android.permission.CAMERA",
+    "android.permission.RECORD_AUDIO",
+    "android.permission.MODIFY_AUDIO_SETTINGS",
     "android.permission.POST_NOTIFICATIONS",
     "android.permission.USE_FULL_SCREEN_INTENT",
     "android.permission.WAKE_LOCK",
