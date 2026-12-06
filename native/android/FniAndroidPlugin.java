@@ -145,6 +145,12 @@ public class FniAndroidPlugin extends Plugin {
         result.put("callerName", extras.getString("fni_caller_name", "FNI Member"));
         result.put("callType", extras.getString("fni_call_type", "voice"));
         result.put("action", extras.getString("fni_call_action", "open"));
+        int notificationId = extras.getInt("fni_notification_id", -1);
+        if (notificationId >= 0) {
+            NotificationManager manager = (NotificationManager) getContext().getSystemService(Context.NOTIFICATION_SERVICE);
+            if (manager != null) manager.cancel(notificationId);
+        }
+        intent.removeExtra("fni_notification_id");
         intent.removeExtra("fni_call_id");
         intent.removeExtra("fni_caller_name");
         intent.removeExtra("fni_call_type");
