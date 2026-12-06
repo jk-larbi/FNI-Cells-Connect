@@ -86,9 +86,13 @@ export const AppUpdateSettingsSection: React.FC = () => {
     if (!manifest) return;
     setErrorMessage(null);
     try {
-      await AppUpdateService.downloadAndInstall(manifest, p => {
-        setProgress(p);
-      });
+      if (status === 'ready-to-install') {
+        await AppUpdateService.installDownloadedApk();
+      } else {
+        await AppUpdateService.downloadAndInstall(manifest, p => {
+          setProgress(p);
+        });
+      }
       setShowPermissionGuide(true);
     } catch (err: any) {
       setErrorMessage(err?.message || 'Download was interrupted. Please retry.');
