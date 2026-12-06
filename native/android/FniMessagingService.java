@@ -92,6 +92,7 @@ public class FniMessagingService extends MessagingService {
         intent.putExtra("fni_caller_name", caller);
         intent.putExtra("fni_call_type", callType);
         intent.putExtra("fni_call_action", action);
+        intent.putExtra("fni_notification_id", ("fni-call-" + callId).hashCode());
         intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
         return PendingIntent.getActivity(this, requestCode, intent,
             PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
