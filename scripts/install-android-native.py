@@ -30,16 +30,16 @@ shutil.copy2(native_sources / "fni_notification_icon.xml", drawable / "fni_notif
 
 # The generated template may not import Build; the lock-screen call activity needs it.
 if "import android.os.Build;" not in source:
-    package_end = source.find("\\n")
+    package_end = source.find(chr(10))
     if package_end < 0:
         raise SystemExit("Generated MainActivity has no package declaration.")
-    source = source[:package_end + 1] + "import android.os.Build;\\n" + source[package_end + 1:]
+    source = source[:package_end + 1] + "import android.os.Build;" + chr(10) + source[package_end + 1:]
 
 if "registerPlugin(FniAndroidPlugin.class);" not in source:
     marker = "super.onCreate(savedInstanceState);"
     if marker not in source:
         raise SystemExit("MainActivity onCreate marker was not found.")
-    source = source.replace(marker, "registerPlugin(FniAndroidPlugin.class);\\n        " + marker, 1)
+    source = source.replace(marker, "registerPlugin(FniAndroidPlugin.class);" + chr(10) + "        " + marker, 1)
 
 lock_screen = """
         if (getIntent() != null && getIntent().hasExtra("fni_call_id")) {
@@ -56,7 +56,7 @@ lock_screen = """
 """
 if "FNI_CALL_LOCKSCREEN_READY" not in source:
     marker = "super.onCreate(savedInstanceState);"
-    source = source.replace(marker, marker + "\\n        // FNI_CALL_LOCKSCREEN_READY\\n" + lock_screen, 1)
+    source = source.replace(marker, marker + chr(10) + "        // FNI_CALL_LOCKSCREEN_READY" + chr(10) + lock_screen, 1)
 activity.write_text(source)
 
 manifest_path = Path("android/app/src/main/AndroidManifest.xml")
