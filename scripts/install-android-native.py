@@ -28,18 +28,38 @@ drawable = Path("android/app/src/main/res/drawable")
 drawable.mkdir(parents=True, exist_ok=True)
 shutil.copy2(native_sources / "fni_notification_icon.xml", drawable / "fni_notification_icon.xml")
 
-# The generated template may not import Build; the lock-screen call activity needs it.
+# Ensure the Android imports required by the custom call entry point exist.
+imports = []
 if "import android.os.Build;" not in source:
+    imports.append("import android.os.Build;")
+if "import android.os.Bundle;" not in source:
+    imports.append("import android.os.Bundle;")
+if imports:
     package_end = source.find(chr(10))
     if package_end < 0:
         raise SystemExit("Generated MainActivity has no package declaration.")
-    source = source[:package_end + 1] + "import android.os.Build;" + chr(10) + source[package_end + 1:]
+    source = source[:package_end + 1] + chr(10).join(imports) + chr(10) + source[package_end + 1:]
 
-if "registerPlugin(FniAndroidPlugin.class);" not in source:
-    marker = "super.onCreate(savedInstanceState);"
-    if marker not in source:
-        raise SystemExit("MainActivity onCreate marker was not found.")
-    source = source.replace(marker, "registerPlugin(FniAndroidPlugin.class);" + chr(10) + "        " + marker, 1)
+# Capacitor templates vary: some already define onCreate, others use an empty
+# MainActivity class. Register the plugin before BridgeActivity initializes.
+class_marker = "public class MainActivity extends BridgeActivity {"
+if "super.onCreate(savedInstanceState);" not in source:
+    if class_marker not in source:
+        raise SystemExit("Generated MainActivity does not match the expected Capacitor Java template.")
+    on_create = """
+    @Override
+    public void onCreate(Bundle savedInstanceState) {
+        registerPlugin(FniAndroidPlugin.class);
+        super.onCreate(savedInstanceState);
+    }
+"""
+    source = source.replace(class_marker, class_marker + on_create, 1)
+elif "registerPlugin(FniAndroidPlugin.class);" not in source:
+    source = source.replace(
+        "super.onCreate(savedInstanceState);",
+        "registerPlugin(FniAndroidPlugin.class);" + chr(10) + "        super.onCreate(savedInstanceState);",
+        1,
+    )
 
 lock_screen = """
         if (getIntent() != null && getIntent().hasExtra("fni_call_id")) {
