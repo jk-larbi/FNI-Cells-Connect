@@ -202,11 +202,12 @@ export const CallProvider: React.FC<{ children: React.ReactNode }> = ({ children
           return;
         }
 
+        const alreadyIncoming = incomingSession?.id === session.id;
         if (payload.action === 'answer') pendingNativeAnswerRef.current = session.id;
-        if (incomingSession?.id !== session.id) {
-          setIncomingSession(session);
-          CallSignalingService.startIncomingRingtone();
-        }
+        // Refresh the session object even if Realtime delivered the same call
+        // first, so a native Answer action still triggers the auto-accept effect.
+        setIncomingSession(session);
+        if (!alreadyIncoming) CallSignalingService.startIncomingRingtone();
       } catch (error) {
         console.warn('Could not restore incoming FNI call from Android notification:', error);
       }
