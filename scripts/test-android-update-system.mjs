@@ -87,6 +87,8 @@ assert(serviceContent.includes('FniAndroid.getApkDownloadStatus'), 'Native Andro
 assert(serviceContent.includes('FniAndroid.openDownloadedApk'), 'Native Android updater launches the verified APK with the package installer');
 assert(!serviceContent.includes('fetch(manifest.apkUrl'), 'APK downloads are not streamed through the cross-origin WebView fetch API');
 assert(serviceContent.includes('FniAndroid.getApkDownloadStatus'), 'Native Android updater validates completed APK downloads');
+assert(serviceContent.includes('normalizeDownloadId'), 'Updater normalizes and rejects missing or invalid Android download IDs');
+assert(serviceContent.includes('clearPendingDownload'), 'Updater clears stale Android DownloadManager references before retrying');
 assert(serviceContent.includes('REMIND_LATER_PREFIX') || serviceContent.includes('fni_remind_later_'), 'appUpdateService supports Remind Me Later 24h suppression');
 
 // TEST 5: AppUpdateSettingsSection & AppUpdateModal components
