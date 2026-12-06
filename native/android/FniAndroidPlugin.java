@@ -22,16 +22,21 @@ import com.getcapacitor.annotation.PermissionCallback;
 
 @CapacitorPlugin(
     name = "FniAndroid",
-    permissions = @Permission(
-        strings = {
-            Manifest.permission.CAMERA,
-            Manifest.permission.RECORD_AUDIO,
-            Manifest.permission.ACCESS_COARSE_LOCATION,
-            Manifest.permission.ACCESS_FINE_LOCATION,
-            Manifest.permission.POST_NOTIFICATIONS
-        },
-        alias = "runtime"
-    )
+    permissions = {
+        @Permission(
+            strings = {
+                Manifest.permission.CAMERA,
+                Manifest.permission.RECORD_AUDIO,
+                Manifest.permission.ACCESS_COARSE_LOCATION,
+                Manifest.permission.ACCESS_FINE_LOCATION
+            },
+            alias = "runtime"
+        ),
+        @Permission(
+            strings = { Manifest.permission.POST_NOTIFICATIONS },
+            alias = "notifications"
+        )
+    }
 )
 public class FniAndroidPlugin extends Plugin {
     @PluginMethod
@@ -45,6 +50,17 @@ public class FniAndroidPlugin extends Plugin {
 
     @PermissionCallback
     public void runtimePermissionsCallback(PluginCall call) {
+        // Android 13+ treats notification permission separately from media and
+        // location permissions. Android 12 and below do not expose this prompt.
+        if (Build.VERSION.SDK_INT >= 33 && !granted(getContext(), Manifest.permission.POST_NOTIFICATIONS)) {
+            requestPermissionForAlias("notifications", call, "notificationsPermissionsCallback");
+            return;
+        }
+        call.resolve(permissionSnapshot());
+    }
+
+    @PermissionCallback
+    public void notificationsPermissionsCallback(PluginCall call) {
         call.resolve(permissionSnapshot());
     }
 
