@@ -240,7 +240,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
           <p className="mt-1 text-sm text-[#5A6B7C]">Every cell. Every report. One shared mission.</p>
         </div>
         <div className="flex items-center gap-2 text-xs font-medium text-[#5A6B7C]">
-          <span aria-hidden="true" className="material-symbols-outlined text-[18px]">calendar_today</span>
+          <Calendar className="h-[18px] w-[18px]" aria-hidden="true" />
           <span>{today.toLocaleDateString('en-GH', { day: 'numeric', month: 'short', year: 'numeric' })}</span>
         </div>
       </header>
@@ -253,8 +253,8 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
         <p className="mt-1 text-sm text-[#5A6B7C]">
           {stats.missingCellsCount.toLocaleString()} {stats.missingCellsCount === 1 ? 'cell has' : 'cells have'} not submitted a meeting report in the current reporting data.
         </p>
-        <button type="button" onClick={() => onNavigateToTab('report-review')} className="mt-4 flex min-h-12 w-full items-center justify-between rounded-xl bg-[#142842] px-4 text-sm font-semibold text-white transition-colors hover:bg-[#354863] focus:outline-none focus:ring-2 focus:ring-[#8E6C23]/40 lg:mt-0 lg:w-auto lg:min-w-[190px]">
-          Review reports <span aria-hidden="true" className="material-symbols-outlined text-[18px]">arrow_forward</span>
+        <button type="button" onClick={() => onNavigateToTab('report-review')} className="fni-ministry-review-cta mt-4 flex min-h-12 w-full items-center justify-between rounded-xl bg-[#142842] px-4 text-sm font-semibold text-white transition-colors hover:bg-[#354863] focus:outline-none focus:ring-2 focus:ring-[#8E6C23]/40 lg:mt-0 lg:w-auto lg:min-w-[190px]">
+          Review reports <ArrowRight className="h-[18px] w-[18px] text-[#C6A45A]" aria-hidden="true" />
         </button>
       </section>
 
