@@ -1267,11 +1267,6 @@ export class MessagingService {
     try {
       // Refresh messages from Supabase if possible
       const supaMsgs = await SupabaseService.getPrivateMessages('', AuthService.getCurrentProfile()?.id || '');
-      if (supaMsgs === null && viewerUid && deletedMessageIds !== null) {
-        // Preserve the already-verified local inbox if a transient reconnect
-        // query fails; server tombstones were refreshed, so deleted posts stay hidden.
-        return cachedForCatchup;
-      }
       if (supaMsgs !== null) {
         all = supaMsgs;
         setStored(STORAGE_KEYS.PRIVATE, all);
@@ -1520,6 +1515,11 @@ export class MessagingService {
         CellService.getActiveCells(),
         SupabaseService.getCommunityDeletedMessageIds(),
       ]);
+      if (supaMsgs === null && viewerUid && deletedMessageIds !== null) {
+        // Preserve the already-verified local inbox if a transient reconnect
+        // query fails; server tombstones were refreshed, so deleted posts stay hidden.
+        return cachedForCatchup;
+      }
       if (supaMsgs !== null) {
         const allowedMemberIds = new Set((directory || []).map(member => member.id));
         const currentProfile = AuthService.getCurrentProfile();
