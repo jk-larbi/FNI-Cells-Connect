@@ -1,4 +1,5 @@
 import { Capacitor } from '@capacitor/core';
+import { FniAndroid, AndroidPermissionSnapshot } from './androidNativeBridge';
 import { PushNotifications } from '@capacitor/push-notifications';
 import { supabase } from '../lib/supabase';
 
@@ -80,7 +81,12 @@ async function saveNativeToken(userId: string, token: string): Promise<void> {
   if (error || !data?.success) {
     throw new Error(data?.error || error?.message || 'The Android push token could not be registered with FNI.');
   }
+  // Keep the FCM token so it can be re-registered after the server credential
+  // is configured, but never report push as enabled when FCM v1 cannot send.
   localStorage.setItem(`${STORAGE_KEYS.TOKEN_PREFIX}${userId}`, token);
+  if (data.fcmServerConfigured === false) {
+    throw new Error('This phone has an FCM token, but Android push delivery is not configured on the FNI server. Add FCM_SERVICE_ACCOUNT_JSON to Supabase Edge Function secrets.');
+  }
   PushNotificationService.setPreferences(userId, { pushEnabled: true });
 }
 
@@ -162,13 +168,10 @@ export class PushNotificationService {
       try {
         const permission = await PushNotifications.checkPermissions();
         if (permission.receive !== 'granted') return false;
-        const existingToken = localStorage.getItem(`${STORAGE_KEYS.TOKEN_PREFIX}${userId}`);
-        if (existingToken) {
-          await saveNativeToken(userId, existingToken);
-          return true;
-        }
+        // Always ask Firebase for the current registration token. FCM tokens
+        // can rotate after reinstall, restore, or Firebase invalidation.
         await this.registerNativeToken(userId);
-        return Boolean(localStorage.getItem(`${STORAGE_KEYS.TOKEN_PREFIX}${userId}`));
+        return Boolean(localStorage.getItem(`${STORAGE_KEYS.TOKEN_PREFIX}${userId}`)) && this.getPreferences(userId).pushEnabled;
       } catch (error) {
         console.warn('Could not restore Android FCM registration:', error);
         return false;
@@ -539,19 +542,42 @@ export class PushNotificationService {
     return null;
   }
 
-  static openDeviceNotificationSettings(): void {
+  static async openDeviceNotificationSettings(): Promise<void> {
     if (typeof window === 'undefined') return;
     if (isNativeAndroid()) {
       try {
-        window.location.href = 'intent:#Intent;action=android.settings.APP_NOTIFICATION_SETTINGS;end';
-      } catch {
-        alert('To configure notification channels, open Android Settings > Apps > FNI Cells Connect > Notifications.');
+        await FniAndroid.openNotificationSettings();
+      } catch (error) {
+        console.warn('Could not open Android notification settings:', error);
+        await FniAndroid.openAppSettings().catch(() => {
+          alert('Open Android Settings > Apps > FNI Cells Connect > Notifications.');
+        });
       }
     } else if (isAppleMobileWeb()) {
       alert('To configure notification sounds and banners on iPhone, open Settings > Notifications > FNI Cells.');
     } else {
       alert('To manage notification sound and banner permissions, click the lock or tune icon in your browser address bar next to the URL and ensure Notifications is set to "Allow".');
     }
+  }
+
+  static async openAndroidAppPermissionsSettings(): Promise<void> {
+    if (!isNativeAndroid()) return;
+    await FniAndroid.openAppSettings();
+  }
+
+  static async openFullScreenIntentSettings(): Promise<void> {
+    if (!isNativeAndroid()) return;
+    await FniAndroid.openFullScreenIntentSettings();
+  }
+
+  static async requestAndroidRuntimePermissions(): Promise<AndroidPermissionSnapshot | null> {
+    if (!isNativeAndroid()) return null;
+    return FniAndroid.requestRuntimePermissions();
+  }
+
+  static async getAndroidPermissionStatus(): Promise<AndroidPermissionSnapshot | null> {
+    if (!isNativeAndroid()) return null;
+    return FniAndroid.getPermissionStatus();
   }
 
   static getChannelInfo(): Array<{ id: string; name: string; description: string; importance: string }> {
