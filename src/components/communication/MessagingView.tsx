@@ -2616,7 +2616,6 @@ export const MessagingView: React.FC<MessagingViewProps> = ({
       if (!messageId) return;
       const removeMessage = payload.eventType === 'DELETE' || Boolean(row.deleted_for_everyone_at);
       if (scope === 'community') {
-        if (selectedChatId !== 'community') return;
         if (removeMessage) {
           setCommunityMessages(previous => {
             const next = previous.filter(message => message.id !== messageId);
@@ -2745,24 +2744,45 @@ export const MessagingView: React.FC<MessagingViewProps> = ({
       .on('postgres_changes', { event: '*', schema: 'public', table: 'user_pinned_chats', filter: `user_id=eq.${viewerId}` }, () => {
         loadPinnedChats();
       })
-      .subscribe();
+      .subscribe(status => {
+        // Realtime gives immediate delivery while connected. On every fresh
+        // subscription (including automatic reconnect), reconcile from the
+        // durable message table so events missed offline are never lost.
+        if (status === 'SUBSCRIBED' && navigator.onLine && selectedChatId) {
+          void loadActiveMessages(selectedChatId);
+        }
+      });
 
-    // Responsive window focus listener: refresh when user returns to app tab
-    const handleFocus = () => {
-      if (selectedChatId) loadActiveMessages(selectedChatId);
+    const refreshOnReconnect = () => {
+      if (!navigator.onLine) return;
+      void (async () => {
+        if (selectedChatId) await loadActiveMessages(selectedChatId);
+        // Keep the community inbox current even while the tutor is viewing a
+        // private conversation; the admin's all-tutor messages are durable.
+        if (selectedChatId !== 'community') await loadActiveMessages('community');
+      })();
+    };
+    const handleFocus = () => refreshOnReconnect();
+    const handleVisibility = () => {
+      if (document.visibilityState === 'visible') refreshOnReconnect();
     };
     window.addEventListener('focus', handleFocus);
+    window.addEventListener('online', refreshOnReconnect);
+    document.addEventListener('visibilitychange', handleVisibility);
 
-    // Lightweight 15s fallback background sync (avoids hammering database every 3s)
+    // Realtime is the fast path; this is a quiet safety-net for silent socket
+    // drops and mobile background/resume transitions.
     const pollTimer = setInterval(() => {
-      if (selectedChatId) {
-        loadActiveMessages(selectedChatId);
+      if (document.visibilityState === 'visible' && navigator.onLine && selectedChatId) {
+        void loadActiveMessages(selectedChatId);
       }
-    }, 45000);
+    }, 30000);
 
     return () => {
       if (channel && supabase) supabase.removeChannel(channel);
       window.removeEventListener('focus', handleFocus);
+      window.removeEventListener('online', refreshOnReconnect);
+      document.removeEventListener('visibilitychange', handleVisibility);
       clearInterval(pollTimer);
     };
   }, [selectedChatId, currentUser?.id, isAdmin]);

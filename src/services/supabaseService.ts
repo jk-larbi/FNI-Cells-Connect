@@ -1437,6 +1437,57 @@ export class SupabaseService {
     }
   }
 
+  /**
+   * Durable reconnect catch-up: fetch every community message newer than the
+   * viewer's last cached message. Realtime is an instant-delivery channel, not
+   * a history queue, so reconnects must always reconcile against Postgres.
+   */
+  static async getCommunityMessagesSince(after: string): Promise<CommunityMessage[] | null> {
+    if (!this.isAvailable()) return null;
+    try {
+      const rows: any[] = [];
+      const pageSize = 500;
+      for (let from = 0; ; from += pageSize) {
+        const { data, error } = await supabase!
+          .from('community_messages')
+          .select('*')
+          .gte('created_at', after)
+          .order('created_at', { ascending: true })
+          .order('id', { ascending: true })
+          .range(from, from + pageSize - 1);
+        if (error) throw error;
+        rows.push(...(data || []));
+        if (!data || data.length < pageSize) break;
+      }
+
+      const messages = rows.map(mapCommunityMessageFromDb);
+      const reactionRows: any[] = [];
+      for (let offset = 0; offset < rows.length; offset += 500) {
+        const ids = rows.slice(offset, offset + 500).map(row => row.id);
+        const { data, error } = await supabase!
+          .from('community_message_reactions')
+          .select('message_id,user_id,user_name,emoji')
+          .in('message_id', ids);
+        if (error) throw error;
+        reactionRows.push(...(data || []));
+      }
+
+      const grouped = new Map<string, Record<string, string[]>>();
+      reactionRows.forEach(row => {
+        const reactions = grouped.get(row.message_id) || {};
+        reactions[row.emoji] = [...(reactions[row.emoji] || []), row.user_name];
+        grouped.set(row.message_id, reactions);
+      });
+      return messages.map(message => ({
+        ...message,
+        reactions: grouped.get(message.id) || message.reactions || {},
+      }));
+    } catch (error) {
+      console.warn('Supabase community message catch-up failed:', error);
+      return null;
+    }
+  }
+
   static async getCommunityDeletedMessageIds(): Promise<string[] | null> {
     if (!this.isAvailable()) return null;
     try {
