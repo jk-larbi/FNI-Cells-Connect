@@ -276,3 +276,12 @@ assert.match(livekitSource, /Android Settings → Apps → FNI Cells Connect →
 assert.match(livekitSource, /Capacitor's BridgeWebChromeClient handles WebView media permission/, 'Capacitor WebView must own the Android camera and microphone permission request');
 assert.doesNotMatch(livekitSource, /FniAndroid\.requestCall(Audio|Video)Permissions/, 'Calling must not launch a duplicate native permission prompt before WebView capture');
 console.log('Android media permission diagnostics and already-granted permission handling checks passed.');
+
+const callOverlaySource = fsSync.readFileSync(new URL('../src/components/calling/CallOverlay.tsx', import.meta.url), 'utf8');
+assert.match(callOverlaySource, /onPointerDown=\{handleDragStart\}/, 'minimized call window must support touch and pointer dragging');
+assert.match(callOverlaySource, /onPointerMove=\{handleDragMove\}/, 'minimized call window must follow the user's finger while dragging');
+assert.match(callOverlaySource, /window\.innerWidth - width - 8/, 'dragged call window must remain within the horizontal screen bounds');
+assert.match(callOverlaySource, /window\.innerHeight - height - 8/, 'dragged call window must remain within the vertical screen bounds');
+assert.match(callOverlaySource, /miniVideoRef/, 'minimized video calls must retain a live picture-in-picture preview');
+assert.match(callOverlaySource, /setIsCallMinimized\(false\)/, 'minimized call window must restore the full call screen');
+console.log('Draggable minimized call window and live video preview regression checks passed.');
