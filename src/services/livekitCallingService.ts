@@ -12,10 +12,8 @@ import {
   LocalVideoTrack,
 } from 'livekit-client';
 import { supabase } from '../lib/supabase';
-import { Capacitor } from '@capacitor/core';
 import { CallType, CallingTokenResponse } from '../types/calling';
 import { CallService, FniCallSignal } from './callService';
-import { FniAndroid } from './androidNativeBridge';
 
 export type CallConnectionState =
   | 'idle'
@@ -85,13 +83,40 @@ export class LivekitCallingService {
     }
 
     try {
+      let { data: sessionData, error: sessionError } = await supabase.auth.getSession();
+      if (sessionError) throw sessionError;
+      let session = sessionData.session;
+
+      // Refresh near-expiry sessions before requesting a call token. This is
+      // especially important when Android has kept the app suspended.
+      if (!session?.access_token) {
+        throw new Error('Your FNI sign-in session is missing. Sign out and sign in again before calling.');
+      }
+      if (session.expires_at && session.expires_at <= Math.floor(Date.now() / 1000) + 30) {
+        const refreshed = await supabase.auth.refreshSession();
+        if (refreshed.error || !refreshed.data.session?.access_token) {
+          throw new Error('Your FNI sign-in session expired. Sign in again before starting a call.');
+        }
+        session = refreshed.data.session;
+      }
+
       const { data, error } = await supabase.functions.invoke('livekit-token', {
         body: { room: roomName, username, isHost },
+        headers: { Authorization: `Bearer ${session.access_token}` },
       });
 
       if (error || !data) {
         console.error('Secure calling token request failed:', error);
-        throw error || new Error('The secure calling service did not return a token.');
+        let detail = '';
+        const response = (error as any)?.context;
+        if (response && typeof response.clone === 'function') {
+          try {
+            const payload = await response.clone().json();
+            detail = typeof payload?.error === 'string' ? payload.error : '';
+          } catch {}
+          if (!detail && response.status) detail = `HTTP ${response.status}`;
+        }
+        throw new Error(detail || error?.message || 'The secure calling service did not return a token.');
       }
 
       if (data.error) throw new Error(data.error);
@@ -226,21 +251,10 @@ export class LivekitCallingService {
         throw new Error('This Android app environment does not currently expose camera and microphone capture. Update Android System WebView and reopen FNI Cells Connect.');
       }
 
-      // Pre-grant Android app permissions before the WebView asks for media.
-      // Capacitor's BridgeWebChromeClient then grants the matching WebView
-      // resources only after the OS-level permission has been approved.
-      if (Capacitor.isNativePlatform() && Capacitor.getPlatform() === 'android') {
-        const audioPermissions = await FniAndroid.requestCallAudioPermissions();
-        if (!audioPermissions.microphone) {
-          throw new Error('Microphone permission was not granted. Open Android Settings → Apps → FNI Cells Connect → Permissions and allow Microphone.');
-        }
-        if (callType === 'video') {
-          const videoPermissions = await FniAndroid.requestCallVideoPermissions();
-          if (!videoPermissions.camera) {
-            throw new Error('Camera permission was not granted. Open Android Settings → Apps → FNI Cells Connect → Permissions and allow Camera.');
-          }
-        }
-      }
+      // Capacitor's BridgeWebChromeClient handles WebView media permission
+      // requests and forwards them to Android's runtime permission system.
+      // Do not launch a second native permission flow here: overlapping the
+      // plugin prompt with the WebView prompt can leave capture denied.
 
       const stream = await navigator.mediaDevices.getUserMedia(constraints);
       this.localStream = stream;
@@ -275,7 +289,7 @@ export class LivekitCallingService {
         if (cameraState === 'denied' || microphoneState === 'denied') {
           throw new Error('FNI Cells Connect does not currently have the required Android camera or microphone access. Open Android Settings → Apps → FNI Cells Connect → Permissions and enable Camera and Microphone, then reopen the app.');
         }
-        throw new Error('Android could not start camera or microphone access. Check that Camera and Microphone are enabled for FNI Cells Connect in Android Settings → Apps → Permissions, close any other app using them, and try again.');
+        throw new Error('FNI Cells Connect could not obtain camera or microphone access from Android. Allow the permission when the system prompt appears. If it was previously blocked, open Android Settings → Apps → FNI Cells Connect → Permissions, allow Camera and Microphone, then reopen the app.');
       }
       if (err.name === 'NotFoundError') {
         throw new Error('No camera or microphone device found on this system.');
