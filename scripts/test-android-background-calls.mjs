@@ -38,5 +38,6 @@ assert.match(sendFcm, /const isIncomingCall = notificationType === "incoming_cal
 assert.match(sendFcm, /if \(!isIncomingCall\)\s*\{\s*message\.notification/s);
 assert.match(sendFcm, /ttl: isIncomingCall \? "60s" : "86400s"/);
 assert.match(sendFcm, /priority: "HIGH"/);
+assert.match(edge, /type: String\\(notification\\.type \\|\\| notification\\.metadata\\?\\.type/);
 
 console.log('Android permission settings and background incoming-call regression checks passed.');
