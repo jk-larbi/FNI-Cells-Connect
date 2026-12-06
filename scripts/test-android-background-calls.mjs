@@ -48,3 +48,11 @@ assert.match(sendFcm, /priority: "HIGH"/);
 assert.match(edge, /type: String\(notification\.type \|\| notification\.metadata\?\.type/);
 
 console.log('Android permission settings and background incoming-call regression checks passed.');
+
+assert.match(plugin, /DownloadManager\.Request/);
+assert.match(plugin, /VISIBILITY_VISIBLE_NOTIFY_COMPLETED/);
+assert.match(plugin, /ACTION_MANAGE_UNKNOWN_APP_SOURCES/);
+assert.match(plugin, /openDownloadedApk/);
+assert.match(bridge, /downloadApk/);
+assert.match(bridge, /getApkDownloadStatus/);
+assert.match(bridge, /openDownloadedApk/);
