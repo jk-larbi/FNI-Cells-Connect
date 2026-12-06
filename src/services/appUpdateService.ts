@@ -202,6 +202,7 @@ export class AppUpdateService {
                 versionCode: 1000000,
                 releaseDate: data.published_at || new Date().toISOString(),
                 apkUrl: apkAsset.browser_download_url,
+                sha256: typeof apkAsset.digest === 'string' ? apkAsset.digest.replace(/^sha256:/i, '') : undefined,
                 apkSize: apkAsset.size ? `${(apkAsset.size / (1024 * 1024)).toFixed(1)} MB` : '14.8 MB',
                 releaseNotes: data.body
                   ? data.body.split('\n').map((line: string) => line.replace(/^[-*]\s*/, '').trim()).filter(Boolean)
@@ -281,9 +282,10 @@ export class AppUpdateService {
       // Use Android DownloadManager so the OS downloads the APK and owns the
       // completed-download notification and public Downloads file.
       if (this.isNativeCapacitor() && Capacitor.getPlatform() === 'android') {
-        const filename = `FNI-Cells-Connect-v${manifest.latestVersion}.apk`;
+        const filename = `FNI-Cells-Connect-v${manifest.latestVersion}-${Date.now()}.apk`;
         const started = await FniAndroid.downloadApk({ url: manifest.apkUrl, filename });
         this.nativeDownloadId = started.downloadId;
+        try { localStorage.setItem('fni_pending_apk_download_id', String(started.downloadId)); } catch {}
         const startedAt = Date.now();
         let completed = false;
 
@@ -342,7 +344,17 @@ export class AppUpdateService {
 
   static async installDownloadedApk(): Promise<void> {
     if (this.nativeDownloadId === null) {
+      try {
+        const savedId = localStorage.getItem('fni_pending_apk_download_id');
+        if (savedId) this.nativeDownloadId = Number(savedId);
+      } catch {}
+    }
+    if (this.nativeDownloadId === null || !Number.isFinite(this.nativeDownloadId)) {
       throw new Error('No completed FNI update download was found. Check for updates and download it again.');
+    }
+    const state = await FniAndroid.getApkDownloadStatus({ downloadId: this.nativeDownloadId });
+    if (state.status !== 'successful') {
+      throw new Error('The APK is not fully downloaded yet. Please wait for the download to finish.');
     }
     const result = await FniAndroid.openDownloadedApk({ downloadId: this.nativeDownloadId });
     if (result.permissionRequired) {
