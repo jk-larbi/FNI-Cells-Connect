@@ -44,6 +44,14 @@ import com.getcapacitor.annotation.PermissionCallback;
         @Permission(
             strings = { Manifest.permission.POST_NOTIFICATIONS },
             alias = "notifications"
+        ),
+        @Permission(
+            strings = { Manifest.permission.RECORD_AUDIO },
+            alias = "callAudio"
+        ),
+        @Permission(
+            strings = { Manifest.permission.CAMERA },
+            alias = "callVideo"
         )
     }
 )
@@ -70,6 +78,34 @@ public class FniAndroidPlugin extends Plugin {
 
     @PermissionCallback
     public void notificationsPermissionsCallback(PluginCall call) {
+        call.resolve(permissionSnapshot());
+    }
+
+    @PluginMethod
+    public void requestCallAudioPermissions(PluginCall call) {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.M || granted(getContext(), Manifest.permission.RECORD_AUDIO)) {
+            call.resolve(permissionSnapshot());
+            return;
+        }
+        requestPermissionForAlias("callAudio", call, "callAudioPermissionsCallback");
+    }
+
+    @PermissionCallback
+    public void callAudioPermissionsCallback(PluginCall call) {
+        call.resolve(permissionSnapshot());
+    }
+
+    @PluginMethod
+    public void requestCallVideoPermissions(PluginCall call) {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.M || granted(getContext(), Manifest.permission.CAMERA)) {
+            call.resolve(permissionSnapshot());
+            return;
+        }
+        requestPermissionForAlias("callVideo", call, "callVideoPermissionsCallback");
+    }
+
+    @PermissionCallback
+    public void callVideoPermissionsCallback(PluginCall call) {
         call.resolve(permissionSnapshot());
     }
 

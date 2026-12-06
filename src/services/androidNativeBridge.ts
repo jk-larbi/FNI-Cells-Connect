@@ -19,6 +19,8 @@ export interface AndroidPermissionSnapshot {
 
 interface FniAndroidPlugin {
   requestRuntimePermissions(): Promise<AndroidPermissionSnapshot>;
+  requestCallAudioPermissions(): Promise<AndroidPermissionSnapshot>;
+  requestCallVideoPermissions(): Promise<AndroidPermissionSnapshot>;
   getPermissionStatus(): Promise<AndroidPermissionSnapshot>;
   createIncomingCallChannel(): Promise<void>;
   downloadApk(options: { url: string; filename: string }): Promise<{ downloadId: number }>;
