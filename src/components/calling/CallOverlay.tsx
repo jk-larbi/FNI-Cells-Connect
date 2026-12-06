@@ -130,8 +130,8 @@ export const CallOverlay: React.FC = () => {
           ref={miniWidgetRef}
           className={`fixed z-[100000] overflow-hidden rounded-2xl border border-white/20 bg-[#142B4A] text-white shadow-2xl ring-1 ring-black/20 select-none ${isVideoCall ? 'w-[228px]' : 'w-[236px]'}`}
           style={miniPosition
-            ? { left: miniPosition.x, top: miniPosition.y, right: 'auto', bottom: 'auto', touchAction: 'pan-x pan-y' }
-            : { right: '12px', bottom: 'calc(env(safe-area-inset-bottom, 0px) + 84px)', touchAction: 'pan-x pan-y' }}
+            ? { left: miniPosition.x, top: miniPosition.y, right: 'auto', bottom: 'auto', touchAction: 'none' }
+            : { right: '12px', bottom: 'calc(env(safe-area-inset-bottom, 0px) + 84px)', touchAction: 'none' }}
           onPointerDown={handleDragStart}
           onPointerMove={handleDragMove}
           onPointerUp={handleDragEnd}
