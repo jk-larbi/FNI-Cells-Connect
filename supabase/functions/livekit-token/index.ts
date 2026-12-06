@@ -32,24 +32,43 @@ serve(async (req) => {
       });
     }
 
-    const supabaseClient = createClient(
-      Deno.env.get('SUPABASE_URL') ?? '',
-      Deno.env.get('SUPABASE_ANON_KEY') ?? '',
-      { global: { headers: { Authorization: authHeader } } }
-    );
+    const supabaseUrl = Deno.env.get('SUPABASE_URL') ?? '';
+    const supabaseAnonKey = Deno.env.get('SUPABASE_ANON_KEY') ?? '';
 
-    const {
-      data: { user },
-      error: userError,
-    } = await supabaseClient.auth.getUser(accessToken);
-
-    if (userError || !user) {
-      console.warn('LiveKit caller JWT validation failed:', userError?.message || 'No user returned');
+    // Validate the bearer JWT directly with Supabase Auth. This avoids relying
+    // on a server-side AuthClient session store (which can be empty in Edge
+    // Functions even when a valid Authorization header is present).
+    const authResponse = await fetch(`${supabaseUrl}/auth/v1/user`, {
+      method: 'GET',
+      headers: {
+        apikey: supabaseAnonKey,
+        Authorization: `Bearer ${accessToken}`,
+      },
+    });
+    if (!authResponse.ok) {
+      console.warn('LiveKit caller JWT validation failed with status:', authResponse.status);
       return new Response(JSON.stringify({ error: 'Unauthorized FNI user' }), {
         status: 401,
         headers: { ...corsHeaders, 'Content-Type': 'application/json' },
       });
     }
+    const user = await authResponse.json();
+    if (!user?.id) {
+      console.warn('LiveKit caller JWT validation returned no user id');
+      return new Response(JSON.stringify({ error: 'Unauthorized FNI user' }), {
+        status: 401,
+        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      });
+    }
+
+    const supabaseClient = createClient(
+      supabaseUrl,
+      supabaseAnonKey,
+      {
+        global: { headers: { Authorization: `Bearer ${accessToken}` } },
+        auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
+      }
+    );
 
     const { room, username } = await req.json();
     if (typeof room !== 'string' || !room.trim()) {
