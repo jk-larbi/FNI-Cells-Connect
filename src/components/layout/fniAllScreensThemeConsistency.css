@@ -1130,3 +1130,74 @@ html.dark #root .fni-annual-soul-target-card :is(h1,h2,h3,strong,b),
 html.dark #root .fni-analytics-stitch-page .fni-an-target-card strong { color: #F8FAFC !important; }
 html.dark #root .fni-annual-soul-target-card :is(span,p,small,label),
 html.dark #root .fni-analytics-stitch-page .fni-an-target-card :is(span,small,p) { color: #94A3B8 !important; }
+
+
+/* Public signup fields: keep entered text readable on both native and web inputs. */
+#root .fni-auth-portal .fni-auth-card form :is(input:not([type="checkbox"]):not([type="radio"]),select,textarea) {
+  background-color: #FFFFFF !important;
+  color: #142B4A !important;
+  -webkit-text-fill-color: #142B4A !important;
+  caret-color: #142B4A !important;
+}
+#root .fni-auth-portal .fni-auth-card form :is(input,textarea)::placeholder {
+  color: #64748B !important;
+  -webkit-text-fill-color: #64748B !important;
+  opacity: 1 !important;
+}
+#root .fni-auth-portal .fni-auth-card form label {
+  color: #142B4A !important;
+}
+#root .fni-vision-proceed-button {
+  background: #142B4A !important;
+  color: #FFFFFF !important;
+  -webkit-text-fill-color: #FFFFFF !important;
+}
+#root .fni-vision-proceed-button span {
+  color: #FFFFFF !important;
+  -webkit-text-fill-color: #FFFFFF !important;
+}
+#root .fni-vision-proceed-button svg {
+  color: #E5B85C !important;
+  stroke: currentColor !important;
+}
+html.dark #root .fni-auth-portal .fni-auth-card form :is(input:not([type="checkbox"]):not([type="radio"]),select,textarea) {
+  background-color: #0C1119 !important;
+  color: #F8FAFC !important;
+  -webkit-text-fill-color: #F8FAFC !important;
+  caret-color: #F8FAFC !important;
+  color-scheme: dark;
+}
+html.dark #root .fni-auth-portal .fni-auth-card form :is(input,textarea)::placeholder {
+  color: #A8B6C8 !important;
+  -webkit-text-fill-color: #A8B6C8 !important;
+}
+html.dark #root .fni-auth-portal .fni-auth-card form label {
+  color: #E2E8F0 !important;
+}
+html.dark #root .fni-auth-portal .fni-auth-card form select option {
+  background: #0C1119 !important;
+  color: #F8FAFC !important;
+}
+html.dark #root .fni-vision-proceed-button {
+  background: #142B4A !important;
+  border-color: #C6A45A !important;
+  color: #FFFFFF !important;
+  -webkit-text-fill-color: #FFFFFF !important;
+}
+html.dark #root .fni-vision-proceed-button span {
+  color: #FFFFFF !important;
+  -webkit-text-fill-color: #FFFFFF !important;
+}
+html.dark #root .fni-vision-proceed-button svg {
+  color: #E5B85C !important;
+}
+html.dark #root .fni-ministry-review-cta {
+  background: #142842 !important;
+  border-color: #142842 !important;
+  color: #FFFFFF !important;
+  -webkit-text-fill-color: #FFFFFF !important;
+}
+html.dark #root .fni-ministry-review-cta svg {
+  color: #E5B85C !important;
+  stroke: currentColor !important;
+}
