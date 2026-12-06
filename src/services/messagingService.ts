@@ -1493,11 +1493,24 @@ export class MessagingService {
 
   static async getCommunityMessages(viewerUid?: string, options?: { limit?: number; before?: string }): Promise<CommunityMessage[]> {
     try {
+      // Reconcile every row created since this device last had the chat.
+      // A 50-message latest-page query alone can silently skip messages sent
+      // while a tutor was offline for an hour or longer.
+      const cachedForCatchup = viewerUid ? (this.getCachedCommunityMessages(viewerUid) || []) : [];
+      const newestCachedAt = cachedForCatchup.reduce((latest, message) => {
+        const timestamp = Date.parse(message.createdAt);
+        return Number.isFinite(timestamp) ? Math.max(latest, timestamp) : latest;
+      }, 0);
+      const catchupAfter = newestCachedAt > 0
+        ? new Date(Math.max(0, newestCachedAt - 1000)).toISOString()
+        : null;
       const [supaMsgs, directory, activeCells, deletedMessageIds] = await Promise.all([
-        SupabaseService.getCommunityMessagesOptimized({
-          limit: options?.limit || 50,
-          before: options?.before,
-        }),
+        catchupAfter && !options?.before
+          ? SupabaseService.getCommunityMessagesSince(catchupAfter)
+          : SupabaseService.getCommunityMessagesOptimized({
+              limit: options?.limit || 50,
+              before: options?.before,
+            }),
         SupabaseService.getMemberDirectory(),
         CellService.getActiveCells(),
         SupabaseService.getCommunityDeletedMessageIds(),
