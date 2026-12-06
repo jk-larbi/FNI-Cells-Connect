@@ -71,7 +71,7 @@ jobs:
         env:
           CAPACITOR_BUILD: 'true'
           VITE_ANDROID_APP_VERSION: '1.0.0'
-          VITE_SUPABASE_URL: https://cjskjazxpitvilekarqro.supabase.co
+          VITE_SUPABASE_URL: https://cjskjazsrrbfyjepwyxa.supabase.co
           VITE_SUPABASE_ANON_KEY: sb_publishable_0nQJMgCvgruw3CXX9YpBIg_Jq2rAx-Q
 
       - name: Generate Android project and add Firebase configuration
