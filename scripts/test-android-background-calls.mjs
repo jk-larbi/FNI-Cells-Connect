@@ -12,6 +12,8 @@ const edge = fs.readFileSync('supabase/functions/fni-web-push/index.ts', 'utf8')
 
 assert.match(plugin, /requestRuntimePermissions/);
 assert.match(plugin, /notificationsPermissionsCallback/);
+assert.match(plugin, /createIncomingCallChannel/);
+assert.match(bridge, /createIncomingCallChannel/);
 assert.match(plugin, /openAppSettings/);
 assert.match(plugin, /openNotificationSettings/);
 assert.match(plugin, /openFullScreenIntentSettings/);
