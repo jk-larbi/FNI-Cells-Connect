@@ -1,6 +1,5 @@
 import React, { useState, useEffect } from 'react';
 import {
-  Sparkles,
   Download,
   AlertTriangle,
   CheckCircle2,
@@ -106,9 +105,6 @@ export const AppUpdateModal: React.FC = () => {
         {/* Top Header Row with FNI Branding */}
         <div className="flex items-start justify-between gap-3">
           <div className="flex items-center gap-3">
-            <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-[#173B8F] to-[#2563EB] text-white flex items-center justify-center shadow-md shrink-0">
-              <Sparkles className="w-6 h-6 text-[#C6A45A]" />
-            </div>
             <div>
               <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-blue-50 dark:bg-blue-950/50 border border-blue-200 dark:border-blue-800 text-[10px] font-bold text-blue-700 dark:text-blue-300">
                 <Smartphone className="w-3 h-3" />
