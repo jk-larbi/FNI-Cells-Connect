@@ -210,7 +210,7 @@ export const MinistryVisionView: React.FC<MinistryVisionViewProps> = ({ onProcee
           <button
             type="button"
             onClick={onProceed}
-            className="w-full py-4 px-8 rounded-2xl bg-[#142B4A] hover:bg-[#203D63] text-white font-bold text-xs uppercase tracking-widest shadow-xl shadow-[#142B4A]/30 hover:shadow-2xl transition-all flex items-center justify-center gap-3 border border-[#C6A45A]/50 group cursor-pointer focus:outline-none focus:ring-2 focus:ring-[#C6A45A]"
+            className="fni-vision-proceed-button w-full py-4 px-8 rounded-2xl bg-[#142B4A] hover:bg-[#203D63] text-white font-bold text-xs uppercase tracking-widest shadow-xl shadow-[#142B4A]/30 hover:shadow-2xl transition-all flex items-center justify-center gap-3 border border-[#C6A45A]/50 group cursor-pointer focus:outline-none focus:ring-2 focus:ring-[#C6A45A]"
           >
             <span>Proceed to Portal</span>
             <ArrowRight className="w-4 h-4 text-[#C6A45A] group-hover:translate-x-1.5 transition-transform" />
