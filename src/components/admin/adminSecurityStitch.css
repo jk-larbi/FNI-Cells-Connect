@@ -178,3 +178,114 @@ html.dark .fni-admin-ministry-settings-view .fni-ministry-foundation-form .text-
 html.dark .fni-admin-ministry-settings-view .fni-ministry-foundation-form .text-blue-300{color:#9BC9F0}
 html.dark .fni-admin-ministry-settings-view .fni-ministry-foundation-form .text-emerald-400,
 html.dark .fni-admin-ministry-settings-view .fni-ministry-foundation-form .text-emerald-300{color:#8BE0B3}
+
+
+/* FINAL MOBILE FIT PASS — Admin Security and Ministry Settings only.
+   Keep all cards/forms inside the phone viewport; do not affect Tutor screens. */
+@media (max-width: 767px) {
+  .fni-admin-stitch-shell .fni-admin-security-view,
+  .fni-admin-stitch-shell .fni-admin-ministry-settings-view {
+    display: flex !important;
+    flex-direction: column !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    margin-inline: 0 !important;
+    gap: 12px !important;
+    overflow-x: clip !important;
+    box-sizing: border-box !important;
+  }
+
+  .fni-admin-stitch-shell .fni-admin-security-view > *,
+  .fni-admin-stitch-shell .fni-admin-ministry-settings-view > *,
+  .fni-admin-stitch-shell .fni-admin-security-view form,
+  .fni-admin-stitch-shell .fni-admin-ministry-settings-view form,
+  .fni-admin-stitch-shell .fni-admin-security-view .fni-admin-security-top-grid,
+  .fni-admin-stitch-shell .fni-admin-ministry-settings-view .fni-ministry-profile-card,
+  .fni-admin-stitch-shell .fni-admin-ministry-settings-view .fni-ministry-foundation-card {
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    box-sizing: border-box !important;
+  }
+
+  .fni-admin-stitch-shell .fni-admin-security-view .fni-admin-security-top-grid {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) !important;
+    gap: 12px !important;
+  }
+
+  .fni-admin-stitch-shell .fni-admin-security-view :is(input,select,textarea),
+  .fni-admin-stitch-shell .fni-admin-ministry-settings-view :is(input,select,textarea) {
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+    box-sizing: border-box !important;
+  }
+
+  .fni-admin-stitch-shell .fni-admin-security-view :is(button,[role="button"]),
+  .fni-admin-stitch-shell .fni-admin-ministry-settings-view :is(button,[role="button"]) {
+    max-width: 100% !important;
+    min-width: 0 !important;
+    white-space: normal !important;
+    overflow-wrap: anywhere !important;
+  }
+
+  .fni-admin-stitch-shell .fni-admin-security-view > div:nth-child(5),
+  .fni-admin-stitch-shell .fni-admin-security-view .fni-admin-security-photo {
+    align-items: flex-start !important;
+    flex-direction: column !important;
+    flex-wrap: wrap !important;
+    gap: 12px !important;
+  }
+
+  .fni-admin-stitch-shell .fni-admin-security-view > div:nth-child(6) form {
+    width: 100% !important;
+    max-width: 100% !important;
+  }
+
+  .fni-admin-stitch-shell .fni-admin-ministry-settings-view .fni-ministry-settings-tabs {
+    display: flex !important;
+    flex-wrap: nowrap !important;
+    max-width: 100% !important;
+    overflow-x: auto !important;
+    overflow-y: hidden !important;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: thin;
+  }
+
+  .fni-admin-stitch-shell .fni-admin-ministry-settings-view .fni-ministry-settings-tabs button {
+    flex: 0 0 auto !important;
+    min-width: max-content !important;
+    white-space: nowrap !important;
+  }
+
+  .fni-admin-stitch-shell .fni-admin-ministry-settings-view .fni-ministry-foundation-header {
+    padding: 16px !important;
+  }
+
+  .fni-admin-stitch-shell .fni-admin-ministry-settings-view .fni-ministry-foundation-form {
+    min-width: 0 !important;
+    max-width: 100% !important;
+    overflow-wrap: anywhere !important;
+  }
+
+  .fni-admin-stitch-shell .fni-admin-ministry-settings-view .fni-ministry-foundation-form :is(.grid, .flex) {
+    min-width: 0 !important;
+  }
+
+  .fni-admin-stitch-shell .fni-admin-ministry-settings-view .fni-ministry-foundation-form .grid {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+}
+
+@media (max-width: 380px) {
+  .fni-admin-stitch-shell .fni-admin-security-view > *,
+  .fni-admin-stitch-shell .fni-admin-ministry-settings-view > * {
+    padding-inline: 12px !important;
+  }
+  .fni-admin-stitch-shell .fni-admin-ministry-settings-view .fni-ministry-settings-tabs button {
+    padding-inline: 10px !important;
+    font-size: 10px !important;
+  }
+}
