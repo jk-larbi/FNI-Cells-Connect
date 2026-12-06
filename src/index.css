@@ -12619,3 +12619,48 @@ html.dark .fni-admin-stitch-shell .mobile-bottom-nav {
     padding-top: 18px !important;
   }
 }
+
+
+/* FINAL ACCESSIBILITY PASS — signup tabs and the public portal entry action.
+   Keep the foreground explicit so global theme/button utilities cannot turn
+   text dark on the FNI green or navy action surfaces. */
+.fni-auth-portal .fni-auth-card button[class*="bg-[#0F3E30]"],
+.fni-auth-portal .fni-auth-card button[class*="dark:bg-[#10B981]"] {
+  color: #FFFFFF !important;
+  -webkit-text-fill-color: #FFFFFF !important;
+}
+.fni-auth-portal .fni-auth-card button[class*="bg-[#0F3E30]"] svg,
+.fni-auth-portal .fni-auth-card button[class*="dark:bg-[#10B981]"] svg {
+  color: #FFFFFF !important;
+}
+.fni-vision-proceed-button,
+.fni-vision-proceed-button:hover,
+.fni-vision-proceed-button:focus-visible {
+  background-color: #142B4A !important;
+  color: #FFFFFF !important;
+  -webkit-text-fill-color: #FFFFFF !important;
+  border-color: #C6A45A !important;
+}
+.fni-vision-proceed-button span,
+.fni-vision-proceed-button svg {
+  color: #FFFFFF !important;
+  -webkit-text-fill-color: #FFFFFF !important;
+}
+.fni-vision-proceed-button svg {
+  color: #C6A45A !important;
+}
+
+/* Admin Ministry Overview — the action-centre panel is navy in the Stitch
+   layout, so its copy must stay white even when generic dashboard rules run. */
+#root .fni-admin-stitch-shell .fni-ministry-overview > section:first-of-type {
+  color: #FFFFFF !important;
+}
+#root .fni-admin-stitch-shell .fni-ministry-overview > section:first-of-type > :not(button),
+#root .fni-admin-stitch-shell .fni-ministry-overview > section:first-of-type > :not(button) :is(h1,h2,h3,h4,p,span,strong,small,label) {
+  color: #FFFFFF !important;
+  -webkit-text-fill-color: #FFFFFF !important;
+}
+#root .fni-admin-stitch-shell .fni-ministry-overview > section:first-of-type button {
+  color: #FFFFFF !important;
+  -webkit-text-fill-color: #FFFFFF !important;
+}
