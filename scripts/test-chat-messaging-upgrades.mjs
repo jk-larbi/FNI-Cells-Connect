@@ -549,6 +549,8 @@ assert.match(supabase, /static async getCommunityMessagesSince\(after: string\)/
 assert.match(supabase, /\.gte\('created_at', after\)/, 'catch-up must query messages committed while the client was offline');
 assert.match(callDeliveryService, /getCommunityMessagesSince\(catchupAfter\)/, 'cached tutors must fetch all missed community messages after reconnect');
 assert.match(view, /status === 'SUBSCRIBED'[\s\S]*?loadActiveMessages\(selectedChatId\)/, 'Realtime resubscription must reconcile missed messages from the database');
+assert.match(view, /status === 'SUBSCRIBED'[\s\S]*?loadActiveMessages\('community'\)/, 'Realtime resubscription must catch up community messages even when a private chat is selected');
+assert.match(view, /setInterval\(\(\) => \{[\s\S]*?loadActiveMessages\('community'\)[\s\S]*?\}, 30000\)/, 'the visible chat safety poll must reconcile the community inbox after silent socket drops');
 assert.match(view, /addEventListener\('online', refreshOnReconnect\)/, 'chat must immediately sync when network connectivity returns');
 assert.match(view, /loadActiveMessages\('community'\)/, 'reconnect must refresh the tutor community inbox even when a private chat is selected');
 assert.doesNotMatch(view, /if \(selectedChatId !== 'community'\) return/, 'community Realtime updates must refresh the inbox while another chat is open');
