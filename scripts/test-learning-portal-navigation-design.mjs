@@ -29,3 +29,8 @@ assert.match(adminResponsive, /grid-template-columns: repeat\(3, minmax\(0, 1fr\
 
 
 console.log('Learning portal redesign and direct Cells navigation checks passed.');
+
+assert.match(design, /grid-template-columns: repeat\(2, minmax\(0, 1fr\)\)/, 'All learning destinations must be visible in a two-column mobile navigation grid.');
+assert.match(design, /overflow: visible !important/, 'Mobile learning navigation must not clip its section links.');
+assert.match(sidebar, /object-cover object-center p-0/, 'The FNI logo must fill its sidebar brand mark.');
+assert.match(read('../src/components/calling/ActiveVideoCallModal.tsx'), /flipCamera\(\)/, 'Direct video calls must expose front/rear camera switching.');
