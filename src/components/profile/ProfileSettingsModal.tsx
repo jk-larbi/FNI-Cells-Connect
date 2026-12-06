@@ -1402,10 +1402,16 @@ export const ProfileSettingsModal: React.FC<ProfileSettingsProps> = ({
                             try {
                               const status = await PushNotificationService.requestAndroidRuntimePermissions();
                               if (!status) return;
-                              const ready = status.camera && status.microphone && status.fineLocation && status.notifications;
-                              setPushStatusNotice(ready
-                                ? 'Camera, microphone, location and notification permissions are enabled.'
-                                : 'Some permissions are still off. Open Android App Settings and enable the permissions you need.');
+                              const mediaReady = status.camera && status.microphone && status.fineLocation;
+                              if (!status.notifications || !status.notificationsEnabled) {
+                                setPushStatusNotice('Allow FNI notifications in Android Notifications settings so messages and calls can reach this phone.');
+                              } else if (!status.fullScreenCalls) {
+                                setPushStatusNotice('Allow full-screen incoming calls with the Call screen setting on Android 14 or newer.');
+                              } else if (!mediaReady) {
+                                setPushStatusNotice('Some camera, microphone or location permissions are still off. Open App settings to enable the ones you use.');
+                              } else {
+                                setPushStatusNotice('Camera, microphone, location, notifications and full-screen call access are enabled.');
+                              }
                             } catch (error: any) {
                               setPushStatusNotice(error?.message || 'Could not request Android permissions.');
                             }
