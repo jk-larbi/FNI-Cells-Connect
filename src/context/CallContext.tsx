@@ -203,8 +203,10 @@ export const CallProvider: React.FC<{ children: React.ReactNode }> = ({ children
         }
 
         if (payload.action === 'answer') pendingNativeAnswerRef.current = session.id;
-        setIncomingSession(session);
-        CallSignalingService.startIncomingRingtone();
+        if (incomingSession?.id !== session.id) {
+          setIncomingSession(session);
+          CallSignalingService.startIncomingRingtone();
+        }
       } catch (error) {
         console.warn('Could not restore incoming FNI call from Android notification:', error);
       }
@@ -227,7 +229,7 @@ export const CallProvider: React.FC<{ children: React.ReactNode }> = ({ children
       disposed = true;
       if (listener) void listener.remove();
     };
-  }, [currentUser?.id, activeSession]);
+  }, [currentUser?.id, activeSession, incomingSession]);
 
   // Duration Timer
   useEffect(() => {
