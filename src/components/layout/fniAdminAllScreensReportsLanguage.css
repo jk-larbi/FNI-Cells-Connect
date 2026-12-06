@@ -269,3 +269,68 @@ html.dark .fni-admin-stitch-shell .fni-app-main :is(
   border-color: #315DAB !important;
   color: #FFFFFF !important;
 }
+
+
+/* Admin blue action surfaces: enforce readable white labels in both themes.
+   Scope to Admin content only; do not touch Tutor or Learning portal styling. */
+#root .fni-admin-stitch-shell .fni-app-main :is(
+  [class*="bg-[#173B8F]"],[class*="bg-[#142B4A]"],[class*="bg-[#142842]"],
+  [class*="bg-[#203D63]"],[class*="bg-blue-600"],[class*="bg-blue-700"],
+  [class*="bg-blue-800"],[class*="bg-indigo-600"],[class*="bg-indigo-700"],
+  [class*="bg-indigo-800"],[class*="bg-sky-700"],[class*="bg-navy-900"],
+  [class*="bg-navy-950"]
+) {
+  color: #FFFFFF !important;
+  -webkit-text-fill-color: #FFFFFF;
+}
+#root .fni-admin-stitch-shell .fni-app-main :is(
+  [class*="bg-[#173B8F]"],[class*="bg-[#142B4A]"],[class*="bg-[#142842]"],
+  [class*="bg-[#203D63]"],[class*="bg-blue-600"],[class*="bg-blue-700"],
+  [class*="bg-blue-800"],[class*="bg-indigo-600"],[class*="bg-indigo-700"],
+  [class*="bg-indigo-800"],[class*="bg-sky-700"],[class*="bg-navy-900"],
+  [class*="bg-navy-950"]
+) :is(h1,h2,h3,h4,h5,h6,p,span,strong,b,small,label,a,button,svg,svg *) {
+  color: #FFFFFF !important;
+  -webkit-text-fill-color: #FFFFFF;
+  stroke: currentColor;
+  opacity: 1 !important;
+}
+#root .fni-admin-stitch-shell .fni-app-main :is(
+  [class*="bg-[#173B8F]"],[class*="bg-[#142B4A]"],[class*="bg-[#142842]"],
+  [class*="bg-[#203D63]"],[class*="bg-blue-600"],[class*="bg-blue-700"],
+  [class*="bg-blue-800"],[class*="bg-indigo-600"],[class*="bg-indigo-700"],
+  [class*="bg-indigo-800"],[class*="bg-sky-700"],[class*="bg-navy-900"],
+  [class*="bg-navy-950"]
+) :is(input,textarea,select) {
+  color: #FFFFFF !important;
+  caret-color: #FFFFFF !important;
+  -webkit-text-fill-color: #FFFFFF !important;
+}
+#root .fni-admin-stitch-shell .fni-app-main :is(
+  [class*="bg-[#173B8F]"],[class*="bg-[#142B4A]"],[class*="bg-[#142842]"],
+  [class*="bg-[#203D63]"],[class*="bg-blue-600"],[class*="bg-blue-700"],
+  [class*="bg-blue-800"],[class*="bg-indigo-600"],[class*="bg-indigo-700"],
+  [class*="bg-indigo-800"],[class*="bg-sky-700"],[class*="bg-navy-900"],
+  [class*="bg-navy-950"]
+) :is(input,textarea)::placeholder {
+  color: rgba(255,255,255,.82) !important;
+  -webkit-text-fill-color: rgba(255,255,255,.82) !important;
+  opacity: 1 !important;
+}
+
+/* Admin dark-mode neutral icons should not inherit barely visible slate greys.
+   Preserve explicit semantic success, warning and error colours. */
+html.dark #root .fni-admin-stitch-shell .fni-app-main svg:not([class*="text-emerald"]):not([class*="text-green"]):not([class*="text-rose"]):not([class*="text-red"]):not([class*="text-amber"]):not([class*="text-yellow"]) {
+  color: #D6E7F8 !important;
+  stroke: currentColor !important;
+  opacity: 1 !important;
+  visibility: visible !important;
+}
+html.dark #root .fni-admin-stitch-shell .fni-app-main svg[class*="text-slate-400"],
+html.dark #root .fni-admin-stitch-shell .fni-app-main svg[class*="text-slate-500"],
+html.dark #root .fni-admin-stitch-shell .fni-app-main svg[class*="text-gray-400"],
+html.dark #root .fni-admin-stitch-shell .fni-app-main svg[class*="text-gray-500"] {
+  color: #D6E7F8 !important;
+  stroke: currentColor !important;
+  opacity: 1 !important;
+}
