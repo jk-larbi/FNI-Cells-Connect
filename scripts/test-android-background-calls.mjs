@@ -11,6 +11,13 @@ const calls = fs.readFileSync('src/context/CallContext.tsx', 'utf8');
 const edge = fs.readFileSync('supabase/functions/fni-web-push/index.ts', 'utf8');
 
 assert.match(plugin, /requestRuntimePermissions/);
+assert.match(plugin, /requestCallAudioPermissions/);
+assert.match(plugin, /requestCallVideoPermissions/);
+assert.match(bridge, /requestCallAudioPermissions/);
+assert.match(bridge, /requestCallVideoPermissions/);
+assert.match(installer, /android\.permission\.CAMERA/);
+assert.match(installer, /android\.permission\.RECORD_AUDIO/);
+assert.match(installer, /android\.permission\.MODIFY_AUDIO_SETTINGS/);
 assert.match(plugin, /notificationsPermissionsCallback/);
 assert.match(plugin, /createIncomingCallChannel/);
 assert.match(plugin, /downloadApk/);
