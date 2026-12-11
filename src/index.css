@@ -12664,3 +12664,52 @@ html.dark .fni-admin-stitch-shell .mobile-bottom-nav {
   color: #FFFFFF !important;
   -webkit-text-fill-color: #FFFFFF !important;
 }
+
+/* Mobile bottom navigation icon visibility — final scoped override.
+   Keep the existing tab layout and hide rules (keyboard / active call / open
+   message thread) intact; only make the icon boxes and SVG strokes explicit. */
+@media (max-width: 767px) {
+  #root .fni-app-shell .mobile-bottom-nav > button {
+    color: #5A6B7C;
+  }
+
+  #root .fni-app-shell .mobile-bottom-nav > button[aria-current="page"] {
+    color: #142B4A;
+  }
+
+  #root .fni-app-shell .mobile-bottom-nav > button > span:first-child {
+    display: flex !important;
+    flex: 0 0 40px;
+    width: 40px;
+    height: 30px;
+    align-items: center;
+    justify-content: center;
+    color: inherit !important;
+  }
+
+  #root .fni-app-shell .mobile-bottom-nav > button > span:first-child > svg {
+    display: block !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+    width: 20px !important;
+    height: 20px !important;
+    min-width: 20px !important;
+    max-width: 20px !important;
+    flex: 0 0 20px !important;
+    stroke: currentColor !important;
+    stroke-width: 2 !important;
+  }
+
+  html.dark #root .fni-app-shell .mobile-bottom-nav > button {
+    color: #A8B6C8;
+  }
+
+  html.dark #root .fni-app-shell .mobile-bottom-nav > button[aria-current="page"] {
+    color: #D9BD7B;
+  }
+
+  html.dark #root .fni-app-shell .mobile-bottom-nav {
+    background: #1E293B !important;
+    border-color: #334155 !important;
+  }
+}
