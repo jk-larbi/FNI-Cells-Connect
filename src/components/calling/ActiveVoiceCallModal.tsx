@@ -1,5 +1,7 @@
 import React from 'react';
 import { useCall } from '../../context/CallContext';
+import { useAuth } from '../../context/AuthContext';
+import { getCallPeerDetails } from '../../types/calling';
 import {
   Mic,
   MicOff,
@@ -24,13 +26,15 @@ export const ActiveVoiceCallModal: React.FC = () => {
     endCall,
     setIsCallMinimized,
   } = useCall();
+  const { currentUser } = useAuth();
 
   if (!activeSession || activeSession.call_type !== 'voice') return null;
 
   const isRinging = connectionState === 'initiating' || connectionState === 'connecting';
-  const peerName = activeSession.receiver_name || activeSession.caller_name || 'FNI Member';
-  const peerAvatar = activeSession.receiver_avatar || activeSession.caller_avatar;
-  const peerCell = activeSession.caller_cell || activeSession.receiver_name;
+  const peer = getCallPeerDetails(activeSession, currentUser?.id);
+  const peerName = peer.name;
+  const peerAvatar = peer.avatar;
+  const peerCell = peer.cell;
 
   const formatTime = (secs: number) => {
     const m = Math.floor(secs / 60);
