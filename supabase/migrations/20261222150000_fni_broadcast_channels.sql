@@ -120,11 +120,9 @@ using (
     where c.id = channel_id
       and (
         c.visibility = 'public'
-        or exists (
-          select 1 from public.fni_channel_subscribers mine
-          join public.profiles p on p.id = mine.user_id
-          where mine.channel_id = c.id and p.supabase_user_id = (select auth.uid())
-        )
+        or private.is_fni_admin()
+        or c.created_by = (select p.id from public.profiles p where p.supabase_user_id = (select auth.uid()))
+        or user_id = (select p.id from public.profiles p where p.supabase_user_id = (select auth.uid()))
       )
   )
 );
