@@ -199,7 +199,7 @@ export const ChannelsHubView: React.FC<Props> = ({ onBack }) => {
       const { error: insertError } = await supabase.from('fni_channel_messages').insert({
         channel_id: selectedChannel.id,
         sender_uid: currentUser.id,
-        sender_name: currentUser.full_name || currentUser.name || 'FNI Administrator',
+        sender_name: currentUser.full_name || 'FNI Administrator',
         content: draft.trim(),
       });
       if (insertError) throw insertError;
