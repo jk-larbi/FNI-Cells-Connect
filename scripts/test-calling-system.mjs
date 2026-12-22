@@ -286,3 +286,16 @@ assert.match(callOverlaySource, /window\.innerHeight - height - 8/, 'dragged cal
 assert.match(callOverlaySource, /miniVideoRef/, 'minimized video calls must retain a live picture-in-picture preview');
 assert.match(callOverlaySource, /setIsCallMinimized\(false\)/, 'minimized call window must restore the full call screen');
 console.log('Draggable minimized call window and live video preview regression checks passed.');
+
+
+// Regression: both participants must see the other person, not the receiver
+// name unconditionally (the same session object is used on both devices).
+const callTypes = fsSync.readFileSync(new URL('../src/types/calling.ts', import.meta.url), 'utf8');
+const voiceModal = fsSync.readFileSync(new URL('../src/components/calling/ActiveVoiceCallModal.tsx', import.meta.url), 'utf8');
+const videoModal = fsSync.readFileSync(new URL('../src/components/calling/ActiveVideoCallModal.tsx', import.meta.url), 'utf8');
+assert.match(callTypes, /session\.caller_id === currentUserId/);
+assert.match(callTypes, /isCaller \? session\.receiver_name : session\.caller_name/);
+assert.match(voiceModal, /getCallPeerDetails\(activeSession, currentUser\?\.id\)/);
+assert.match(videoModal, /getCallPeerDetails\(activeSession, currentUser\?\.id\)/);
+assert.match(callOverlaySource, /getCallPeerDetails\(activeSession, currentUser\?\.id\)/);
+console.log('Direct-call remote identity regression checks passed.');
