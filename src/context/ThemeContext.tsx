@@ -78,7 +78,7 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     themeColorMeta.content = statusBarColor || (activeTheme === 'dark' ? '#101620' : '#F7F8FC');
     const navigationBarColor = getComputedStyle(document.documentElement).getPropertyValue('--fni-navigation-bar').trim()
       || (activeTheme === 'dark' ? '#161E2B' : '#FFFFFF');
-    if (Capacitor.isNativePlatform()) {
+    if (Capacitor.getPlatform() === 'android') {
       void FniAndroid.setSystemBars({
         statusBarColor: statusBarColor || (activeTheme === 'dark' ? '#101620' : '#F7F8FC'),
         navigationBarColor,
