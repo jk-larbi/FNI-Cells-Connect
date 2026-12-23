@@ -905,6 +905,7 @@ export class SupabaseService {
     }
 
     const uploadFile = await this.prepareChatUploadFile(file, mimeType);
+    const uploadMimeType = uploadFile.type || mimeType;
     const safeName = (file.name || 'attachment').replace(/[^a-zA-Z0-9._-]/g, '_').slice(-90) || 'attachment';
     // Storage RLS scopes the first path segment to auth.uid(), not the profile display ID.
     const path = `${authUid}/${crypto.randomUUID()}-${safeName}`;
@@ -923,7 +924,7 @@ export class SupabaseService {
           request.open('POST', `${supabaseUrl}/storage/v1/object/fni-chat-media/${encodedPath}`);
           request.setRequestHeader('apikey', supabaseAnonKey);
           request.setRequestHeader('Authorization', `Bearer ${accessToken}`);
-          request.setRequestHeader('Content-Type', mimeType);
+          request.setRequestHeader('Content-Type', uploadMimeType);
           request.setRequestHeader('cache-control', '3600');
           request.setRequestHeader('x-upsert', 'false');
           request.upload.addEventListener('progress', event => {
@@ -947,7 +948,7 @@ export class SupabaseService {
 
       // Persist the stable private Storage object path, never a short-lived signed URL.
       // Each recipient resolves a fresh signed URL when rendering the attachment.
-      return { name: file.name || safeName, path, mimeType, size: file.size };
+      return { name: file.name || safeName, path, mimeType: uploadMimeType, size: uploadFile.size };
     } catch (storageErr: any) {
       console.error('Supabase chat media upload failed:', {
         name: file.name,
