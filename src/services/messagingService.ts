@@ -965,6 +965,7 @@ export class MessagingService {
     mentions?: string[];
     attachments?: ChatAttachment[];
     createdAt?: string;
+    id?: string;
   }): Promise<PrivateMessage> {
     if (data.recipientUid === 'admin' && data.senderRole !== 'tutor') {
       throw new Error('Only tutors can send to the shared FNI Leadership inbox.');
@@ -986,7 +987,7 @@ export class MessagingService {
       }
     }
 
-    const id = `pmsg-${Date.now()}-${Math.floor(Math.random() * 1000)}`;
+    const id = data.id || `pmsg-${Date.now()}-${Math.floor(Math.random() * 1000)}`;
     const nowIso = data.createdAt || new Date().toISOString();
 
     const msg: PrivateMessage = {
@@ -1015,7 +1016,7 @@ export class MessagingService {
       throw new Error('Your message could not be delivered. Please try again.');
     }
 
-    const all = getStored<PrivateMessage[]>(STORAGE_KEYS.PRIVATE, []);
+    const all = getStored<PrivateMessage[]>(STORAGE_KEYS.PRIVATE, []).filter(item => item.id !== msg.id);
     all.push(msg);
     setStored(STORAGE_KEYS.PRIVATE, all);
 
@@ -1380,8 +1381,9 @@ export class MessagingService {
     groupId?: string;
     attachments?: ChatAttachment[];
     createdAt?: string;
+    id?: string;
   }): Promise<CommunityMessage> {
-    const id = `cmsg-${Date.now()}-${Math.floor(Math.random() * 1000)}`;
+    const id = data.id || `cmsg-${Date.now()}-${Math.floor(Math.random() * 1000)}`;
     const nowIso = data.createdAt || new Date().toISOString();
 
     const msg: CommunityMessage = {
@@ -1409,7 +1411,7 @@ export class MessagingService {
       throw new Error('Your message could not be delivered. Please try again.');
     }
 
-    const all = getStored<CommunityMessage[]>(STORAGE_KEYS.COMMUNITY, []);
+    const all = getStored<CommunityMessage[]>(STORAGE_KEYS.COMMUNITY, []).filter(item => item.id !== msg.id);
     all.push(msg);
     setStored(STORAGE_KEYS.COMMUNITY, all);
 
