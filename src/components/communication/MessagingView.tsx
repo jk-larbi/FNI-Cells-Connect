@@ -1000,16 +1000,8 @@ const GroupChatConversation: React.FC<GroupChatConversationProps> = ({
           const file = new File([blob], `fni-group-voice-${Date.now()}.${extension}`, {
             type: actualMimeType === 'application/octet-stream' ? 'audio/webm' : actualMimeType,
           });
-          const attachment = await MessagingService.uploadChatAttachment(currentUserId, file);
-          if (!attachment?.path) throw new Error('The voice note could not be uploaded.');
-          const saved = await MessagingService.sendGroupChatMessage({
-            groupId: group.id,
-            topicKey: activeTopicKey,
-            content: `🎤 Voice Note (${duration})`,
-            messageType: 'voice',
-            attachments: [attachment],
-          });
-          setMessages(previous => previous.some(item => item.id === saved.id) ? previous : [...previous, saved]);
+          // Reuse the same optimistic group-message pipeline as picked audio files.
+          void send(undefined, `🎤 Voice Note (${duration})`, [file]);
         } catch (reason) {
           setError(reason instanceof Error ? reason.message : 'The group voice note could not be sent.');
         } finally {
@@ -1535,7 +1527,7 @@ const GroupChatConversation: React.FC<GroupChatConversationProps> = ({
                     attachment={attachment}
                     url={groupAttachmentUrls[attachment.path] || attachment.localPreviewUrl || ''}
                     isMine={mine}
-                    isVoiceNote={message.message_type === 'voice'}
+                    isVoiceNote={message.message_type === 'voice' || message.content?.startsWith('🎤 Voice Note')}
                     onOpenImage={(url, name) => setGroupImagePreview({ url, name })}
                     onSave={(url) => window.open(url, '_blank', 'noopener,noreferrer')}
                     onRetry={attachment.uploadStatus === 'failed' ? () => {
