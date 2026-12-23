@@ -16,8 +16,12 @@
   --fni-background: #F7F8FC;
   --fni-on-background: #26364A;
   --fni-text-primary: #26364A;
+  --fni-on-surface: #26364A;
+  --fni-secondary-text: #4B5D70;
   --fni-text-secondary: #4B5D70;
+  --fni-disabled-text: #647184;
   --fni-text-disabled: #647184;
+  --fni-error-text: #BA1A1A;
   --fni-text-error: #BA1A1A;
   --fni-placeholder: #647184;
   --fni-on-primary: #FFFFFF;
@@ -45,6 +49,8 @@
   --fni-sidebar: #FBF8F1;
   --fni-header: #FFFFFF;
   --fni-card-shadow: 0 1px 2px rgba(53,68,84,.035);
+  --fni-status-bar: #F7F8FC;
+  --fni-navigation-bar: #FFFFFF;
 }
 
 html.dark {
@@ -65,8 +71,12 @@ html.dark {
   --fni-background: #101620;
   --fni-on-background: #E8EDF5;
   --fni-text-primary: #F1F5F9;
+  --fni-on-surface: #E8EDF5;
+  --fni-secondary-text: #B8C5D6;
   --fni-text-secondary: #B8C5D6;
+  --fni-disabled-text: #94A3B8;
   --fni-text-disabled: #94A3B8;
+  --fni-error-text: #FFB4AB;
   --fni-text-error: #FFB4AB;
   --fni-placeholder: #A8B6C8;
   --fni-bubble-outgoing: #29445F;
@@ -105,6 +115,8 @@ html.dark {
   --fni-sidebar: #161E2B;
   --fni-header: #161E2B;
   --fni-card-shadow: none;
+  --fni-status-bar: #101620;
+  --fni-navigation-bar: #161E2B;
 }
 
 /* Shared application canvas and typography */
@@ -1797,3 +1809,29 @@ html:not(.dark) :is(.fni-admin-stitch-shell,.fni-tutor-stitch-shell) .fni-app-ma
 html:not(.dark) :is(.fni-admin-stitch-shell,.fni-tutor-stitch-shell) .fni-app-main :is(
   button[class~="bg-[#8BB5DC]"], button[class~="bg-blue-200"], button[class~="bg-sky-200"]
 ) svg { color: #FFFFFF !important; }
+
+
+/* Semantic text/surface contract shared by every screen and interactive state. */
+#root {
+  color: var(--fni-on-background, #26364A);
+}
+#root :is(input, select, textarea) {
+  background-color: var(--fni-input-surface, var(--fni-surface, #FFFFFF));
+  color: var(--fni-on-surface, #26364A);
+}
+#root :is(input, textarea)::placeholder {
+  color: var(--fni-placeholder, #647184);
+  opacity: 1;
+}
+#root :is([role="dialog"], [role="alertdialog"], [role="menu"], [role="listbox"]) {
+  background-color: var(--fni-overlay-surface, var(--fni-surface, #FFFFFF));
+  color: var(--fni-on-surface, #26364A);
+}
+#root :is(.fni-bubble-outgoing) {
+  background-color: var(--fni-bubble-outgoing);
+  color: var(--fni-on-bubble-outgoing);
+}
+#root :is(.fni-bubble-incoming) {
+  background-color: var(--fni-bubble-incoming);
+  color: var(--fni-on-bubble-incoming);
+}
