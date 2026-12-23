@@ -325,6 +325,12 @@ const GroupChatConversation: React.FC<GroupChatConversationProps> = ({
   const groupComposerRef = useRef<HTMLTextAreaElement>(null);
   const groupAttachmentInputRef = useRef<HTMLInputElement>(null);
   const [groupStagedFiles, setGroupStagedFiles] = useState<File[]>([]);
+  const groupOptimisticUrlsRef = useRef<Set<string>>(new Set());
+  const groupFailedRetryRef = useRef<Record<string, { files: File[]; content: string }>>({});
+  useEffect(() => () => {
+    groupOptimisticUrlsRef.current.forEach(url => URL.revokeObjectURL(url));
+    groupOptimisticUrlsRef.current.clear();
+  }, []);
   const groupStagedPreviews = useMemo(() => groupStagedFiles.map(file => ({
     file,
     previewUrl: URL.createObjectURL(file),
@@ -1176,45 +1182,68 @@ const GroupChatConversation: React.FC<GroupChatConversationProps> = ({
     return parts;
   };
 
-  const send = async (event?: React.FormEvent, contentOverride?: string) => {
+
+  const send = async (event?: React.FormEvent, contentOverride?: string, filesOverride?: File[]) => {
     event?.preventDefault();
     const content = (contentOverride ?? draft).trim();
-    const filesSnapshot = [...groupStagedFiles];
+    const filesSnapshot = [...(filesOverride ?? groupStagedFiles)];
     if ((!content && filesSnapshot.length === 0) || sending) return;
     const replySnapshot = replyToMessage;
-    const mentionsSnapshot = groupMentionedUids.filter(uid => groupMembers.some(member => member.user_id === uid && content.includes(`@${member.full_name}`)));
+    const mentionsSnapshot = groupMentionedUids.filter(uid => groupMembers.some(member => member.user_id === uid && content.includes('@' + member.full_name)));
+    const optimisticId = 'temp_group_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7);
+    const createdAt = new Date().toISOString();
+    const localPreviews = filesSnapshot.map(file => URL.createObjectURL(file));
+    localPreviews.forEach(url => groupOptimisticUrlsRef.current.add(url));
+    const optimisticAttachments: ChatAttachment[] = filesSnapshot.map((file, index) => ({
+      name: file.name, path: localPreviews[index], mimeType: file.type || 'application/octet-stream',
+      size: file.size, uploadStatus: 'pending', uploadProgress: 0, localPreviewUrl: localPreviews[index],
+    }));
+    const firstMime = filesSnapshot[0]?.type?.toLowerCase() || '';
+    const messageType: GroupChatMessage['message_type'] = firstMime.startsWith('image/') ? 'image'
+      : firstMime.startsWith('video/') ? 'video' : firstMime.startsWith('audio/') ? 'audio' : filesSnapshot.length ? 'document' : 'text';
+    const optimisticMessage: GroupChatMessage = {
+      id: optimisticId, group_id: group.id, topic_key: activeTopicKey, sender_uid: currentUserId,
+      content, message_type: messageType, reply_to: replySnapshot || null, attachments: optimisticAttachments,
+      mentions: mentionsSnapshot, reactions: {}, created_at: createdAt, edited_at: null, deleted_at: null,
+      deleted_by: null, is_pinned: false, pinned_at: null, pinned_by: null,
+    };
+
     setSending(true);
     setError(null);
+    setMessages(previous => [...previous, optimisticMessage].sort((a, b) => a.created_at.localeCompare(b.created_at)));
     setDraft('');
-    try {
-      const uploadedAttachments: ChatAttachment[] = [];
-      for (const file of filesSnapshot) {
-        const attachment = await MessagingService.uploadChatAttachment(currentUserId, file);
-        if (!attachment?.path) throw new Error(`Could not upload ${file.name}.`);
-        uploadedAttachments.push(attachment);
+    setGroupStagedFiles([]);
+    setReplyToMessage(null);
+    setGroupMentionedUids([]);
+    setSending(false);
+
+    // Upload and persist in the background. The optimistic message and local media
+    // preview are already visible, and the composer is free for the next message.
+    void (async () => {
+      try {
+        const uploadedAttachments = await Promise.all(filesSnapshot.map((file, index) =>
+          MessagingService.uploadChatAttachment(currentUserId, file, progress => {
+            setMessages(previous => previous.map(message => message.id === optimisticId
+              ? { ...message, attachments: (message.attachments || []).map((attachment, attachmentIndex) => attachmentIndex === index
+                ? { ...attachment, uploadStatus: 'uploading' as const, uploadProgress: progress } : attachment) }
+              : message));
+          })
+        ));
+        const saved = await MessagingService.sendGroupChatMessage({
+          groupId: group.id, topicKey: activeTopicKey, content, messageType,
+          attachments: uploadedAttachments, replyTo: replySnapshot, mentions: mentionsSnapshot,
+        });
+        delete groupFailedRetryRef.current[optimisticId];
+        setMessages(previous => [...previous.filter(message => message.id !== optimisticId && message.id !== saved.id), saved]
+          .sort((a, b) => a.created_at.localeCompare(b.created_at)));
+      } catch (reason) {
+        groupFailedRetryRef.current[optimisticId] = { files: filesSnapshot, content };
+        setMessages(previous => previous.map(message => message.id === optimisticId
+          ? { ...message, attachments: optimisticAttachments.map(attachment => ({ ...attachment, uploadStatus: 'failed' as const })) }
+          : message));
+        setError(reason instanceof Error ? reason.message : 'Message could not be sent.');
       }
-      const firstMime = uploadedAttachments[0]?.mimeType?.toLowerCase() || '';
-      const messageType: GroupChatMessage['message_type'] = firstMime.startsWith('image/') ? 'image'
-        : firstMime.startsWith('video/') ? 'video' : firstMime.startsWith('audio/') ? 'audio' : uploadedAttachments.length ? 'document' : 'text';
-      const saved = await MessagingService.sendGroupChatMessage({
-        groupId: group.id,
-        topicKey: activeTopicKey,
-        content,
-        messageType,
-        attachments: uploadedAttachments,
-        replyTo: replySnapshot,
-        mentions: mentionsSnapshot,
-      });
-      setMessages(previous => previous.some(item => item.id === saved.id) ? previous : [...previous, saved]);
-      setGroupStagedFiles([]);
-      setReplyToMessage(null);
-      setGroupMentionedUids([]);
-    } catch (reason) {
-      setDraft(content);
-      setError(reason instanceof Error ? reason.message : 'Message could not be sent.');
-    } finally {
-      setSending(false);
-    }
+    })();
   };
 
   return (
@@ -1497,11 +1526,18 @@ const GroupChatConversation: React.FC<GroupChatConversationProps> = ({
                 <div key={`${message.id}-attachment-${index}`} className="mt-2" onClick={event => event.stopPropagation()}>
                   <TelegramMediaAttachment
                     attachment={attachment}
-                    url={groupAttachmentUrls[attachment.path] || ''}
+                    url={groupAttachmentUrls[attachment.path] || attachment.localPreviewUrl || ''}
                     isMine={mine}
                     isVoiceNote={message.message_type === 'voice'}
                     onOpenImage={(url, name) => setGroupImagePreview({ url, name })}
                     onSave={(url) => window.open(url, '_blank', 'noopener,noreferrer')}
+                    onRetry={attachment.uploadStatus === 'failed' ? () => {
+                      const retry = groupFailedRetryRef.current[message.id];
+                      if (!retry) return;
+                      delete groupFailedRetryRef.current[message.id];
+                      setMessages(previous => previous.filter(item => item.id !== message.id));
+                      void send(undefined, retry.content, retry.files);
+                    } : undefined}
                     onForward={() => setForwardMessage(message)}
                   />
                 </div>
