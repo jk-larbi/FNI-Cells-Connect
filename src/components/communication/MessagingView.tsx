@@ -326,7 +326,7 @@ const GroupChatConversation: React.FC<GroupChatConversationProps> = ({
   const groupAttachmentInputRef = useRef<HTMLInputElement>(null);
   const [groupStagedFiles, setGroupStagedFiles] = useState<File[]>([]);
   const groupOptimisticUrlsRef = useRef<Set<string>>(new Set());
-  const groupFailedRetryRef = useRef<Record<string, { files: File[]; content: string }>>({});
+  const groupFailedRetryRef = useRef<Record<string, { files: File[]; content: string; messageId: string }>>({});
   useEffect(() => () => {
     groupOptimisticUrlsRef.current.forEach(url => URL.revokeObjectURL(url));
     groupOptimisticUrlsRef.current.clear();
@@ -1183,14 +1183,14 @@ const GroupChatConversation: React.FC<GroupChatConversationProps> = ({
   };
 
 
-  const send = async (event?: React.FormEvent, contentOverride?: string, filesOverride?: File[]) => {
+  const send = async (event?: React.FormEvent, contentOverride?: string, filesOverride?: File[], messageIdOverride?: string) => {
     event?.preventDefault();
     const content = (contentOverride ?? draft).trim();
     const filesSnapshot = [...(filesOverride ?? groupStagedFiles)];
     if ((!content && filesSnapshot.length === 0) || sending) return;
     const replySnapshot = replyToMessage;
     const mentionsSnapshot = groupMentionedUids.filter(uid => groupMembers.some(member => member.user_id === uid && content.includes('@' + member.full_name)));
-    const optimisticId = 'temp_group_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7);
+    const optimisticId = messageIdOverride || crypto.randomUUID();
     const createdAt = new Date().toISOString();
     const localPreviews = filesSnapshot.map(file => URL.createObjectURL(file));
     localPreviews.forEach(url => groupOptimisticUrlsRef.current.add(url));
@@ -1238,12 +1238,13 @@ const GroupChatConversation: React.FC<GroupChatConversationProps> = ({
         const saved = await MessagingService.sendGroupChatMessage({
           groupId: group.id, topicKey: activeTopicKey, content, messageType,
           attachments: uploadedAttachments, replyTo: replySnapshot, mentions: mentionsSnapshot,
+          id: optimisticId, createdAt,
         });
         delete groupFailedRetryRef.current[optimisticId];
         setMessages(previous => [...previous.filter(message => message.id !== optimisticId && message.id !== saved.id), saved]
           .sort((a, b) => a.created_at.localeCompare(b.created_at)));
       } catch (reason) {
-        groupFailedRetryRef.current[optimisticId] = { files: filesSnapshot, content };
+        groupFailedRetryRef.current[optimisticId] = { files: filesSnapshot, content, messageId: optimisticId };
         setMessages(previous => previous.map(message => message.id === optimisticId
           ? { ...message, attachments: optimisticAttachments.map(attachment => ({ ...attachment, uploadStatus: 'failed' as const })) }
           : message));
@@ -1542,7 +1543,7 @@ const GroupChatConversation: React.FC<GroupChatConversationProps> = ({
                       if (!retry) return;
                       delete groupFailedRetryRef.current[message.id];
                       setMessages(previous => previous.filter(item => item.id !== message.id));
-                      void send(undefined, retry.content, retry.files);
+                      void send(undefined, retry.content, retry.files, retry.messageId);
                     } : undefined}
                     onForward={() => setForwardMessage(message)}
                   />
