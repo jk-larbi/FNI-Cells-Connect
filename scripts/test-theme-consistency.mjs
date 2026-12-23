@@ -114,7 +114,7 @@ function tokenBlock(selector) {
   return designSystem.slice(start, end + 1);
 }
 function tokensFrom(block) {
-  return Object.fromEntries([...block.matchAll(/--([a-zA-Z0-9-]+):\\s*(#[0-9A-Fa-f]{6})/g)].map(match => [match[1], match[2]]));
+  return Object.fromEntries([...block.matchAll(/--([a-zA-Z0-9-]+):\s*(#[0-9A-Fa-f]{6})/g)].map(match => [match[1], match[2]]));
 }
 function luminance(hex) {
   const values = [1, 3, 5].map(index => parseInt(hex.slice(index, index + 2), 16) / 255).map(value => value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4);
@@ -140,5 +140,5 @@ for (const [mode, palette] of [['light', light], ['dark', dark]]) {
     assert.ok(ratio >= 4.5, mode + ' theme ' + foreground + ' on ' + background + ' fails WCAG AA: ' + ratio.toFixed(2));
   }
 }
-assert.match(themeContext, /useLayoutEffect\(\(\) => \{[\\s\\S]*document\.documentElement\.classList\.toggle/, 'Theme class must update before paint to avoid a theme flash');
+assert.match(themeContext, /useLayoutEffect\(\(\) => \{[\s\S]*document\.documentElement\.classList\.toggle/, 'Theme class must update before paint to avoid a theme flash');
 console.log('FNI semantic theme tokens and core WCAG AA contrast pairs passed.');
