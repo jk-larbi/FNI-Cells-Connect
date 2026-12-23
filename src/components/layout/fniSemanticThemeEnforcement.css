@@ -8,9 +8,12 @@
   background-color: var(--fni-background);
 }
 
+#root :is([class~="text-[#142B4A]"],[class~="text-[#142842]"],[class~="text-[#173B8F]"],[class~="text-[#203D63]"]) {
+  color: var(--fni-primary) !important;
+}
+
 #root :is(.text-slate-950,.text-slate-900,.text-slate-800,.text-gray-950,.text-gray-900,.text-gray-800,
-  [class~="text-[#142B4A]"],[class~="text-[#142842]"],[class~="text-[#182230]"],
-  [class~="text-[#203D63]"],[class~="text-[#2B3947]"],[class~="text-[#354454]"]) {
+  [class~="text-[#182230]"],[class~="text-[#2B3947]"],[class~="text-[#354454]"]) {
   color: var(--fni-on-surface) !important;
 }
 
@@ -23,6 +26,14 @@
 #root :is(.text-slate-500,.text-slate-400,.text-gray-500,.text-gray-400,
   .text-muted,.text-secondary,.text-disabled) {
   color: var(--fni-disabled-text) !important;
+}
+
+#root :is([class~="text-[#8E6C23]"],[class~="text-[#A88743]"],[class~="text-[#C6A45A]"],[class~="text-[#D9BD7B]"],[class~="text-[#E5B85C]"],[class~="text-[#F2CC75]"]) {
+  color: var(--fni-warning) !important;
+}
+
+#root :is([class~="text-[#C74646]"],[class~="text-[#B42318]"]) {
+  color: var(--fni-error-text) !important;
 }
 
 #root :is(.text-red-500,.text-red-600,.text-red-700,.text-red-800,
