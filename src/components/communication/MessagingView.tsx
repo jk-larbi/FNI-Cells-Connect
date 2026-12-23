@@ -1229,6 +1229,12 @@ const GroupChatConversation: React.FC<GroupChatConversationProps> = ({
               : message));
           })
         ));
+        const sentAttachments = uploadedAttachments.map((attachment, index) => ({
+          ...attachment, localPreviewUrl: localPreviews[index], uploadStatus: 'sent' as const, uploadProgress: 100,
+        }));
+        setMessages(previous => previous.map(message => message.id === optimisticId
+          ? { ...message, attachments: sentAttachments }
+          : message));
         const saved = await MessagingService.sendGroupChatMessage({
           groupId: group.id, topicKey: activeTopicKey, content, messageType,
           attachments: uploadedAttachments, replyTo: replySnapshot, mentions: mentionsSnapshot,
@@ -3938,9 +3944,6 @@ export const MessagingView: React.FC<MessagingViewProps> = ({
       // 3. Upload attachments if present
       const uploadedAttachments: ChatAttachment[] = await Promise.all(
         stagedFilesSnapshot.map((file, index) => MessagingService.uploadChatAttachment(currentUser.id, file, progress => {
-          const nextAttachments = optimisticAttachments.map((attachment, attachmentIndex) => attachmentIndex === index
-            ? { ...attachment, uploadStatus: 'uploading' as const, uploadProgress: progress }
-            : attachment);
           if (selectedChatId === 'community') {
             setCommunityMessages(previous => previous.map(message => message.id === optimisticId
               ? { ...message, attachments: (message.attachments || []).map((attachment, attachmentIndex) => attachmentIndex === index ? { ...attachment, uploadStatus: 'uploading' as const, uploadProgress: progress } : attachment) }
@@ -3977,6 +3980,7 @@ export const MessagingView: React.FC<MessagingViewProps> = ({
           replyTo: replySnapshot || undefined,
           mentions: mentionsSnapshot.length > 0 ? mentionsSnapshot : undefined,
           attachments: uploadedAttachments.length > 0 ? uploadedAttachments : undefined,
+          createdAt: nowIso,
         });
       } else {
         const recipientUid = selectedChatId === 'saved_messages' ? currentUser.id : selectedChatId;
@@ -3995,6 +3999,7 @@ export const MessagingView: React.FC<MessagingViewProps> = ({
           replyTo: replySnapshot || undefined,
           mentions: mentionsSnapshot.length > 0 ? mentionsSnapshot : undefined,
           attachments: uploadedAttachments.length > 0 ? uploadedAttachments : undefined,
+          createdAt: nowIso,
         });
       }
 
