@@ -327,6 +327,7 @@ const GroupChatConversation: React.FC<GroupChatConversationProps> = ({
   const [groupStagedFiles, setGroupStagedFiles] = useState<File[]>([]);
   const groupOptimisticUrlsRef = useRef<Set<string>>(new Set());
   const groupFailedRetryRef = useRef<Record<string, { files: File[]; content: string; messageId: string }>>({});
+  const lastGroupSendAtRef = useRef(0);
   useEffect(() => () => {
     groupOptimisticUrlsRef.current.forEach(url => URL.revokeObjectURL(url));
     groupOptimisticUrlsRef.current.clear();
@@ -1001,7 +1002,7 @@ const GroupChatConversation: React.FC<GroupChatConversationProps> = ({
             type: actualMimeType === 'application/octet-stream' ? 'audio/webm' : actualMimeType,
           });
           // Reuse the same optimistic group-message pipeline as picked audio files.
-          void send(undefined, `🎤 Voice Note (${duration})`, [file]);
+          void send(undefined, `🎤 Voice Note (${duration})`, [file], undefined, true);
         } catch (reason) {
           setError(reason instanceof Error ? reason.message : 'The group voice note could not be sent.');
         } finally {
@@ -1175,11 +1176,14 @@ const GroupChatConversation: React.FC<GroupChatConversationProps> = ({
   };
 
 
-  const send = async (event?: React.FormEvent, contentOverride?: string, filesOverride?: File[], messageIdOverride?: string) => {
+  const send = async (event?: React.FormEvent, contentOverride?: string, filesOverride?: File[], messageIdOverride?: string, isRetry = false) => {
     event?.preventDefault();
     const content = (contentOverride ?? draft).trim();
     const filesSnapshot = [...(filesOverride ?? groupStagedFiles)];
     if ((!content && filesSnapshot.length === 0) || sending) return;
+    const sendNow = Date.now();
+    if (!isRetry && sendNow - lastGroupSendAtRef.current < 250) return;
+    lastGroupSendAtRef.current = sendNow;
     const replySnapshot = replyToMessage;
     const mentionsSnapshot = groupMentionedUids.filter(uid => groupMembers.some(member => member.user_id === uid && content.includes('@' + member.full_name)));
     const optimisticId = messageIdOverride || crypto.randomUUID();
@@ -1535,7 +1539,7 @@ const GroupChatConversation: React.FC<GroupChatConversationProps> = ({
                       if (!retry) return;
                       delete groupFailedRetryRef.current[message.id];
                       setMessages(previous => previous.filter(item => item.id !== message.id));
-                      void send(undefined, retry.content, retry.files, retry.messageId);
+                      void send(undefined, retry.content, retry.files, retry.messageId, true);
                     } : undefined}
                     onForward={() => setForwardMessage(message)}
                   />
