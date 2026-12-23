@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useEffect, useState } from 'react';
+import React, { createContext, useContext, useEffect, useLayoutEffect, useState } from 'react';
 
 export type ThemePreference = 'light' | 'dark' | 'system';
 export type Theme = 'light' | 'dark';
@@ -57,7 +57,7 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   const activeTheme: Theme =
     themePreference === 'system' ? (systemIsDark ? 'dark' : 'light') : themePreference;
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     document.documentElement.classList.toggle('dark', activeTheme === 'dark');
     document.documentElement.style.colorScheme = activeTheme;
     document.documentElement.dataset.theme = activeTheme;
