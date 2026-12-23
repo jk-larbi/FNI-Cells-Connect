@@ -898,52 +898,48 @@ export class SupabaseService {
       throw new Error('FNI cloud storage is not available. Check your connection and sign in again.');
     }
 
-    const { data: authData, error: authError } = await supabase.auth.getUser();
-    const authUid = authData.user?.id;
-    if (authError || !authUid) {
+    // Read the cached authenticated session once. Avoid an extra getUser network
+    // round-trip before starting the binary upload request.
+    const { data: authData, error: authError } = await supabase.auth.getSession();
+    const session = authData.session;
+    const authUid = session?.user?.id;
+    const accessToken = session?.access_token;
+    if (authError || !authUid || !accessToken) {
       throw new Error('Your FNI session has expired. Sign in again before uploading this attachment.');
     }
 
     const uploadFile = await this.prepareChatUploadFile(file, mimeType);
     const uploadMimeType = uploadFile.type || mimeType;
-    const safeName = (file.name || 'attachment').replace(/[^a-zA-Z0-9._-]/g, '_').slice(-90) || 'attachment';
+    const safeName = (uploadFile.name || file.name || 'attachment').replace(/[^a-zA-Z0-9._-]/g, '_').slice(-90) || 'attachment';
     // Storage RLS scopes the first path segment to auth.uid(), not the profile display ID.
     const path = `${authUid}/${crypto.randomUUID()}-${safeName}`;
 
     try {
       await new Promise<void>((resolve, reject) => {
-        const sessionPromise = supabase!.auth.getSession();
-        void sessionPromise.then(({ data, error }) => {
-          const accessToken = data.session?.access_token;
-          if (error || !accessToken) {
-            reject(new Error('Your FNI session has expired. Sign in again before uploading this attachment.'));
+        const encodedPath = path.split('/').map(segment => encodeURIComponent(segment)).join('/');
+        const request = new XMLHttpRequest();
+        request.open('POST', `${supabaseUrl}/storage/v1/object/fni-chat-media/${encodedPath}`);
+        request.setRequestHeader('apikey', supabaseAnonKey);
+        request.setRequestHeader('Authorization', `Bearer ${accessToken}`);
+        request.setRequestHeader('Content-Type', uploadMimeType);
+        request.setRequestHeader('cache-control', 'max-age=3600');
+        request.setRequestHeader('x-upsert', 'false');
+        request.upload.addEventListener('progress', event => {
+          if (event.lengthComputable) onProgress?.(Math.min(99, Math.round(event.loaded / event.total * 100)));
+        });
+        request.addEventListener('load', () => {
+          if (request.status >= 200 && request.status < 300) {
+            onProgress?.(100);
+            resolve();
             return;
           }
-          const encodedPath = path.split('/').map(segment => encodeURIComponent(segment)).join('/');
-          const request = new XMLHttpRequest();
-          request.open('POST', `${supabaseUrl}/storage/v1/object/fni-chat-media/${encodedPath}`);
-          request.setRequestHeader('apikey', supabaseAnonKey);
-          request.setRequestHeader('Authorization', `Bearer ${accessToken}`);
-          request.setRequestHeader('Content-Type', uploadMimeType);
-          request.setRequestHeader('cache-control', 'max-age=3600');
-          request.setRequestHeader('x-upsert', 'false');
-          request.upload.addEventListener('progress', event => {
-            if (event.lengthComputable) onProgress?.(Math.min(99, Math.round(event.loaded / event.total * 100)));
-          });
-          request.addEventListener('load', () => {
-            if (request.status >= 200 && request.status < 300) {
-              onProgress?.(100);
-              resolve();
-              return;
-            }
-            let detail = 'Storage rejected the upload.';
-            try { detail = JSON.parse(request.responseText)?.message || detail; } catch { /* retain fallback */ }
-            reject(new Error(detail));
-          });
-          request.addEventListener('error', () => reject(new Error('Network error while uploading attachment.')));
-          request.addEventListener('abort', () => reject(new Error('Attachment upload was cancelled.')));
-          request.send(uploadFile);
-        }).catch(reject);
+          let detail = 'Storage rejected the upload.';
+          try { detail = JSON.parse(request.responseText)?.message || detail; } catch { /* retain fallback */ }
+          reject(new Error(detail));
+        });
+        request.addEventListener('error', () => reject(new Error('Network error while uploading attachment.')));
+        request.addEventListener('abort', () => reject(new Error('Attachment upload was cancelled.')));
+        request.send(uploadFile);
       });
 
       // Persist the stable private Storage object path, never a short-lived signed URL.
