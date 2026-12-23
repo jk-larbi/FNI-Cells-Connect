@@ -214,7 +214,7 @@ assert.match(messaging, /\.in\('supabase_user_id', uniqueIds\)/, 'sender profile
 assert.match(groupConversationComponent, /senderNames\[message\.sender_uid\] \|\| 'FNI Member'/, 'group messages must show profile names instead of truncated user IDs');
 assert.doesNotMatch(groupConversationComponent, /Member · \$\{message\.sender_uid\.slice\(0, 8\)\}/, 'group messages must not expose truncated sender identifiers');
 assert.match(groupConversationComponent, /subscribeToGroupChatMessages\(group\.id/, 'group screen must receive live Realtime updates');
-assert.match(groupConversationComponent, /sendGroupChatMessage\(\{\s*groupId: group\.id,\s*topicKey: activeTopicKey,\s*content,[\s\S]*?replyTo: replySnapshot,\s*mentions: mentionsSnapshot,\s*\}\)/, 'group composer must persist the selected topic, reply metadata and mention recipients alongside optional attachments');
+assert.match(groupConversationComponent, /sendGroupChatMessage\(\{\s*groupId: group\.id,\s*topicKey: activeTopicKey,\s*content,[\s\S]*?replyTo: replySnapshot,\s*mentions: mentionsSnapshot,[\s\S]*?\}\)/, 'group composer must persist the selected topic, reply metadata and mention recipients alongside optional attachments and stable send metadata');
 assert.match(groupConversationComponent, /supabase\.removeChannel\(channel\)/, 'group conversation must clean up its Realtime channel');
 assert.match(groupConversationComponent, /onVoiceMeeting|onVideoMeeting/, 'group conversation header must expose meeting actions');
 console.log('Stitch group conversation UI, persistent history, composer and Realtime regression checks passed.');
@@ -434,7 +434,7 @@ assert.match(view, /finishGroupVoiceRecording/, 'group voice recordings must hav
 assert.match(view, /Reuse the same optimistic group-message pipeline as picked audio files/, 'group voice notes must use optimistic upload and send flow');
 assert.match(view, /messageType: 'voice'/, 'recorded audio must be persisted as a voice message');
 assert.match(view, /content: `🎤 Voice Note \(\$\{duration\}\)`/, 'group voice notes must retain their duration in the message record');
-assert.match(view, /MessagingService\.sendGroupChatMessage\(\{[\s\S]*?messageType: 'voice',[\s\S]*?attachments: \[attachment\]/, 'group voice notes must be saved as persistent group messages');
+assert.match(view, /void send\(undefined, `🎤 Voice Note \(\$\{duration\}\)`, \[file\]\)/, 'group voice notes must use the optimistic group media pipeline');
 assert.match(view, /groupAttachmentUrls\[attachment\.path\]/, 'group audio playback must use refreshed signed URLs');
 assert.match(view, /<TelegramMediaAttachment[\s\S]*?isVoiceNote=\{message\.message_type === 'voice'\}/, 'group voice notes must render through the custom audio player');
 assert.match(view, /aria-label="Record group voice note"/, 'the group composer must expose a clearly labelled record action');
