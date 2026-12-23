@@ -925,7 +925,7 @@ export class SupabaseService {
           request.setRequestHeader('apikey', supabaseAnonKey);
           request.setRequestHeader('Authorization', `Bearer ${accessToken}`);
           request.setRequestHeader('Content-Type', uploadMimeType);
-          request.setRequestHeader('cache-control', '3600');
+          request.setRequestHeader('cache-control', 'max-age=3600');
           request.setRequestHeader('x-upsert', 'false');
           request.upload.addEventListener('progress', event => {
             if (event.lengthComputable) onProgress?.(Math.min(99, Math.round(event.loaded / event.total * 100)));
