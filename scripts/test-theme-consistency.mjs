@@ -126,14 +126,14 @@ function contrast(foreground, background) {
 }
 const light = tokensFrom(tokenBlock(':root {'));
 const dark = tokensFrom(tokenBlock('html.dark {'));
-const requiredSemanticTokens = ['fni-background','fni-on-background','fni-surface','fni-on-surface','fni-on-primary','fni-secondary-text','fni-disabled-text','fni-error-text','fni-placeholder','fni-bubble-outgoing','fni-on-bubble-outgoing','fni-bubble-incoming','fni-on-bubble-incoming','fni-input-surface'];
+const requiredSemanticTokens = ['fni-background','fni-on-background','fni-surface','fni-on-surface','fni-on-primary','fni-secondary-text','fni-disabled-text','fni-disabled-surface','fni-error-text','fni-placeholder','fni-bubble-outgoing','fni-on-bubble-outgoing','fni-bubble-incoming','fni-on-bubble-incoming','fni-input-surface'];
 for (const [mode, palette] of [['light', light], ['dark', dark]]) {
   for (const token of requiredSemanticTokens) assert.ok(palette[token], mode + ' theme is missing --' + token);
   const pairs = [
     ['fni-on-background','fni-background'], ['fni-on-surface','fni-surface'],
     ['fni-secondary-text','fni-surface'], ['fni-placeholder','fni-input-surface'],
     ['fni-on-primary','fni-primary'], ['fni-on-bubble-outgoing','fni-bubble-outgoing'],
-    ['fni-on-bubble-incoming','fni-bubble-incoming'],
+    ['fni-on-bubble-incoming','fni-bubble-incoming'], ['fni-disabled-text','fni-disabled-surface'],
   ];
   for (const [foreground, background] of pairs) {
     const ratio = contrast(palette[foreground], palette[background]);
