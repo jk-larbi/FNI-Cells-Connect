@@ -22,6 +22,7 @@
   --fni-disabled-surface: #E9EDF2;
   --fni-text-disabled: #647184;
   --fni-error-text: #BA1A1A;
+  --fni-error-surface: #FFDAD6;
   --fni-text-error: #BA1A1A;
   --fni-placeholder: #647184;
   --fni-bubble-outgoing: #DCEAF6;
@@ -76,6 +77,7 @@ html.dark {
   --fni-disabled-surface: #2B3545;
   --fni-text-disabled: #94A3B8;
   --fni-error-text: #FFB4AB;
+  --fni-error-surface: #93000A;
   --fni-text-error: #FFB4AB;
   --fni-placeholder: #A8B6C8;
   --fni-bubble-outgoing: #29445F;
