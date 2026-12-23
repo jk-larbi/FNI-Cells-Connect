@@ -1,6 +1,7 @@
 import React, { useRef, useEffect, useState } from 'react';
 import { useCall } from '../../context/CallContext';
 import { useAuth } from '../../context/AuthContext';
+import { getCallPeerDetails } from '../../types/calling';
 import {
   Mic,
   MicOff,
@@ -225,7 +226,7 @@ export const ActiveVideoCallModal: React.FC = () => {
     return null;
   }
 
-  const peerName = activeSession.receiver_name || activeSession.caller_name || 'FNI Member';
+  const peerName = getCallPeerDetails(activeSession, currentUser?.id).name;
   const myName = currentUser?.full_name || 'You';
   const myShortName = myName.split(' ')[0] || 'Me';
 

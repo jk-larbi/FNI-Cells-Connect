@@ -1,5 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { useCall } from '../../context/CallContext';
+import { useAuth } from '../../context/AuthContext';
+import { getCallPeerDetails } from '../../types/calling';
 import { IncomingCallModal } from './IncomingCallModal';
 import { ActiveVoiceCallModal } from './ActiveVoiceCallModal';
 import { ActiveVideoCallModal } from './ActiveVideoCallModal';
@@ -23,6 +25,7 @@ export const CallOverlay: React.FC = () => {
     remoteStream,
     remoteParticipants,
   } = useCall();
+  const { currentUser } = useAuth();
 
   const miniWidgetRef = useRef<HTMLDivElement | null>(null);
   const miniVideoRef = useRef<HTMLVideoElement | null>(null);
@@ -106,7 +109,7 @@ export const CallOverlay: React.FC = () => {
     }
   };
 
-  const peerName = activeSession?.receiver_name || activeSession?.caller_name || activeSession?.room_title || 'FNI Call';
+  const peerName = activeSession ? getCallPeerDetails(activeSession, currentUser?.id).name : 'FNI Call';
   const isVideoCall = activeSession?.call_type === 'video';
 
   return (

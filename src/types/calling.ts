@@ -33,6 +33,24 @@ export interface CallSession {
   created_at: string;
 }
 
+/**
+ * Resolve the other person in a direct call from the signed-in user's point of view.
+ * The same call session is shown to both devices, so caller/receiver fields must
+ * be reversed for the receiver. Group and cell calls use their room title instead.
+ */
+export const getCallPeerDetails = (session: CallSession, currentUserId?: string) => {
+  const isCaller = Boolean(currentUserId && session.caller_id === currentUserId);
+  const isDirectCall = session.call_mode === 'direct';
+  return {
+    id: isDirectCall ? (isCaller ? session.receiver_id : session.caller_id) : undefined,
+    name: isDirectCall
+      ? ((isCaller ? session.receiver_name : session.caller_name) || 'FNI Member')
+      : (session.room_title || 'FNI Meeting'),
+    avatar: isDirectCall ? (isCaller ? session.receiver_avatar : session.caller_avatar) : undefined,
+    cell: isDirectCall && !isCaller ? session.caller_cell : undefined,
+  };
+};
+
 export interface CallParticipant {
   id: string;
   session_id: string;

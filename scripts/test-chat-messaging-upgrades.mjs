@@ -560,3 +560,21 @@ assert.match(notificationDeliveryService, /refreshRemoteNotifications/, 'notific
 assert.match(notificationDeliveryService, /status === 'SUBSCRIBED'[\s\S]*?refreshRemoteNotifications\(\)/, 'notification Realtime reconnect must fetch missed notifications');
 assert.match(notificationDeliveryService, /addEventListener\('online', handleReconnect\)/, 'notification inbox must refresh as soon as the device reconnects');
 console.log('Offline message catch-up, reconnect recovery, and durable notification regression checks passed.');
+
+// Telegram-style broadcast channels regression checks.
+const channelView = read('../src/components/communication/ChannelsHubView.tsx');
+const channelMigration = read('../supabase/migrations/20261222150000_fni_broadcast_channels.sql');
+const messagingView = read('../src/components/communication/MessagingView.tsx');
+assert.match(messagingView, /ChannelsHubView/, 'the existing Communication Hub must expose the channels workspace');
+assert.match(messagingView, /setIsChannelsViewOpen\(true\)/, 'the chat list must provide a Channels entry point');
+assert.match(channelView, /fni_channels/, 'channel discovery must use the persistent Supabase channel table');
+assert.match(channelView, /fni_channel_subscribers/, 'channel following must persist subscriber membership');
+assert.match(channelView, /fni_channel_messages/, 'channel posts must persist independently from direct and group messages');
+assert.match(channelView, /postgres_changes/, 'channel posts must refresh from Supabase Realtime');
+assert.match(channelView, /Follow channel/, 'members must be able to follow public channels');
+assert.match(channelView, /Only channel administrators can publish posts/, 'channel publishing must be administrator-only');
+assert.match(channelMigration, /enable row level security/i, 'all channel tables must enable RLS');
+assert.match(channelMigration, /private\.is_fni_admin\(\)/, 'channel creation and administration must be restricted to FNI admins');
+assert.match(channelMigration, /fni_channel_messages_admin_publish/, 'only channel admins may publish channel posts');
+assert.match(channelMigration, /alter publication supabase_realtime add table public\.fni_channel_messages/i, 'channel posts must be available to Realtime');
+console.log('FNI Telegram-style broadcast channel regression checks passed.');

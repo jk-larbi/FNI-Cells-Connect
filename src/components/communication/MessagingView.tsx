@@ -91,10 +91,12 @@ import {
   UserPlus,
   SquarePen,
   Menu,
+  Radio,
   Delete as BackspaceIcon,
 } from 'lucide-react';
 import { Button } from '../common/Button';
 import { TelegramMediaAttachment } from './TelegramMediaAttachment';
+import { ChannelsHubView } from './ChannelsHubView';
 import { linkifyMessageText, TelegramLinkPreview } from './TelegramLinkPreview';
 
 export interface MessagingViewProps {
@@ -1658,6 +1660,7 @@ export const MessagingView: React.FC<MessagingViewProps> = ({
   );
   const [mobileScreen, setMobileScreen] = useState<'list' | 'chat'>(initialConversationId ? 'chat' : 'list');
   const [activeFolderId, setActiveFolderId] = useState<string>('all');
+  const [isChannelsViewOpen, setIsChannelsViewOpen] = useState(false);
   const [chatFolders, setChatFolders] = useState<ChatFolder[]>([]);
   const [isFolderModalOpen, setIsFolderModalOpen] = useState(false);
   const [folderToEdit, setFolderToEdit] = useState<ChatFolder | null>(null);
@@ -4709,7 +4712,7 @@ export const MessagingView: React.FC<MessagingViewProps> = ({
   // ---------------------------------------------------------------------------
   // 7. RENDER VIEW
   // ---------------------------------------------------------------------------
-  return (
+  return isChannelsViewOpen ? <ChannelsHubView onBack={() => setIsChannelsViewOpen(false)} /> : (
     <div
       data-keyboard-visible={isKeyboardVisible ? 'true' : 'false'}
       style={isMobileEnvironment() && viewportHeight ? { height: `${viewportHeight}px` } : undefined}
@@ -4865,6 +4868,16 @@ export const MessagingView: React.FC<MessagingViewProps> = ({
                     {groupsUnreadCount}
                   </span>
                 )}
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setIsChannelsViewOpen(true)}
+                className="fni-messages-folder-tab relative pb-1.5 font-bold whitespace-nowrap transition-all cursor-pointer flex items-center gap-1.5 px-2.5 text-xs shrink-0 text-slate-500 dark:text-slate-400 hover:text-[#2AABEE] dark:hover:text-white"
+                aria-label="Open FNI broadcast channels"
+              >
+                <Radio className="w-3.5 h-3.5" />
+                <span>Channels</span>
               </button>
 
               {/* Personal Chat Folders */}
