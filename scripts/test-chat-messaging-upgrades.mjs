@@ -10,8 +10,8 @@ const supabase = read('../src/services/supabaseService.ts');
 const types = read('../src/types/index.ts');
 const notificationService = read('../src/services/notificationService.ts');
 
-assert.match(supabase, /supabase\.auth\.getUser\(\)/, 'chat uploads must use the authenticated storage owner');
-assert.match(supabase, /return \{ name: file\.name \|\| safeName, path, mimeType: uploadMimeType, size: uploadFile\.size \}/, 'messages must store stable object paths and optimized file metadata');
+assert.match(supabase, /const \\{ data: authData, error: authError \\} = await supabase\\.auth\\.getSession\\(\\)/, 'chat uploads must use the authenticated storage owner without an extra auth round-trip');
+assert.match(supabase, /return \\{ name: uploadFile\\.name \\|\\| safeName, path, mimeType: uploadMimeType, size: uploadFile\\.size \\}/, 'messages must store stable object paths and optimized file metadata');
 assert.doesNotMatch(supabase, /path: signed/, 'new chat messages must not persist expiring signed URLs');
 assert.match(supabase, /createSignedUrl\(objectPath, 60 \* 60 \* 24\)/, 'private media URLs must be refreshed for recipients');
 assert.match(supabase, /pdf: 'application\/pdf'/, 'PDF uploads must receive a reliable MIME type when the picker omits one');
