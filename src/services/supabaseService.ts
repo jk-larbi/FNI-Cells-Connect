@@ -944,7 +944,13 @@ export class SupabaseService {
             return;
           }
           let detail = 'Storage rejected the upload.';
-          try { detail = JSON.parse(request.responseText)?.message || detail; } catch { /* retain fallback */ }
+          let responseBody: any = null;
+          try { responseBody = JSON.parse(request.responseText); detail = responseBody?.message || detail; } catch { /* retain fallback */ }
+          if (isRetry && (request.status === 409 || responseBody?.statusCode === 'Duplicate' || /already exists|duplicate/i.test(detail))) {
+            onProgress?.(100);
+            resolve();
+            return;
+          }
           reject(new Error(detail));
         });
         request.addEventListener('error', () => reject(new Error('Network error while uploading attachment.')));
