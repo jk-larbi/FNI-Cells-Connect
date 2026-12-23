@@ -11,7 +11,7 @@ const types = read('../src/types/index.ts');
 const notificationService = read('../src/services/notificationService.ts');
 
 assert.match(supabase, /supabase\.auth\.getUser\(\)/, 'chat uploads must use the authenticated storage owner');
-assert.match(supabase, /return \{ name: file\.name \|\| safeName, path, mimeType, size: file\.size \}/, 'messages must store stable object paths');
+assert.match(supabase, /return \\{ name: file\\.name \\|\\| safeName, path, mimeType: uploadMimeType, size: uploadFile\\.size \\}/, 'messages must store stable object paths and optimized file metadata');
 assert.doesNotMatch(supabase, /path: signed/, 'new chat messages must not persist expiring signed URLs');
 assert.match(supabase, /createSignedUrl\(objectPath, 60 \* 60 \* 24\)/, 'private media URLs must be refreshed for recipients');
 assert.match(supabase, /pdf: 'application\/pdf'/, 'PDF uploads must receive a reliable MIME type when the picker omits one');
@@ -55,7 +55,7 @@ assert.match(media, /extension\.slice\(0, 5\)/, 'document previews must identify
 assert.match(media, /Download/, 'document previews must expose a save or share action');
 assert.match(view, /groupStagedFiles/, 'group chats must support staged media before sending');
 assert.match(view, /groupAttachmentInputRef\.current\?\.click\(\)/, 'group chat composer must expose an attachment picker');
-assert.match(view, /MessagingService\.uploadChatAttachment\(currentUserId, file\)/, 'group chat attachments must use authenticated storage uploads');
+assert.match(view, /MessagingService\\.uploadChatAttachment\\(currentUserId, file, progress =>/, 'group chat attachments must use authenticated progress-aware storage uploads');
 assert.match(view, /attachments: uploadedAttachments/, 'group media must be attached to the persisted group message');
 assert.match(view, /url=\{getAttachmentUrl\(att\)\}/, 'private and community media must resolve refreshed signed URLs');
 assert.match(view, /item\.message_snapshot\?\.attachments[\s\S]*?<TelegramMediaAttachment/, 'Saved Messages must reuse the same media preview renderer');
