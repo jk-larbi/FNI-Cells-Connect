@@ -11,6 +11,7 @@ interface TelegramMediaAttachmentProps {
   sentAt?: string;
   isMine?: boolean;
   isVoiceNote?: boolean;
+  onRetry?: () => void;
 }
 
 const WAVEFORM_BARS = [8, 13, 19, 11, 23, 16, 27, 14, 20, 10, 25, 17, 12, 22, 15, 28, 18, 11, 24, 16, 20, 9, 18, 25, 13, 21, 10, 17, 26, 14, 22, 12, 19, 8, 16, 24];
@@ -31,6 +32,7 @@ export const TelegramMediaAttachment: React.FC<TelegramMediaAttachmentProps> = (
   sentAt,
   isMine = false,
   isVoiceNote = false,
+  onRetry,
 }) => {
   const audioRef = useRef<HTMLAudioElement>(null);
   const [playing, setPlaying] = useState(false);
@@ -49,6 +51,15 @@ export const TelegramMediaAttachment: React.FC<TelegramMediaAttachmentProps> = (
   const isPdf = mime === 'application/pdf' || /\.pdf$/i.test(name);
   const isTextPreview = /\.(txt|csv|log|md|json)$/i.test(name) || mime.startsWith('text/');
   const progress = duration > 0 ? Math.min(100, (currentTime / duration) * 100) : 0;
+  const uploadPending = attachment.uploadStatus === 'pending' || attachment.uploadStatus === 'uploading';
+  const uploadFailed = attachment.uploadStatus === 'failed';
+  const uploadIndicator = () => uploadPending || uploadFailed ? (
+    <div className={'flex items-center gap-2 rounded-lg px-2 py-1.5 text-[10px] ' + (uploadFailed ? 'bg-red-50 text-red-800 dark:bg-red-950/40 dark:text-red-200' : 'bg-slate-100/90 text-slate-700 dark:bg-slate-900/70 dark:text-slate-100')}>
+      <span className="min-w-0 flex-1">{uploadFailed ? 'Upload failed' : attachment.uploadStatus === 'pending' ? 'Preparing…' : 'Uploading ' + Math.max(0, Math.min(100, attachment.uploadProgress || 0)) + '%'}</span>
+      {uploadPending && <span className="h-1.5 w-16 overflow-hidden rounded-full bg-black/15 dark:bg-white/15"><span className="block h-full rounded-full bg-[#267BAA] dark:bg-[#8BB5DC]" style={{ width: Math.max(0, Math.min(100, attachment.uploadProgress || 0)) + '%' }} /></span>}
+      {uploadFailed && onRetry && <button type="button" onClick={event => { event.stopPropagation(); onRetry(); }} className="shrink-0 rounded-md bg-red-700 px-2 py-1 font-bold text-white dark:bg-red-300 dark:text-slate-950">Retry</button>}
+    </div>
+  ) : null;
 
   useEffect(() => {
     const audio = audioRef.current;
@@ -107,6 +118,7 @@ export const TelegramMediaAttachment: React.FC<TelegramMediaAttachmentProps> = (
       <button type="button" onClick={() => onOpenImage(url, name)} aria-label={'Open image ' + name} className="block relative max-w-full overflow-hidden rounded-xl bg-black/5 dark:bg-black/20 cursor-zoom-in">
         <img src={url} alt={name} loading="lazy" className="block max-w-full max-h-[420px] w-auto h-auto object-contain" />
         <span className="absolute bottom-2 right-2 rounded-full bg-black/60 px-2 py-1 text-[10px] text-white">{sentAt || 'View photo'}</span>
+        {uploadIndicator() && <span className="absolute bottom-2 left-2 right-20">{uploadIndicator()}</span>}
       </button>
     );
   }
@@ -115,6 +127,7 @@ export const TelegramMediaAttachment: React.FC<TelegramMediaAttachmentProps> = (
     return (
       <div className="w-full max-w-[min(100%,420px)] overflow-hidden rounded-xl bg-black">
         <video src={url} controls playsInline preload="metadata" className="block max-h-[420px] w-full object-contain" />
+        {uploadIndicator() && <div className="px-2 pt-2">{uploadIndicator()}</div>}
         <div className="flex items-center justify-between gap-2 px-3 py-2 text-[11px] text-white/85"><span className="min-w-0 truncate">{name}</span><button type="button" onClick={save} className="shrink-0 inline-flex items-center gap-1 hover:text-white"><Download className="h-3.5 w-3.5" /> Save</button></div>
       </div>
     );
@@ -137,6 +150,7 @@ export const TelegramMediaAttachment: React.FC<TelegramMediaAttachmentProps> = (
           </div>
           <button type="button" onClick={() => setSpeed(value => value >= 2 ? 1 : value === 1 ? 1.5 : 2)} className="shrink-0 rounded-md bg-[#D4E6F4] px-1.5 py-1 text-[10px] font-bold text-[#315B7D] dark:bg-white/10 dark:text-white/90" aria-label={'Playback speed ' + speed + ' times'}>{speed}x</button>
         </div>
+        {uploadIndicator()}
         <div className="mt-2 flex items-center justify-end gap-3 border-t border-[#C9DDED] pt-2 dark:border-white/10">
           {!isVoiceNote && <button type="button" onClick={save} className="inline-flex items-center gap-1 text-[10px] font-semibold text-[#315B7D] hover:text-[#174C70] dark:text-[#8BB5DC] dark:hover:text-white"><Download className="h-3 w-3" /> Save audio</button>}
           {onForward && <button type="button" onClick={event => { event.stopPropagation(); onForward(); }} className="inline-flex items-center gap-1 text-[10px] font-bold text-[#315B7D] hover:text-[#174C70] dark:text-[#8BB5DC] dark:hover:text-white" aria-label="Forward voice message"><Forward className="h-3.5 w-3.5" /> Forward</button>}
@@ -150,7 +164,7 @@ export const TelegramMediaAttachment: React.FC<TelegramMediaAttachmentProps> = (
     <>
       <div className="flex w-full min-w-0 max-w-[min(100%,380px)] items-center gap-3 rounded-xl border border-slate-200/80 bg-white/90 p-3 shadow-sm dark:border-white/10 dark:bg-[#172536]/90">
         <div className="flex h-11 w-11 shrink-0 flex-col items-center justify-center rounded-lg border border-[#D7E5F2] bg-[#EAF3FB] text-[#315B7D] dark:border-[#34485F] dark:bg-[#203247] dark:text-[#B9D7F1]"><FileText className="h-5 w-5" /><span className="mt-0.5 text-[8px] font-extrabold">{extension.slice(0, 5)}</span></div>
-        <div className="min-w-0 flex-1"><p className="truncate text-xs font-semibold text-slate-800 dark:text-slate-100">{name}</p><p className="mt-1 text-[10px] text-slate-500 dark:text-slate-400">{extension} · {attachment.size ? (attachment.size / 1024 / 1024 >= 1 ? (attachment.size / 1024 / 1024).toFixed(1) + ' MB' : Math.max(1, Math.round(attachment.size / 1024)) + ' KB') : 'File'}</p></div>
+        <div className="min-w-0 flex-1"><p className="truncate text-xs font-semibold text-slate-800 dark:text-slate-100">{name}</p><p className="mt-1 text-[10px] text-slate-500 dark:text-slate-400">{extension} · {attachment.size ? (attachment.size / 1024 / 1024 >= 1 ? (attachment.size / 1024 / 1024).toFixed(1) + ' MB' : Math.max(1, Math.round(attachment.size / 1024)) + ' KB') : 'File'}</p>{uploadIndicator()}</div>
         <div className="flex shrink-0 items-center gap-1">
           {canPreview && <button type="button" onClick={() => setPreviewOpen(true)} className="rounded-lg px-2 py-1.5 text-[10px] font-semibold text-[#267BAA] hover:bg-[#EAF3FB] dark:text-[#8BB5DC] dark:hover:bg-white/10">Preview</button>}
           <button type="button" onClick={save} aria-label={'Download ' + name} className="flex h-8 w-8 items-center justify-center rounded-full bg-slate-100 text-slate-600 hover:bg-slate-200 dark:bg-white/10 dark:text-slate-200 dark:hover:bg-white/15"><Download className="h-4 w-4" /></button>
