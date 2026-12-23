@@ -110,3 +110,180 @@ html.dark #root {
   --fni-status-bar: var(--fni-background);
   --fni-navigation-bar: var(--fni-surface-low);
 }
+
+
+/* -------------------------------------------------------------------------
+   DARK MODE REDESIGN — final layer.
+   One warm charcoal surface ladder, warm-white typography and restrained gold.
+   This intentionally overrides legacy blue-heavy/night-slate utility styling.
+   ------------------------------------------------------------------------- */
+html.dark {
+  color-scheme: dark;
+  --fni-primary: #D5B56D;
+  --fni-on-primary: #1C1B17;
+  --fni-primary-container: #3A3325;
+  --fni-on-primary-container: #F2DFAE;
+  --fni-secondary: #C7AD70;
+  --fni-on-secondary: #211E16;
+  --fni-secondary-container: #343024;
+  --fni-on-secondary-container: #E9DDBD;
+  --fni-background: #141719;
+  --fni-on-background: #F1F0EB;
+  --fni-text-primary: #F1F0EB;
+  --fni-secondary-text: #BDBAB2;
+  --fni-text-secondary: #BDBAB2;
+  --fni-disabled-text: #A5A29A;
+  --fni-disabled-surface: #2B2F32;
+  --fni-text-disabled: #A5A29A;
+  --fni-placeholder: #A7A49C;
+  --fni-surface: #202528;
+  --fni-surface-low: #1A1F22;
+  --fni-surface-container: #252A2D;
+  --fni-surface-high: #2B3033;
+  --fni-surface-highest: #363C3F;
+  --fni-on-surface: #F1F0EB;
+  --fni-input-surface: #1B2023;
+  --fni-overlay-surface: #252A2D;
+  --fni-border: #363C3F;
+  --fni-outline: #85877F;
+  --fni-muted: #BDBAB2;
+  --fni-focus: #E4C77F;
+  --fni-success: #91D0A5;
+  --fni-success-container: #20392B;
+  --fni-warning: #E8C77D;
+  --fni-warning-container: #403722;
+  --fni-on-warning-container: #F4E4BC;
+  --fni-error-text: #FFB4AB;
+  --fni-error-surface: #3B2425;
+  --fni-danger: #FFB4AB;
+  --fni-danger-container: #3B2425;
+  --fni-sidebar: #191E21;
+  --fni-header: #191E21;
+  --fni-bubble-outgoing: #3C3425;
+  --fni-on-bubble-outgoing: #F5EBD3;
+  --fni-bubble-incoming: #252A2D;
+  --fni-on-bubble-incoming: #F1F0EB;
+  --fni-status-bar: #141719;
+  --fni-navigation-bar: #191E21;
+}
+
+html.dark,
+html.dark body,
+html.dark #root {
+  background: var(--fni-background) !important;
+  color: var(--fni-on-background) !important;
+}
+
+/* App chrome: keep the sidebar/header calm and consistent, not blue. */
+html.dark #root :is(.fni-app-shell,.fni-admin-stitch-shell,.fni-tutor-stitch-shell,.fni-learning-stitch) {
+  background: var(--fni-background) !important;
+  color: var(--fni-on-background) !important;
+}
+html.dark #root :is(.fni-glass-sidebar,.fni-tutor-stitch-sidebar,.fni-learning-sidebar,.fni-glass-header,.fni-learning-topbar,.mobile-bottom-nav,.fni-tutor-mobile-nav,.fni-learning-mobile-nav) {
+  background: var(--fni-sidebar) !important;
+  color: var(--fni-on-background) !important;
+  border-color: var(--fni-border) !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+}
+html.dark #root :is(.fni-glass-sidebar,.fni-tutor-stitch-sidebar,.fni-learning-sidebar) :is(a,button,[role="button"]) {
+  color: var(--fni-secondary-text) !important;
+}
+html.dark #root :is(.fni-glass-sidebar,.fni-tutor-stitch-sidebar,.fni-learning-sidebar) :is(a[aria-current="page"],button[aria-current="page"],.is-active,[data-active="true"]) {
+  background: var(--fni-primary-container) !important;
+  color: var(--fni-on-primary-container) !important;
+  border-color: var(--fni-border) !important;
+}
+html.dark #root :is(.mobile-bottom-nav,.fni-tutor-mobile-nav,.fni-learning-mobile-nav) :is([aria-current="page"],.is-active) {
+  color: var(--fni-primary) !important;
+}
+
+/* Cards and nested panels use a visible but subtle surface hierarchy. */
+html.dark #root :is(.fni-glass-card,.fni-glass-panel,.fni-learning-card,.fni-section-hub-card,.fni-more-action,.fni-discussion-card,.fni-discussion-reply,.fni-stitch-assignment,.fni-la-kpi,.fni-la-module-card,.fni-la-chart-card,.fni-la-alerts,.fni-la-table-wrap,.fni-lt-panel,.fni-lt-module-card) {
+  background: var(--fni-surface) !important;
+  color: var(--fni-on-surface) !important;
+  border-color: var(--fni-border) !important;
+  box-shadow: none !important;
+}
+html.dark #root :is(.fni-section-hub-header,.fni-more-header,.fni-learning-topbar) {
+  background: var(--fni-sidebar) !important;
+  color: var(--fni-on-background) !important;
+  border-color: var(--fni-border) !important;
+}
+
+/* Neutralise light utility surfaces without changing media or status colours. */
+html.dark #root :is(.bg-white,.bg-white\\/90,.bg-white\\/95,.bg-gray-50,.bg-gray-100,.bg-slate-50,.bg-slate-100,.bg-canvas,
+  [class~="bg-[#FFFFFF]"],[class~="bg-[#FAFAF8]"],[class~="bg-[#F7F9FC]"],[class~="bg-[#F5F7FA]"],[class~="bg-[#F8FAFC]"],[class~="bg-[#EEF2F7]"],[class~="bg-[#EDF5FC]"]) {
+  background-color: var(--fni-surface-low) !important;
+  border-color: var(--fni-border) !important;
+  color: var(--fni-on-surface) !important;
+}
+html.dark #root :is([class~="bg-[#DCEAF6]"],[class~="bg-[#E9EDF1]"],[class~="bg-[#E9EEF8]"],[class~="bg-[#EBF0F6]"]) {
+  background-color: var(--fni-surface-container) !important;
+  color: var(--fni-on-surface) !important;
+}
+
+/* Legacy navy fills become a restrained gold action; no electric-blue blocks. */
+html.dark #root :is([class~="bg-[#142B4A]"],[class~="bg-[#142842]"],[class~="bg-[#203D63]"],[class~="bg-navy-900"],[class~="bg-navy-800"]) {
+  background: var(--fni-primary) !important;
+  border-color: var(--fni-primary) !important;
+  color: var(--fni-on-primary) !important;
+}
+html.dark #root :is([class~="bg-[#142B4A]"],[class~="bg-[#142842]"],[class~="bg-[#203D63]"],[class~="bg-navy-900"],[class~="bg-navy-800"]) :is(span,svg,strong,p) {
+  color: var(--fni-on-primary) !important;
+}
+
+/* Legacy dark ink and low-contrast grey labels are remapped by meaning. */
+html.dark #root :is(.text-black,.text-slate-950,.text-slate-900,.text-slate-800,.text-gray-950,.text-gray-900,.text-gray-800,
+  [class~="text-[#111827]"],[class~="text-[#142B4A]"],[class~="text-[#142842]"],[class~="text-[#182230]"],[class~="text-[#203D63]"],[class~="text-[#2B3947]"],[class~="text-[#354454]"]) {
+  color: var(--fni-on-surface) !important;
+}
+html.dark #root :is(.text-slate-700,.text-slate-600,.text-slate-500,.text-gray-700,.text-gray-600,.text-gray-500,
+  [class~="text-[#667085]"],[class~="text-[#5A6B7C]"],[class~="text-[#64748B]"],[class~="text-[#536273]"],[class~="text-[#718096]"],[class~="text-[#7A8795]"],[class~="text-[#98A2B3]"],[class~="text-[#475467]"]) {
+  color: var(--fni-secondary-text) !important;
+}
+html.dark #root :is([class~="text-[#8E6C23]"],[class~="text-[#C6A45A]"],[class~="text-[#A88743]"],[class~="text-[#E5B85C]"],[class~="text-[#D9BD7B]"]) {
+  color: var(--fni-primary) !important;
+}
+
+/* Inputs, menus, dialogs and tables share the same surface grammar. */
+html.dark #root :is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]),select,textarea) {
+  background: var(--fni-input-surface) !important;
+  color: var(--fni-on-surface) !important;
+  border-color: var(--fni-border) !important;
+  caret-color: var(--fni-on-surface);
+}
+html.dark #root :is(input,textarea)::placeholder { color: var(--fni-placeholder) !important; opacity: 1 !important; }
+html.dark #root select option { background: var(--fni-overlay-surface) !important; color: var(--fni-on-surface) !important; }
+html.dark #root :is([role="dialog"],[role="alertdialog"],[role="menu"],[role="listbox"],[data-radix-popper-content-wrapper] > div) {
+  background: var(--fni-overlay-surface) !important;
+  color: var(--fni-on-surface) !important;
+  border-color: var(--fni-border) !important;
+}
+html.dark #root table thead { background: var(--fni-surface-container) !important; color: var(--fni-secondary-text) !important; }
+html.dark #root table tbody tr { background: var(--fni-surface-low) !important; color: var(--fni-on-surface) !important; }
+html.dark #root table tbody tr:hover { background: var(--fni-surface-container) !important; }
+html.dark #root table :is(th,td) { border-color: var(--fni-border) !important; }
+
+/* Chat uses warm charcoal incoming bubbles and a subtle bronze outgoing tint. */
+html.dark #root :is(.fni-bubble-incoming,[data-message-direction="incoming"]) {
+  background: var(--fni-bubble-incoming) !important;
+  color: var(--fni-on-bubble-incoming) !important;
+}
+html.dark #root :is(.fni-bubble-outgoing,[data-message-direction="outgoing"]) {
+  background: var(--fni-bubble-outgoing) !important;
+  color: var(--fni-on-bubble-outgoing) !important;
+}
+html.dark #root :is(.fni-bubble-incoming,.fni-bubble-outgoing) :is(p,span,time,small) {
+  color: inherit !important;
+}
+html.dark #root :is(button,input,select,textarea):disabled {
+  background: var(--fni-disabled-surface) !important;
+  color: var(--fni-disabled-text) !important;
+  border-color: var(--fni-border) !important;
+  opacity: 1 !important;
+}
+html.dark #root :is(button,a,[role="button"]):focus-visible {
+  outline: 2px solid var(--fni-focus) !important;
+  outline-offset: 2px;
+}
