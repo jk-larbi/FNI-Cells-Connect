@@ -3894,6 +3894,11 @@ export const MessagingView: React.FC<MessagingViewProps> = ({
         ConversationCacheService.appendMessage(currentUser.id, convId, optimisticMsg);
       }
 
+      // Release the composer as soon as the optimistic bubble is mounted. Upload
+      // continues independently so the next text/media message is not held behind it.
+      setIsSending(false);
+      isSubmittingRef.current = false;
+
       // 3. Upload attachments if present
       const uploadedAttachments: ChatAttachment[] = await Promise.all(
         stagedFilesSnapshot.map((file, index) => MessagingService.uploadChatAttachment(currentUser.id, file, progress => {
@@ -3901,9 +3906,13 @@ export const MessagingView: React.FC<MessagingViewProps> = ({
             ? { ...attachment, uploadStatus: 'uploading' as const, uploadProgress: progress }
             : attachment);
           if (selectedChatId === 'community') {
-            setCommunityMessages(previous => previous.map(message => message.id === optimisticId ? { ...message, attachments: nextAttachments } : message));
+            setCommunityMessages(previous => previous.map(message => message.id === optimisticId
+              ? { ...message, attachments: (message.attachments || []).map((attachment, attachmentIndex) => attachmentIndex === index ? { ...attachment, uploadStatus: 'uploading' as const, uploadProgress: progress } : attachment) }
+              : message));
           } else {
-            setPrivateMessages(previous => previous.map(message => message.id === optimisticId ? { ...message, attachments: nextAttachments } : message));
+            setPrivateMessages(previous => previous.map(message => message.id === optimisticId
+              ? { ...message, attachments: (message.attachments || []).map((attachment, attachmentIndex) => attachmentIndex === index ? { ...attachment, uploadStatus: 'uploading' as const, uploadProgress: progress } : attachment) }
+              : message));
           }
         }))
       );
