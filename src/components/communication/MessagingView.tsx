@@ -3813,13 +3813,13 @@ export const MessagingView: React.FC<MessagingViewProps> = ({
     }
   };
 
-  const handleSendMessage = async (e?: React.FormEvent, contentOverride?: string, filesOverride?: File[]) => {
+  const handleSendMessage = async (e?: React.FormEvent, contentOverride?: string, filesOverride?: File[], isRetry = false) => {
     if (e) e.preventDefault();
     if (!selectedChatId) return;
 
     // Prevent duplicate rapid submissions (double-click, fast Enter key repeat)
     const now = Date.now();
-    if (now - lastSendTimestampRef.current < 250) {
+    if (!isRetry && now - lastSendTimestampRef.current < 250) {
       return;
     }
     if (isSending || isSubmittingRef.current) {
@@ -6017,7 +6017,7 @@ export const MessagingView: React.FC<MessagingViewProps> = ({
                                     if (selectedChatId === 'community') setCommunityMessages(previous => previous.filter(message => message.id !== msg.id));
                                     else setPrivateMessages(previous => previous.filter(message => message.id !== msg.id));
                                     setSendError(null);
-                                    void handleSendMessage(undefined, retry.content, retry.files);
+                                    void handleSendMessage(undefined, retry.content, retry.files, true);
                                   } : undefined}
                                   onForward={() => {
                                     setForwardTargetMessage(msg);
