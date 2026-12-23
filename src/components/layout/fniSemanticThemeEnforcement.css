@@ -67,7 +67,13 @@
   opacity: 1;
 }
 
-#root :is([role="dialog"],[role="alertdialog"],[role="menu"],[role="listbox"],.fni-glass-card,.fni-glass-panel) {
+#root :is([role="dialog"],[role="alertdialog"],[role="menu"],[role="listbox"]) {
+  background-color: var(--fni-overlay-surface);
+  color: var(--fni-on-surface);
+}
+
+#root :is(.fni-glass-card,.fni-glass-panel) {
+  background-color: var(--fni-surface);
   color: var(--fni-on-surface);
 }
 
