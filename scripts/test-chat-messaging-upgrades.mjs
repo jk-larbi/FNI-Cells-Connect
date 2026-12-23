@@ -17,7 +17,7 @@ assert.match(supabase, /createSignedUrl\(objectPath, 60 \* 60 \* 24\)/, 'private
 assert.match(supabase, /pdf: 'application\/pdf'/, 'PDF uploads must receive a reliable MIME type when the picker omits one');
 assert.match(supabase, /m4a: 'audio\/mp4'/, 'M4A audio uploads must receive a reliable MIME type');
 assert.match(supabase, /Could not upload \$\{file\.name \|\| 'attachment'\}: \$\{detail\}/, 'storage failures must preserve the real upload error for the sender');
-assert.match(supabase, /cacheControl: '3600'/, 'chat uploads must set stable cache metadata');
+assert.match(supabase, /setRequestHeader\\('cache-control', 'max-age=3600'\\)/, 'chat uploads must set stable cache metadata');
 assert.match(view, /const queueChatAttachments = \(files: FileList \| null\)/, 'all private chat pickers must share one file-queue path');
 assert.match(view, /queueChatAttachments\(e\.currentTarget\.files\)/, 'document and audio picker changes must stage selected files');
 assert.match(view, /exceeds the 50 MB attachment limit/, 'oversized attachments must be rejected before sending');
