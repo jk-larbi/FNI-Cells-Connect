@@ -948,7 +948,7 @@ export class SupabaseService {
 
       // Persist the stable private Storage object path, never a short-lived signed URL.
       // Each recipient resolves a fresh signed URL when rendering the attachment.
-      return { name: file.name || safeName, path, mimeType: uploadMimeType, size: uploadFile.size };
+      return { name: uploadFile.name || safeName, path, mimeType: uploadMimeType, size: uploadFile.size };
     } catch (storageErr: any) {
       console.error('Supabase chat media upload failed:', {
         name: file.name,
