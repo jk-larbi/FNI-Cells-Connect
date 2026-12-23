@@ -1,21 +1,21 @@
 /* FNI dark appearance, shared by the authenticated Administrator and Tutor.
    Keep the theme opt-in through ThemeContext; light and public pages are unchanged. */
 html.dark #root .fni-app-shell.fni-portal-stitch-shell {
-  --portal-night-canvas: #0f172a;
-  --portal-night-chrome: #162237;
-  --portal-night-surface: #1e293b;
-  --portal-night-inset: #111c2e;
-  --portal-night-raised: #263650;
-  --portal-night-line: #334761;
-  --portal-night-control: #526984;
-  --portal-night-ink: #f8fafc;
-  --portal-night-muted: #b7c5d7;
-  --portal-night-gold: #d9bd7b;
-  --portal-night-blue: #92bce8;
-  --portal-night-good: #82d5ac;
-  --portal-night-warm: #3c301c;
-  --portal-night-warm-ink: #f0ce90;
-  --portal-night-on-gold: #14243a;
+  --portal-night-canvas: var(--fni-background);
+  --portal-night-chrome: var(--fni-surface-low);
+  --portal-night-surface: var(--fni-surface);
+  --portal-night-inset: var(--fni-input-surface);
+  --portal-night-raised: var(--fni-surface-high);
+  --portal-night-line: var(--fni-border);
+  --portal-night-control: var(--fni-outline);
+  --portal-night-ink: var(--fni-on-surface);
+  --portal-night-muted: var(--fni-secondary-text);
+  --portal-night-gold: var(--fni-secondary);
+  --portal-night-blue: var(--fni-primary);
+  --portal-night-good: var(--fni-success);
+  --portal-night-warm: var(--fni-warning-container);
+  --portal-night-warm-ink: var(--fni-warning);
+  --portal-night-on-gold: var(--fni-on-secondary);
   color: var(--portal-night-ink);
 }
 
