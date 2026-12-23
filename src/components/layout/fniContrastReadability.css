@@ -53,7 +53,7 @@ html:not(.dark) #root :is(
   .bg-gray-50,.bg-gray-100,[role="dialog"],[role="menu"],[role="listbox"],
   .fni-glass-card,.fni-glass-panel,.fni-learning-card,.fni-section-hub-card,
   .fni-more-action,.fni-discussion-card,.fni-stitch-assignment
-) :is(.text-white,.text-slate-50,.text-gray-50,[class~="text-[#FFFFFF]"],[class~="text-[#fff]"]) {
+) :is(.text-white,.text-slate-50,.text-gray-50,[class~="text-[#FFFFFF]"],[class~="text-[#fff]"]):not(button):not(button *):not([role="button"]):not([role="button"] *) {
   color: var(--fni-text-primary, #34465A) !important;
 }
 html:not(.dark) #root :is(input,select,textarea) {
