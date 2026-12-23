@@ -241,3 +241,6 @@ html:not(.dark) #root .fni-quiet-time-hero button.bg-white\/10 {
 #root :is([role="alert"],.text-error,.text-red-600,.text-red-700,.text-red-800) {
   color: var(--fni-error-text, #BA1A1A);
 }
+#root [role="alert"] {
+  background-color: var(--fni-error-surface, #FFDAD6);
+}
