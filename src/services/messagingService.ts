@@ -964,6 +964,7 @@ export class MessagingService {
     replyTo?: MessageReply;
     mentions?: string[];
     attachments?: ChatAttachment[];
+    createdAt?: string;
   }): Promise<PrivateMessage> {
     if (data.recipientUid === 'admin' && data.senderRole !== 'tutor') {
       throw new Error('Only tutors can send to the shared FNI Leadership inbox.');
@@ -986,7 +987,7 @@ export class MessagingService {
     }
 
     const id = `pmsg-${Date.now()}-${Math.floor(Math.random() * 1000)}`;
-    const nowIso = new Date().toISOString();
+    const nowIso = data.createdAt || new Date().toISOString();
 
     const msg: PrivateMessage = {
       id,
@@ -1378,9 +1379,10 @@ export class MessagingService {
     mentions?: string[];
     groupId?: string;
     attachments?: ChatAttachment[];
+    createdAt?: string;
   }): Promise<CommunityMessage> {
     const id = `cmsg-${Date.now()}-${Math.floor(Math.random() * 1000)}`;
-    const nowIso = new Date().toISOString();
+    const nowIso = data.createdAt || new Date().toISOString();
 
     const msg: CommunityMessage = {
       id,
