@@ -1,0 +1,95 @@
+/* Final semantic theme enforcement.
+   This stylesheet is intentionally imported last, after feature and portal CSS.
+   Keep body copy tied to the semantic foreground for the surface it sits on.
+   Branded actions, call controls and explicit status colors retain their own tokens. */
+
+#root {
+  color: var(--fni-on-background);
+  background-color: var(--fni-background);
+}
+
+#root :is(.text-slate-950,.text-slate-900,.text-slate-800,.text-gray-950,.text-gray-900,.text-gray-800,
+  [class~="text-[#142B4A]"],[class~="text-[#142842]"],[class~="text-[#182230]"],
+  [class~="text-[#203D63]"],[class~="text-[#2B3947]"],[class~="text-[#354454]"]) {
+  color: var(--fni-on-surface) !important;
+}
+
+#root :is(.text-slate-700,.text-slate-600,.text-gray-700,.text-gray-600,
+  [class~="text-[#667085]"],[class~="text-[#5A6B7C]"],[class~="text-[#64748B]"],
+  [class~="text-[#536273]"],[class~="text-[#718096]"],[class~="text-[#7A8795]"]) {
+  color: var(--fni-secondary-text) !important;
+}
+
+#root :is(.text-slate-500,.text-slate-400,.text-gray-500,.text-gray-400,
+  .text-muted,.text-secondary,.text-disabled) {
+  color: var(--fni-disabled-text) !important;
+}
+
+#root :is(.text-red-500,.text-red-600,.text-red-700,.text-red-800,
+  .text-rose-500,.text-rose-600,.text-rose-700) {
+  color: var(--fni-error-text) !important;
+}
+
+#root :is(.text-green-500,.text-green-600,.text-green-700,.text-emerald-400,
+  .text-emerald-500,.text-emerald-600,.text-emerald-700) {
+  color: var(--fni-success) !important;
+}
+
+#root :is(.text-amber-500,.text-amber-600,.text-amber-700,.text-yellow-600,.text-orange-600) {
+  color: var(--fni-warning) !important;
+}
+
+#root :is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]),select,textarea) {
+  color: var(--fni-on-surface);
+  background-color: var(--fni-input-surface);
+  border-color: var(--fni-border);
+}
+
+#root :is(input,textarea)::placeholder {
+  color: var(--fni-placeholder) !important;
+  opacity: 1;
+}
+
+#root :is(button,input,select,textarea):disabled {
+  color: var(--fni-disabled-text) !important;
+  background-color: var(--fni-disabled-surface);
+  opacity: 1;
+}
+
+#root :is([role="dialog"],[role="alertdialog"],[role="menu"],[role="listbox"],.fni-glass-card,.fni-glass-panel) {
+  color: var(--fni-on-surface);
+}
+
+#root .fni-bubble-outgoing {
+  color: var(--fni-on-bubble-outgoing);
+  background-color: var(--fni-bubble-outgoing);
+}
+
+#root .fni-bubble-incoming {
+  color: var(--fni-on-bubble-incoming);
+  background-color: var(--fni-bubble-incoming);
+}
+
+html:not(.dark) {
+  color-scheme: light;
+}
+
+html.dark {
+  color-scheme: dark;
+}
+
+html:not(.dark) body,
+html:not(.dark) #root {
+  color: var(--fni-on-background);
+}
+
+html.dark body,
+html.dark #root {
+  color: var(--fni-on-background);
+}
+
+/* Native app shell reads these same semantic values through ThemeContext. */
+:root {
+  --fni-status-bar: var(--fni-background);
+  --fni-navigation-bar: var(--fni-surface-low);
+}
