@@ -1223,7 +1223,7 @@ const GroupChatConversation: React.FC<GroupChatConversationProps> = ({
               ? { ...message, attachments: (message.attachments || []).map((attachment, attachmentIndex) => attachmentIndex === index
                 ? { ...attachment, uploadStatus: 'uploading' as const, uploadProgress: progress } : attachment) }
               : message));
-          })
+          }, optimisticId + '-' + index, isRetry)
         ));
         const sentAttachments = uploadedAttachments.map((attachment, index) => ({
           ...attachment, localPreviewUrl: localPreviews[index], uploadStatus: 'sent' as const, uploadProgress: 100,
