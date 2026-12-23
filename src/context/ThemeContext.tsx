@@ -61,6 +61,14 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     document.documentElement.classList.toggle('dark', activeTheme === 'dark');
     document.documentElement.style.colorScheme = activeTheme;
     document.documentElement.dataset.theme = activeTheme;
+    const statusBarColor = getComputedStyle(document.documentElement).getPropertyValue('--fni-status-bar').trim();
+    let themeColorMeta = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
+    if (!themeColorMeta) {
+      themeColorMeta = document.createElement('meta');
+      themeColorMeta.name = 'theme-color';
+      document.head.appendChild(themeColorMeta);
+    }
+    themeColorMeta.content = statusBarColor || (activeTheme === 'dark' ? '#101620' : '#F7F8FC');
     try {
       localStorage.setItem('fni-theme-preference', themePreference);
       localStorage.setItem('fni-theme', activeTheme);
