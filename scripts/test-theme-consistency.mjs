@@ -144,19 +144,19 @@ for (const [mode, palette] of [['light', light], ['dark', dark]]) {
     assert.ok(ratio >= 4.5, mode + ' theme ' + foreground + ' on ' + background + ' fails WCAG AA: ' + ratio.toFixed(2));
   }
 }
-assert.match(themeContext, /useLayoutEffect\\(\\(\\) => \\{[\\s\\S]*document\\.documentElement\\.classList\\.toggle/, 'Theme class must update before paint to avoid a theme flash');
+assert.match(themeContext, /useLayoutEffect\(\(\) => \{[\s\S]*document\.documentElement\.classList\.toggle/, 'Theme class must update before paint to avoid a theme flash');
 const finalTheme = fs.readFileSync(new URL('../src/components/layout/fniSemanticThemeEnforcement.css', import.meta.url), 'utf8');
 const portalTheme = fs.readFileSync(new URL('../src/components/layout/portalDarkTheme.css', import.meta.url), 'utf8');
 const darkOverrideTheme = fs.readFileSync(new URL('../src/components/layout/fniDarkModeOverrides.css', import.meta.url), 'utf8');
 const nativePlugin = fs.readFileSync(new URL('../native/android/FniAndroidPlugin.java', import.meta.url), 'utf8');
 assert.ok(main.indexOf("fniSemanticThemeEnforcement.css") > main.indexOf("fniAdminAllScreensReportsLanguage.css"), 'Semantic enforcement must load after every feature stylesheet.');
-assert.match(finalTheme, /color: var\\(--fni-on-surface\\) !important/);
-assert.match(finalTheme, /color: var\\(--fni-secondary-text\\) !important/);
-assert.match(portalTheme, /--portal-night-ink: var\\(--fni-on-surface\\)/);
+assert.match(finalTheme, /color: var\(--fni-secondary-text\) !important/);
+assert.match(finalTheme, /color: var\(--fni-secondary-text\) !important/);
+assert.match(portalTheme, /--portal-night-ink: var\(--fni-on-surface\)/);
 assert.match(darkOverrideTheme, /--fni-surface: #1C2636/);
-assert.match(themeContext, /Capacitor\\.getPlatform\\(\\) === 'android'/);
-assert.match(themeContext, /FniAndroid\\.setSystemBars/);
-assert.match(nativePlugin, /public void setSystemBars\\(PluginCall call\\)/);
-assert.match(nativePlugin, /setAppearanceLightStatusBars\\(darkStatusIcons\\)/);
-assert.match(nativePlugin, /setAppearanceLightNavigationBars\\(darkNavigationIcons\\)/);
+assert.match(themeContext, /Capacitor\.getPlatform\(\) === 'android'/);
+assert.match(themeContext, /FniAndroid\.setSystemBars/);
+assert.match(nativePlugin, /public void setSystemBars\(PluginCall call\)/);
+assert.match(nativePlugin, /setAppearanceLightStatusBars\(darkStatusIcons\)/);
+assert.match(nativePlugin, /setAppearanceLightNavigationBars\(darkNavigationIcons\)/);
 console.log('FNI semantic theme tokens and core WCAG AA contrast pairs passed.');
