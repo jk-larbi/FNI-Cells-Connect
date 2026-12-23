@@ -160,3 +160,13 @@ assert.match(nativePlugin, /public void setSystemBars\(PluginCall call\)/);
 assert.match(nativePlugin, /setAppearanceLightStatusBars\(darkStatusIcons\)/);
 assert.match(nativePlugin, /setAppearanceLightNavigationBars\(darkNavigationIcons\)/);
 console.log('FNI semantic theme tokens and core WCAG AA contrast pairs passed.');
+
+
+// Warm charcoal / restrained-gold redesign must be the final effective dark palette.
+for (const token of ['--fni-primary: #D5B56D','--fni-background: #141719','--fni-surface: #202528','--fni-secondary-text: #BDBAB2','--fni-bubble-outgoing: #3C3425']) {
+  assert.ok(finalTheme.includes(token), 'Dark redesign is missing ' + token);
+}
+assert.match(finalTheme, /html\\.dark #root :is\\(\\.fni-glass-sidebar[\\s\\S]*background: var\\(--fni-sidebar\\)/);
+assert.match(finalTheme, /Legacy navy fills become a restrained gold action/);
+assert.match(finalTheme, /Chat uses warm charcoal incoming bubbles and a subtle bronze outgoing tint/);
+console.log('FNI warm charcoal dark-mode redesign regression checks passed.');
