@@ -578,3 +578,18 @@ assert.match(channelMigration, /private\.is_fni_admin\(\)/, 'channel creation an
 assert.match(channelMigration, /fni_channel_messages_admin_publish/, 'only channel admins may publish channel posts');
 assert.match(channelMigration, /alter publication supabase_realtime add table public\.fni_channel_messages/i, 'channel posts must be available to Realtime');
 console.log('FNI Telegram-style broadcast channel regression checks passed.');
+
+
+// Optimistic local media rendering, asynchronous uploads, and retry regression coverage.
+assert.match(view, /optimisticLocalPreviews/, 'media must have local object URLs before network upload begins');
+assert.match(view, /uploadStatus: 'pending'/, 'optimistic media must expose a pending state');
+assert.match(view, /uploadStatus: 'failed'/, 'failed media must retain a visible failed state');
+assert.match(view, /failedMediaRetryRef/, 'failed optimistic media must retain its retry payload');
+assert.match(view, /onRetry=\{att\.uploadStatus === 'failed'/, 'failed media bubbles must expose a retry action');
+assert.match(view, /Upload continues independently so the next text\/media message is not held behind it/, 'the composer must unlock while the background upload continues');
+assert.match(view, /groupOptimisticUrlsRef/, 'group media must use managed local preview URLs');
+assert.match(media, /Uploading '\s*\+ Math\.max/, 'media renderer must display upload percentage');
+assert.match(media, /Upload failed/, 'media renderer must display a failed state');
+assert.match(supabase, /new XMLHttpRequest\(\)/, 'Storage uploads must use a progress-capable asynchronous transport');
+assert.match(supabase, /request\.upload\.addEventListener\('progress'/, 'Storage upload must report actual byte progress');
+assert.match(supabase, /prepareChatUploadFile/, 'large supported images must be resized/compressed before upload');
