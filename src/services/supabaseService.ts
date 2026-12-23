@@ -866,7 +866,7 @@ export class SupabaseService {
     }
   }
 
-  static async uploadChatAttachment(userUid: string, file: File, onProgress?: (progress: number) => void): Promise<{ name: string; path: string; mimeType: string; size: number }> {
+  static async uploadChatAttachment(userUid: string, file: File, onProgress?: (progress: number) => void, uploadKey?: string, isRetry = false): Promise<{ name: string; path: string; mimeType: string; size: number }> {
     const extension = file.name.split('.').pop()?.toLowerCase() || '';
     const extensionMime: Record<string, string> = {
       jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png', gif: 'image/gif',
@@ -912,9 +912,19 @@ export class SupabaseService {
     const uploadMimeType = uploadFile.type || mimeType;
     const safeName = (uploadFile.name || file.name || 'attachment').replace(/[^a-zA-Z0-9._-]/g, '_').slice(-90) || 'attachment';
     // Storage RLS scopes the first path segment to auth.uid(), not the profile display ID.
-    const path = `${authUid}/${crypto.randomUUID()}-${safeName}`;
+    const stableKey = uploadKey ? uploadKey.replace(/[^a-zA-Z0-9._-]/g, '_').slice(-80) : crypto.randomUUID();
+    const objectName = `${stableKey}-${safeName}`;
+    const path = `${authUid}/${objectName}`;
 
     try {
+      let alreadyUploaded = false;
+      if (uploadKey && isRetry) {
+        const { data: existingObjects, error: listError } = await supabase.storage.from('fni-chat-media').list(authUid, { search: objectName });
+        alreadyUploaded = !listError && Boolean(existingObjects?.some(object => object.name === objectName));
+      }
+      if (alreadyUploaded) {
+        onProgress?.(100);
+      } else {
       await new Promise<void>((resolve, reject) => {
         const encodedPath = path.split('/').map(segment => encodeURIComponent(segment)).join('/');
         const request = new XMLHttpRequest();
@@ -941,6 +951,7 @@ export class SupabaseService {
         request.addEventListener('abort', () => reject(new Error('Attachment upload was cancelled.')));
         request.send(uploadFile);
       });
+      }
 
       // Persist the stable private Storage object path, never a short-lived signed URL.
       // Each recipient resolves a fresh signed URL when rendering the attachment.
