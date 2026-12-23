@@ -4001,6 +4001,7 @@ export const MessagingView: React.FC<MessagingViewProps> = ({
           mentions: mentionsSnapshot.length > 0 ? mentionsSnapshot : undefined,
           attachments: uploadedAttachments.length > 0 ? uploadedAttachments : undefined,
           createdAt: nowIso,
+          id: optimisticId,
         });
       }
 
@@ -6015,8 +6016,14 @@ export const MessagingView: React.FC<MessagingViewProps> = ({
                                     const retry = failedMediaRetryRef.current[msg.id];
                                     if (!retry || retry.chatId !== selectedChatId) return;
                                     delete failedMediaRetryRef.current[msg.id];
-                                    if (selectedChatId === 'community') setCommunityMessages(previous => previous.filter(message => message.id !== msg.id));
-                                    else setPrivateMessages(previous => previous.filter(message => message.id !== msg.id));
+                                    if (selectedChatId === 'community') {
+                                      setCommunityMessages(previous => previous.filter(message => message.id !== msg.id));
+                                      ConversationCacheService.removeMessage(currentUser.id, 'community', msg.id);
+                                    } else {
+                                      setPrivateMessages(previous => previous.filter(message => message.id !== msg.id));
+                                      const conversationId = selectedChatId === 'saved_messages' ? currentUser.id : selectedChatId;
+                                      ConversationCacheService.removeMessage(currentUser.id, conversationId, msg.id);
+                                    }
                                     setSendError(null);
                                     void handleSendMessage(undefined, retry.content, retry.files, true, retry.messageId);
                                   } : undefined}
