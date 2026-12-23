@@ -431,7 +431,7 @@ assert.match(view, /pauseGroupVoiceRecording/, 'group voice recordings must supp
 assert.match(view, /resumeGroupVoiceRecording/, 'group voice recordings must support resuming');
 assert.match(view, /cancelGroupVoiceRecording/, 'group voice recordings must be discardable without upload');
 assert.match(view, /finishGroupVoiceRecording/, 'group voice recordings must have an explicit send action');
-assert.match(view, /MessagingService\.uploadChatAttachment\(currentUserId, file\)/, 'group voice notes must use authenticated private media storage');
+assert.match(view, /Reuse the same optimistic group-message pipeline as picked audio files/, 'group voice notes must use optimistic upload and send flow');
 assert.match(view, /messageType: 'voice'/, 'recorded audio must be persisted as a voice message');
 assert.match(view, /content: `🎤 Voice Note \(\$\{duration\}\)`/, 'group voice notes must retain their duration in the message record');
 assert.match(view, /MessagingService\.sendGroupChatMessage\(\{[\s\S]*?messageType: 'voice',[\s\S]*?attachments: \[attachment\]/, 'group voice notes must be saved as persistent group messages');
