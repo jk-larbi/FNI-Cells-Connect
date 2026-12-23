@@ -45,6 +45,7 @@ html.dark {
   --fni-success-container: #163D2A;
   --fni-warning: #EEC068;
   --fni-warning-container: #5D4200;
+  --fni-on-warning-container: #FFEFD7;
   --fni-danger: #FFB4AB;
   --fni-danger-container: #93000A;
   --fni-on-danger-container: #FFDAD6;
