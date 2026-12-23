@@ -433,10 +433,10 @@ assert.match(view, /cancelGroupVoiceRecording/, 'group voice recordings must be 
 assert.match(view, /finishGroupVoiceRecording/, 'group voice recordings must have an explicit send action');
 assert.match(view, /Reuse the same optimistic group-message pipeline as picked audio files/, 'group voice notes must use optimistic upload and send flow');
 assert.match(view, /messageType: 'voice'/, 'recorded audio must be persisted as a voice message');
-assert.match(view, /content: `🎤 Voice Note \(\$\{duration\}\)`/, 'group voice notes must retain their duration in the message record');
-assert.match(view, /void send\(undefined, `🎤 Voice Note \(\$\{duration\}\)`, \[file\]\)/, 'group voice notes must use the optimistic group media pipeline');
+assert.match(view, /void send\(undefined, `🎤 Voice Note \(\$\{duration\}\)`, \[file\], undefined, true\)/, 'group voice notes must preserve duration while using the optimistic media pipeline');
+assert.match(view, /isVoiceNote=\{message\.message_type === 'voice' \|\| message\.content\?\.startsWith\('🎤 Voice Note'\)\}/, 'group voice notes must render through the custom audio player');
 assert.match(view, /groupAttachmentUrls\[attachment\.path\]/, 'group audio playback must use refreshed signed URLs');
-assert.match(view, /<TelegramMediaAttachment[\s\S]*?isVoiceNote=\{message\.message_type === 'voice'\}/, 'group voice notes must render through the custom audio player');
+assert.match(view, /message\.content\?\.startsWith\('🎤 Voice Note'\)/, 'voice-note captions must remain detectable when the message type is audio');
 assert.match(view, /aria-label="Record group voice note"/, 'the group composer must expose a clearly labelled record action');
 console.log('Persistent group voice-note recording, upload, playback and discard regression checks passed.');
 
