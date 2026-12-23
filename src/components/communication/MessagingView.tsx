@@ -4330,35 +4330,10 @@ export const MessagingView: React.FC<MessagingViewProps> = ({
           const voiceActivityRecipientUid = selectedChatId === 'community' || selectedChatId === 'saved_messages' ? '' : selectedChatId;
           if (voiceActivityRecipientUid) broadcastChatActivity(voiceActivityRecipientUid, { kind: 'uploading', mediaType: 'audio' });
 
-          // Use the same authenticated Supabase attachment pipeline as other chat media.
-          // It handles storage upload and its supported fallback; do not duplicate large data URLs here.
-          const attachment = await MessagingService.uploadChatAttachment(currentUser.id, file);
-          if (!attachment?.path) throw new Error('The voice note could not be uploaded. Please try again.');
-
+          // Hand the recorded File to the shared optimistic pipeline so the voice note
+          // appears immediately with its local audio preview and byte-level progress.
           const content = `🎤 Voice Note (${formattedDuration})`;
-          if (selectedChatId === 'community') {
-            await MessagingService.sendCommunityMessage({
-              senderUid: currentUser.id,
-              senderName: currentUser.full_name || 'FNI Leader',
-              senderRole: currentUser.role,
-              cellName: currentUser.cell_name,
-              content,
-              attachments: [attachment],
-            });
-          } else {
-            const recipientUid = selectedChatId === 'saved_messages' ? currentUser.id : selectedChatId;
-            const recipient = allMembers.find(member => member.id === recipientUid);
-            await MessagingService.sendPrivateMessage({
-              senderUid: currentUser.id,
-              senderName: currentUser.full_name || 'FNI Leader',
-              senderRole: currentUser.role,
-              recipientUid,
-              recipientName: recipient?.full_name || 'FNI Member',
-              content,
-              attachments: [attachment],
-            });
-          }
-          await loadActiveMessages();
+          void handleSendMessage(undefined, content, [file], true);
         } catch (error: any) {
           console.error('Voice note send failed:', error);
           setSendError(error?.message || 'Your voice note could not be sent. Please try again.');
