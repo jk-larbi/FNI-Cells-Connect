@@ -127,6 +127,9 @@ function contrast(foreground, background) {
 const light = tokensFrom(tokenBlock(':root {'));
 const dark = tokensFrom(tokenBlock('html.dark {'));
 const requiredSemanticTokens = ['fni-background','fni-on-background','fni-surface','fni-on-surface','fni-on-primary','fni-secondary-text','fni-disabled-text','fni-disabled-surface','fni-error-text','fni-error-surface','fni-placeholder','fni-bubble-outgoing','fni-on-bubble-outgoing','fni-bubble-incoming','fni-on-bubble-incoming','fni-input-surface'];
+assert.notEqual(light['fni-surface'], light['fni-background'], 'light cards must remain distinct from the page canvas');
+assert.notEqual(dark['fni-surface'], dark['fni-background'], 'dark cards must use charcoal surfaces rather than the page canvas');
+assert.notEqual(dark['fni-surface'], '#000000', 'dark surfaces must not use pure black');
 for (const [mode, palette] of [['light', light], ['dark', dark]]) {
   for (const token of requiredSemanticTokens) assert.ok(palette[token], mode + ' theme is missing --' + token);
   const pairs = [
