@@ -326,7 +326,7 @@ const GroupChatConversation: React.FC<GroupChatConversationProps> = ({
   const groupAttachmentInputRef = useRef<HTMLInputElement>(null);
   const [groupStagedFiles, setGroupStagedFiles] = useState<File[]>([]);
   const groupOptimisticUrlsRef = useRef<Set<string>>(new Set());
-  const groupFailedRetryRef = useRef<Record<string, { files: File[]; content: string; messageId: string; createdAt: string }>>({});
+  const groupFailedRetryRef = useRef<Record<string, { files: File[]; content: string; messageId: string; createdAt: string; messageType: GroupChatMessage['message_type'] }>>({});
   const lastGroupSendAtRef = useRef(0);
   useEffect(() => () => {
     groupOptimisticUrlsRef.current.forEach(url => URL.revokeObjectURL(url));
@@ -1002,7 +1002,7 @@ const GroupChatConversation: React.FC<GroupChatConversationProps> = ({
             type: actualMimeType === 'application/octet-stream' ? 'audio/webm' : actualMimeType,
           });
           // Reuse the same optimistic group-message pipeline as picked audio files.
-          void send(undefined, `🎤 Voice Note (${duration})`, [file], undefined, true);
+          void send(undefined, `🎤 Voice Note (${duration})`, [file], undefined, true, undefined, 'voice');
         } catch (reason) {
           setError(reason instanceof Error ? reason.message : 'The group voice note could not be sent.');
         } finally {
@@ -1176,7 +1176,7 @@ const GroupChatConversation: React.FC<GroupChatConversationProps> = ({
   };
 
 
-  const send = async (event?: React.FormEvent, contentOverride?: string, filesOverride?: File[], messageIdOverride?: string, isRetry = false, createdAtOverride?: string) => {
+  const send = async (event?: React.FormEvent, contentOverride?: string, filesOverride?: File[], messageIdOverride?: string, isRetry = false, createdAtOverride?: string, messageTypeOverride?: GroupChatMessage['message_type']) => {
     event?.preventDefault();
     const content = (contentOverride ?? draft).trim();
     const filesSnapshot = [...(filesOverride ?? groupStagedFiles)];
@@ -1195,8 +1195,8 @@ const GroupChatConversation: React.FC<GroupChatConversationProps> = ({
       size: file.size, uploadStatus: 'pending', uploadProgress: 0, localPreviewUrl: localPreviews[index],
     }));
     const firstMime = filesSnapshot[0]?.type?.toLowerCase() || '';
-    const messageType: GroupChatMessage['message_type'] = firstMime.startsWith('image/') ? 'image'
-      : firstMime.startsWith('video/') ? 'video' : firstMime.startsWith('audio/') ? 'audio' : filesSnapshot.length ? 'document' : 'text';
+    const messageType: GroupChatMessage['message_type'] = messageTypeOverride || (firstMime.startsWith('image/') ? 'image'
+      : firstMime.startsWith('video/') ? 'video' : firstMime.startsWith('audio/') ? 'audio' : filesSnapshot.length ? 'document' : 'text');
     const optimisticMessage: GroupChatMessage = {
       id: optimisticId, group_id: group.id, topic_key: activeTopicKey, sender_uid: currentUserId,
       content, message_type: messageType, reply_to: replySnapshot || null, attachments: optimisticAttachments,
@@ -1240,7 +1240,7 @@ const GroupChatConversation: React.FC<GroupChatConversationProps> = ({
         setMessages(previous => [...previous.filter(message => message.id !== optimisticId && message.id !== saved.id), saved]
           .sort((a, b) => a.created_at.localeCompare(b.created_at)));
       } catch (reason) {
-        groupFailedRetryRef.current[optimisticId] = { files: filesSnapshot, content, messageId: optimisticId, createdAt };
+        groupFailedRetryRef.current[optimisticId] = { files: filesSnapshot, content, messageId: optimisticId, createdAt, messageType };
         setMessages(previous => previous.map(message => message.id === optimisticId
           ? { ...message, attachments: optimisticAttachments.map(attachment => ({ ...attachment, uploadStatus: 'failed' as const })) }
           : message));
@@ -1539,7 +1539,7 @@ const GroupChatConversation: React.FC<GroupChatConversationProps> = ({
                       if (!retry) return;
                       delete groupFailedRetryRef.current[message.id];
                       setMessages(previous => previous.filter(item => item.id !== message.id));
-                      void send(undefined, retry.content, retry.files, retry.messageId, true, retry.createdAt);
+                      void send(undefined, retry.content, retry.files, retry.messageId, true, retry.createdAt, retry.messageType);
                     } : undefined}
                     onForward={() => setForwardMessage(message)}
                   />
