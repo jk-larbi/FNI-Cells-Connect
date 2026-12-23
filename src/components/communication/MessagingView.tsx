@@ -326,7 +326,7 @@ const GroupChatConversation: React.FC<GroupChatConversationProps> = ({
   const groupAttachmentInputRef = useRef<HTMLInputElement>(null);
   const [groupStagedFiles, setGroupStagedFiles] = useState<File[]>([]);
   const groupOptimisticUrlsRef = useRef<Set<string>>(new Set());
-  const groupFailedRetryRef = useRef<Record<string, { files: File[]; content: string; messageId: string }>>({});
+  const groupFailedRetryRef = useRef<Record<string, { files: File[]; content: string; messageId: string; createdAt: string }>>({});
   const lastGroupSendAtRef = useRef(0);
   useEffect(() => () => {
     groupOptimisticUrlsRef.current.forEach(url => URL.revokeObjectURL(url));
@@ -1176,7 +1176,7 @@ const GroupChatConversation: React.FC<GroupChatConversationProps> = ({
   };
 
 
-  const send = async (event?: React.FormEvent, contentOverride?: string, filesOverride?: File[], messageIdOverride?: string, isRetry = false) => {
+  const send = async (event?: React.FormEvent, contentOverride?: string, filesOverride?: File[], messageIdOverride?: string, isRetry = false, createdAtOverride?: string) => {
     event?.preventDefault();
     const content = (contentOverride ?? draft).trim();
     const filesSnapshot = [...(filesOverride ?? groupStagedFiles)];
@@ -1187,7 +1187,7 @@ const GroupChatConversation: React.FC<GroupChatConversationProps> = ({
     const replySnapshot = replyToMessage;
     const mentionsSnapshot = groupMentionedUids.filter(uid => groupMembers.some(member => member.user_id === uid && content.includes('@' + member.full_name)));
     const optimisticId = messageIdOverride || crypto.randomUUID();
-    const createdAt = new Date().toISOString();
+    const createdAt = createdAtOverride || new Date().toISOString();
     const localPreviews = filesSnapshot.map(file => URL.createObjectURL(file));
     localPreviews.forEach(url => groupOptimisticUrlsRef.current.add(url));
     const optimisticAttachments: ChatAttachment[] = filesSnapshot.map((file, index) => ({
@@ -1240,7 +1240,7 @@ const GroupChatConversation: React.FC<GroupChatConversationProps> = ({
         setMessages(previous => [...previous.filter(message => message.id !== optimisticId && message.id !== saved.id), saved]
           .sort((a, b) => a.created_at.localeCompare(b.created_at)));
       } catch (reason) {
-        groupFailedRetryRef.current[optimisticId] = { files: filesSnapshot, content, messageId: optimisticId };
+        groupFailedRetryRef.current[optimisticId] = { files: filesSnapshot, content, messageId: optimisticId, createdAt };
         setMessages(previous => previous.map(message => message.id === optimisticId
           ? { ...message, attachments: optimisticAttachments.map(attachment => ({ ...attachment, uploadStatus: 'failed' as const })) }
           : message));
@@ -1539,7 +1539,7 @@ const GroupChatConversation: React.FC<GroupChatConversationProps> = ({
                       if (!retry) return;
                       delete groupFailedRetryRef.current[message.id];
                       setMessages(previous => previous.filter(item => item.id !== message.id));
-                      void send(undefined, retry.content, retry.files, retry.messageId, true);
+                      void send(undefined, retry.content, retry.files, retry.messageId, true, retry.createdAt);
                     } : undefined}
                     onForward={() => setForwardMessage(message)}
                   />
@@ -1990,7 +1990,7 @@ export const MessagingView: React.FC<MessagingViewProps> = ({
   // Attachments & Voice Notes
   const [stagedFiles, setStagedFiles] = useState<File[]>([]);
   const optimisticMediaObjectUrlsRef = useRef<Set<string>>(new Set());
-  const failedMediaRetryRef = useRef<Record<string, { files: File[]; content: string; chatId: string; messageId: string }>>({});
+  const failedMediaRetryRef = useRef<Record<string, { files: File[]; content: string; chatId: string; messageId: string; createdAt: string }>>({});
   useEffect(() => () => {
     optimisticMediaObjectUrlsRef.current.forEach(url => URL.revokeObjectURL(url));
     optimisticMediaObjectUrlsRef.current.clear();
@@ -3810,7 +3810,7 @@ export const MessagingView: React.FC<MessagingViewProps> = ({
     }
   };
 
-  const handleSendMessage = async (e?: React.FormEvent, contentOverride?: string, filesOverride?: File[], isRetry = false, messageIdOverride?: string) => {
+  const handleSendMessage = async (e?: React.FormEvent, contentOverride?: string, filesOverride?: File[], isRetry = false, messageIdOverride?: string, createdAtOverride?: string) => {
     if (e) e.preventDefault();
     if (!selectedChatId) return;
 
@@ -3851,7 +3851,7 @@ export const MessagingView: React.FC<MessagingViewProps> = ({
 
     // Optimistic temporary identifier & timestamp
     const optimisticId = messageIdOverride || `temp_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`;
-    const nowIso = new Date().toISOString();
+    const nowIso = createdAtOverride || new Date().toISOString();
     const messageContent = textSnapshot || (stagedFilesSnapshot.length > 0 ? `Shared ${stagedFilesSnapshot.length} file(s)` : '');
     const optimisticLocalPreviews = stagedFilesSnapshot.map(file => URL.createObjectURL(file));
     optimisticLocalPreviews.forEach(url => optimisticMediaObjectUrlsRef.current.add(url));
@@ -4026,7 +4026,7 @@ export const MessagingView: React.FC<MessagingViewProps> = ({
       if (stagedFilesSnapshot.length > 0) {
         // Keep failed media in its optimistic bubble so the user can retry without
         // losing the local preview or creating a second database message.
-        failedMediaRetryRef.current[optimisticId] = { files: stagedFilesSnapshot, content: textSnapshot, chatId: selectedChatId, messageId: optimisticId };
+        failedMediaRetryRef.current[optimisticId] = { files: stagedFilesSnapshot, content: textSnapshot, chatId: selectedChatId, messageId: optimisticId, createdAt: nowIso };
         const failedAttachments = optimisticAttachments.map(attachment => ({ ...attachment, uploadStatus: 'failed' as const }));
         if (selectedChatId === 'community') {
           setCommunityMessages(previous => previous.map(message => message.id === optimisticId ? { ...message, attachments: failedAttachments } : message));
@@ -6010,7 +6010,7 @@ export const MessagingView: React.FC<MessagingViewProps> = ({
                                       ConversationCacheService.removeMessage(currentUser.id, conversationId, msg.id);
                                     }
                                     setSendError(null);
-                                    void handleSendMessage(undefined, retry.content, retry.files, true, retry.messageId);
+                                    void handleSendMessage(undefined, retry.content, retry.files, true, retry.messageId, retry.createdAt);
                                   } : undefined}
                                   onForward={() => {
                                     setForwardTargetMessage(msg);
