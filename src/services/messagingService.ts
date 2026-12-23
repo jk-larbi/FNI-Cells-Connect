@@ -740,8 +740,8 @@ export class MessagingService {
     return SupabaseService.getMemberDirectory();
   }
 
-  static async uploadChatAttachment(userUid: string, file: File, onProgress?: (progress: number) => void): Promise<ChatAttachment> {
-    return SupabaseService.uploadChatAttachment(userUid, file, onProgress);
+  static async uploadChatAttachment(userUid: string, file: File, onProgress?: (progress: number) => void, uploadKey?: string, isRetry = false): Promise<ChatAttachment> {
+    return SupabaseService.uploadChatAttachment(userUid, file, onProgress, uploadKey, isRetry);
   }
 
   static async getChatAttachmentUrl(path: string): Promise<string | null> {
