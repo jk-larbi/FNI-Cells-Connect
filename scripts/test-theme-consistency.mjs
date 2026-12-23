@@ -102,3 +102,43 @@ for (const token of ['#0F172A','#1E293B','#1C2538','#334155','#F8FAFC','#94A3B8'
 assert.match(theme, /html\.dark #root :is\(\.fni-app-shell,\.fni-admin-stitch-shell,\.fni-tutor-stitch-shell,\.fni-learning-stitch\)/);
 assert.match(theme, /html\.dark #root :is\(\.mobile-bottom-nav,\.fni-tutor-mobile-nav,\.fni-learning-mobile-nav\)[\s\S]*background: #0F172A !important/);
 assert.match(theme, /html\.dark #root :is\(\[data-status="pending"\],[\s\S]*background: #1C2538 !important/);
+
+
+// Semantic theme contract and WCAG AA checks for core foreground/surface pairs.
+const designSystem = fs.readFileSync(new URL('../src/components/layout/fniDesignSystem.css', import.meta.url), 'utf8');
+const themeContext = fs.readFileSync(new URL('../src/context/ThemeContext.tsx', import.meta.url), 'utf8');
+function tokenBlock(selector) {
+  const start = designSystem.indexOf(selector);
+  const end = designSystem.indexOf('}', start);
+  assert.ok(start >= 0 && end > start, 'Theme token block exists: ' + selector);
+  return designSystem.slice(start, end + 1);
+}
+function tokensFrom(block) {
+  return Object.fromEntries([...block.matchAll(/--([a-zA-Z0-9-]+):\\s*(#[0-9A-Fa-f]{6})/g)].map(match => [match[1], match[2]]));
+}
+function luminance(hex) {
+  const values = [1, 3, 5].map(index => parseInt(hex.slice(index, index + 2), 16) / 255).map(value => value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4);
+  return 0.2126 * values[0] + 0.7152 * values[1] + 0.0722 * values[2];
+}
+function contrast(foreground, background) {
+  const a = luminance(foreground), b = luminance(background);
+  return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+}
+const light = tokensFrom(tokenBlock(':root {'));
+const dark = tokensFrom(tokenBlock('html.dark {'));
+const requiredSemanticTokens = ['fni-background','fni-on-background','fni-surface','fni-on-surface','fni-on-primary','fni-secondary-text','fni-disabled-text','fni-error-text','fni-placeholder','fni-bubble-outgoing','fni-on-bubble-outgoing','fni-bubble-incoming','fni-on-bubble-incoming','fni-input-surface'];
+for (const [mode, palette] of [['light', light], ['dark', dark]]) {
+  for (const token of requiredSemanticTokens) assert.ok(palette[token], mode + ' theme is missing --' + token);
+  const pairs = [
+    ['fni-on-background','fni-background'], ['fni-on-surface','fni-surface'],
+    ['fni-secondary-text','fni-surface'], ['fni-placeholder','fni-input-surface'],
+    ['fni-on-primary','fni-primary'], ['fni-on-bubble-outgoing','fni-bubble-outgoing'],
+    ['fni-on-bubble-incoming','fni-bubble-incoming'],
+  ];
+  for (const [foreground, background] of pairs) {
+    const ratio = contrast(palette[foreground], palette[background]);
+    assert.ok(ratio >= 4.5, mode + ' theme ' + foreground + ' on ' + background + ' fails WCAG AA: ' + ratio.toFixed(2));
+  }
+}
+assert.match(themeContext, /useLayoutEffect\(\(\) => \{[\\s\\S]*document\.documentElement\.classList\.toggle/, 'Theme class must update before paint to avoid a theme flash');
+console.log('FNI semantic theme tokens and core WCAG AA contrast pairs passed.');
