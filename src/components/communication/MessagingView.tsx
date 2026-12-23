@@ -4019,15 +4019,28 @@ export const MessagingView: React.FC<MessagingViewProps> = ({
         }
       }
     } catch (err: any) {
-      // Keep the local media bubble visible and actionable when upload or message commit fails.
-      failedMediaRetryRef.current[optimisticId] = { files: stagedFilesSnapshot, content: textSnapshot, chatId: selectedChatId, messageId: optimisticId };
-      const failedAttachments = optimisticAttachments.map(attachment => ({ ...attachment, uploadStatus: 'failed' as const }));
-      if (selectedChatId === 'community') {
-        setCommunityMessages(previous => previous.map(message => message.id === optimisticId ? { ...message, attachments: failedAttachments } : message));
+      if (stagedFilesSnapshot.length > 0) {
+        // Keep failed media in its optimistic bubble so the user can retry without
+        // losing the local preview or creating a second database message.
+        failedMediaRetryRef.current[optimisticId] = { files: stagedFilesSnapshot, content: textSnapshot, chatId: selectedChatId, messageId: optimisticId };
+        const failedAttachments = optimisticAttachments.map(attachment => ({ ...attachment, uploadStatus: 'failed' as const }));
+        if (selectedChatId === 'community') {
+          setCommunityMessages(previous => previous.map(message => message.id === optimisticId ? { ...message, attachments: failedAttachments } : message));
+        } else {
+          setPrivateMessages(previous => previous.map(message => message.id === optimisticId ? { ...message, attachments: failedAttachments } : message));
+        }
       } else {
-        setPrivateMessages(previous => previous.map(message => message.id === optimisticId ? { ...message, attachments: failedAttachments } : message));
+        // Text-only failures are removed from the timeline and restored to the composer.
+        if (selectedChatId === 'community') {
+          setCommunityMessages(previous => previous.filter(message => message.id !== optimisticId));
+          ConversationCacheService.removeMessage(currentUser.id, 'community', optimisticId);
+        } else {
+          setPrivateMessages(previous => previous.filter(message => message.id !== optimisticId));
+          const conversationId = selectedChatId === 'saved_messages' ? currentUser.id : selectedChatId;
+          ConversationCacheService.removeMessage(currentUser.id, conversationId, optimisticId);
+        }
+        setInputText(textSnapshot);
       }
-      setInputText(textSnapshot);
       setSendError(err?.message || 'Message could not be sent.');
     } finally {
       if (activityRecipientUid) broadcastChatActivity(activityRecipientUid, { kind: 'stopped' });
