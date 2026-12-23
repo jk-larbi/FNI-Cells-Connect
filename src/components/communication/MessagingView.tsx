@@ -3950,7 +3950,7 @@ export const MessagingView: React.FC<MessagingViewProps> = ({
               ? { ...message, attachments: (message.attachments || []).map((attachment, attachmentIndex) => attachmentIndex === index ? { ...attachment, uploadStatus: 'uploading' as const, uploadProgress: progress } : attachment) }
               : message));
           }
-        }))
+        }, optimisticId + '-' + index, isRetry))
       );
       // Keep the instant local preview visible while the recipient URL is resolved.
       const renderedUploadedAttachments = uploadedAttachments.map((attachment, index) => ({
