@@ -459,6 +459,10 @@ export interface ChatAttachment {
   path: string;
   mimeType: string;
   size: number;
+  /** Client-only optimistic media state; never persisted to Supabase. */
+  uploadStatus?: 'pending' | 'uploading' | 'sent' | 'failed';
+  uploadProgress?: number;
+  localPreviewUrl?: string;
 }
 
 export interface ChatPollOption {
