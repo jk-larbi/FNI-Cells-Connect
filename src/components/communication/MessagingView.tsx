@@ -1993,7 +1993,7 @@ export const MessagingView: React.FC<MessagingViewProps> = ({
   // Attachments & Voice Notes
   const [stagedFiles, setStagedFiles] = useState<File[]>([]);
   const optimisticMediaObjectUrlsRef = useRef<Set<string>>(new Set());
-  const failedMediaRetryRef = useRef<Record<string, { files: File[]; content: string; chatId: string }>>({});
+  const failedMediaRetryRef = useRef<Record<string, { files: File[]; content: string; chatId: string; messageId: string }>>({});
   useEffect(() => () => {
     optimisticMediaObjectUrlsRef.current.forEach(url => URL.revokeObjectURL(url));
     optimisticMediaObjectUrlsRef.current.clear();
@@ -3813,7 +3813,7 @@ export const MessagingView: React.FC<MessagingViewProps> = ({
     }
   };
 
-  const handleSendMessage = async (e?: React.FormEvent, contentOverride?: string, filesOverride?: File[], isRetry = false) => {
+  const handleSendMessage = async (e?: React.FormEvent, contentOverride?: string, filesOverride?: File[], isRetry = false, messageIdOverride?: string) => {
     if (e) e.preventDefault();
     if (!selectedChatId) return;
 
@@ -3853,7 +3853,7 @@ export const MessagingView: React.FC<MessagingViewProps> = ({
     }
 
     // Optimistic temporary identifier & timestamp
-    const optimisticId = `temp_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`;
+    const optimisticId = messageIdOverride || `temp_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`;
     const nowIso = new Date().toISOString();
     const messageContent = textSnapshot || (stagedFilesSnapshot.length > 0 ? `Shared ${stagedFilesSnapshot.length} file(s)` : '');
     const optimisticLocalPreviews = stagedFilesSnapshot.map(file => URL.createObjectURL(file));
@@ -3981,6 +3981,7 @@ export const MessagingView: React.FC<MessagingViewProps> = ({
           mentions: mentionsSnapshot.length > 0 ? mentionsSnapshot : undefined,
           attachments: uploadedAttachments.length > 0 ? uploadedAttachments : undefined,
           createdAt: nowIso,
+          id: optimisticId,
         });
       } else {
         const recipientUid = selectedChatId === 'saved_messages' ? currentUser.id : selectedChatId;
@@ -4025,7 +4026,7 @@ export const MessagingView: React.FC<MessagingViewProps> = ({
       }
     } catch (err: any) {
       // Keep the local media bubble visible and actionable when upload or message commit fails.
-      failedMediaRetryRef.current[optimisticId] = { files: stagedFilesSnapshot, content: textSnapshot, chatId: selectedChatId };
+      failedMediaRetryRef.current[optimisticId] = { files: stagedFilesSnapshot, content: textSnapshot, chatId: selectedChatId, messageId: optimisticId };
       const failedAttachments = optimisticAttachments.map(attachment => ({ ...attachment, uploadStatus: 'failed' as const }));
       if (selectedChatId === 'community') {
         setCommunityMessages(previous => previous.map(message => message.id === optimisticId ? { ...message, attachments: failedAttachments } : message));
@@ -6017,7 +6018,7 @@ export const MessagingView: React.FC<MessagingViewProps> = ({
                                     if (selectedChatId === 'community') setCommunityMessages(previous => previous.filter(message => message.id !== msg.id));
                                     else setPrivateMessages(previous => previous.filter(message => message.id !== msg.id));
                                     setSendError(null);
-                                    void handleSendMessage(undefined, retry.content, retry.files, true);
+                                    void handleSendMessage(undefined, retry.content, retry.files, true, retry.messageId);
                                   } : undefined}
                                   onForward={() => {
                                     setForwardTargetMessage(msg);
