@@ -634,6 +634,8 @@ export class MessagingService {
     attachments?: ChatAttachment[];
     mentions?: string[];
     topicKey?: GroupChatTopicKey;
+    id?: string;
+    createdAt?: string;
   }): Promise<GroupChatMessage> {
     if (!supabase || !isSupabaseConfigured || !input.groupId) throw new Error('A valid group and FNI connection are required.');
     const { data: authData, error: authError } = await supabase.auth.getUser();
@@ -645,6 +647,8 @@ export class MessagingService {
     const { data, error } = await supabase
       .from('group_chat_messages')
       .insert({
+        ...(input.id ? { id: input.id } : {}),
+        ...(input.createdAt ? { created_at: input.createdAt } : {}),
         group_id: input.groupId,
         topic_key: input.topicKey || 'general',
         sender_uid: senderUid,
@@ -656,7 +660,13 @@ export class MessagingService {
       })
       .select('*')
       .single();
-    if (error) throw error;
+    if (error) {
+      if (error.code === '23505' && input.id) {
+        const { data: existing } = await supabase.from('group_chat_messages').select('*').eq('id', input.id).maybeSingle();
+        if (existing) return existing as GroupChatMessage;
+      }
+      throw error;
+    }
     return data as GroupChatMessage;
   }
 
