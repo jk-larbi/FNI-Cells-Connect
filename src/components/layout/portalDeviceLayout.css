@@ -5,13 +5,13 @@
     --phone-nav-side: max(8px, env(safe-area-inset-left, 0px));
     --phone-nav-end: max(8px, env(safe-area-inset-right, 0px));
     --phone-nav-bottom: max(8px, env(safe-area-inset-bottom, 0px));
-    --phone-nav-active: #142b4a;
-    --phone-nav-indicator: #dce7f5;
+    --phone-nav-active: var(--fni-on-surface);
+    --phone-nav-indicator: var(--fni-primary-container);
   }
 
   html.dark #root .fni-portal-stitch-shell {
-    --phone-nav-active: #f8fafc;
-    --phone-nav-indicator: #334761;
+    --phone-nav-active: var(--fni-on-surface);
+    --phone-nav-indicator: var(--fni-primary-container);
   }
 
   #root .fni-app-shell.fni-portal-stitch-shell .mobile-bottom-nav {

@@ -325,6 +325,13 @@ const GroupChatConversation: React.FC<GroupChatConversationProps> = ({
   const groupComposerRef = useRef<HTMLTextAreaElement>(null);
   const groupAttachmentInputRef = useRef<HTMLInputElement>(null);
   const [groupStagedFiles, setGroupStagedFiles] = useState<File[]>([]);
+  const groupOptimisticUrlsRef = useRef<Set<string>>(new Set());
+  const groupFailedRetryRef = useRef<Record<string, { files: File[]; content: string; messageId: string; createdAt: string; messageType: GroupChatMessage['message_type'] }>>({});
+  const lastGroupSendAtRef = useRef(0);
+  useEffect(() => () => {
+    groupOptimisticUrlsRef.current.forEach(url => URL.revokeObjectURL(url));
+    groupOptimisticUrlsRef.current.clear();
+  }, []);
   const groupStagedPreviews = useMemo(() => groupStagedFiles.map(file => ({
     file,
     previewUrl: URL.createObjectURL(file),
@@ -994,16 +1001,8 @@ const GroupChatConversation: React.FC<GroupChatConversationProps> = ({
           const file = new File([blob], `fni-group-voice-${Date.now()}.${extension}`, {
             type: actualMimeType === 'application/octet-stream' ? 'audio/webm' : actualMimeType,
           });
-          const attachment = await MessagingService.uploadChatAttachment(currentUserId, file);
-          if (!attachment?.path) throw new Error('The voice note could not be uploaded.');
-          const saved = await MessagingService.sendGroupChatMessage({
-            groupId: group.id,
-            topicKey: activeTopicKey,
-            content: `🎤 Voice Note (${duration})`,
-            messageType: 'voice',
-            attachments: [attachment],
-          });
-          setMessages(previous => previous.some(item => item.id === saved.id) ? previous : [...previous, saved]);
+          // Reuse the same optimistic group-message pipeline as picked audio files.
+          void send(undefined, `🎤 Voice Note (${duration})`, [file], undefined, true, undefined, 'voice');
         } catch (reason) {
           setError(reason instanceof Error ? reason.message : 'The group voice note could not be sent.');
         } finally {
@@ -1176,45 +1175,78 @@ const GroupChatConversation: React.FC<GroupChatConversationProps> = ({
     return parts;
   };
 
-  const send = async (event?: React.FormEvent, contentOverride?: string) => {
+
+  const send = async (event?: React.FormEvent, contentOverride?: string, filesOverride?: File[], messageIdOverride?: string, isRetry = false, createdAtOverride?: string, messageTypeOverride?: GroupChatMessage['message_type']) => {
     event?.preventDefault();
     const content = (contentOverride ?? draft).trim();
-    const filesSnapshot = [...groupStagedFiles];
+    const filesSnapshot = [...(filesOverride ?? groupStagedFiles)];
     if ((!content && filesSnapshot.length === 0) || sending) return;
+    const sendNow = Date.now();
+    if (!isRetry && sendNow - lastGroupSendAtRef.current < 250) return;
+    lastGroupSendAtRef.current = sendNow;
     const replySnapshot = replyToMessage;
-    const mentionsSnapshot = groupMentionedUids.filter(uid => groupMembers.some(member => member.user_id === uid && content.includes(`@${member.full_name}`)));
+    const mentionsSnapshot = groupMentionedUids.filter(uid => groupMembers.some(member => member.user_id === uid && content.includes('@' + member.full_name)));
+    const optimisticId = messageIdOverride || crypto.randomUUID();
+    const createdAt = createdAtOverride || new Date().toISOString();
+    const localPreviews = filesSnapshot.map(file => URL.createObjectURL(file));
+    localPreviews.forEach(url => groupOptimisticUrlsRef.current.add(url));
+    const optimisticAttachments: ChatAttachment[] = filesSnapshot.map((file, index) => ({
+      name: file.name, path: localPreviews[index], mimeType: file.type || 'application/octet-stream',
+      size: file.size, uploadStatus: 'pending', uploadProgress: 0, localPreviewUrl: localPreviews[index],
+    }));
+    const firstMime = filesSnapshot[0]?.type?.toLowerCase() || '';
+    const messageType: GroupChatMessage['message_type'] = messageTypeOverride || (firstMime.startsWith('image/') ? 'image'
+      : firstMime.startsWith('video/') ? 'video' : firstMime.startsWith('audio/') ? 'audio' : filesSnapshot.length ? 'document' : 'text');
+    const optimisticMessage: GroupChatMessage = {
+      id: optimisticId, group_id: group.id, topic_key: activeTopicKey, sender_uid: currentUserId,
+      content, message_type: messageType, reply_to: replySnapshot || null, attachments: optimisticAttachments,
+      mentions: mentionsSnapshot, reactions: {}, created_at: createdAt, edited_at: null, deleted_at: null,
+      deleted_by: null, is_pinned: false, pinned_at: null, pinned_by: null,
+    };
+
     setSending(true);
     setError(null);
+    setMessages(previous => [...previous, optimisticMessage].sort((a, b) => a.created_at.localeCompare(b.created_at)));
     setDraft('');
-    try {
-      const uploadedAttachments: ChatAttachment[] = [];
-      for (const file of filesSnapshot) {
-        const attachment = await MessagingService.uploadChatAttachment(currentUserId, file);
-        if (!attachment?.path) throw new Error(`Could not upload ${file.name}.`);
-        uploadedAttachments.push(attachment);
+    setGroupStagedFiles([]);
+    setReplyToMessage(null);
+    setGroupMentionedUids([]);
+    setSending(false);
+
+    // Upload and persist in the background. The optimistic message and local media
+    // preview are already visible, and the composer is free for the next message.
+    void (async () => {
+      try {
+        const uploadedAttachments = await Promise.all(filesSnapshot.map((file, index) =>
+          MessagingService.uploadChatAttachment(currentUserId, file, progress => {
+            setMessages(previous => previous.map(message => message.id === optimisticId
+              ? { ...message, attachments: (message.attachments || []).map((attachment, attachmentIndex) => attachmentIndex === index
+                ? { ...attachment, uploadStatus: 'uploading' as const, uploadProgress: progress } : attachment) }
+              : message));
+          }, optimisticId + '-' + index, isRetry)
+        ));
+        const sentAttachments = uploadedAttachments.map((attachment, index) => ({
+          ...attachment, localPreviewUrl: localPreviews[index], uploadStatus: 'sent' as const, uploadProgress: 100,
+        }));
+        setMessages(previous => previous.map(message => message.id === optimisticId
+          ? { ...message, attachments: sentAttachments }
+          : message));
+        const saved = await MessagingService.sendGroupChatMessage({
+          groupId: group.id, topicKey: activeTopicKey, content, messageType,
+          attachments: uploadedAttachments, replyTo: replySnapshot, mentions: mentionsSnapshot,
+          id: optimisticId, createdAt,
+        });
+        delete groupFailedRetryRef.current[optimisticId];
+        setMessages(previous => [...previous.filter(message => message.id !== optimisticId && message.id !== saved.id), saved]
+          .sort((a, b) => a.created_at.localeCompare(b.created_at)));
+      } catch (reason) {
+        groupFailedRetryRef.current[optimisticId] = { files: filesSnapshot, content, messageId: optimisticId, createdAt, messageType };
+        setMessages(previous => previous.map(message => message.id === optimisticId
+          ? { ...message, attachments: optimisticAttachments.map(attachment => ({ ...attachment, uploadStatus: 'failed' as const })) }
+          : message));
+        setError(reason instanceof Error ? reason.message : 'Message could not be sent.');
       }
-      const firstMime = uploadedAttachments[0]?.mimeType?.toLowerCase() || '';
-      const messageType: GroupChatMessage['message_type'] = firstMime.startsWith('image/') ? 'image'
-        : firstMime.startsWith('video/') ? 'video' : firstMime.startsWith('audio/') ? 'audio' : uploadedAttachments.length ? 'document' : 'text';
-      const saved = await MessagingService.sendGroupChatMessage({
-        groupId: group.id,
-        topicKey: activeTopicKey,
-        content,
-        messageType,
-        attachments: uploadedAttachments,
-        replyTo: replySnapshot,
-        mentions: mentionsSnapshot,
-      });
-      setMessages(previous => previous.some(item => item.id === saved.id) ? previous : [...previous, saved]);
-      setGroupStagedFiles([]);
-      setReplyToMessage(null);
-      setGroupMentionedUids([]);
-    } catch (reason) {
-      setDraft(content);
-      setError(reason instanceof Error ? reason.message : 'Message could not be sent.');
-    } finally {
-      setSending(false);
-    }
+    })();
   };
 
   return (
@@ -1497,11 +1529,18 @@ const GroupChatConversation: React.FC<GroupChatConversationProps> = ({
                 <div key={`${message.id}-attachment-${index}`} className="mt-2" onClick={event => event.stopPropagation()}>
                   <TelegramMediaAttachment
                     attachment={attachment}
-                    url={groupAttachmentUrls[attachment.path] || ''}
+                    url={groupAttachmentUrls[attachment.path] || attachment.localPreviewUrl || ''}
                     isMine={mine}
-                    isVoiceNote={message.message_type === 'voice'}
+                    isVoiceNote={message.message_type === 'voice' || message.content?.startsWith('🎤 Voice Note')}
                     onOpenImage={(url, name) => setGroupImagePreview({ url, name })}
                     onSave={(url) => window.open(url, '_blank', 'noopener,noreferrer')}
+                    onRetry={attachment.uploadStatus === 'failed' ? () => {
+                      const retry = groupFailedRetryRef.current[message.id];
+                      if (!retry) return;
+                      delete groupFailedRetryRef.current[message.id];
+                      setMessages(previous => previous.filter(item => item.id !== message.id));
+                      void send(undefined, retry.content, retry.files, retry.messageId, true, retry.createdAt, retry.messageType);
+                    } : undefined}
                     onForward={() => setForwardMessage(message)}
                   />
                 </div>
@@ -1950,6 +1989,12 @@ export const MessagingView: React.FC<MessagingViewProps> = ({
 
   // Attachments & Voice Notes
   const [stagedFiles, setStagedFiles] = useState<File[]>([]);
+  const optimisticMediaObjectUrlsRef = useRef<Set<string>>(new Set());
+  const failedMediaRetryRef = useRef<Record<string, { files: File[]; content: string; chatId: string; messageId: string; createdAt: string }>>({});
+  useEffect(() => () => {
+    optimisticMediaObjectUrlsRef.current.forEach(url => URL.revokeObjectURL(url));
+    optimisticMediaObjectUrlsRef.current.clear();
+  }, []);
   const stagedFilePreviews = useMemo(() => stagedFiles.map(file => ({
     file,
     previewUrl: URL.createObjectURL(file),
@@ -3765,13 +3810,13 @@ export const MessagingView: React.FC<MessagingViewProps> = ({
     }
   };
 
-  const handleSendMessage = async (e?: React.FormEvent, contentOverride?: string) => {
+  const handleSendMessage = async (e?: React.FormEvent, contentOverride?: string, filesOverride?: File[], isRetry = false, messageIdOverride?: string, createdAtOverride?: string) => {
     if (e) e.preventDefault();
     if (!selectedChatId) return;
 
     // Prevent duplicate rapid submissions (double-click, fast Enter key repeat)
     const now = Date.now();
-    if (now - lastSendTimestampRef.current < 250) {
+    if (!isRetry && now - lastSendTimestampRef.current < 250) {
       return;
     }
     if (isSending || isSubmittingRef.current) {
@@ -3779,7 +3824,8 @@ export const MessagingView: React.FC<MessagingViewProps> = ({
     }
 
     const text = (contentOverride ?? inputText).trim();
-    if (!text && stagedFiles.length === 0) return;
+    const filesToSend = filesOverride ?? stagedFiles;
+    if (!text && filesToSend.length === 0) return;
 
     isSubmittingRef.current = true;
     lastSendTimestampRef.current = now;
@@ -3787,7 +3833,7 @@ export const MessagingView: React.FC<MessagingViewProps> = ({
     setSendError(null);
 
     // Save snapshot of staged files & text before clearing
-    const stagedFilesSnapshot = [...stagedFiles];
+    const stagedFilesSnapshot = [...filesToSend];
     const textSnapshot = text;
     const replySnapshot = replyToMessage;
     const mentionsSnapshot = [...mentionedUids];
@@ -3804,9 +3850,20 @@ export const MessagingView: React.FC<MessagingViewProps> = ({
     }
 
     // Optimistic temporary identifier & timestamp
-    const optimisticId = `temp_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`;
-    const nowIso = new Date().toISOString();
+    const optimisticId = messageIdOverride || `temp_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`;
+    const nowIso = createdAtOverride || new Date().toISOString();
     const messageContent = textSnapshot || (stagedFilesSnapshot.length > 0 ? `Shared ${stagedFilesSnapshot.length} file(s)` : '');
+    const optimisticLocalPreviews = stagedFilesSnapshot.map(file => URL.createObjectURL(file));
+    optimisticLocalPreviews.forEach(url => optimisticMediaObjectUrlsRef.current.add(url));
+    const optimisticAttachments: ChatAttachment[] = stagedFilesSnapshot.map((file, index) => ({
+      name: file.name,
+      path: optimisticLocalPreviews[index],
+      mimeType: file.type || 'application/octet-stream',
+      size: file.size,
+      uploadStatus: 'pending',
+      uploadProgress: 0,
+      localPreviewUrl: optimisticLocalPreviews[index],
+    }));
 
     // 1. Immediately clear composer UI so typing feels completely instant (< 1ms)
     setInputText('');
@@ -3845,6 +3902,7 @@ export const MessagingView: React.FC<MessagingViewProps> = ({
           createdAt: nowIso,
           replyTo: replySnapshot || undefined,
           mentions: mentionsSnapshot.length > 0 ? mentionsSnapshot : undefined,
+          attachments: optimisticAttachments,
         };
 
         setCommunityMessages(prev => [...prev, optimisticMsg]);
@@ -3867,6 +3925,7 @@ export const MessagingView: React.FC<MessagingViewProps> = ({
           isRead: false,
           replyTo: replySnapshot || undefined,
           mentions: mentionsSnapshot.length > 0 ? mentionsSnapshot : undefined,
+          attachments: optimisticAttachments,
         };
 
         setPrivateMessages(prev => [...prev, optimisticMsg]);
@@ -3874,17 +3933,36 @@ export const MessagingView: React.FC<MessagingViewProps> = ({
         ConversationCacheService.appendMessage(currentUser.id, convId, optimisticMsg);
       }
 
+      // Release the composer as soon as the optimistic bubble is mounted. Upload
+      // continues independently so the next text/media message is not held behind it.
+      setIsSending(false);
+      isSubmittingRef.current = false;
+
       // 3. Upload attachments if present
-      const uploadedAttachments: ChatAttachment[] = [];
-      const uploaded = await Promise.all(
-        stagedFilesSnapshot.map(file => MessagingService.uploadChatAttachment(currentUser?.id || 'guest', file))
+      const uploadedAttachments: ChatAttachment[] = await Promise.all(
+        stagedFilesSnapshot.map((file, index) => MessagingService.uploadChatAttachment(currentUser.id, file, progress => {
+          if (selectedChatId === 'community') {
+            setCommunityMessages(previous => previous.map(message => message.id === optimisticId
+              ? { ...message, attachments: (message.attachments || []).map((attachment, attachmentIndex) => attachmentIndex === index ? { ...attachment, uploadStatus: 'uploading' as const, uploadProgress: progress } : attachment) }
+              : message));
+          } else {
+            setPrivateMessages(previous => previous.map(message => message.id === optimisticId
+              ? { ...message, attachments: (message.attachments || []).map((attachment, attachmentIndex) => attachmentIndex === index ? { ...attachment, uploadStatus: 'uploading' as const, uploadProgress: progress } : attachment) }
+              : message));
+          }
+        }, optimisticId + '-' + index, isRetry))
       );
-      uploaded.forEach(att => { if (att) uploadedAttachments.push(att); });
-      // Make uploaded media visible on the optimistic bubble while the message commits.
+      // Keep the instant local preview visible while the recipient URL is resolved.
+      const renderedUploadedAttachments = uploadedAttachments.map((attachment, index) => ({
+        ...attachment,
+        localPreviewUrl: optimisticLocalPreviews[index],
+        uploadStatus: 'sent' as const,
+        uploadProgress: 100,
+      }));
       if (selectedChatId === 'community') {
-        setCommunityMessages(previous => previous.map(message => message.id === optimisticId ? { ...message, attachments: uploadedAttachments } : message));
+        setCommunityMessages(previous => previous.map(message => message.id === optimisticId ? { ...message, attachments: renderedUploadedAttachments } : message));
       } else {
-        setPrivateMessages(previous => previous.map(message => message.id === optimisticId ? { ...message, attachments: uploadedAttachments } : message));
+        setPrivateMessages(previous => previous.map(message => message.id === optimisticId ? { ...message, attachments: renderedUploadedAttachments } : message));
       }
 
       // 4. Dispatch confirmed message to Supabase
@@ -3899,6 +3977,8 @@ export const MessagingView: React.FC<MessagingViewProps> = ({
           replyTo: replySnapshot || undefined,
           mentions: mentionsSnapshot.length > 0 ? mentionsSnapshot : undefined,
           attachments: uploadedAttachments.length > 0 ? uploadedAttachments : undefined,
+          createdAt: nowIso,
+          id: optimisticId,
         });
       } else {
         const recipientUid = selectedChatId === 'saved_messages' ? currentUser.id : selectedChatId;
@@ -3917,11 +3997,14 @@ export const MessagingView: React.FC<MessagingViewProps> = ({
           replyTo: replySnapshot || undefined,
           mentions: mentionsSnapshot.length > 0 ? mentionsSnapshot : undefined,
           attachments: uploadedAttachments.length > 0 ? uploadedAttachments : undefined,
+          createdAt: nowIso,
+          id: optimisticId,
         });
       }
 
       // Replace the temporary optimistic ID with the authoritative database message.
       if (confirmedMessage) {
+        delete failedMediaRetryRef.current[optimisticId];
         if (selectedChatId === 'community') {
           setCommunityMessages(previous => {
             const next = [...previous.filter(message => message.id !== optimisticId && message.id !== confirmedMessage!.id), confirmedMessage as CommunityMessage]
@@ -3940,21 +4023,28 @@ export const MessagingView: React.FC<MessagingViewProps> = ({
         }
       }
     } catch (err: any) {
-      // Failed sends must not leave phantom messages on the sender's screen.
-      if (selectedChatId === 'community') {
-        setCommunityMessages(previous => previous.filter(message => message.id !== optimisticId));
+      if (stagedFilesSnapshot.length > 0) {
+        // Keep failed media in its optimistic bubble so the user can retry without
+        // losing the local preview or creating a second database message.
+        failedMediaRetryRef.current[optimisticId] = { files: stagedFilesSnapshot, content: textSnapshot, chatId: selectedChatId, messageId: optimisticId, createdAt: nowIso };
+        const failedAttachments = optimisticAttachments.map(attachment => ({ ...attachment, uploadStatus: 'failed' as const }));
+        if (selectedChatId === 'community') {
+          setCommunityMessages(previous => previous.map(message => message.id === optimisticId ? { ...message, attachments: failedAttachments } : message));
+        } else {
+          setPrivateMessages(previous => previous.map(message => message.id === optimisticId ? { ...message, attachments: failedAttachments } : message));
+        }
       } else {
-        const conversationId = selectedChatId === 'saved_messages' ? currentUser.id : selectedChatId;
-        setPrivateMessages(previous => previous.filter(message => message.id !== optimisticId));
-        const cached = ConversationCacheService.getMessages<PrivateMessage>(currentUser.id, conversationId) || [];
-        ConversationCacheService.setMessages(currentUser.id, conversationId, cached.filter(message => message.id !== optimisticId));
+        // Text-only failures are removed from the timeline and restored to the composer.
+        if (selectedChatId === 'community') {
+          setCommunityMessages(previous => previous.filter(message => message.id !== optimisticId));
+          ConversationCacheService.removeMessage(currentUser.id, 'community', optimisticId);
+        } else {
+          setPrivateMessages(previous => previous.filter(message => message.id !== optimisticId));
+          const conversationId = selectedChatId === 'saved_messages' ? currentUser.id : selectedChatId;
+          ConversationCacheService.removeMessage(currentUser.id, conversationId, optimisticId);
+        }
+        setInputText(textSnapshot);
       }
-      if (selectedChatId === 'community') {
-        const cached = ConversationCacheService.getMessages<CommunityMessage>(currentUser.id, 'community') || [];
-        ConversationCacheService.setMessages(currentUser.id, 'community', cached.filter(message => message.id !== optimisticId));
-      }
-      setInputText(textSnapshot);
-      setStagedFiles(stagedFilesSnapshot);
       setSendError(err?.message || 'Message could not be sent.');
     } finally {
       if (activityRecipientUid) broadcastChatActivity(activityRecipientUid, { kind: 'stopped' });
@@ -4249,35 +4339,10 @@ export const MessagingView: React.FC<MessagingViewProps> = ({
           const voiceActivityRecipientUid = selectedChatId === 'community' || selectedChatId === 'saved_messages' ? '' : selectedChatId;
           if (voiceActivityRecipientUid) broadcastChatActivity(voiceActivityRecipientUid, { kind: 'uploading', mediaType: 'audio' });
 
-          // Use the same authenticated Supabase attachment pipeline as other chat media.
-          // It handles storage upload and its supported fallback; do not duplicate large data URLs here.
-          const attachment = await MessagingService.uploadChatAttachment(currentUser.id, file);
-          if (!attachment?.path) throw new Error('The voice note could not be uploaded. Please try again.');
-
+          // Hand the recorded File to the shared optimistic pipeline so the voice note
+          // appears immediately with its local audio preview and byte-level progress.
           const content = `🎤 Voice Note (${formattedDuration})`;
-          if (selectedChatId === 'community') {
-            await MessagingService.sendCommunityMessage({
-              senderUid: currentUser.id,
-              senderName: currentUser.full_name || 'FNI Leader',
-              senderRole: currentUser.role,
-              cellName: currentUser.cell_name,
-              content,
-              attachments: [attachment],
-            });
-          } else {
-            const recipientUid = selectedChatId === 'saved_messages' ? currentUser.id : selectedChatId;
-            const recipient = allMembers.find(member => member.id === recipientUid);
-            await MessagingService.sendPrivateMessage({
-              senderUid: currentUser.id,
-              senderName: currentUser.full_name || 'FNI Leader',
-              senderRole: currentUser.role,
-              recipientUid,
-              recipientName: recipient?.full_name || 'FNI Member',
-              content,
-              attachments: [attachment],
-            });
-          }
-          await loadActiveMessages();
+          void handleSendMessage(undefined, content, [file], true);
         } catch (error: any) {
           console.error('Voice note send failed:', error);
           setSendError(error?.message || 'Your voice note could not be sent. Please try again.');
@@ -4550,7 +4615,7 @@ export const MessagingView: React.FC<MessagingViewProps> = ({
     const raw = att.path || (att as any).url || (att as any).dataUrl || '';
     if (!raw) return '';
     if (/^(data:|blob:|https?:\/\/)/i.test(raw)) return raw;
-    return attachmentUrls[raw] || '';
+    return attachmentUrls[raw] || att.localPreviewUrl || '';
   };
 
   // Save/share an attachment using the native phone share sheet where available.
@@ -5932,6 +5997,21 @@ export const MessagingView: React.FC<MessagingViewProps> = ({
                                   isVoiceNote={att.name?.toLowerCase().includes('voice-note') || att.name?.toLowerCase().includes('voice note') || msg.content?.startsWith('🎤 Voice Note')}
                                   onOpenImage={(url, name) => setImagePreview({ url, name })}
                                   onSave={(url, name) => void handleSaveAttachment(url, name)}
+                                  onRetry={att.uploadStatus === 'failed' ? () => {
+                                    const retry = failedMediaRetryRef.current[msg.id];
+                                    if (!retry || retry.chatId !== selectedChatId) return;
+                                    delete failedMediaRetryRef.current[msg.id];
+                                    if (selectedChatId === 'community') {
+                                      setCommunityMessages(previous => previous.filter(message => message.id !== msg.id));
+                                      ConversationCacheService.removeMessage(currentUser.id, 'community', msg.id);
+                                    } else {
+                                      setPrivateMessages(previous => previous.filter(message => message.id !== msg.id));
+                                      const conversationId = selectedChatId === 'saved_messages' ? currentUser.id : selectedChatId;
+                                      ConversationCacheService.removeMessage(currentUser.id, conversationId, msg.id);
+                                    }
+                                    setSendError(null);
+                                    void handleSendMessage(undefined, retry.content, retry.files, true, retry.messageId, retry.createdAt);
+                                  } : undefined}
                                   onForward={() => {
                                     setForwardTargetMessage(msg);
                                     setIsForwardModalOpen(true);

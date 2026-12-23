@@ -18,7 +18,7 @@
 }
 #root :is(input,select,textarea) {
   color: inherit;
-  caret-color: #315D9B;
+  caret-color: var(--fni-primary, #315D9B);
 }
 #root :is(input,textarea)::placeholder {
   opacity: 1;
@@ -26,25 +26,25 @@
 
 /* Light theme — use ink and slate tones for reliable contrast on white surfaces. */
 html:not(.dark) #root {
-  color: #34465A;
+  color: var(--fni-text-primary, #26364A);
 }
 html:not(.dark) #root :is(h1,h2,h3,h4,h5,h6,strong,b,th) {
-  color: #24364B;
+  color: var(--fni-text-primary, #26364A);
 }
 html:not(.dark) #root :is(p,label,figcaption) {
-  color: #4B5D70;
+  color: var(--fni-secondary-text, #4B5D70);
 }
 html:not(.dark) #root :is(small,.text-muted,.text-secondary) {
-  color: #64748B;
+  color: var(--fni-text-disabled, #647184);
 }
 html:not(.dark) #root :is(.text-slate-900,.text-slate-800,.text-gray-900,.text-gray-800,.text-black) {
-  color: #24364B !important;
+  color: var(--fni-text-primary, #24364B) !important;
 }
 html:not(.dark) #root :is(.text-slate-700,.text-slate-600,.text-gray-700,.text-gray-600) {
-  color: #40536A !important;
+  color: var(--fni-text-secondary, #40536A) !important;
 }
 html:not(.dark) #root :is(.text-slate-500,.text-slate-400,.text-gray-500,.text-gray-400) {
-  color: #64748B !important;
+  color: var(--fni-disabled-text, #64748B) !important;
 }
 
 /* Prevent white/near-white utility text disappearing inside light cards and menus. */
@@ -53,34 +53,34 @@ html:not(.dark) #root :is(
   .bg-gray-50,.bg-gray-100,[role="dialog"],[role="menu"],[role="listbox"],
   .fni-glass-card,.fni-glass-panel,.fni-learning-card,.fni-section-hub-card,
   .fni-more-action,.fni-discussion-card,.fni-stitch-assignment
-) :is(.text-white,.text-slate-50,.text-gray-50,[class~="text-[#FFFFFF]"],[class~="text-[#fff]"]) {
-  color: #34465A !important;
+) :is(.text-white,.text-slate-50,.text-gray-50,[class~="text-[#FFFFFF]"],[class~="text-[#fff]"]):not(button):not(button *):not([role="button"]):not([role="button"] *) {
+  color: var(--fni-text-primary, #34465A) !important;
 }
 html:not(.dark) #root :is(input,select,textarea) {
-  background-color: #FFFFFF;
-  color: #24364B;
-  border-color: #CBD5E1;
+  background-color: var(--fni-input-surface, #FFFFFF);
+  color: var(--fni-on-surface, #24364B);
+  border-color: var(--fni-border, #CBD5E1);
 }
 html:not(.dark) #root :is(input,select,textarea)::placeholder {
-  color: #718096 !important;
+  color: var(--fni-placeholder, #718096) !important;
 }
 html:not(.dark) #root select option {
-  background: #FFFFFF;
-  color: #24364B;
+  background: var(--fni-surface, #FFFFFF);
+  color: var(--fni-on-surface, #24364B);
 }
 
 /* Dark theme — explicitly override legacy dark text and muted low-contrast labels. */
 html.dark #root {
-  color: #E8EEF6;
+  color: var(--fni-text-primary, #F1F5F9);
 }
 html.dark #root :is(h1,h2,h3,h4,h5,h6,strong,b,th) {
-  color: #F1F5F9;
+  color: var(--fni-text-primary, #F1F5F9);
 }
 html.dark #root :is(p,label,figcaption) {
-  color: #C0CCDA;
+  color: var(--fni-text-secondary, #B8C5D6);
 }
 html.dark #root :is(small,.text-muted,.text-secondary) {
-  color: #A8B6C8;
+  color: var(--fni-text-disabled, #94A3B8);
 }
 html.dark #root :is(
   .text-black,.text-slate-950,.text-slate-900,.text-slate-800,.text-slate-700,
@@ -88,7 +88,7 @@ html.dark #root :is(
   [class~="text-[#111827]"],[class~="text-[#182230]"],[class~="text-[#243447]"],
   [class~="text-[#344054]"],[class~="text-[#354454]"],[class~="text-[#40536D]"]
 ) {
-  color: #E8EEF6 !important;
+  color: var(--fni-text-primary, #E8EEF6) !important;
 }
 html.dark #root :is(
   .text-slate-600,.text-slate-500,.text-slate-400,
@@ -96,24 +96,24 @@ html.dark #root :is(
   [class~="text-[#667085]"],[class~="text-[#64748B]"],[class~="text-[#718096]"],
   [class~="text-[#94A3B8]"],[class~="text-[#A0AEC0]"]
 ) {
-  color: #A8B6C8 !important;
+  color: var(--fni-disabled-text, #A8B6C8) !important;
 }
 html.dark #root :is(input,select,textarea) {
-  background-color: #0D1420 !important;
-  color: #F1F5F9 !important;
-  border-color: #40516A !important;
+  background-color: var(--fni-input-surface, #161E2B) !important;
+  color: var(--fni-on-surface, #F1F5F9) !important;
+  border-color: var(--fni-border, #40516A) !important;
 }
 html.dark #root :is(input,textarea)::placeholder {
-  color: #A8B6C8 !important;
+  color: var(--fni-placeholder, #A8B6C8) !important;
   opacity: 1 !important;
 }
 html.dark #root select option {
-  background: #121B29 !important;
-  color: #F1F5F9 !important;
+  background: var(--fni-overlay-surface, #1C2636) !important;
+  color: var(--fni-on-surface, #F1F5F9) !important;
 }
 html.dark #root :is(button,a,[role="button"]):focus-visible,
 html:not(.dark) #root :is(button,a,[role="button"]):focus-visible {
-  outline: 2px solid #D9A72E;
+  outline: 2px solid var(--fni-focus, #D9A72E);
   outline-offset: 2px;
 }
 
@@ -228,4 +228,19 @@ html:not(.dark) #root .fni-quiet-time-hero button.bg-white\/10 {
   #root .fni-quiet-time-journal button {
     min-height: 46px;
   }
+}
+
+
+/* Accessible disabled and error states use the same semantic palette in every module. */
+#root :is(button,input,select,textarea):disabled {
+  color: var(--fni-disabled-text, #647184);
+  background-color: var(--fni-disabled-surface, #E9EDF2);
+  opacity: 1;
+  cursor: not-allowed;
+}
+#root :is([role="alert"],.text-error,.text-red-600,.text-red-700,.text-red-800) {
+  color: var(--fni-error-text, #BA1A1A);
+}
+#root [role="alert"] {
+  background-color: var(--fni-error-surface, #FFDAD6);
 }

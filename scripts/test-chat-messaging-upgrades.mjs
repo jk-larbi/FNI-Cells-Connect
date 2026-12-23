@@ -10,14 +10,14 @@ const supabase = read('../src/services/supabaseService.ts');
 const types = read('../src/types/index.ts');
 const notificationService = read('../src/services/notificationService.ts');
 
-assert.match(supabase, /supabase\.auth\.getUser\(\)/, 'chat uploads must use the authenticated storage owner');
-assert.match(supabase, /return \{ name: file\.name \|\| safeName, path, mimeType, size: file\.size \}/, 'messages must store stable object paths');
+assert.match(supabase, /const \{ data: authData, error: authError \} = await supabase\.auth\.getSession\(\)/, 'chat uploads must use the authenticated storage owner without an extra auth round-trip');
+assert.match(supabase, /return \{ name: uploadFile\.name \|\| safeName, path, mimeType: uploadMimeType, size: uploadFile\.size \}/, 'messages must store stable object paths and optimized file metadata');
 assert.doesNotMatch(supabase, /path: signed/, 'new chat messages must not persist expiring signed URLs');
 assert.match(supabase, /createSignedUrl\(objectPath, 60 \* 60 \* 24\)/, 'private media URLs must be refreshed for recipients');
 assert.match(supabase, /pdf: 'application\/pdf'/, 'PDF uploads must receive a reliable MIME type when the picker omits one');
 assert.match(supabase, /m4a: 'audio\/mp4'/, 'M4A audio uploads must receive a reliable MIME type');
 assert.match(supabase, /Could not upload \$\{file\.name \|\| 'attachment'\}: \$\{detail\}/, 'storage failures must preserve the real upload error for the sender');
-assert.match(supabase, /cacheControl: '3600'/, 'chat uploads must set stable cache metadata');
+assert.match(supabase, /setRequestHeader\('cache-control', 'max-age=3600'\)/, 'chat uploads must set stable cache metadata');
 assert.match(view, /const queueChatAttachments = \(files: FileList \| null\)/, 'all private chat pickers must share one file-queue path');
 assert.match(view, /queueChatAttachments\(e\.currentTarget\.files\)/, 'document and audio picker changes must stage selected files');
 assert.match(view, /exceeds the 50 MB attachment limit/, 'oversized attachments must be rejected before sending');
@@ -55,7 +55,7 @@ assert.match(media, /extension\.slice\(0, 5\)/, 'document previews must identify
 assert.match(media, /Download/, 'document previews must expose a save or share action');
 assert.match(view, /groupStagedFiles/, 'group chats must support staged media before sending');
 assert.match(view, /groupAttachmentInputRef\.current\?\.click\(\)/, 'group chat composer must expose an attachment picker');
-assert.match(view, /MessagingService\.uploadChatAttachment\(currentUserId, file\)/, 'group chat attachments must use authenticated storage uploads');
+assert.match(view, /MessagingService\.uploadChatAttachment\(currentUserId, file, progress =>/, 'group chat attachments must use authenticated progress-aware storage uploads');
 assert.match(view, /attachments: uploadedAttachments/, 'group media must be attached to the persisted group message');
 assert.match(view, /url=\{getAttachmentUrl\(att\)\}/, 'private and community media must resolve refreshed signed URLs');
 assert.match(view, /item\.message_snapshot\?\.attachments[\s\S]*?<TelegramMediaAttachment/, 'Saved Messages must reuse the same media preview renderer');
@@ -214,7 +214,7 @@ assert.match(messaging, /\.in\('supabase_user_id', uniqueIds\)/, 'sender profile
 assert.match(groupConversationComponent, /senderNames\[message\.sender_uid\] \|\| 'FNI Member'/, 'group messages must show profile names instead of truncated user IDs');
 assert.doesNotMatch(groupConversationComponent, /Member · \$\{message\.sender_uid\.slice\(0, 8\)\}/, 'group messages must not expose truncated sender identifiers');
 assert.match(groupConversationComponent, /subscribeToGroupChatMessages\(group\.id/, 'group screen must receive live Realtime updates');
-assert.match(groupConversationComponent, /sendGroupChatMessage\(\{\s*groupId: group\.id,\s*topicKey: activeTopicKey,\s*content,[\s\S]*?replyTo: replySnapshot,\s*mentions: mentionsSnapshot,\s*\}\)/, 'group composer must persist the selected topic, reply metadata and mention recipients alongside optional attachments');
+assert.match(groupConversationComponent, /sendGroupChatMessage\(\{\s*groupId: group\.id,\s*topicKey: activeTopicKey,\s*content,[\s\S]*?replyTo: replySnapshot,\s*mentions: mentionsSnapshot,[\s\S]*?\}\)/, 'group composer must persist the selected topic, reply metadata and mention recipients alongside optional attachments and stable send metadata');
 assert.match(groupConversationComponent, /supabase\.removeChannel\(channel\)/, 'group conversation must clean up its Realtime channel');
 assert.match(groupConversationComponent, /onVoiceMeeting|onVideoMeeting/, 'group conversation header must expose meeting actions');
 console.log('Stitch group conversation UI, persistent history, composer and Realtime regression checks passed.');
@@ -431,12 +431,12 @@ assert.match(view, /pauseGroupVoiceRecording/, 'group voice recordings must supp
 assert.match(view, /resumeGroupVoiceRecording/, 'group voice recordings must support resuming');
 assert.match(view, /cancelGroupVoiceRecording/, 'group voice recordings must be discardable without upload');
 assert.match(view, /finishGroupVoiceRecording/, 'group voice recordings must have an explicit send action');
-assert.match(view, /MessagingService\.uploadChatAttachment\(currentUserId, file\)/, 'group voice notes must use authenticated private media storage');
-assert.match(view, /messageType: 'voice'/, 'recorded audio must be persisted as a voice message');
-assert.match(view, /content: `🎤 Voice Note \(\$\{duration\}\)`/, 'group voice notes must retain their duration in the message record');
-assert.match(view, /MessagingService\.sendGroupChatMessage\(\{[\s\S]*?messageType: 'voice',[\s\S]*?attachments: \[attachment\]/, 'group voice notes must be saved as persistent group messages');
+assert.match(view, /Reuse the same optimistic group-message pipeline as picked audio files/, 'group voice notes must use optimistic upload and send flow');
+assert.match(view, /messageTypeOverride\?: GroupChatMessage\['message_type'\]/, 'recorded group audio must preserve the voice message type through optimistic sending');
+assert.match(view, /void send\(undefined, `🎤 Voice Note \(\$\{duration\}\)`, \[file\], undefined, true, undefined, 'voice'\)/, 'group voice notes must preserve duration and voice type in the optimistic media pipeline');
+assert.match(view, /isVoiceNote=\{message\.message_type === 'voice' \|\| message\.content\?\.startsWith\('🎤 Voice Note'\)\}/, 'group voice notes must render through the custom audio player');
 assert.match(view, /groupAttachmentUrls\[attachment\.path\]/, 'group audio playback must use refreshed signed URLs');
-assert.match(view, /<TelegramMediaAttachment[\s\S]*?isVoiceNote=\{message\.message_type === 'voice'\}/, 'group voice notes must render through the custom audio player');
+assert.match(view, /message\.content\?\.startsWith\('🎤 Voice Note'\)/, 'voice-note captions must remain detectable when the message type is audio');
 assert.match(view, /aria-label="Record group voice note"/, 'the group composer must expose a clearly labelled record action');
 console.log('Persistent group voice-note recording, upload, playback and discard regression checks passed.');
 
@@ -578,3 +578,22 @@ assert.match(channelMigration, /private\.is_fni_admin\(\)/, 'channel creation an
 assert.match(channelMigration, /fni_channel_messages_admin_publish/, 'only channel admins may publish channel posts');
 assert.match(channelMigration, /alter publication supabase_realtime add table public\.fni_channel_messages/i, 'channel posts must be available to Realtime');
 console.log('FNI Telegram-style broadcast channel regression checks passed.');
+
+
+// Optimistic local media rendering, asynchronous uploads, and retry regression coverage.
+assert.match(view, /optimisticLocalPreviews/, 'media must have local object URLs before network upload begins');
+assert.match(view, /uploadStatus: 'pending'/, 'optimistic media must expose a pending state');
+assert.match(view, /uploadStatus: 'failed'/, 'failed media must retain a visible failed state');
+assert.match(view, /failedMediaRetryRef/, 'failed optimistic media must retain its retry payload');
+assert.match(view, /onRetry=\{att\.uploadStatus === 'failed'/, 'failed media bubbles must expose a retry action');
+assert.match(view, /continues independently so the next text\/media message is not held behind it/, 'the composer must unlock while the background upload continues');
+assert.match(view, /groupOptimisticUrlsRef/, 'group media must use managed local preview URLs');
+assert.match(media, /Uploading '\s*\+ Math\.max/, 'media renderer must display upload percentage');
+assert.match(media, /Upload failed/, 'media renderer must display a failed state');
+assert.match(supabase, /new XMLHttpRequest\(\)/, 'Storage uploads must use a progress-capable asynchronous transport');
+assert.match(supabase, /request\.upload\.addEventListener\('progress'/, 'Storage upload must report actual byte progress');
+assert.match(supabase, /prepareChatUploadFile/, 'large supported images must be resized/compressed before upload');
+
+assert.match(view, /optimisticId \+ '-' \+ index, isRetry/, 'retries must reuse the same per-message storage object key');
+assert.match(supabase, /const objectName = \`\$\{stableKey\}-\$\{safeName\}\`/, 'storage object names must be deterministic when a retry key is supplied');
+assert.match(supabase, /storage\.from\('fni-chat-media'\)\.list\(authUid, \{ search: objectName \}\)/, 'retries must reuse an already uploaded object instead of duplicating media');

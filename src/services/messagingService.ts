@@ -634,6 +634,8 @@ export class MessagingService {
     attachments?: ChatAttachment[];
     mentions?: string[];
     topicKey?: GroupChatTopicKey;
+    id?: string;
+    createdAt?: string;
   }): Promise<GroupChatMessage> {
     if (!supabase || !isSupabaseConfigured || !input.groupId) throw new Error('A valid group and FNI connection are required.');
     const { data: authData, error: authError } = await supabase.auth.getUser();
@@ -645,6 +647,8 @@ export class MessagingService {
     const { data, error } = await supabase
       .from('group_chat_messages')
       .insert({
+        ...(input.id ? { id: input.id } : {}),
+        ...(input.createdAt ? { created_at: input.createdAt } : {}),
         group_id: input.groupId,
         topic_key: input.topicKey || 'general',
         sender_uid: senderUid,
@@ -656,7 +660,13 @@ export class MessagingService {
       })
       .select('*')
       .single();
-    if (error) throw error;
+    if (error) {
+      if (error.code === '23505' && input.id) {
+        const { data: existing } = await supabase.from('group_chat_messages').select('*').eq('id', input.id).maybeSingle();
+        if (existing) return existing as GroupChatMessage;
+      }
+      throw error;
+    }
     return data as GroupChatMessage;
   }
 
@@ -730,8 +740,8 @@ export class MessagingService {
     return SupabaseService.getMemberDirectory();
   }
 
-  static async uploadChatAttachment(userUid: string, file: File): Promise<ChatAttachment> {
-    return SupabaseService.uploadChatAttachment(userUid, file);
+  static async uploadChatAttachment(userUid: string, file: File, onProgress?: (progress: number) => void, uploadKey?: string, isRetry = false): Promise<ChatAttachment> {
+    return SupabaseService.uploadChatAttachment(userUid, file, onProgress, uploadKey, isRetry);
   }
 
   static async getChatAttachmentUrl(path: string): Promise<string | null> {
@@ -964,6 +974,8 @@ export class MessagingService {
     replyTo?: MessageReply;
     mentions?: string[];
     attachments?: ChatAttachment[];
+    createdAt?: string;
+    id?: string;
   }): Promise<PrivateMessage> {
     if (data.recipientUid === 'admin' && data.senderRole !== 'tutor') {
       throw new Error('Only tutors can send to the shared FNI Leadership inbox.');
@@ -985,8 +997,8 @@ export class MessagingService {
       }
     }
 
-    const id = `pmsg-${Date.now()}-${Math.floor(Math.random() * 1000)}`;
-    const nowIso = new Date().toISOString();
+    const id = data.id || `pmsg-${Date.now()}-${Math.floor(Math.random() * 1000)}`;
+    const nowIso = data.createdAt || new Date().toISOString();
 
     const msg: PrivateMessage = {
       id,
@@ -1014,7 +1026,7 @@ export class MessagingService {
       throw new Error('Your message could not be delivered. Please try again.');
     }
 
-    const all = getStored<PrivateMessage[]>(STORAGE_KEYS.PRIVATE, []);
+    const all = getStored<PrivateMessage[]>(STORAGE_KEYS.PRIVATE, []).filter(item => item.id !== msg.id);
     all.push(msg);
     setStored(STORAGE_KEYS.PRIVATE, all);
 
@@ -1378,9 +1390,11 @@ export class MessagingService {
     mentions?: string[];
     groupId?: string;
     attachments?: ChatAttachment[];
+    createdAt?: string;
+    id?: string;
   }): Promise<CommunityMessage> {
-    const id = `cmsg-${Date.now()}-${Math.floor(Math.random() * 1000)}`;
-    const nowIso = new Date().toISOString();
+    const id = data.id || `cmsg-${Date.now()}-${Math.floor(Math.random() * 1000)}`;
+    const nowIso = data.createdAt || new Date().toISOString();
 
     const msg: CommunityMessage = {
       id,
@@ -1407,7 +1421,7 @@ export class MessagingService {
       throw new Error('Your message could not be delivered. Please try again.');
     }
 
-    const all = getStored<CommunityMessage[]>(STORAGE_KEYS.COMMUNITY, []);
+    const all = getStored<CommunityMessage[]>(STORAGE_KEYS.COMMUNITY, []).filter(item => item.id !== msg.id);
     all.push(msg);
     setStored(STORAGE_KEYS.COMMUNITY, all);
 

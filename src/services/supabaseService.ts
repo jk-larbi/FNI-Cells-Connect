@@ -16,7 +16,7 @@
  * - Resilient dual-write synchronization via SyncStateService
  */
 
-import { supabase, isSupabaseConfigured } from '../lib/supabase';
+import { supabase, supabaseUrl, supabaseAnonKey, isSupabaseConfigured } from '../lib/supabase';
 import { SyncStateService } from './syncStateService';
 import { isTestProfile } from '../utils/profileVisibility';
 
@@ -866,7 +866,7 @@ export class SupabaseService {
     }
   }
 
-  static async uploadChatAttachment(userUid: string, file: File): Promise<{ name: string; path: string; mimeType: string; size: number }> {
+  static async uploadChatAttachment(userUid: string, file: File, onProgress?: (progress: number) => void, uploadKey?: string, isRetry = false): Promise<{ name: string; path: string; mimeType: string; size: number }> {
     const extension = file.name.split('.').pop()?.toLowerCase() || '';
     const extensionMime: Record<string, string> = {
       jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png', gif: 'image/gif',
@@ -898,32 +898,70 @@ export class SupabaseService {
       throw new Error('FNI cloud storage is not available. Check your connection and sign in again.');
     }
 
-    const { data: authData, error: authError } = await supabase.auth.getUser();
-    const authUid = authData.user?.id;
-    if (authError || !authUid) {
+    // Read the cached authenticated session once. Avoid an extra getUser network
+    // round-trip before starting the binary upload request.
+    const { data: authData, error: authError } = await supabase.auth.getSession();
+    const session = authData.session;
+    const authUid = session?.user?.id;
+    const accessToken = session?.access_token;
+    if (authError || !authUid || !accessToken) {
       throw new Error('Your FNI session has expired. Sign in again before uploading this attachment.');
     }
 
-    const uploadFile = file.type === mimeType
-      ? file
-      : new File([file], file.name, { type: mimeType, lastModified: file.lastModified });
-    const safeName = (file.name || 'attachment').replace(/[^a-zA-Z0-9._-]/g, '_').slice(-90) || 'attachment';
+    const uploadFile = await this.prepareChatUploadFile(file, mimeType);
+    const uploadMimeType = uploadFile.type || mimeType;
+    const safeName = (uploadFile.name || file.name || 'attachment').replace(/[^a-zA-Z0-9._-]/g, '_').slice(-90) || 'attachment';
     // Storage RLS scopes the first path segment to auth.uid(), not the profile display ID.
-    const path = `${authUid}/${crypto.randomUUID()}-${safeName}`;
+    const stableKey = uploadKey ? uploadKey.replace(/[^a-zA-Z0-9._-]/g, '_').slice(-80) : crypto.randomUUID();
+    const objectName = `${stableKey}-${safeName}`;
+    const path = `${authUid}/${objectName}`;
 
     try {
-      const { error } = await supabase.storage
-        .from('fni-chat-media')
-        .upload(path, uploadFile, {
-          contentType: mimeType,
-          cacheControl: '3600',
-          upsert: false,
+      let alreadyUploaded = false;
+      if (uploadKey && isRetry) {
+        const { data: existingObjects, error: listError } = await supabase.storage.from('fni-chat-media').list(authUid, { search: objectName });
+        alreadyUploaded = !listError && Boolean(existingObjects?.some(object => object.name === objectName));
+      }
+      if (alreadyUploaded) {
+        onProgress?.(100);
+      } else {
+      await new Promise<void>((resolve, reject) => {
+        const encodedPath = path.split('/').map(segment => encodeURIComponent(segment)).join('/');
+        const request = new XMLHttpRequest();
+        request.open('POST', `${supabaseUrl}/storage/v1/object/fni-chat-media/${encodedPath}`);
+        request.setRequestHeader('apikey', supabaseAnonKey);
+        request.setRequestHeader('Authorization', `Bearer ${accessToken}`);
+        request.setRequestHeader('Content-Type', uploadMimeType);
+        request.setRequestHeader('cache-control', 'max-age=3600');
+        request.setRequestHeader('x-upsert', 'false');
+        request.upload.addEventListener('progress', event => {
+          if (event.lengthComputable) onProgress?.(Math.min(99, Math.round(event.loaded / event.total * 100)));
         });
-      if (error) throw error;
+        request.addEventListener('load', () => {
+          if (request.status >= 200 && request.status < 300) {
+            onProgress?.(100);
+            resolve();
+            return;
+          }
+          let detail = 'Storage rejected the upload.';
+          let responseBody: any = null;
+          try { responseBody = JSON.parse(request.responseText); detail = responseBody?.message || detail; } catch { /* retain fallback */ }
+          if (isRetry && (request.status === 409 || responseBody?.statusCode === 'Duplicate' || /already exists|duplicate/i.test(detail))) {
+            onProgress?.(100);
+            resolve();
+            return;
+          }
+          reject(new Error(detail));
+        });
+        request.addEventListener('error', () => reject(new Error('Network error while uploading attachment.')));
+        request.addEventListener('abort', () => reject(new Error('Attachment upload was cancelled.')));
+        request.send(uploadFile);
+      });
+      }
 
       // Persist the stable private Storage object path, never a short-lived signed URL.
       // Each recipient resolves a fresh signed URL when rendering the attachment.
-      return { name: file.name || safeName, path, mimeType, size: file.size };
+      return { name: uploadFile.name || safeName, path, mimeType: uploadMimeType, size: uploadFile.size };
     } catch (storageErr: any) {
       console.error('Supabase chat media upload failed:', {
         name: file.name,
@@ -936,6 +974,36 @@ export class SupabaseService {
       throw new Error(`Could not upload ${file.name || 'attachment'}: ${detail}`);
     }
   }
+
+
+  /** Resize/compress large browser-decodable images before upload. */
+  private static async prepareChatUploadFile(file: File, mimeType: string): Promise<File> {
+    if (!mimeType.startsWith('image/') || file.size < 1.5 * 1024 * 1024 || !('createImageBitmap' in window)) {
+      return file.type === mimeType ? file : new File([file], file.name, { type: mimeType, lastModified: file.lastModified });
+    }
+    if (!['image/jpeg', 'image/png', 'image/webp'].includes(mimeType)) return file;
+    try {
+      const bitmap = await createImageBitmap(file);
+      const maxEdge = 1920;
+      const scale = Math.min(1, maxEdge / Math.max(bitmap.width, bitmap.height));
+      if (scale === 1 && file.size < 3 * 1024 * 1024) { bitmap.close(); return file; }
+      const canvas = document.createElement('canvas');
+      canvas.width = Math.max(1, Math.round(bitmap.width * scale));
+      canvas.height = Math.max(1, Math.round(bitmap.height * scale));
+      const context = canvas.getContext('2d');
+      if (!context) { bitmap.close(); return file; }
+      context.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+      bitmap.close();
+      const outputType = mimeType === 'image/png' ? 'image/png' : 'image/webp';
+      const blob = await new Promise<Blob | null>(resolve => canvas.toBlob(resolve, outputType, 0.84));
+      if (!blob || blob.size >= file.size) return file;
+      const name = outputType === 'image/webp' ? file.name.replace(/\.[^.]+$/, '') + '.webp' : file.name;
+      return new File([blob], name, { type: outputType, lastModified: file.lastModified });
+    } catch (error) {
+      console.warn('FNI image optimization skipped; uploading original:', error);
+      return file;
+    }
+  };
 
   static async getChatAttachmentUrl(path: string): Promise<string | null> {
     if (!this.isAvailable() || !path) return null;
@@ -1236,6 +1304,7 @@ export class SupabaseService {
       cell_id: msg.cellId || null,
       cell_name: msg.cellName || null,
       content: msg.content,
+      created_at: msg.createdAt,
       is_read: Boolean(msg.isRead),
       read_at: msg.readAt || null,
       reply_to: msg.replyTo || null,
@@ -1250,6 +1319,10 @@ export class SupabaseService {
       // for a brand-new message. Each message receives a unique generated ID.
       const { error } = await supabase!.from('private_messages').insert(payload);
       if (error) {
+        if (error.code === '23505') {
+          const { data: existing } = await supabase!.from('private_messages').select('id').eq('id', msg.id).maybeSingle();
+          if (existing?.id === msg.id) return true;
+        }
         SyncStateService.recordFailedSync({
           table: 'private_messages',
           id: msg.id,
@@ -1531,6 +1604,7 @@ export class SupabaseService {
       sender_role: msg.senderRole,
       cell_name: msg.cellName || null,
       content: msg.content,
+      created_at: msg.createdAt,
       category: msg.category || 'general',
       reply_to: msg.replyTo || null,
       mentions: msg.mentions || [],
@@ -1545,6 +1619,10 @@ export class SupabaseService {
     try {
       const { error } = await supabase!.from('community_messages').insert(payload);
       if (error) {
+        if (error.code === '23505') {
+          const { data: existing } = await supabase!.from('community_messages').select('id').eq('id', msg.id).maybeSingle();
+          if (existing?.id === msg.id) return true;
+        }
         SyncStateService.recordFailedSync({
           table: 'community_messages',
           id: msg.id,

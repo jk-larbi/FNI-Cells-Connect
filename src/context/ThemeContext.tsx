@@ -1,4 +1,11 @@
-import React, { createContext, useContext, useEffect, useState } from 'react';
+import React, { createContext, useContext, useEffect, useLayoutEffect, useState } from 'react';
+import { Capacitor, registerPlugin } from '@capacitor/core';
+
+interface FniAndroidSystemBars {
+  setSystemBars(options: { statusBarColor: string; navigationBarColor: string; darkStatusBarIcons: boolean; darkNavigationBarIcons: boolean }): Promise<void>;
+}
+
+const FniAndroid = registerPlugin<FniAndroidSystemBars>('FniAndroid');
 
 export type ThemePreference = 'light' | 'dark' | 'system';
 export type Theme = 'light' | 'dark';
@@ -57,10 +64,28 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   const activeTheme: Theme =
     themePreference === 'system' ? (systemIsDark ? 'dark' : 'light') : themePreference;
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     document.documentElement.classList.toggle('dark', activeTheme === 'dark');
     document.documentElement.style.colorScheme = activeTheme;
     document.documentElement.dataset.theme = activeTheme;
+    const statusBarColor = getComputedStyle(document.documentElement).getPropertyValue('--fni-status-bar').trim();
+    let themeColorMeta = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
+    if (!themeColorMeta) {
+      themeColorMeta = document.createElement('meta');
+      themeColorMeta.name = 'theme-color';
+      document.head.appendChild(themeColorMeta);
+    }
+    themeColorMeta.content = statusBarColor || (activeTheme === 'dark' ? '#101620' : '#F7F8FC');
+    const navigationBarColor = getComputedStyle(document.documentElement).getPropertyValue('--fni-navigation-bar').trim()
+      || (activeTheme === 'dark' ? '#161E2B' : '#FFFFFF');
+    if (Capacitor.getPlatform() === 'android') {
+      void FniAndroid.setSystemBars({
+        statusBarColor: statusBarColor || (activeTheme === 'dark' ? '#101620' : '#F7F8FC'),
+        navigationBarColor,
+        darkStatusBarIcons: activeTheme === 'light',
+        darkNavigationBarIcons: activeTheme === 'light',
+      }).catch(error => console.warn('[FNI] Native system-bar theme update failed:', error));
+    }
     try {
       localStorage.setItem('fni-theme-preference', themePreference);
       localStorage.setItem('fni-theme', activeTheme);

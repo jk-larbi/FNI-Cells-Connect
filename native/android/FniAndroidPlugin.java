@@ -57,6 +57,40 @@ import com.getcapacitor.annotation.PermissionCallback;
 )
 public class FniAndroidPlugin extends Plugin {
     @PluginMethod
+    public void setSystemBars(PluginCall call) {
+        String statusColor = call.getString("statusBarColor");
+        String navigationColor = call.getString("navigationBarColor");
+        boolean darkStatusIcons = call.getBoolean("darkStatusBarIcons", false);
+        boolean darkNavigationIcons = call.getBoolean("darkNavigationBarIcons", false);
+        if (statusColor == null || navigationColor == null) {
+            call.reject("Both system-bar colors are required.");
+            return;
+        }
+        try {
+            final int status = android.graphics.Color.parseColor(statusColor);
+            final int navigation = android.graphics.Color.parseColor(navigationColor);
+            getActivity().runOnUiThread(() -> {
+                android.view.Window window = getActivity().getWindow();
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+                    window.setStatusBarColor(status);
+                    window.setNavigationBarColor(navigation);
+                }
+                androidx.core.view.WindowInsetsControllerCompat controller =
+                    androidx.core.view.WindowCompat.getInsetsController(window, window.getDecorView());
+                controller.setAppearanceLightStatusBars(darkStatusIcons);
+                controller.setAppearanceLightNavigationBars(darkNavigationIcons);
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                    window.setStatusBarContrastEnforced(false);
+                    window.setNavigationBarContrastEnforced(false);
+                }
+                call.resolve();
+            });
+        } catch (IllegalArgumentException error) {
+            call.reject("Invalid system-bar theme color.", error);
+        }
+    }
+
+    @PluginMethod
     public void requestRuntimePermissions(PluginCall call) {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.M) {
             call.resolve(permissionSnapshot());

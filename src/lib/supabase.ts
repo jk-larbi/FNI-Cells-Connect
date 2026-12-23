@@ -9,8 +9,8 @@
 
 import { createClient, SupabaseClient } from '@supabase/supabase-js';
 
-const supabaseUrl = import.meta.env.VITE_SUPABASE_URL || 'https://cjskjazsrrbfyjepwyxa.supabase.co';
-const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY || 'sb_publishable_0nQJMgCvgruw3CXX9YpBIg_Jq2rAx-Q';
+export const supabaseUrl = import.meta.env.VITE_SUPABASE_URL || 'https://cjskjazsrrbfyjepwyxa.supabase.co';
+export const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY || 'sb_publishable_0nQJMgCvgruw3CXX9YpBIg_Jq2rAx-Q';
 
 export const isSupabaseConfigured = Boolean(
   supabaseUrl && 
