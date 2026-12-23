@@ -18,7 +18,8 @@
   --fni-text-primary: #26364A;
   --fni-secondary-text: #4B5D70;
   --fni-text-secondary: #4B5D70;
-  --fni-disabled-text: #647184;
+  --fni-disabled-text: #536273;
+  --fni-disabled-surface: #E9EDF2;
   --fni-text-disabled: #647184;
   --fni-error-text: #BA1A1A;
   --fni-text-error: #BA1A1A;
@@ -71,7 +72,8 @@ html.dark {
   --fni-text-primary: #F1F5F9;
   --fni-secondary-text: #B8C5D6;
   --fni-text-secondary: #B8C5D6;
-  --fni-disabled-text: #94A3B8;
+  --fni-disabled-text: #B8C5D6;
+  --fni-disabled-surface: #2B3545;
   --fni-text-disabled: #94A3B8;
   --fni-error-text: #FFB4AB;
   --fni-text-error: #FFB4AB;
