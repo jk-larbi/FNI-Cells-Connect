@@ -14,6 +14,7 @@ import './components/layout/portalDarkTheme.css';
 import './components/layout/portalDeviceLayout.css';
 import './components/admin/adminReportReference.css';
 import './components/layout/fniAdminAllScreensReportsLanguage.css';
+import './components/layout/fniDarkModeFinal.css';
 
 document.documentElement.dataset.fniDevice = getPortalDevice(
   Capacitor.getPlatform(), navigator.userAgent, navigator.maxTouchPoints,
