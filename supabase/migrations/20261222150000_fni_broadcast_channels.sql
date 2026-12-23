@@ -51,6 +51,51 @@ grant select, insert, update, delete on public.fni_channels to authenticated;
 grant select, insert, update, delete on public.fni_channel_subscribers to authenticated;
 grant select, insert, update, delete on public.fni_channel_messages to authenticated;
 
+-- Use narrowly scoped private SECURITY DEFINER helpers to avoid cross-table RLS recursion.
+create or replace function private.is_fni_channel_member(p_channel_id uuid)
+returns boolean
+language sql
+stable
+security definer
+set search_path to 'pg_catalog', 'public', 'auth'
+as $function$
+  select exists (
+    select 1
+    from public.fni_channel_subscribers s
+    join public.profiles p on p.id = s.user_id
+    where s.channel_id = p_channel_id
+      and p.supabase_user_id = (select auth.uid())
+      and p.is_active is true
+      and coalesce(p.is_test_account, false) is false
+  );
+$function$;
+
+create or replace function private.can_view_fni_channel_members(p_channel_id uuid)
+returns boolean
+language sql
+stable
+security definer
+set search_path to 'pg_catalog', 'public', 'auth', 'private'
+as $function$
+  select exists (
+    select 1
+    from public.fni_channels c
+    where c.id = p_channel_id
+      and (
+        c.visibility = 'public'
+        or private.is_fni_admin()
+        or c.created_by = (
+          select p.id from public.profiles p
+          where p.supabase_user_id = (select auth.uid())
+        )
+        or private.is_fni_channel_member(p_channel_id)
+      )
+  );
+$function$;
+
+grant execute on function private.is_fni_channel_member(uuid) to authenticated;
+grant execute on function private.can_view_fni_channel_members(uuid) to authenticated;
+
 drop policy if exists fni_channels_active_member_read on public.fni_channels;
 create policy fni_channels_active_member_read
 on public.fni_channels for select to authenticated
@@ -62,12 +107,8 @@ using (
   )
   and (
     visibility = 'public'
-    or exists (
-      select 1 from public.fni_channel_subscribers s
-      join public.profiles p on p.id = s.user_id
-      where s.channel_id = fni_channels.id
-        and p.supabase_user_id = (select auth.uid())
-    )
+    or private.is_fni_channel_member(fni_channels.id)
+    or private.is_fni_admin()
   )
 );
 
@@ -115,16 +156,7 @@ using (
     where p.supabase_user_id = (select auth.uid())
       and p.is_active is true and coalesce(p.is_test_account, false) is false
   )
-  and exists (
-    select 1 from public.fni_channels c
-    where c.id = channel_id
-      and (
-        c.visibility = 'public'
-        or private.is_fni_admin()
-        or c.created_by = (select p.id from public.profiles p where p.supabase_user_id = (select auth.uid()))
-        or user_id = (select p.id from public.profiles p where p.supabase_user_id = (select auth.uid()))
-      )
-  )
+  and private.can_view_fni_channel_members(channel_id)
 );
 
 drop policy if exists fni_channel_subscribers_join_public on public.fni_channel_subscribers;
