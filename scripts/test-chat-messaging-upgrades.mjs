@@ -593,3 +593,7 @@ assert.match(media, /Upload failed/, 'media renderer must display a failed state
 assert.match(supabase, /new XMLHttpRequest\(\)/, 'Storage uploads must use a progress-capable asynchronous transport');
 assert.match(supabase, /request\.upload\.addEventListener\('progress'/, 'Storage upload must report actual byte progress');
 assert.match(supabase, /prepareChatUploadFile/, 'large supported images must be resized/compressed before upload');
+
+assert.match(view, /optimisticId \+ '-' \+ index, isRetry/, 'retries must reuse the same per-message storage object key');
+assert.match(supabase, /const objectName = \`\$\{stableKey\}-\$\{safeName\}\`/, 'storage object names must be deterministic when a retry key is supplied');
+assert.match(supabase, /storage\.from\('fni-chat-media'\)\.list\(authUid, \{ search: objectName \}\)/, 'retries must reuse an already uploaded object instead of duplicating media');
