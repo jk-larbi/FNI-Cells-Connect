@@ -11,13 +11,13 @@ const types = read('../src/types/index.ts');
 const notificationService = read('../src/services/notificationService.ts');
 
 assert.match(supabase, /supabase\.auth\.getUser\(\)/, 'chat uploads must use the authenticated storage owner');
-assert.match(supabase, /return \\{ name: file\\.name \\|\\| safeName, path, mimeType: uploadMimeType, size: uploadFile\\.size \\}/, 'messages must store stable object paths and optimized file metadata');
+assert.match(supabase, /return \{ name: file\.name \|\| safeName, path, mimeType: uploadMimeType, size: uploadFile\.size \}/, 'messages must store stable object paths and optimized file metadata');
 assert.doesNotMatch(supabase, /path: signed/, 'new chat messages must not persist expiring signed URLs');
 assert.match(supabase, /createSignedUrl\(objectPath, 60 \* 60 \* 24\)/, 'private media URLs must be refreshed for recipients');
 assert.match(supabase, /pdf: 'application\/pdf'/, 'PDF uploads must receive a reliable MIME type when the picker omits one');
 assert.match(supabase, /m4a: 'audio\/mp4'/, 'M4A audio uploads must receive a reliable MIME type');
 assert.match(supabase, /Could not upload \$\{file\.name \|\| 'attachment'\}: \$\{detail\}/, 'storage failures must preserve the real upload error for the sender');
-assert.match(supabase, /setRequestHeader\\('cache-control', 'max-age=3600'\\)/, 'chat uploads must set stable cache metadata');
+assert.match(supabase, /setRequestHeader\('cache-control', 'max-age=3600'\)/, 'chat uploads must set stable cache metadata');
 assert.match(view, /const queueChatAttachments = \(files: FileList \| null\)/, 'all private chat pickers must share one file-queue path');
 assert.match(view, /queueChatAttachments\(e\.currentTarget\.files\)/, 'document and audio picker changes must stage selected files');
 assert.match(view, /exceeds the 50 MB attachment limit/, 'oversized attachments must be rejected before sending');
@@ -55,7 +55,7 @@ assert.match(media, /extension\.slice\(0, 5\)/, 'document previews must identify
 assert.match(media, /Download/, 'document previews must expose a save or share action');
 assert.match(view, /groupStagedFiles/, 'group chats must support staged media before sending');
 assert.match(view, /groupAttachmentInputRef\.current\?\.click\(\)/, 'group chat composer must expose an attachment picker');
-assert.match(view, /MessagingService\\.uploadChatAttachment\\(currentUserId, file, progress =>/, 'group chat attachments must use authenticated progress-aware storage uploads');
+assert.match(view, /MessagingService\.uploadChatAttachment\(currentUserId, file, progress =>/, 'group chat attachments must use authenticated progress-aware storage uploads');
 assert.match(view, /attachments: uploadedAttachments/, 'group media must be attached to the persisted group message');
 assert.match(view, /url=\{getAttachmentUrl\(att\)\}/, 'private and community media must resolve refreshed signed URLs');
 assert.match(view, /item\.message_snapshot\?\.attachments[\s\S]*?<TelegramMediaAttachment/, 'Saved Messages must reuse the same media preview renderer');
