@@ -150,7 +150,7 @@ const portalTheme = fs.readFileSync(new URL('../src/components/layout/portalDark
 const darkOverrideTheme = fs.readFileSync(new URL('../src/components/layout/fniDarkModeOverrides.css', import.meta.url), 'utf8');
 const nativePlugin = fs.readFileSync(new URL('../native/android/FniAndroidPlugin.java', import.meta.url), 'utf8');
 assert.ok(main.indexOf("fniSemanticThemeEnforcement.css") > main.indexOf("fniAdminAllScreensReportsLanguage.css"), 'Semantic enforcement must load after every feature stylesheet.');
-assert.match(finalTheme, /color: var\(--fni-secondary-text\) !important/);
+assert.match(finalTheme, /color: var\(--fni-on-surface\) !important/);
 assert.match(finalTheme, /color: var\(--fni-secondary-text\) !important/);
 assert.match(portalTheme, /--portal-night-ink: var\(--fni-on-surface\)/);
 assert.match(darkOverrideTheme, /--fni-surface: #1C2636/);
