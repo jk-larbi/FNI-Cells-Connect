@@ -115,11 +115,11 @@ export const TelegramMediaAttachment: React.FC<TelegramMediaAttachmentProps> = (
 
   if (isImage) {
     return (
-      <button type="button" onClick={() => onOpenImage(url, name)} aria-label={'Open image ' + name} className="block relative max-w-full overflow-hidden rounded-xl bg-black/5 dark:bg-black/20 cursor-zoom-in">
+      <div role="button" tabIndex={0} onClick={() => onOpenImage(url, name)} onKeyDown={event => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); onOpenImage(url, name); } }} aria-label={'Open image ' + name} className="block relative max-w-full overflow-hidden rounded-xl bg-black/5 dark:bg-black/20 cursor-zoom-in">
         <img src={url} alt={name} loading="lazy" className="block max-w-full max-h-[420px] w-auto h-auto object-contain" />
         <span className="absolute bottom-2 right-2 rounded-full bg-black/60 px-2 py-1 text-[10px] text-white">{sentAt || 'View photo'}</span>
         {uploadIndicator() && <span className="absolute bottom-2 left-2 right-20">{uploadIndicator()}</span>}
-      </button>
+      </div>
     );
   }
 
