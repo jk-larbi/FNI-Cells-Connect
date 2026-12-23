@@ -26,16 +26,16 @@
 
 /* Light theme — use ink and slate tones for reliable contrast on white surfaces. */
 html:not(.dark) #root {
-  color: #34465A;
+  color: var(--fni-text-primary, #26364A);
 }
 html:not(.dark) #root :is(h1,h2,h3,h4,h5,h6,strong,b,th) {
-  color: #24364B;
+  color: var(--fni-text-primary, #26364A);
 }
 html:not(.dark) #root :is(p,label,figcaption) {
-  color: #4B5D70;
+  color: var(--fni-text-secondary, #4B5D70);
 }
 html:not(.dark) #root :is(small,.text-muted,.text-secondary) {
-  color: #64748B;
+  color: var(--fni-text-disabled, #647184);
 }
 html:not(.dark) #root :is(.text-slate-900,.text-slate-800,.text-gray-900,.text-gray-800,.text-black) {
   color: #24364B !important;
@@ -71,16 +71,16 @@ html:not(.dark) #root select option {
 
 /* Dark theme — explicitly override legacy dark text and muted low-contrast labels. */
 html.dark #root {
-  color: #E8EEF6;
+  color: var(--fni-text-primary, #F1F5F9);
 }
 html.dark #root :is(h1,h2,h3,h4,h5,h6,strong,b,th) {
-  color: #F1F5F9;
+  color: var(--fni-text-primary, #F1F5F9);
 }
 html.dark #root :is(p,label,figcaption) {
-  color: #C0CCDA;
+  color: var(--fni-text-secondary, #B8C5D6);
 }
 html.dark #root :is(small,.text-muted,.text-secondary) {
-  color: #A8B6C8;
+  color: var(--fni-text-disabled, #94A3B8);
 }
 html.dark #root :is(
   .text-black,.text-slate-950,.text-slate-900,.text-slate-800,.text-slate-700,
