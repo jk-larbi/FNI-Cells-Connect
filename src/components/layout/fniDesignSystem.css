@@ -44,6 +44,7 @@
   --fni-success-container: #DCF2E5;
   --fni-warning: #9A6B12;
   --fni-warning-container: #F5EDD9;
+  --fni-on-warning-container: #4A3A16;
   --fni-danger: #BA1A1A;
   --fni-danger-container: #FFDAD6;
   --fni-sidebar: #FBF8F1;
@@ -110,6 +111,7 @@ html.dark {
   --fni-success-container: #163D2A;
   --fni-warning: #EEC068;
   --fni-warning-container: #5D4200;
+  --fni-on-warning-container: #FFEFD7;
   --fni-danger: #FFB4AB;
   --fni-danger-container: #93000A;
   --fni-on-danger-container: #FFDAD6;
