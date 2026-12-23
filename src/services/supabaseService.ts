@@ -1306,6 +1306,10 @@ export class SupabaseService {
       // for a brand-new message. Each message receives a unique generated ID.
       const { error } = await supabase!.from('private_messages').insert(payload);
       if (error) {
+        if (error.code === '23505') {
+          const { data: existing } = await supabase!.from('private_messages').select('id').eq('id', msg.id).maybeSingle();
+          if (existing?.id === msg.id) return true;
+        }
         SyncStateService.recordFailedSync({
           table: 'private_messages',
           id: msg.id,
@@ -1602,6 +1606,10 @@ export class SupabaseService {
     try {
       const { error } = await supabase!.from('community_messages').insert(payload);
       if (error) {
+        if (error.code === '23505') {
+          const { data: existing } = await supabase!.from('community_messages').select('id').eq('id', msg.id).maybeSingle();
+          if (existing?.id === msg.id) return true;
+        }
         SyncStateService.recordFailedSync({
           table: 'community_messages',
           id: msg.id,
