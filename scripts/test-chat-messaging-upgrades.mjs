@@ -432,8 +432,8 @@ assert.match(view, /resumeGroupVoiceRecording/, 'group voice recordings must sup
 assert.match(view, /cancelGroupVoiceRecording/, 'group voice recordings must be discardable without upload');
 assert.match(view, /finishGroupVoiceRecording/, 'group voice recordings must have an explicit send action');
 assert.match(view, /Reuse the same optimistic group-message pipeline as picked audio files/, 'group voice notes must use optimistic upload and send flow');
-assert.match(view, /messageType: 'voice'/, 'recorded audio must be persisted as a voice message');
-assert.match(view, /void send\(undefined, `🎤 Voice Note \(\$\{duration\}\)`, \[file\], undefined, true\)/, 'group voice notes must preserve duration while using the optimistic media pipeline');
+assert.match(view, /messageTypeOverride\?: GroupChatMessage\['message_type'\]/, 'recorded group audio must preserve the voice message type through optimistic sending');
+assert.match(view, /void send\(undefined, `🎤 Voice Note \(\$\{duration\}\)`, \[file\], undefined, true, undefined, 'voice'\)/, 'group voice notes must preserve duration and voice type in the optimistic media pipeline');
 assert.match(view, /isVoiceNote=\{message\.message_type === 'voice' \|\| message\.content\?\.startsWith\('🎤 Voice Note'\)\}/, 'group voice notes must render through the custom audio player');
 assert.match(view, /groupAttachmentUrls\[attachment\.path\]/, 'group audio playback must use refreshed signed URLs');
 assert.match(view, /message\.content\?\.startsWith\('🎤 Voice Note'\)/, 'voice-note captions must remain detectable when the message type is audio');
@@ -586,7 +586,7 @@ assert.match(view, /uploadStatus: 'pending'/, 'optimistic media must expose a pe
 assert.match(view, /uploadStatus: 'failed'/, 'failed media must retain a visible failed state');
 assert.match(view, /failedMediaRetryRef/, 'failed optimistic media must retain its retry payload');
 assert.match(view, /onRetry=\{att\.uploadStatus === 'failed'/, 'failed media bubbles must expose a retry action');
-assert.match(view, /Upload continues independently so the next text\/media message is not held behind it/, 'the composer must unlock while the background upload continues');
+assert.match(view, /continues independently so the next text\/media message is not held behind it/, 'the composer must unlock while the background upload continues');
 assert.match(view, /groupOptimisticUrlsRef/, 'group media must use managed local preview URLs');
 assert.match(media, /Uploading '\s*\+ Math\.max/, 'media renderer must display upload percentage');
 assert.match(media, /Upload failed/, 'media renderer must display a failed state');
