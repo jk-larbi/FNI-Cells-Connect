@@ -4,12 +4,19 @@ import assert from 'node:assert/strict';
 
 const main = fs.readFileSync(new URL('../src/main.tsx', import.meta.url), 'utf8');
 const theme = fs.readFileSync(new URL('../src/components/layout/fniAllScreensThemeConsistency.css', import.meta.url), 'utf8');
+const navigationTheme = fs.readFileSync(new URL('../src/components/layout/fniNavigationRedesign.css', import.meta.url), 'utf8');
 const hub = fs.readFileSync(new URL('../src/components/layout/SectionHub.tsx', import.meta.url), 'utf8');
-const layout = fs.readFileSync(new URL('../src/components/layout/AppLayout.tsx', import.meta.url), 'utf8');
+const layout = fs.readFileSync(new URL('../src/components/layout/AppLayout.tsx', import.meta.url), 'utf8').replace(/\r\n/g, '\n');
 const more = fs.readFileSync(new URL('../src/components/layout/MoreSettingsView.tsx', import.meta.url), 'utf8');
 
 assert.ok(main.indexOf("import './components/layout/fniAllScreensThemeConsistency.css'") > main.indexOf("import './components/layout/fniDarkModeOverrides.css'"),
   'The shared consistency layer must load after the earlier theme overrides.');
+assert.ok(main.indexOf("import './components/layout/fniNavigationRedesign.css'") > main.indexOf("import './components/layout/fniDarkModeFinal.css'"),
+  'The navigation redesign palette must load after the existing theme layers.');
+for (const token of ['#111b21', '#0b141a', '#202c33', '#e9edef', '#aebac1', '#005c4b', '#00a884', '#34434b']) {
+  assert.ok(navigationTheme.toLowerCase().includes(token), `Missing navigation design token: ${token}`);
+}
+assert.match(navigationTheme, /html\.dark #root \.fni-navigation-sidebar/);
 for (const token of ['#0D1420', '#121B29', '#182638', '#2B3A4D', '#F1F5F9', '#A8B6C8', '#8BB5DC', '#E5B85C']) {
   assert.ok(theme.includes(token), `Missing required FNI theme token: ${token}`);
 }
@@ -41,7 +48,7 @@ assert.ok(adminMobileNav.includes("label: 'Home'"), 'Admin mobile navigation use
 assert.ok(adminMobileNav.includes("label: 'Cells'") && adminMobileNav.includes("label: 'Reports'") && adminMobileNav.includes("label: 'Comms'"), 'Admin mobile navigation retains Cells, Reports and Comms.');
 assert.ok(!adminMobileNav.includes("label: 'More'"), 'More is not duplicated in the Admin bottom navigation.');
 assert.match(layout, /grid-cols-4/, 'Admin mobile navigation uses a four-column grid.');
-assert.match(fs.readFileSync(new URL('../src/components/layout/Sidebar.tsx', import.meta.url), 'utf8'), /label: 'More'/, 'More remains available in the sidebar drawer.');
+assert.match(fs.readFileSync(new URL('../src/components/layout/Sidebar.tsx', import.meta.url), 'utf8'), /label: 'Administration'/, 'Administration remains available in the sidebar drawer.');
 assert.match(theme, /FNI Learning Portal — unified midnight-navy surfaces/);
 for (const selector of ['.fni-learning-workspace', '.fni-learning-topbar', '.fni-learning-sidebar', '.fni-learning-mobile-nav', '.fni-learning-stitch']) {
   assert.ok(theme.includes(selector), `Learning Portal dark theme covers ${selector}`);

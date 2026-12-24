@@ -7,6 +7,8 @@ import { ThemeToggle } from './ThemeToggle';
 
 interface HeaderProps {
   onToggleSidebar: () => void;
+  isSidebarOpen?: boolean;
+  showAccountActions?: boolean;
   onOpenNotifications: () => void;
   onNavigateToForm?: () => void;
   onOpenAccountSettings?: () => void;
@@ -16,6 +18,8 @@ interface HeaderProps {
 
 export const Header: React.FC<HeaderProps> = ({
   onToggleSidebar,
+  isSidebarOpen = false,
+  showAccountActions = false,
   onOpenNotifications,
   onNavigateToForm,
   onOpenAccountSettings,
@@ -34,6 +38,8 @@ export const Header: React.FC<HeaderProps> = ({
           onClick={onToggleSidebar}
           className="md:hidden inline-flex min-h-11 min-w-11 items-center justify-center gap-1.5 px-2.5 py-1.5 sm:px-3 sm:py-1.5 rounded-xl bg-[#142B4A] text-white hover:bg-[#203D63] active:scale-95 transition-all cursor-pointer shrink-0 shadow-xs"
           aria-label="Open left navigation menu"
+          aria-expanded={isSidebarOpen}
+          aria-controls="fni-navigation-drawer"
           title="Open left navigation menu"
         >
           <Menu aria-hidden="true" className="h-5 w-5 shrink-0" strokeWidth={2.25} />
@@ -62,7 +68,7 @@ export const Header: React.FC<HeaderProps> = ({
         )}
 
         <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
-          <ThemeToggle placement="inline" />
+          {showAccountActions && <ThemeToggle placement="inline" />}
           <div className="hidden xs:flex items-center gap-1.5 px-2.5 py-1 sm:px-3 sm:py-1 rounded-full bg-[#F5F7FA] dark:bg-[#152238] text-[#142B4A] dark:text-slate-200 font-bold text-xs border border-[#E3E8EF] dark:border-[#26384d] shrink-0 whitespace-nowrap">
             <Calendar aria-hidden="true" className="h-4 w-4" />
             <span>
@@ -92,67 +98,57 @@ export const Header: React.FC<HeaderProps> = ({
           </button>
         )}
 
-        {/* Notifications */}
-        <button
-          onClick={onOpenNotifications}
-          className="relative inline-flex min-h-11 min-w-11 items-center justify-center p-2 sm:p-2.5 rounded-full bg-[#F5F7FA] dark:bg-[#152238] text-[#00A3E0] dark:text-[#38BDF8] hover:bg-sky-50 dark:hover:bg-sky-950/30 transition-colors border border-[#E3E8EF] dark:border-[#26384d]"
-          title="Notifications & Dispatches"
-        >
-          <Bell aria-hidden="true" className="h-5 w-5" />
-          {unreadCount > 0 && (
-            <span
-              aria-label="Unread notifications"
-              className="absolute -top-0.5 -right-0.5 z-10 inline-flex min-w-5 h-5 px-1 rounded-full items-center justify-center border-2 border-white dark:border-[#152238] bg-[#B42318] text-white text-[10px] leading-none font-extrabold tabular-nums shadow-md"
-              style={{ backgroundColor: '#B42318', color: '#FFFFFF', WebkitTextFillColor: '#FFFFFF' }}
+        {showAccountActions && (
+          <>
+            <button
+              onClick={onOpenNotifications}
+              className="relative inline-flex min-h-11 min-w-11 items-center justify-center p-2 sm:p-2.5 rounded-full bg-[#F5F7FA] dark:bg-[#152238] text-[#00A3E0] dark:text-[#38BDF8] hover:bg-sky-50 dark:hover:bg-sky-950/30 transition-colors border border-[#E3E8EF] dark:border-[#26384d]"
+              title="Notifications & Dispatches"
+              aria-label="Notifications"
             >
-              {unreadCount > 99 ? '99+' : unreadCount}
-            </span>
-          )}
-        </button>
-
-        {/* Profile Pill */}
-        <button
-          onClick={onOpenAccountSettings}
-          className="flex min-h-11 items-center gap-1.5 sm:gap-2 pl-1 sm:pl-2 text-left hover:opacity-90 transition-opacity focus:outline-none focus-visible:ring-2 focus-visible:ring-[#229ED9] rounded-full"
-          title="Account Settings"
-        >
-          <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-[#142B4A] text-[#C6A45A] text-xs font-bold flex items-center justify-center shadow-sm overflow-hidden shrink-0">
-            {currentUser?.avatar_url ? (
-              <img
-                src={currentUser.avatar_url}
-                alt={currentUser.full_name || 'Profile'}
-                className="w-full h-full object-cover"
-              />
-            ) : currentUser?.full_name ? (
-              currentUser.full_name
-                .split(' ')
-                .map(n => n[0])
-                .slice(0, 2)
-                .join('')
-            ) : (
-              'FN'
-            )}
-          </div>
-          <div className="hidden lg:block text-left">
-            <div className="text-xs font-bold text-[#182230] dark:text-white leading-tight">
-              {currentUser?.full_name}
-            </div>
-            <div className="text-[10px] font-medium text-[#667085] dark:text-slate-400">
-              {isAdmin ? 'System Administrator' : currentUser?.cell_name || 'Cell Leader'}
-            </div>
-          </div>
-        </button>
-
-        {/* Prominent Direct Logout Button (Always visible on mobile & desktop) */}
-        <button
-          onClick={logout}
-          className="inline-flex min-h-11 min-w-11 items-center justify-center gap-1 sm:gap-1.5 p-2 sm:px-3 sm:py-1.5 rounded-full sm:rounded-xl bg-[#FFF5F5] hover:bg-[#FEE4E2] text-[#C74646] hover:text-[#B42318] border border-[#FECDCA] text-xs font-bold transition-all cursor-pointer shadow-2xs shrink-0"
-          title="Sign out of your account"
-          aria-label="Sign out"
-        >
-          <LogOut aria-hidden="true" className="h-4 w-4" />
-          <span className="hidden sm:inline font-bold">Logout</span>
-        </button>
+              <Bell aria-hidden="true" className="h-5 w-5" />
+              {unreadCount > 0 && (
+                <span
+                  aria-label={`${unreadCount} unread notifications`}
+                  className="absolute -top-0.5 -right-0.5 z-10 inline-flex min-w-5 h-5 px-1 rounded-full items-center justify-center border-2 border-white dark:border-[#152238] bg-[#B42318] text-white text-[10px] leading-none font-extrabold tabular-nums shadow-md"
+                  style={{ backgroundColor: '#B42318', color: '#FFFFFF', WebkitTextFillColor: '#FFFFFF' }}
+                >
+                  {unreadCount > 99 ? '99+' : unreadCount}
+                </span>
+              )}
+            </button>
+            <button
+              onClick={onOpenAccountSettings}
+              className="flex min-h-11 items-center gap-1.5 sm:gap-2 pl-1 sm:pl-2 text-left hover:opacity-90 transition-opacity focus:outline-none focus-visible:ring-2 focus-visible:ring-[#229ED9] rounded-full"
+              title="Account Settings"
+            >
+              <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-[#142B4A] text-[#C6A45A] text-xs font-bold flex items-center justify-center shadow-sm overflow-hidden shrink-0">
+                {currentUser?.avatar_url ? (
+                  <img src={currentUser.avatar_url} alt={currentUser.full_name || 'Profile'} className="w-full h-full object-cover" />
+                ) : currentUser?.full_name ? (
+                  currentUser.full_name.split(' ').map(n => n[0]).slice(0, 2).join('')
+                ) : (
+                  'FN'
+                )}
+              </div>
+              <div className="hidden lg:block text-left">
+                <div className="text-xs font-bold text-[#182230] dark:text-white leading-tight">{currentUser?.full_name}</div>
+                <div className="text-[10px] font-medium text-[#667085] dark:text-slate-400">
+                  {isAdmin ? 'System Administrator' : currentUser?.cell_name || 'Cell Leader'}
+                </div>
+              </div>
+            </button>
+            <button
+              onClick={logout}
+              className="inline-flex min-h-11 min-w-11 items-center justify-center gap-1 sm:gap-1.5 p-2 sm:px-3 sm:py-1.5 rounded-full sm:rounded-xl bg-[#FFF5F5] hover:bg-[#FEE4E2] text-[#C74646] hover:text-[#B42318] border border-[#FECDCA] text-xs font-bold transition-all cursor-pointer shadow-2xs shrink-0"
+              title="Sign out of your account"
+              aria-label="Sign out"
+            >
+              <LogOut aria-hidden="true" className="h-4 w-4" />
+              <span className="hidden sm:inline font-bold">Logout</span>
+            </button>
+          </>
+        )}
       </div>
     </header>
   );

@@ -1,10 +1,9 @@
 import React from 'react';
 import {
-  ArrowRight, BarChart3, CircleHelp, History, LogOut, MapPin,
-  Settings2, ShieldCheck, UserCircle,
+  ArrowRight, CircleHelp, History, MapPin,
+  Settings2, ShieldCheck,
 } from 'lucide-react';
 import { AppNavTab } from '../../types';
-import { useAuth } from '../../context/AuthContext';
 import './adminWorkflowResponsive.css';
 
 type AdminSettingsTab = 'system' | 'security' | 'audit';
@@ -12,7 +11,6 @@ type AdminSettingsTab = 'system' | 'security' | 'audit';
 interface MoreSettingsViewProps {
   onNavigate: (tab: AppNavTab) => void;
   onOpenAdminSettings: (tab: AdminSettingsTab) => void;
-  onOpenAccountSettings: () => void;
   onOpenHelp: () => void;
 }
 
@@ -55,24 +53,16 @@ const ActionGroup: React.FC<{ title: string; items: MoreAction[] }> = ({ title, 
 export const MoreSettingsView: React.FC<MoreSettingsViewProps> = ({
   onNavigate,
   onOpenAdminSettings,
-  onOpenAccountSettings,
   onOpenHelp,
 }) => {
-  const { logout } = useAuth();
-
   // More is reserved for destinations that are not already present in the
   // hamburger navigation or inside its Cells, Reports and Ministry hubs.
   const administrationItems: MoreAction[] = [
     { title: 'Ministry settings', description: 'Manage ministry vision, mission and central targets.', icon: Settings2, onClick: () => onOpenAdminSettings('system') },
     { title: 'Security & access', description: 'Manage administrator security and account protections.', icon: ShieldCheck, onClick: () => onOpenAdminSettings('security') },
     { title: 'Audit trail', description: 'Review recorded administrator and system actions.', icon: History, onClick: () => onOpenAdminSettings('audit') },
-    { title: 'Account & profile', description: 'Update your administrator profile, password and preferences.', icon: UserCircle, onClick: onOpenAccountSettings },
     { title: 'Location sharing', description: 'Review and control your location sharing.', icon: MapPin, onClick: () => onNavigate('location-sharing') },
     { title: 'Help & support', description: 'Find help, support information and app guidance.', icon: CircleHelp, onClick: onOpenHelp },
-  ];
-
-  const workspaceItems: MoreAction[] = [
-    { title: 'Analytics', description: 'Review ministry activity and progress analytics.', icon: BarChart3, onClick: () => onNavigate('analytics') },
   ];
 
   return (
@@ -80,13 +70,9 @@ export const MoreSettingsView: React.FC<MoreSettingsViewProps> = ({
       <header className="fni-more-header border-b border-[#DCE3EC] pb-4 sm:rounded-xl sm:border sm:bg-white sm:px-6 sm:py-5 dark:border-[#354863] dark:sm:bg-[#161E2B]">
         <p className="font-['Libre_Franklin'] text-[10px] font-semibold uppercase tracking-[0.16em] text-[#8E6C23] dark:text-[#EEC068]">FNI CELLS CONNECT</p>
         <h1 id="fni-more-heading" className="mt-1 font-['Libre_Franklin'] text-2xl font-bold tracking-tight text-[#142842] sm:text-[28px] dark:text-[#F1F5F9]">More</h1>
-        <p className="mt-1 max-w-2xl text-sm leading-relaxed text-[#5A6B7C] dark:text-[#B5C2D0]">Find analytics, workspace settings and support.</p>
+        <p className="mt-1 max-w-2xl text-sm leading-relaxed text-[#5A6B7C] dark:text-[#B5C2D0]">Manage ministry settings, security and support.</p>
       </header>
-      <ActionGroup title="Insights" items={workspaceItems} />
       <ActionGroup title="Administration" items={administrationItems} />
-      <button type="button" onClick={() => void logout()} className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-red-200 bg-white px-4 py-2 text-sm font-semibold text-red-800 hover:bg-red-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-700 dark:border-red-900 dark:bg-[#1e293b] dark:text-red-200 dark:hover:bg-red-950">
-        <LogOut className="h-4 w-4" aria-hidden="true" /> Sign out
-      </button>
     </section>
   );
 };

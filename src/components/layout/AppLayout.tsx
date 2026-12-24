@@ -367,33 +367,34 @@ export const AppLayout: React.FC<{ viewportState: VisualViewportState }> = ({ vi
   const isLearningTab = effectiveTab.startsWith('learning-') || effectiveTab === 'learning-portal';
 
   return (
-    <div className={`fni-app-shell fni-portal-stitch-shell ${isAdmin ? 'fni-admin-stitch-shell' : 'fni-tutor-stitch-shell'} min-h-screen bg-white dark:bg-[#0a111c] flex flex-col text-[#182230] dark:text-slate-100 overflow-x-hidden w-full max-w-full ${effectiveTab === 'messages' ? 'fni-messaging-route' : ''}`}>
+    <div className={`fni-app-shell fni-portal-stitch-shell fni-navigation-redesign-shell ${isAdmin ? 'fni-admin-stitch-shell' : 'fni-tutor-stitch-shell'} min-h-screen bg-white dark:bg-[#0a111c] flex flex-col text-[#182230] dark:text-slate-100 overflow-x-hidden w-full max-w-full ${effectiveTab === 'messages' ? 'fni-messaging-route' : ''}`}>
       <div className="fni-app-body flex flex-1 min-h-0 w-full min-w-0">
         {/* Keep the Communication Hub to two panes: conversation list + active chat.
             The app-wide navigation sidebar is hidden while messaging is open. */}
-        {effectiveTab !== 'messages' && (
+        {(effectiveTab !== 'messages' || isSidebarOpen) && (
           <Sidebar
             currentTab={effectiveTab}
             onSelectTab={tab => navigateToTab(tab)}
             isOpen={isSidebarOpen}
             onCloseMobile={() => setIsSidebarOpen(false)}
             unreadCount={unreadCount}
-            onOpenNotifications={() => setIsNotifModalOpen(true)}
             onOpenAccountSettings={() => { setAccountSettingsInitialSection('menu'); setIsAccountSettingsOpen(true); }}
             isCollapsed={isSidebarCollapsed && !isSidebarOpen}
             onToggleCollapse={handleToggleCollapse}
-            isOverlayMode={false}
+            isOverlayMode={effectiveTab === 'messages'}
           />
         )}
 
         {/* Main Application Area */}
-        <div className={`flex-1 flex flex-col ${effectiveTab === 'messages' ? '' : isSidebarCollapsed ? 'md:pl-[76px]' : 'md:pl-64'} min-w-0 w-full overflow-x-hidden transition-all duration-300 ease-in-out`}>
+        <div className={`flex-1 flex flex-col ${effectiveTab === 'messages' ? '' : isSidebarCollapsed ? 'md:pl-[76px]' : 'md:pl-[300px]'} min-w-0 w-full overflow-x-hidden transition-all duration-300 ease-in-out`}>
           <div className="block">
             <Header
               onToggleSidebar={() => setIsSidebarOpen(prev => !prev)}
+              isSidebarOpen={isSidebarOpen}
+              showAccountActions={effectiveTab === 'messages'}
               onOpenNotifications={() => setIsNotifModalOpen(true)}
               onNavigateToForm={() => navigateToTab(isAdmin ? 'report-review' : 'submit-cell-meeting-report')}
-              onOpenAccountSettings={() => setIsAccountSettingsOpen(true)}
+              onOpenAccountSettings={() => { setAccountSettingsInitialSection('menu'); setIsAccountSettingsOpen(true); }}
               canGoBack={canGoBack}
               onGoBack={handleGoBack}
             />
@@ -423,18 +424,15 @@ export const AppLayout: React.FC<{ viewportState: VisualViewportState }> = ({ vi
                 { title: 'Deadline Settings', description: 'Configure reporting deadlines.', icon: FileCheck, onClick: () => navigateToTab('report-deadlines') },
               ]} />}
             {isAdmin && effectiveTab === 'ministry-hub' && <SectionHub
-              title="Ministry" description="Access ministry operations and communication tools."
+              title="Ministry" description="Access ministry operations and pastoral follow-up tools."
               items={[
                 { title: 'Follow-ups', description: 'Manage contacts and follow-up progress.', icon: UserCheck, onClick: () => navigateToTab('follow-ups') },
                 { title: 'Offering', description: 'Review offering records and summaries.', icon: DollarSign, onClick: () => navigateToTab('finance') },
                 { title: 'Teaching Materials', description: 'Publish and manage teaching resources.', icon: BookOpen, onClick: () => navigateToTab('materials') },
-                { title: 'Communications', description: 'Open private and community messaging.', icon: MessagesSquare, onClick: () => navigateToTab('messages') },
-                { title: 'Calls & Meetings', description: 'Review call and meeting history.', icon: Phone, onClick: () => navigateToTab('call-history') },
               ]} />}
             {isAdmin && effectiveTab === 'more-hub' && <MoreSettingsView
               onNavigate={navigateToTab}
               onOpenAdminSettings={openAdminSettings}
-              onOpenAccountSettings={() => { setAccountSettingsInitialSection('menu'); setIsAccountSettingsOpen(true); }}
               onOpenHelp={openHelpSupport}
             />}
 
