@@ -316,7 +316,7 @@ export const TutorDashboardView: React.FC<TutorDashboardViewProps> = ({
       {/* 2. WEEKLY REPORTING CYCLE & CELEBRATION CARD */}
       <div className="bg-white rounded-3xl border border-[#E3E8EF] p-5 sm:p-6 shadow-xs">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-5">
-          <div className="flex items-start gap-4">
+          <div className="flex min-w-0 flex-1 items-start gap-4">
             <div className={`w-12 h-12 rounded-2xl flex items-center justify-center shrink-0 shadow-xs self-start sm:self-center ${
               hasSubmittedCurrentCycle
                 ? 'bg-emerald-50 text-emerald-600 border border-emerald-100'
@@ -328,7 +328,7 @@ export const TutorDashboardView: React.FC<TutorDashboardViewProps> = ({
                 <Clock className="w-6 h-6" />
               )}
             </div>
-            <div>
+            <div className="min-w-0 flex-1">
               <div className="flex items-center gap-2.5 flex-wrap">
                 <span className="text-xs font-bold uppercase tracking-wider text-[#667085]">
                   Fellowship Cycle &bull; {deadlineInfo.periodName}
@@ -352,11 +352,11 @@ export const TutorDashboardView: React.FC<TutorDashboardViewProps> = ({
             </div>
           </div>
 
-          <div className="shrink-0 flex items-center gap-2.5">
+          <div className="flex w-full min-w-0 flex-col items-stretch gap-2.5 md:w-auto md:shrink-0 md:flex-row">
             {hasSubmittedCurrentCycle ? (
               <button
                 onClick={() => onNavigateToTab('my-reports')}
-                className="h-10 px-4 rounded-xl bg-[#F5F7FA] hover:bg-[#E3E8EF] text-[#142B4A] text-xs sm:text-sm font-bold transition-all border border-[#E3E8EF] flex items-center justify-center gap-2 cursor-pointer"
+                className="h-10 w-full min-w-0 px-4 rounded-xl bg-[#F5F7FA] hover:bg-[#E3E8EF] text-[#142B4A] text-xs sm:text-sm font-bold transition-all border border-[#E3E8EF] flex items-center justify-center gap-2 cursor-pointer md:w-auto"
               >
                 <span>View Submitted Returns</span>
                 <ChevronRight className="w-4 h-4 text-[#667085]" />
@@ -364,7 +364,7 @@ export const TutorDashboardView: React.FC<TutorDashboardViewProps> = ({
             ) : (
               <button
                 onClick={() => onNavigateToTab('submit-cell-meeting-report')}
-                className="h-10 px-4 sm:px-4.5 rounded-xl bg-[#142B4A] hover:bg-[#203D63] text-white text-xs sm:text-sm font-bold transition-all shadow-sm flex items-center justify-center gap-2 cursor-pointer whitespace-nowrap"
+                className="h-10 w-full min-w-0 px-4 sm:px-4.5 rounded-xl bg-[#142B4A] hover:bg-[#203D63] text-white text-xs sm:text-sm font-bold transition-all shadow-sm flex items-center justify-center gap-2 cursor-pointer md:w-auto"
               >
                 <span>File Return Now</span>
                 <ChevronRight className="w-4 h-4 text-[#C6A45A]" />
@@ -530,7 +530,7 @@ export const TutorDashboardView: React.FC<TutorDashboardViewProps> = ({
                 return (
                   <div
                     key={item.key}
-                    className={`p-3.5 sm:p-4 rounded-2xl border transition-all flex items-center justify-between gap-3.5 ${
+                    className={`p-3.5 sm:p-4 rounded-2xl border transition-all flex min-w-0 flex-col items-stretch gap-3.5 sm:flex-row sm:items-center sm:justify-between ${
                       isChecked
                         ? 'bg-emerald-50/50 border-emerald-200 text-[#182230]'
                         : 'bg-[#F5F7FA] border-[#E3E8EF] hover:border-[#142B4A]'
@@ -552,7 +552,7 @@ export const TutorDashboardView: React.FC<TutorDashboardViewProps> = ({
                         )}
                       </button>
                       <div className="min-w-0">
-                        <div className={`text-xs sm:text-sm font-bold truncate ${isChecked ? 'line-through text-slate-500' : 'text-[#182230]'}`}>
+                        <div className={`break-words text-xs sm:text-sm font-bold ${isChecked ? 'line-through text-slate-500' : 'text-[#182230]'}`}>
                           {item.title}
                         </div>
                         <div className="text-xs text-[#667085] mt-0.5 leading-normal">{item.desc}</div>
@@ -562,7 +562,7 @@ export const TutorDashboardView: React.FC<TutorDashboardViewProps> = ({
                     {item.navTab && item.actionText && (
                       <button
                         onClick={() => onNavigateToTab(item.navTab)}
-                        className="shrink-0 text-xs font-bold text-[#142B4A] hover:bg-[#F5F7FA] px-3 py-1.5 rounded-xl bg-white border border-[#E3E8EF] shadow-2xs transition-colors flex items-center gap-1 cursor-pointer"
+                        className="flex w-full min-w-0 items-center justify-between gap-1 rounded-xl border border-[#E3E8EF] bg-white px-3 py-1.5 text-xs font-bold text-[#142B4A] shadow-2xs transition-colors hover:bg-[#F5F7FA] cursor-pointer sm:w-auto sm:shrink-0"
                       >
                         <span>{item.actionText}</span>
                         <span>&rarr;</span>
@@ -578,27 +578,27 @@ export const TutorDashboardView: React.FC<TutorDashboardViewProps> = ({
         {/* Right Column: Inspiration, Testimonies, Pastoral Care & Souls Target (5 cols) */}
         <div className="lg:col-span-5 space-y-6">
           {/* PASTORAL WORD & DEVOTIONAL INSPIRATION */}
-          <div className="bg-gradient-to-br from-[#142B4A] to-[#203D63] text-white rounded-3xl p-5 sm:p-6 shadow-xs border border-[#142B4A] relative overflow-hidden">
-            <div className="flex items-center gap-2 text-[#C6A45A] text-xs font-bold uppercase tracking-wider">
-              <span className="p-1 rounded-lg bg-[#C6A45A]/15 text-[#C6A45A] flex items-center justify-center shrink-0">
+          <div className="fni-word-of-week-card rounded-3xl border border-[var(--border)] bg-[var(--card)] p-5 text-[var(--card-foreground)] shadow-xs sm:p-6">
+            <div className="flex items-center gap-2 text-[var(--accent)] text-xs font-bold uppercase tracking-wider">
+              <span className="flex shrink-0 items-center justify-center rounded-lg bg-[var(--surface-secondary)] p-1 text-[var(--accent)]">
                 <BookOpen className="w-4 h-4" />
               </span>
               <span>Word of the Week for Tutors</span>
             </div>
 
-            <div className="mt-3 relative z-10">
-              <h3 className="text-lg sm:text-xl font-black tracking-tight text-white mb-2">Your Labour Is Not in Vain</h3>
-              <p className="text-sm sm:text-base font-serif italic text-slate-100 leading-relaxed">
+            <div className="relative z-10 mt-3">
+              <h3 className="mb-2 text-lg font-black tracking-tight text-[var(--foreground)] sm:text-xl">Your Labour Is Not in Vain</h3>
+              <p className="text-sm font-serif italic leading-relaxed text-[var(--muted-foreground)] sm:text-base">
                 &ldquo;For God is not unjust to forget your work and labor of love which you have shown toward His name, in that you have ministered to the saints, and do minister.&rdquo;
               </p>
-              <div className="text-right text-xs font-bold text-[#C6A45A] mt-2 flex items-center justify-end gap-1.5">
+              <div className="mt-2 flex items-center justify-end gap-1.5 text-right text-xs font-bold text-[var(--accent)]">
                 <BookOpen className="w-3.5 h-3.5" aria-hidden="true" />
                 <span>Hebrews 6:10</span>
               </div>
             </div>
 
-            <div className="mt-4 pt-3.5 border-t border-white/10 text-xs sm:text-sm text-slate-200 leading-relaxed">
-              <strong className="text-black block font-bold mb-1">Shepherd’s Encouragement:</strong>
+            <div className="mt-4 border-t border-[var(--border)] pt-3.5 text-xs leading-relaxed text-[var(--muted-foreground)] sm:text-sm">
+              <strong className="mb-1 block font-bold text-[var(--foreground)]">Shepherd’s Encouragement:</strong>
               Leading a cell is raising kingdom giants. No prayer whispered, no follow-up call made, and no seat set in fellowship is in vain. God is expanding your territory!
             </div>
           </div>

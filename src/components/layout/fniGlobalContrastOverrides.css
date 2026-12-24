@@ -1,0 +1,262 @@
+html #root .fni-app-shell .fni-modal-surface {
+  background-color: var(--popover) !important;
+  color: var(--popover-foreground) !important;
+  border-color: var(--border) !important;
+}
+
+html #root .fni-app-shell .fni-modal-surface > div:first-child {
+  background-color: var(--surface-secondary) !important;
+  color: var(--foreground) !important;
+  border-color: var(--border) !important;
+}
+
+html #root .fni-app-shell .fni-modal-surface > div:nth-child(2) {
+  background-color: var(--popover) !important;
+  color: var(--popover-foreground) !important;
+}
+
+html.dark #root .fni-app-shell.fni-portal-stitch-shell .fni-app-main .fni-modal-surface:not([hidden]),
+html:not(.dark) #root .fni-app-shell.fni-portal-stitch-shell .fni-app-main .fni-modal-surface:not([hidden]) {
+  background-color: var(--popover) !important;
+  color: var(--popover-foreground) !important;
+  border-color: var(--border) !important;
+}
+
+html #root .fni-app-shell .fni-notification-center {
+  color: var(--foreground) !important;
+}
+
+html.dark #root .fni-app-shell.fni-portal-stitch-shell .fni-word-of-week-card,
+html:not(.dark) #root .fni-app-shell.fni-portal-stitch-shell .fni-word-of-week-card {
+  background-color: var(--card) !important;
+  color: var(--card-foreground) !important;
+  border-color: var(--border) !important;
+}
+
+html.dark #root .fni-app-shell.fni-portal-stitch-shell .fni-word-of-week-card :is(h3, strong),
+html:not(.dark) #root .fni-app-shell.fni-portal-stitch-shell .fni-word-of-week-card :is(h3, strong) {
+  color: var(--foreground) !important;
+  -webkit-text-fill-color: currentColor !important;
+}
+
+html.dark #root .fni-app-shell.fni-portal-stitch-shell .fni-word-of-week-card p,
+html:not(.dark) #root .fni-app-shell.fni-portal-stitch-shell .fni-word-of-week-card p {
+  color: var(--muted-foreground) !important;
+  -webkit-text-fill-color: currentColor !important;
+}
+
+html.dark #root .fni-app-shell.fni-portal-stitch-shell .fni-word-of-week-card > div:first-child,
+html:not(.dark) #root .fni-app-shell.fni-portal-stitch-shell .fni-word-of-week-card > div:first-child,
+html.dark #root .fni-app-shell.fni-portal-stitch-shell .fni-word-of-week-card > div:first-child span,
+html:not(.dark) #root .fni-app-shell.fni-portal-stitch-shell .fni-word-of-week-card > div:first-child span {
+  color: var(--accent) !important;
+}
+
+html #root .fni-app-shell .fni-glass-card:has(.fni-notification-center) {
+  background-color: var(--popover) !important;
+  color: var(--popover-foreground) !important;
+  border-color: var(--border) !important;
+}
+
+html #root .fni-app-shell .fni-glass-card:has(.fni-notification-center) > div:first-child {
+  background-color: var(--surface-secondary) !important;
+  color: var(--foreground) !important;
+  border-color: var(--border) !important;
+}
+
+html #root .fni-app-shell .fni-glass-card:has(.fni-notification-center) > div:nth-child(2) {
+  background-color: var(--background) !important;
+  color: var(--foreground) !important;
+}
+
+html #root .fni-app-shell .fni-notification-center > div:nth-child(2) > div:first-child,
+html #root .fni-app-shell .fni-notification-center > div:nth-child(2) > div:nth-child(2),
+html #root .fni-app-shell .fni-notification-center .group.relative.rounded-2xl.border {
+  background-color: var(--card) !important;
+  color: var(--card-foreground) !important;
+  border-color: var(--border) !important;
+}
+
+html #root .fni-app-shell .fni-notification-center .group.relative.rounded-2xl.border:has([class~="bg-[#EAF1FA]"]) {
+  background-color: var(--surface-secondary) !important;
+  border-color: var(--primary) !important;
+}
+
+html #root .fni-app-shell .fni-notification-center :is(
+  button[class*="bg-[#142B4A]"],
+  button[class*="bg-[#142842]"],
+  button[class*="bg-[#8BB5DC]"],
+  button[class*="bg-blue-600"],
+  button[class*="bg-blue-700"]
+) {
+  background-color: var(--primary) !important;
+  color: var(--primary-foreground) !important;
+  border-color: var(--primary) !important;
+}
+
+html #root .fni-app-shell .fni-notification-center > div:first-child > div:first-child button:not([class*="bg-[#142B4A]"]) {
+  background-color: var(--surface-secondary) !important;
+  color: var(--muted-foreground) !important;
+  border-color: var(--border) !important;
+}
+
+html #root .fni-app-shell .fni-notification-center :is(
+  .text-slate-950, .text-slate-900, .text-slate-800, .text-gray-950, .text-gray-900,
+  .text-gray-800, [class~="text-[#142B4A]"], [class~="text-[#142842]"]
+) {
+  color: var(--foreground) !important;
+  -webkit-text-fill-color: currentColor !important;
+}
+
+html #root .fni-app-shell .fni-notification-center :is(
+  .text-slate-700, .text-slate-600, .text-slate-500, .text-slate-400,
+  .text-gray-700, .text-gray-600, .text-gray-500, .text-gray-400
+) {
+  color: var(--muted-foreground) !important;
+  -webkit-text-fill-color: currentColor !important;
+}
+
+html.dark #root .fni-app-shell .fni-account-settings,
+html:not(.dark) #root .fni-app-shell .fni-account-settings,
+html.dark #root .fni-app-shell .fni-account-settings-dialog,
+html:not(.dark) #root .fni-app-shell .fni-account-settings-dialog,
+html.dark #root .fni-app-shell.fni-portal-stitch-shell .fni-account-settings-dialog,
+html:not(.dark) #root .fni-app-shell.fni-portal-stitch-shell .fni-account-settings-dialog {
+  background-color: var(--card) !important;
+  color: var(--card-foreground) !important;
+  border-color: var(--border) !important;
+}
+
+html.dark #root .fni-app-shell.fni-portal-stitch-shell .fni-account-settings .fni-account-section-body,
+html:not(.dark) #root .fni-app-shell.fni-portal-stitch-shell .fni-account-settings .fni-account-section-body {
+  background-color: var(--background) !important;
+  color: var(--foreground) !important;
+}
+
+html.dark #root .fni-app-shell.fni-portal-stitch-shell .fni-account-settings :is(
+  .fni-account-identity, .fni-account-category-card, .fni-account-management-group
+),
+html:not(.dark) #root .fni-app-shell.fni-portal-stitch-shell .fni-account-settings :is(
+  .fni-account-identity, .fni-account-category-card, .fni-account-management-group
+) {
+  background-color: var(--card) !important;
+  color: var(--card-foreground) !important;
+  border-color: var(--border) !important;
+}
+
+html.dark #root .fni-app-shell.fni-portal-stitch-shell .fni-account-settings :is(
+  .fni-account-footnote, .fni-account-management-notice, .fni-account-outline-action,
+  .fni-account-more-grid button
+),
+html:not(.dark) #root .fni-app-shell.fni-portal-stitch-shell .fni-account-settings :is(
+  .fni-account-footnote, .fni-account-management-notice, .fni-account-outline-action,
+  .fni-account-more-grid button
+) {
+  background-color: var(--surface-secondary) !important;
+  color: var(--foreground) !important;
+  border-color: var(--border) !important;
+}
+
+html.dark #root .fni-app-shell.fni-portal-stitch-shell .fni-account-settings :is(
+  .fni-account-page-intro h1, .fni-account-section-heading h2,
+  .fni-account-management-heading h2, .fni-account-identity-copy h2,
+  .fni-account-category-copy strong, .fni-account-management-row strong
+),
+html:not(.dark) #root .fni-app-shell.fni-portal-stitch-shell .fni-account-settings :is(
+  .fni-account-page-intro h1, .fni-account-section-heading h2,
+  .fni-account-management-heading h2, .fni-account-identity-copy h2,
+  .fni-account-category-copy strong, .fni-account-management-row strong
+) {
+  color: var(--foreground) !important;
+  -webkit-text-fill-color: currentColor !important;
+}
+
+html.dark #root .fni-app-shell.fni-portal-stitch-shell .fni-account-settings :is(
+  .fni-account-page-intro p, .fni-account-eyebrow, .fni-account-section-heading p,
+  .fni-account-management-heading p, .fni-account-identity-copy p,
+  .fni-account-category-copy small, .fni-account-management-row small, p, small, label
+),
+html:not(.dark) #root .fni-app-shell.fni-portal-stitch-shell .fni-account-settings :is(
+  .fni-account-page-intro p, .fni-account-eyebrow, .fni-account-section-heading p,
+  .fni-account-management-heading p, .fni-account-identity-copy p,
+  .fni-account-category-copy small, .fni-account-management-row small, p, small, label
+) {
+  color: var(--muted-foreground) !important;
+  -webkit-text-fill-color: currentColor !important;
+}
+
+html.dark #root .fni-app-shell.fni-portal-stitch-shell .fni-account-settings .fni-account-category-icon,
+html:not(.dark) #root .fni-app-shell.fni-portal-stitch-shell .fni-account-settings .fni-account-category-icon,
+html.dark #root .fni-app-shell.fni-portal-stitch-shell .fni-account-settings .fni-account-identity-meta > span:first-child,
+html:not(.dark) #root .fni-app-shell.fni-portal-stitch-shell .fni-account-settings .fni-account-identity-meta > span:first-child {
+  background-color: var(--secondary) !important;
+  color: var(--secondary-foreground) !important;
+}
+
+html.dark #root .fni-app-shell.fni-portal-stitch-shell .fni-account-settings .fni-account-status,
+html:not(.dark) #root .fni-app-shell.fni-portal-stitch-shell .fni-account-settings .fni-account-status {
+  color: var(--success) !important;
+}
+
+html.dark #root .fni-app-shell.fni-portal-stitch-shell .fni-account-settings .fni-account-signout {
+  background-color: #3a252a !important;
+  color: var(--destructive) !important;
+  border-color: #68414a !important;
+}
+
+html:not(.dark) #root .fni-app-shell.fni-portal-stitch-shell .fni-account-settings .fni-account-signout {
+  background-color: #fff5f5 !important;
+  color: var(--destructive) !important;
+  border-color: #f2b8b5 !important;
+}
+
+html.dark #root .fni-app-shell .fni-account-settings :is(
+  .bg-white, .bg-slate-50, .bg-gray-50, [class~="bg-[#F0F2F5]"],
+  [class~="bg-[#f0f2f5]"], [class~="bg-[#F7F9FC]"]
+),
+html:not(.dark) #root .fni-app-shell .fni-account-settings :is(
+  .bg-white, .bg-slate-50, .bg-gray-50, [class~="bg-[#F0F2F5]"],
+  [class~="bg-[#f0f2f5]"], [class~="bg-[#F7F9FC]"]
+) {
+  background-color: var(--surface-secondary) !important;
+  border-color: var(--border) !important;
+}
+
+html.dark #root .fni-app-shell .fni-account-settings :is(
+  h1, h2, h3, h4, .text-slate-950, .text-slate-900, .text-slate-800,
+  .text-gray-900, .text-gray-800, [class~="text-[#1f2328]"],
+  [class~="text-[#1F2328]"], [class~="text-[#142B4A]"], [class~="text-[#142842]"]
+),
+html:not(.dark) #root .fni-app-shell .fni-account-settings :is(
+  h1, h2, h3, h4, .text-slate-950, .text-slate-900, .text-slate-800,
+  .text-gray-900, .text-gray-800, [class~="text-[#1f2328]"],
+  [class~="text-[#1F2328]"], [class~="text-[#142B4A]"], [class~="text-[#142842]"]
+) {
+  color: var(--foreground) !important;
+  -webkit-text-fill-color: currentColor !important;
+}
+
+html.dark #root .fni-app-shell .fni-account-settings :is(
+  p, small, label, .text-slate-600, .text-slate-500, .text-gray-600,
+  .text-gray-500, [class~="text-[#667085]"]
+),
+html:not(.dark) #root .fni-app-shell .fni-account-settings :is(
+  p, small, label, .text-slate-600, .text-slate-500, .text-gray-600,
+  .text-gray-500, [class~="text-[#667085]"]
+) {
+  color: var(--muted-foreground) !important;
+  -webkit-text-fill-color: currentColor !important;
+}
+
+html #root :is(.fni-account-settings, .fni-account-settings-dialog, .fni-notification-center)
+  :is(input:not([type="checkbox"]), select, textarea) {
+  background-color: var(--input) !important;
+  color: var(--foreground) !important;
+  border-color: var(--ui-boundary) !important;
+}
+
+html #root :is(.fni-account-settings, .fni-account-settings-dialog, .fni-notification-center)
+  :is(button, a, [role="button"], input, select, textarea):focus-visible {
+  outline: 2px solid var(--ring) !important;
+  outline-offset: 2px !important;
+}

@@ -17,6 +17,7 @@ import './components/layout/fniAdminAllScreensReportsLanguage.css';
 import './components/layout/fniDarkModeFinal.css';
 import './styles/design-tokens.css';
 import './components/layout/fniNavigationRedesign.css';
+import './components/layout/fniGlobalContrastOverrides.css';
 
 document.documentElement.dataset.fniDevice = getPortalDevice(
   Capacitor.getPlatform(), navigator.userAgent, navigator.maxTouchPoints,

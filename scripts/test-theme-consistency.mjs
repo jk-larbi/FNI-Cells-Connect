@@ -60,6 +60,8 @@ assert.ok(main.indexOf("import './components/layout/fniAllScreensThemeConsistenc
   'The shared consistency layer must load after the earlier theme overrides.');
 assert.ok(main.indexOf("import './components/layout/fniNavigationRedesign.css'") > main.indexOf("import './components/layout/fniDarkModeFinal.css'"),
   'The navigation redesign palette must load after the existing theme layers.');
+assert.ok(main.indexOf("import './components/layout/fniGlobalContrastOverrides.css'") > main.indexOf("import './components/layout/fniNavigationRedesign.css'"),
+  'Final semantic contrast repairs must load after legacy and navigation theme overrides.');
 for (const token of ['#111b21', '#0b141a', '#202c33', '#e9edef', '#aebac1', '#005c4b', '#00a884', '#34434b']) {
   assert.ok(navigationTheme.toLowerCase().includes(token), `Missing navigation design token: ${token}`);
 }
