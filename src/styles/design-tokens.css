@@ -14,41 +14,44 @@
   --fni-brand-navy: #173b8f;
   --fni-brand-gold: #d9a72e;
   --fni-on-brand-gold: #142842;
-  --fni-canvas: #f8fafc;
-  --fni-surface-muted: #f1f5f9;
-  --fni-text: #0f172a;
-  --fni-text-muted: #475569;
-  --fni-primary: #2563eb;
+  --fni-canvas: #f7f9fa;
+  --fni-surface-muted: #eef2f3;
+  --fni-text: #111b21;
+  --fni-text-muted: #52636b;
+  --fni-primary: #008069;
   --fni-on-primary: #ffffff;
-  --fni-accent: #6d28d9;
-  --fni-border: #e2e8f0;
+  --fni-accent: #008069;
+  --fni-border: #d8e0e3;
   --fni-success: #15803d;
   --fni-warning: #b45309;
   --fni-danger: #b91c1c;
-  --background: #f8fafc;
-  --foreground: #0f172a;
+  --background: #f7f9fa;
+  --foreground: #111b21;
   --surface: #ffffff;
-  --surface-secondary: #f1f5f9;
+  --surface-secondary: #eef2f3;
   --card: #ffffff;
-  --card-foreground: #0f172a;
+  --card-foreground: #111b21;
   --popover: #ffffff;
-  --popover-foreground: #0f172a;
-  --primary: #173b8f;
+  --popover-foreground: #111b21;
+  --primary: #008069;
   --primary-foreground: #ffffff;
-  --secondary: #e2e8f0;
-  --secondary-foreground: #1e293b;
-  --muted: #f1f5f9;
-  --muted-foreground: #475569;
-  --accent: #6d28d9;
+  --secondary: #e9eff0;
+  --secondary-foreground: #25343a;
+  --muted: #eef2f3;
+  --muted-foreground: #52636b;
+  --accent: #008069;
   --accent-foreground: #ffffff;
-  --border: #e2e8f0;
+  --border: #d8e0e3;
   --input-border: #64748b;
   --input: #ffffff;
+  --ui-boundary: #64748b;
+  --navigation: #ffffff;
+  --navigation-foreground: #111b21;
   --success: #15803d;
   --warning: #b45309;
   --destructive: #b91c1c;
-  --ring: #2563eb;
-  --status-bar: #f8fafc;
+  --ring: #008069;
+  --status-bar: #f7f9fa;
 }
 
 :root.dark {
@@ -56,41 +59,44 @@
   --fni-brand-navy: #8bb5dc;
   --fni-brand-gold: #d9bd7b;
   --fni-on-brand-gold: #142842;
-  --fni-canvas: #080f1f;
-  --fni-surface-muted: #1e304a;
-  --fni-text: #f8fafc;
-  --fni-text-muted: #cbd5e1;
-  --fni-primary: #60a5fa;
-  --fni-on-primary: #080f1f;
-  --fni-accent: #a78bfa;
-  --fni-border: #334155;
+  --fni-canvas: #0b141a;
+  --fni-surface-muted: #111b21;
+  --fni-text: #e9edef;
+  --fni-text-muted: #c1cdd3;
+  --fni-primary: #00a884;
+  --fni-on-primary: #071b17;
+  --fni-accent: #00a884;
+  --fni-border: #34434b;
   --fni-success: #4ade80;
   --fni-warning: #fbbf24;
   --fni-danger: #fca5a5;
-  --background: #080f1f;
-  --foreground: #f8fafc;
-  --surface: #17243a;
-  --surface-secondary: #1e304a;
-  --card: #17243a;
-  --card-foreground: #f8fafc;
-  --popover: #1e304a;
-  --popover-foreground: #f8fafc;
-  --primary: #8bb5dc;
-  --primary-foreground: #080f1f;
-  --secondary: #334155;
-  --secondary-foreground: #f8fafc;
-  --muted: #1e304a;
-  --muted-foreground: #cbd5e1;
-  --accent: #a78bfa;
-  --accent-foreground: #080f1f;
-  --border: #334155;
+  --background: #0b141a;
+  --foreground: #e9edef;
+  --surface: #202c33;
+  --surface-secondary: #111b21;
+  --card: #202c33;
+  --card-foreground: #e9edef;
+  --popover: #202c33;
+  --popover-foreground: #e9edef;
+  --primary: #00a884;
+  --primary-foreground: #071b17;
+  --secondary: #2b3a40;
+  --secondary-foreground: #e9edef;
+  --muted: #111b21;
+  --muted-foreground: #c1cdd3;
+  --accent: #00a884;
+  --accent-foreground: #071b17;
+  --border: #34434b;
   --input-border: #718096;
-  --input: #101b30;
+  --input: #111b21;
+  --ui-boundary: #718096;
+  --navigation: #111b21;
+  --navigation-foreground: #e9edef;
   --success: #4ade80;
   --warning: #fbbf24;
   --destructive: #fca5a5;
-  --ring: #93c5fd;
-  --status-bar: #080f1f;
+  --ring: #00a884;
+  --status-bar: #0b141a;
 }
 
 html,
@@ -381,5 +387,141 @@ html.dark #root .fni-ministry-vision .fni-vision-proceed-button > * {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
+  }
+}
+
+/* Final semantic surface contract. Keep legacy utilities readable without
+   allowing their fixed palette to leak across themes. */
+#root .fni-app-shell {
+  background-color: var(--background) !important;
+  color: var(--foreground) !important;
+}
+
+#root .fni-app-shell :is(.fni-glass-sidebar, .fni-navigation-sidebar, .mobile-bottom-nav, .fni-tutor-mobile-nav) {
+  background-color: var(--navigation) !important;
+  color: var(--navigation-foreground) !important;
+  border-color: var(--border) !important;
+}
+
+#root .fni-app-shell :is(.fni-glass-card, .fni-glass-panel, [role="dialog"], [role="alertdialog"], [role="menu"], [role="listbox"]) {
+  background-color: var(--card) !important;
+  color: var(--card-foreground) !important;
+  border-color: var(--border) !important;
+}
+
+#root .fni-app-shell :is(.bg-white, [class~="bg-[#FFFFFF]"]) {
+  background-color: var(--surface) !important;
+  color: var(--foreground);
+}
+
+#root .fni-app-shell :is(.bg-slate-50, .bg-gray-50, .bg-slate-100, .bg-gray-100,
+  [class~="bg-[#F7F9FC]"], [class~="bg-[#F5F7FA]"], [class~="bg-[#F8FAFC]"],
+  [class~="bg-[#F0F2F5]"], [class~="bg-[#EAF1FA]"]) {
+  background-color: var(--surface-secondary) !important;
+}
+
+#root .fni-app-shell :is(.text-black, .text-slate-950, .text-slate-900, .text-slate-800,
+  .text-gray-950, .text-gray-900, .text-gray-800,
+  [class~="text-[#142B4A]"], [class~="text-[#142842]"], [class~="text-[#182230]"],
+  [class~="text-[#1F2328]"], [class~="text-[#1f2328]"], [class~="text-[#2B3947]"]) {
+  color: var(--foreground) !important;
+  -webkit-text-fill-color: currentColor !important;
+}
+
+#root .fni-app-shell :is(.text-slate-700, .text-slate-600, .text-slate-500, .text-slate-400,
+  .text-gray-700, .text-gray-600, .text-gray-500, .text-gray-400,
+  [class~="text-[#667085]"], [class~="text-[#5A6B7C]"], [class~="text-[#536273]"],
+  [class~="text-[#64748B]"], [class~="text-[#8291A2]"]) {
+  color: var(--muted-foreground) !important;
+  -webkit-text-fill-color: currentColor !important;
+}
+
+#root .fni-app-shell :is(input, select, textarea, [role="combobox"]):focus-visible,
+#root .fni-app-shell :is(button, a, [role="button"], [tabindex]):focus-visible {
+  outline-color: var(--ring) !important;
+}
+
+#root .fni-app-shell .fni-notification-center {
+  color: var(--foreground) !important;
+}
+
+#root .fni-app-shell .fni-glass-card:has(.fni-notification-center) {
+  background-color: var(--card) !important;
+  border-color: var(--border) !important;
+}
+
+#root .fni-app-shell .fni-glass-card:has(.fni-notification-center) > div:first-child {
+  background-color: var(--surface-secondary) !important;
+  color: var(--foreground) !important;
+  border-color: var(--border) !important;
+}
+
+#root .fni-app-shell .fni-glass-card:has(.fni-notification-center) > div:nth-child(2) {
+  background-color: var(--background) !important;
+  color: var(--foreground) !important;
+}
+
+#root .fni-app-shell .fni-notification-center > div:nth-child(2) > div:first-child,
+#root .fni-app-shell .fni-notification-center > div:nth-child(2) > div:nth-child(2) {
+  background-color: var(--card) !important;
+  color: var(--card-foreground) !important;
+  border-color: var(--border) !important;
+}
+
+#root .fni-app-shell .fni-notification-center button[class*="bg-[#142B4A]"] {
+  background-color: var(--primary) !important;
+  color: var(--primary-foreground) !important;
+}
+
+#root .fni-app-shell .fni-notification-center .group.relative.rounded-2xl.border {
+  background-color: var(--card) !important;
+  color: var(--card-foreground) !important;
+  border-color: var(--border) !important;
+}
+
+#root .fni-app-shell .fni-notification-center .group.relative.rounded-2xl.border:has([class~="bg-[#EAF1FA]"]) {
+  background-color: var(--surface-secondary) !important;
+  border-color: var(--primary) !important;
+}
+
+#root .fni-account-settings {
+  background-color: var(--card) !important;
+  color: var(--card-foreground) !important;
+  border-color: var(--border) !important;
+}
+
+#root .fni-account-settings :is(.bg-white, .bg-slate-50, .bg-gray-50,
+  [class~="bg-[#F0F2F5]"], [class~="bg-[#f0f2f5]"], [class~="bg-[#F7F9FC]"]) {
+  background-color: var(--surface-secondary) !important;
+  border-color: var(--border) !important;
+}
+
+#root .fni-account-settings :is(h1, h2, h3, h4, .text-slate-950, .text-slate-900,
+  .text-slate-800, .text-gray-900, .text-gray-800, [class~="text-[#1f2328]"],
+  [class~="text-[#1F2328]"], [class~="text-[#142B4A]"], [class~="text-[#142842]"]) {
+  color: var(--foreground) !important;
+  -webkit-text-fill-color: currentColor !important;
+}
+
+#root .fni-account-settings :is(p, small, label, .text-slate-600, .text-slate-500,
+  .text-gray-600, .text-gray-500, [class~="text-[#667085]"]) {
+  color: var(--muted-foreground) !important;
+  -webkit-text-fill-color: currentColor !important;
+}
+
+#root .fni-account-settings :is(input, select, textarea):focus-visible,
+#root .fni-account-settings :is(button, a, [role="button"], [tabindex]):focus-visible {
+  outline-color: var(--ring) !important;
+}
+
+@media (max-width: 420px) {
+  #root .fni-app-shell .fni-ministry-overview :is(button, a[role="button"]) {
+    min-width: 0;
+    max-width: 100%;
+    white-space: normal;
+  }
+
+  #root .fni-app-shell .fni-tutor-dashboard > div:nth-of-type(2) > div:first-child {
+    min-width: 0;
   }
 }

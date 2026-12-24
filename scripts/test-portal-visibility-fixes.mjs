@@ -6,7 +6,7 @@ const dashboard = read('../src/components/dashboard/DashboardView.tsx');
 const splash = read('../src/components/landing/MinistryVisionView.tsx');
 const styles = read('../src/components/layout/fniAllScreensThemeConsistency.css');
 
-assert.match(dashboard, /<ArrowRight className="h-\[18px\] w-\[18px\] text-\[#C6A45A\]"/, 'Ministry review action must use a real Lucide arrow instead of a text ligature');
+assert.match(dashboard, /<ArrowRight className="h-\[18px\] w-\[18px\] (?:text-\[#C6A45A\]|shrink-0 text-current)"/, 'Ministry review action must use a real Lucide arrow instead of a text ligature');
 assert.doesNotMatch(dashboard, /material-symbols-outlined[^\n]*>arrow_forward</, 'Ministry review must not render the literal arrow_forward fallback');
 assert.match(splash, /fni-vision-proceed-button/, 'splash portal CTA must have a contrast-safe class');
 assert.match(styles, /html\.dark #root \.fni-vision-proceed-button[\s\S]*?color: #FFFFFF !important/, 'splash CTA must retain white text in dark mode');

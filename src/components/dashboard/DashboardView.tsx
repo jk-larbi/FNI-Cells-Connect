@@ -246,15 +246,15 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
       </header>
 
       <section className="overflow-hidden rounded-2xl border border-[var(--warning)]/30 bg-[var(--warning)]/10 p-4 text-[var(--foreground)] sm:p-5 lg:flex lg:items-center lg:justify-between lg:gap-8">
-        <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[#8E6C23]">Your action centre</p>
-        <h2 className="mt-2 text-xl font-bold tracking-tight text-[#142842] sm:text-2xl">
+        <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[var(--warning)]">Your action centre</p>
+        <h2 className="mt-2 text-xl font-bold tracking-tight text-[var(--foreground)] sm:text-2xl">
           {stats.awaitingReviewCount.toLocaleString()} {stats.awaitingReviewCount === 1 ? 'report awaits' : 'reports await'} review
         </h2>
-        <p className="mt-1 text-sm text-[#5A6B7C]">
+        <p className="mt-1 text-sm text-[var(--muted-foreground)]">
           {stats.missingCellsCount.toLocaleString()} {stats.missingCellsCount === 1 ? 'cell has' : 'cells have'} not submitted a meeting report in the current reporting data.
         </p>
-        <button type="button" onClick={() => onNavigateToTab('report-review')} className="fni-ministry-review-cta mt-4 flex min-h-12 w-full items-center justify-between rounded-xl bg-[#142842] px-4 text-sm font-semibold text-white transition-colors hover:bg-[#354863] focus:outline-none focus:ring-2 focus:ring-[#8E6C23]/40 lg:mt-0 lg:w-auto lg:min-w-[190px]">
-          Review reports <ArrowRight className="h-[18px] w-[18px] text-[#C6A45A]" aria-hidden="true" />
+        <button type="button" onClick={() => onNavigateToTab('report-review')} className="fni-ministry-review-cta mt-4 flex min-h-12 w-full min-w-0 items-center justify-between gap-2 rounded-xl bg-[var(--primary)] px-4 text-sm font-semibold text-[var(--primary-foreground)] transition-colors hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-[var(--ring)]/40 lg:mt-0 lg:w-auto lg:min-w-[190px]">
+          Review reports <ArrowRight className="h-[18px] w-[18px] shrink-0 text-current" aria-hidden="true" />
         </button>
       </section>
 
