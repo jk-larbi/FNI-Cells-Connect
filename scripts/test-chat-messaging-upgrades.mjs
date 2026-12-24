@@ -27,6 +27,14 @@ assert.match(view, /const isMobileChatEnvironment = \(\): boolean/, 'private and
 assert.match(view, /const handleGroupComposerKeyDown = \(event: React\.KeyboardEvent<HTMLTextAreaElement>\)[\s\S]*?isMobileChatEnvironment\(\) \|\| event\.shiftKey[\s\S]*?event\.preventDefault\(\)[\s\S]*?void send\(\)/, 'desktop group Enter must send while Shift+Enter and mobile Enter remain newlines');
 assert.match(view, /onKeyDown=\{handleGroupComposerKeyDown\}/, 'group composer must apply the desktop/mobile keyboard policy');
 assert.match(view, /textarea\.style\.height = `\$\{Math\.min\(Math\.max\(textarea\.scrollHeight, 24\), 128\)\}px`/, 'group composer must auto-grow with a bounded height');
+assert.match(view, /onSelect=\{event => rememberGroupDraftSelection\(event\.currentTarget\)\}/, 'group composer must retain the caret range while its picker is open');
+assert.match(view, /onSelect=\{event => rememberComposerSelection\(event\.currentTarget\)\}/, 'private composer must retain the caret range while its picker is open');
+assert.match(view, /composerSelectionRef\.current = \{ start: newPos, end: newPos \}/, 'private emoji insertion must restore the cursor after the inserted emoji');
+assert.match(view, /groupDraftSelectionRef\.current = \{ start: cursor, end: cursor \}/, 'group emoji insertion must restore the cursor after the inserted emoji');
+assert.match(view, /const closeEmojiPicker = \(\) => \{[\s\S]*?textarea\.focus\(\{ preventScroll: true \}\)/, 'closing the private emoji picker must return focus without jumping the viewport');
+assert.match(view, /const closeGroupPicker = \(\) => \{[\s\S]*?textarea\.focus\(\{ preventScroll: true \}\)/, 'closing the group emoji picker must return focus without jumping the viewport');
+assert.match(view, /placeholder="Message"/, 'message composers must use the concise Message placeholder');
+assert.match(view, /groupCameraInputRef[^>]*capture="environment"/, 'group chats must offer the native camera capture action');
 assert.match(view, /onSelectEmoji=\{insertGroupEmoji\}/, 'group emoji insertion must use the existing searchable picker');
 assert.match(view, /stickerCollections=\{\{ favorites: favoriteStickers, recent: recentStickers, custom: userCustomStickers \}\}/, 'group sticker picker must reuse the existing saved, recent and custom collections');
 assert.match(view, /const encodeImageStickerMessage = \(imageUrl: string, label: string\)[\s\S]*?v2:/, 'new image sticker messages must safely encode URLs and labels');
@@ -544,6 +552,9 @@ assert.match(linkPreview, /metadata\?\.image/, 'link previews must display a sit
 console.log('Telegram-style clickable links and rich preview regression checks passed.');
 
 const composerStyles = read('../src/index.css');
+const composerThemeStyles = read('../src/components/layout/fniGlobalContrastOverrides.css');
+const portalDarkTheme = read('../src/components/layout/portalDarkTheme.css');
+const allScreensTheme = read('../src/components/layout/fniAllScreensThemeConsistency.css');
 const accountSettings = read('../src/components/profile/ProfileSettingsModal.tsx');
 const accountRequests = read('../src/services/userSettingsService.ts');
 const accountAdmin = read('../src/components/admin/AdminManagementView.tsx');
@@ -552,6 +563,16 @@ assert.match(linkPreview, /if \(!firstUrl\) return null/, 'a detected URL must a
 assert.match(linkPreview, /previewTitle = metadata\?\.title \|\| host/, 'link previews must fall back to the site host when metadata is unavailable');
 assert.match(composerStyles, /html:not\(\.dark\).*fni-composer-input textarea/, 'light-mode private chat draft text must have explicit contrast');
 assert.match(composerStyles, /html:not\(\.dark\) \.fni-group-chat-input/, 'light-mode group chat draft text must have explicit contrast');
+assert.match(composerThemeStyles, /fni-wa-composer-textarea[\s\S]*max-height: min\(128px, 30vh\) !important/, 'composer input growth must be bounded and scroll internally after the limit');
+assert.match(composerThemeStyles, /fni-wa-composer-field[\s\S]*background: var\(--card\) !important/, 'composer surfaces must follow the active light or dark semantic theme');
+assert.match(composerThemeStyles, /html\.dark #root \.fni-messages-stitch \.fni-wa-composer-field[\s\S]*background: var\(--card\) !important/, 'dark composer surfaces must override legacy chat colors with the semantic card token');
+assert.match(composerThemeStyles, /html\.dark #root \.fni-messages-stitch \.fni-wa-composer-field \.fni-wa-composer-textarea[\s\S]*background: transparent !important/, 'dark composer textareas must remain transparent over the semantic card surface');
+assert.match(portalDarkTheme, /:not\(\.fni-messages-search-input\):not\(\.fni-wa-composer-textarea\)/, 'portal-wide input styling must not override the dedicated chat composer surface');
+assert.match(portalDarkTheme, /:is\(input,textarea\):not\(\.fni-wa-composer-textarea\)::placeholder/, 'portal-wide placeholder styling must not override the composer token');
+assert.match(portalDarkTheme, /:is\(button,a,select,input,textarea,\[role="tab"\]\):not\(\.fni-wa-composer-textarea\):focus-visible/, 'portal-wide focus styling must not override the composer focus indicator');
+assert.match(allScreensTheme, /:is\(input:not\(\[type="checkbox"\]\):not\(\[type="radio"\]\),select,textarea\):not\(\.fni-wa-composer-textarea\)/, 'light-mode portal form styling must not override the chat composer text color');
+assert.match(allScreensTheme, /:is\(input,textarea\):not\(\.fni-wa-composer-textarea\)::placeholder/, 'light-mode portal placeholder styling must not override composer contrast');
+assert.match(composerThemeStyles, /prefers-reduced-motion: reduce[\s\S]*fni-premium-composer-send/, 'composer transitions must respect reduced-motion preferences');
 assert.match(view, /getLocalChatFileKind/, 'chat attachments must fall back to file extensions when MIME metadata is missing');
 assert.match(view, /Preview \$\{file\.name\}/, 'staged audio and PDF attachments must expose local previews before sending');
 assert.match(accountSettings, /FNI Administration must approve it before my sign-in and personal profile are removed/, 'members must explicitly acknowledge administrator approval for account deletion');
