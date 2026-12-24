@@ -34,7 +34,7 @@ export const MinistryVisionView: React.FC<MinistryVisionViewProps> = ({ onProcee
   }, []);
 
   return (
-    <div className="min-h-screen bg-white text-[#182230] flex flex-col justify-between items-center px-4 py-8 sm:py-12 relative overflow-hidden font-sans selection:bg-[#C6A45A]/20 selection:text-[#142B4A]">
+    <div className="fni-ministry-vision min-h-screen bg-white text-[#182230] flex flex-col justify-between items-center px-4 py-8 sm:py-12 relative overflow-hidden font-sans selection:bg-[#C6A45A]/20 selection:text-[#142B4A]">
       {/* Creative Background Celestial Radial Rings */}
       <div className="absolute inset-0 pointer-events-none flex items-center justify-center overflow-hidden animate-circle-drift">
         {/* 1. Central Breathing Radiant Aura */}
