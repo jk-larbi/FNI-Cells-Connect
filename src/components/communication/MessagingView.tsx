@@ -280,6 +280,68 @@ function formatAttachmentSize(bytes: number): string {
   return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
 }
 
+const isMobileChatEnvironment = (): boolean => {
+  if (typeof window === 'undefined') return false;
+  try {
+    if (Capacitor.isNativePlatform()) return true;
+  } catch {
+    // Fall through to browser device detection.
+  }
+  const ua = (navigator.userAgent || navigator.vendor || (window as any).opera || '').toLowerCase();
+  const isIos = /iphone|ipad|ipod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  const isAndroid = /android/.test(ua);
+  const isMobileUa = /mobile|webos|blackberry|iemobile|opera mini/i.test(ua);
+  if (isIos || isAndroid || isMobileUa) return true;
+  if ((navigator as any).userAgentData?.mobile === true) return true;
+  try {
+    const hasCoarse = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
+    const hasFine = window.matchMedia && window.matchMedia('(pointer: fine)').matches;
+    const hasTouch = 'ontouchstart' in window || (navigator.maxTouchPoints && navigator.maxTouchPoints > 0);
+    if (hasCoarse && !hasFine && hasTouch) return true;
+  } catch {
+    // Ignore unsupported pointer queries.
+  }
+  return false;
+};
+
+type ParsedStickerMessage =
+  | { type: 'emoji'; emoji: string; label: string }
+  | { type: 'image'; imageUrl: string; label: string };
+
+const encodeImageStickerMessage = (imageUrl: string, label: string): string =>
+  `${STICKER_IMG_PREFIX}v2:${encodeURIComponent(imageUrl)}:${encodeURIComponent(label)}]]`;
+
+const parseStickerMessage = (content: string): ParsedStickerMessage | null => {
+  if (content.startsWith(STICKER_PREFIX)) {
+    const body = content.slice(STICKER_PREFIX.length, -2);
+    const separator = body.indexOf(':');
+    return {
+      type: 'emoji',
+      emoji: separator < 0 ? body : body.slice(0, separator),
+      label: separator < 0 ? '' : body.slice(separator + 1),
+    };
+  }
+  if (!content.startsWith(STICKER_IMG_PREFIX)) return null;
+
+  const body = content.slice(STICKER_IMG_PREFIX.length, -2);
+  const isVersioned = body.startsWith('v2:');
+  const payload = isVersioned ? body.slice(3) : body;
+  const separator = isVersioned ? payload.indexOf(':') : payload.lastIndexOf(':');
+  const rawUrl = separator < 0 ? payload : payload.slice(0, separator);
+  const rawLabel = separator < 0 ? '' : payload.slice(separator + 1);
+  if (!isVersioned) return { type: 'image', imageUrl: rawUrl, label: rawLabel };
+
+  try {
+    return {
+      type: 'image',
+      imageUrl: decodeURIComponent(rawUrl),
+      label: decodeURIComponent(rawLabel),
+    };
+  } catch {
+    return { type: 'image', imageUrl: rawUrl, label: rawLabel };
+  }
+};
+
 interface ChatContact {
   id: string; // 'community' | 'saved_messages' | profileId
   name: string;
@@ -299,6 +361,13 @@ interface ChatContact {
 interface GroupChatConversationProps {
   group: GroupChatSummary;
   currentUserId: string;
+  stickerCollections: {
+    favorites: CustomSticker[];
+    recent: CustomSticker[];
+    custom: CustomSticker[];
+  };
+  onStickerUsed: (sticker: { emoji?: string; imageUrl?: string; label: string }) => void;
+  onToggleStickerFavorite: (sticker: CustomSticker) => void;
   onBack: () => void;
   onVoiceMeeting: (memberIds?: string[]) => void;
   onVideoMeeting: (memberIds?: string[]) => void;
@@ -309,7 +378,7 @@ interface GroupChatConversationProps {
 }
 
 const GroupChatConversation: React.FC<GroupChatConversationProps> = ({
-  group, currentUserId, onBack, onVoiceMeeting, onVideoMeeting, onForwardToPrivate, initialMessageId, onInitialMessageOpened, canManageMeetings = false,
+  group, currentUserId, stickerCollections, onStickerUsed, onToggleStickerFavorite, onBack, onVoiceMeeting, onVideoMeeting, onForwardToPrivate, initialMessageId, onInitialMessageOpened, canManageMeetings = false,
 }) => {
   const [messages, setMessages] = useState<GroupChatMessage[]>([]);
   const [activeTopicKey, setActiveTopicKey] = useState<GroupChatTopicKey>('general');
@@ -322,9 +391,13 @@ const GroupChatConversation: React.FC<GroupChatConversationProps> = ({
   const [groupMentionQuery, setGroupMentionQuery] = useState<string | null>(null);
   const [groupMentionStartIndex, setGroupMentionStartIndex] = useState(-1);
   const [groupMentionedUids, setGroupMentionedUids] = useState<string[]>([]);
+  const [groupPickerOpen, setGroupPickerOpen] = useState(false);
+  const [groupPickerTab, setGroupPickerTab] = useState<'emojis' | 'stickers'>('emojis');
+  const [groupStickerTab, setGroupStickerTab] = useState<'pack' | 'favorites' | 'recent' | 'custom'>('pack');
   const groupComposerRef = useRef<HTMLTextAreaElement>(null);
   const groupAttachmentInputRef = useRef<HTMLInputElement>(null);
   const [groupStagedFiles, setGroupStagedFiles] = useState<File[]>([]);
+  const [groupSendingAttachmentCount, setGroupSendingAttachmentCount] = useState(0);
   const groupStagedPreviews = useMemo(() => groupStagedFiles.map(file => ({
     file,
     previewUrl: URL.createObjectURL(file),
@@ -467,6 +540,12 @@ const GroupChatConversation: React.FC<GroupChatConversationProps> = ({
   const [reactionActionId, setReactionActionId] = useState<string | null>(null);
   const [groupReactionError, setGroupReactionError] = useState<string | null>(null);
   const [draft, setDraft] = useState('');
+  useEffect(() => {
+    const textarea = groupComposerRef.current;
+    if (!textarea) return;
+    textarea.style.height = 'auto';
+    textarea.style.height = `${Math.min(Math.max(textarea.scrollHeight, 24), 128)}px`;
+  }, [draft]);
   const [groupAttachmentUrls, setGroupAttachmentUrls] = useState<Record<string, string>>({});
   const [groupVoiceRecording, setGroupVoiceRecording] = useState(false);
   const [groupVoicePaused, setGroupVoicePaused] = useState(false);
@@ -1145,7 +1224,38 @@ const GroupChatConversation: React.FC<GroupChatConversationProps> = ({
     requestAnimationFrame(() => groupComposerRef.current?.focus());
   };
 
+  const insertGroupEmoji = (emoji: string) => {
+    const textarea = groupComposerRef.current;
+    const start = textarea?.selectionStart ?? draft.length;
+    const end = textarea?.selectionEnd ?? draft.length;
+    const updated = `${draft.slice(0, start)}${emoji}${draft.slice(end)}`;
+    setDraft(updated);
+    const cursor = start + emoji.length;
+    setTimeout(() => {
+      if (!textarea) return;
+      textarea.selectionStart = cursor;
+      textarea.selectionEnd = cursor;
+    }, 0);
+  };
+
   const renderGroupMessageContent = (message: GroupChatMessage): React.ReactNode => {
+    const sticker = parseStickerMessage(message.content);
+    if (sticker?.type === 'image') {
+      return (
+        <div className="py-1 text-center">
+          <img src={sticker.imageUrl} alt={sticker.label || 'Custom sticker'} className="mx-auto max-h-[170px] max-w-[170px] rounded-2xl object-contain" />
+          {sticker.label && <span className="mt-1 block text-[10px] font-semibold text-slate-500 dark:text-slate-400">{sticker.label}</span>}
+        </div>
+      );
+    }
+    if (sticker?.type === 'emoji') {
+      return (
+        <div className="py-1 text-center">
+          <span className="block text-5xl">{sticker.emoji}</span>
+          {sticker.label && <span className="mt-1 block text-[10px] font-semibold text-slate-500 dark:text-slate-400">{sticker.label}</span>}
+        </div>
+      );
+    }
     const mentionedMembers = groupMembers
       .filter(member => (message.mentions || []).includes(member.user_id) && member.full_name)
       .sort((a, b) => b.full_name.length - a.full_name.length);
@@ -1184,6 +1294,7 @@ const GroupChatConversation: React.FC<GroupChatConversationProps> = ({
     const replySnapshot = replyToMessage;
     const mentionsSnapshot = groupMentionedUids.filter(uid => groupMembers.some(member => member.user_id === uid && content.includes(`@${member.full_name}`)));
     setSending(true);
+    setGroupSendingAttachmentCount(filesSnapshot.length);
     setError(null);
     setDraft('');
     try {
@@ -1213,9 +1324,50 @@ const GroupChatConversation: React.FC<GroupChatConversationProps> = ({
       setDraft(content);
       setError(reason instanceof Error ? reason.message : 'Message could not be sent.');
     } finally {
+      setGroupSendingAttachmentCount(0);
       setSending(false);
     }
   };
+
+  const handleGroupComposerKeyDown = (event: React.KeyboardEvent<HTMLTextAreaElement>) => {
+    if (groupMentionQuery !== null || event.nativeEvent.isComposing || event.key !== 'Enter') return;
+    if (isMobileChatEnvironment() || event.shiftKey) return;
+    event.preventDefault();
+    if (!sending) void send();
+  };
+
+  const sendGroupSticker = async (sticker: CustomSticker) => {
+    setGroupPickerOpen(false);
+    if (sending) return;
+    const content = sticker.imageUrl
+      ? encodeImageStickerMessage(sticker.imageUrl, sticker.label)
+      : `${STICKER_PREFIX}${sticker.emoji || '🕊️'}:${sticker.label}]]`;
+    setSending(true);
+    setError(null);
+    try {
+      const saved = await MessagingService.sendGroupChatMessage({
+        groupId: group.id,
+        topicKey: activeTopicKey,
+        content,
+        messageType: 'text',
+      });
+      setMessages(previous => previous.some(item => item.id === saved.id) ? previous : [...previous, saved]);
+      onStickerUsed(sticker);
+    } catch (reason) {
+      setError(reason instanceof Error ? reason.message : 'Sticker could not be sent.');
+    } finally {
+      setSending(false);
+    }
+  };
+
+  const availableGroupStickers: CustomSticker[] = groupStickerTab === 'pack'
+    ? STICKER_PACK.map((sticker, index) => ({
+      id: `fni-fellowship-${index}`,
+      stickerType: 'fellowship',
+      emoji: sticker.emoji,
+      label: sticker.label,
+    }))
+    : stickerCollections[groupStickerTab];
 
   return (
     <section className="fni-group-chat-shell flex-1 min-w-0 h-full flex flex-col bg-[#FAFAF8] dark:bg-[#101620] text-[#354454] dark:text-[#E8EDF5]">
@@ -1570,7 +1722,13 @@ const GroupChatConversation: React.FC<GroupChatConversationProps> = ({
       {error && <p role="alert" className="px-4 py-2 text-xs text-red-600 dark:text-red-300 bg-red-50 dark:bg-red-950/30">{error}</p>}
       {messageActionError && <p role="alert" className="px-4 py-2 text-xs text-red-600 dark:text-red-300 bg-red-50 dark:bg-red-950/30">{messageActionError}</p>}
       {forwardSuccess && <div role="status" className="px-4 py-2 flex items-center justify-between gap-3 text-xs text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/30"><span>{forwardSuccess}</span><button type="button" onClick={() => setForwardSuccess(null)} aria-label="Dismiss forwarding confirmation"><X className="w-4 h-4" /></button></div>}
-      <form onSubmit={send} className="fni-group-chat-composer shrink-0 p-3 bg-white dark:bg-[#161E2B] border-t border-[#E9EDF1] dark:border-[#2E3B4E]">
+      <form
+        onSubmit={event => {
+          event.preventDefault();
+          if (!isMobileChatEnvironment()) void send();
+        }}
+        className="fni-group-chat-composer fni-premium-composer relative shrink-0 p-3 bg-white dark:bg-[#161E2B] border-t border-[#E9EDF1] dark:border-[#2E3B4E]"
+      >
         <input ref={groupAttachmentInputRef} type="file" multiple accept="image/*,video/*,audio/*,.pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx,.txt,.csv" className="hidden" onChange={event => { if (event.target.files?.length) setGroupStagedFiles(previous => [...previous, ...Array.from(event.target.files!)]); event.currentTarget.value = ''; }} />
         {groupStagedPreviews.length > 0 && <div className="mb-2 rounded-xl border border-[#DCEAF6] dark:border-[#2E3B4E] bg-[#F5F8FB] dark:bg-[#101620] p-2">
           <div className="mb-2 flex items-center justify-between text-[10px] font-semibold"><span>{groupStagedFiles.length} attachment{groupStagedFiles.length === 1 ? '' : 's'} ready</span><button type="button" onClick={() => setGroupStagedFiles([])} className="text-red-600 dark:text-red-300">Remove all</button></div>
@@ -1591,8 +1749,73 @@ const GroupChatConversation: React.FC<GroupChatConversationProps> = ({
           <button type="button" onClick={finishGroupVoiceRecording} className="rounded-lg bg-[#785A1B] dark:bg-[#D9BD7B] px-2.5 py-1.5 text-[11px] font-semibold text-white dark:text-[#263445]">Send</button>
         </div>}
         {groupVoiceSending && <p className="mb-2 text-[11px] text-[#785A1B] dark:text-[#D9BD7B]">Uploading and sending voice note…</p>}
+        {sending && <p role="status" aria-live="polite" className="mb-2 text-[11px] text-[#536273] dark:text-[#A8B6C8]">
+          {groupSendingAttachmentCount > 0
+            ? `Uploading ${groupSendingAttachmentCount} attachment${groupSendingAttachmentCount === 1 ? '' : 's'}…`
+            : 'Sending message…'}
+        </p>}
+        {groupPickerOpen && (
+          <>
+            <div className="fixed inset-0 z-20" onClick={() => setGroupPickerOpen(false)} />
+            <div className="fni-premium-picker absolute bottom-[calc(100%+8px)] left-3 right-3 z-30 max-h-[min(70vh,430px)] overflow-hidden rounded-2xl border border-slate-200 bg-white p-3 shadow-2xl dark:border-white/10 dark:bg-[#18211b] sm:left-auto sm:right-3 sm:w-[380px]">
+              <div className="mb-2 flex items-center gap-1 border-b border-slate-100 pb-2 dark:border-white/10">
+                {(['emojis', 'stickers'] as const).map(tab => (
+                  <button key={tab} type="button" onClick={() => setGroupPickerTab(tab)} aria-pressed={groupPickerTab === tab} className={`rounded-lg px-3 py-1.5 text-xs font-semibold ${groupPickerTab === tab ? 'bg-emerald-700 text-white' : 'text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-white/10'}`}>
+                    {tab === 'emojis' ? 'Emojis' : 'Stickers'}
+                  </button>
+                ))}
+                <button type="button" onClick={() => setGroupPickerOpen(false)} aria-label="Close emoji and sticker picker" className="ml-auto rounded-lg p-1.5 text-slate-500 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-white/10"><X className="h-4 w-4" /></button>
+              </div>
+              {groupPickerTab === 'emojis' ? (
+                <IosEmojiPicker onSelectEmoji={insertGroupEmoji} onClose={() => setGroupPickerOpen(false)} className="max-h-[min(56vh,340px)] overflow-hidden rounded-xl border-0 bg-transparent p-0 shadow-none dark:bg-transparent" />
+              ) : (
+                <div>
+                  <div className="mb-2 flex gap-1 overflow-x-auto pb-1">
+                    {([
+                      ['pack', 'Fellowship'],
+                      ['favorites', `Favorites (${stickerCollections.favorites.length})`],
+                      ['recent', 'Recent'],
+                      ['custom', `My stickers (${stickerCollections.custom.length})`],
+                    ] as const).map(([tab, label]) => (
+                      <button key={tab} type="button" onClick={() => setGroupStickerTab(tab)} aria-pressed={groupStickerTab === tab} className={`shrink-0 rounded-lg px-2.5 py-1.5 text-[11px] font-semibold ${groupStickerTab === tab ? 'bg-emerald-700 text-white' : 'bg-slate-100 text-slate-600 dark:bg-white/5 dark:text-slate-300'}`}>
+                        {label}
+                      </button>
+                    ))}
+                  </div>
+                  {availableGroupStickers.length === 0 ? (
+                    <p className="py-8 text-center text-xs text-slate-500 dark:text-slate-400">
+                      {groupStickerTab === 'favorites' ? 'Your saved stickers will appear here.' : groupStickerTab === 'recent' ? 'Stickers you send will appear here.' : 'Create a sticker in a private or community chat to use it here.'}
+                    </p>
+                  ) : (
+                    <div className="grid max-h-56 grid-cols-4 gap-2 overflow-y-auto">
+                      {availableGroupStickers.map(sticker => {
+                        const isFavorite = stickerCollections.favorites.some(saved =>
+                          (sticker.imageUrl && saved.imageUrl === sticker.imageUrl) ||
+                          (!sticker.imageUrl && saved.emoji === sticker.emoji && saved.label === sticker.label)
+                        );
+                        return (
+                          <div key={sticker.id} className="group relative rounded-xl p-2 text-center hover:bg-slate-100 dark:hover:bg-white/10">
+                            <button type="button" onClick={() => sendGroupSticker(sticker)} className="w-full">
+                              {sticker.imageUrl
+                                ? <img src={sticker.imageUrl} alt={sticker.label} className="mx-auto h-10 w-10 rounded-lg object-contain" />
+                                : <span className="block text-3xl">{sticker.emoji || '🕊️'}</span>}
+                              <span className="mt-1 block truncate text-[10px] text-slate-600 dark:text-slate-300">{sticker.label}</span>
+                            </button>
+                            <button type="button" onClick={() => onToggleStickerFavorite(sticker)} aria-label={isFavorite ? `Remove ${sticker.label} from favorites` : `Add ${sticker.label} to favorites`} title={isFavorite ? 'Remove from favorites' : 'Add to favorites'} className="absolute right-0.5 top-0.5 rounded-full bg-white/90 p-1 text-emerald-700 shadow-sm dark:bg-black/70 dark:text-emerald-300">
+                              <Bookmark className={`h-3 w-3 ${isFavorite ? 'fill-current' : ''}`} />
+                            </button>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  )}
+                </div>
+              )}
+            </div>
+          </>
+        )}
         <div className="flex items-end gap-2">
-          <button type="button" onClick={() => groupAttachmentInputRef.current?.click()} disabled={sending || groupVoiceSending} aria-label="Attach photos, audio or files" title="Attach media or files" className="w-10 h-10 shrink-0 rounded-full bg-[#EDF5FC] dark:bg-[#253145] text-[#536273] dark:text-[#D9BD7B] disabled:opacity-40 flex items-center justify-center"><Paperclip className="w-4 h-4" /></button>
+          <button type="button" onClick={() => groupAttachmentInputRef.current?.click()} disabled={sending || groupVoiceSending} aria-label="Attach photos, audio or files" title="Attach media or files" className="fni-premium-composer-action w-10 h-10 shrink-0 rounded-full bg-[#EDF5FC] dark:bg-[#253145] text-[#536273] dark:text-[#D9BD7B] disabled:opacity-40 flex items-center justify-center"><Paperclip className="w-4 h-4" /></button>
           <div className="relative flex-1 min-w-0">
             {groupMentionQuery !== null && <MentionAutocompleteDropdown
               isOpen={groupMentionQuery !== null}
@@ -1601,10 +1824,14 @@ const GroupChatConversation: React.FC<GroupChatConversationProps> = ({
               onSelect={selectGroupMention}
               onClose={() => setGroupMentionQuery(null)}
             />}
-            <textarea ref={groupComposerRef} value={draft} onChange={handleGroupDraftChange} rows={1} placeholder={replyToMessage ? "Write a reply…" : "Message this group… type @ to mention a member"} className="fni-group-chat-input w-full resize-none max-h-32 rounded-2xl px-4 py-3 text-sm bg-[#EDF5FC] dark:bg-[#101620] border border-[#DCEAF6] dark:border-[#2E3B4E] focus:outline-none focus:ring-2 focus:ring-[#8BB5DC]" />
+            <textarea ref={groupComposerRef} value={draft} onChange={handleGroupDraftChange} onKeyDown={handleGroupComposerKeyDown} rows={1} aria-label="Write a group message" placeholder={replyToMessage ? "Write a reply…" : "Message this group… type @ to mention a member"} className="fni-premium-composer-textarea fni-group-chat-input w-full resize-none max-h-32 rounded-2xl px-4 py-3 text-sm bg-[#EDF5FC] dark:bg-[#101620] border border-[#DCEAF6] dark:border-[#2E3B4E] focus:outline-none focus:ring-2 focus:ring-[#8BB5DC]" />
           </div>
-          {!groupVoiceRecording && <button type="button" onClick={() => void startGroupVoiceRecording()} disabled={groupVoiceSending || sending} className="w-11 h-11 shrink-0 rounded-full bg-[#F5EDD9] dark:bg-[#5D4200]/40 text-[#785A1B] dark:text-[#D9BD7B] disabled:opacity-40 flex items-center justify-center" aria-label="Record group voice note" title="Record voice note"><Mic className="w-4 h-4" /></button>}
-          {!groupVoiceRecording && <button type="submit" disabled={(!draft.trim() && groupStagedFiles.length === 0) || sending || groupVoiceSending} className="w-11 h-11 shrink-0 rounded-full bg-[#785A1B] dark:bg-[#D9BD7B] text-white dark:text-[#354454] disabled:opacity-40 flex items-center justify-center" aria-label="Send group message"><Send className="w-4 h-4" /></button>}
+          <button type="button" onClick={() => setGroupPickerOpen(value => !value)} aria-label="Open emoji and sticker picker" aria-expanded={groupPickerOpen} title="Emojis and stickers" className="fni-premium-composer-action flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-slate-500 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-white/10"><Smile className="w-5 h-5" /></button>
+          {!groupVoiceRecording && (draft.trim() || groupStagedFiles.length > 0 ? (
+            <button type="button" onClick={() => void send()} disabled={sending || groupVoiceSending} className="fni-premium-composer-send flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#18824B] text-white disabled:opacity-40" aria-label="Send group message" title="Send message"><Send className="w-4 h-4" /></button>
+          ) : (
+            <button type="button" onClick={() => void startGroupVoiceRecording()} disabled={groupVoiceSending || sending} className="fni-premium-composer-send flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#18824B] text-white disabled:opacity-40" aria-label="Record group voice note" title="Record voice note"><Mic className="w-4 h-4" /></button>
+          ))}
         </div>
       </form>
       {forwardMessage && <div className="fixed inset-0 z-[120] flex items-end sm:items-center justify-center bg-black/55 p-0 sm:p-4" role="presentation" onClick={event => { if (event.target === event.currentTarget && !forwardSending) setForwardMessage(null); }}>
@@ -1938,6 +2165,7 @@ export const MessagingView: React.FC<MessagingViewProps> = ({
   const [removingSavedGroupMessageId, setRemovingSavedGroupMessageId] = useState<string | null>(null);
   const [inputText, setInputText] = useState('');
   const [isSending, setIsSending] = useState(false);
+  const [sendingAttachmentCount, setSendingAttachmentCount] = useState(0);
   const [sendError, setSendError] = useState<string | null>(null);
 
   // Modals & Settings
@@ -2132,30 +2360,7 @@ export const MessagingView: React.FC<MessagingViewProps> = ({
   const chatDraftsRef = useRef<Record<string, string>>({});
   const prevSelectedChatIdRef = useRef<string | null>(selectedChatId);
 
-  // Cross-platform mobile vs. desktop environment detector
-  const isMobileEnvironment = (): boolean => {
-    if (typeof window === 'undefined') return false;
-    try {
-      if (Capacitor.isNativePlatform()) return true;
-    } catch {
-      // fallback
-    }
-    const ua = (navigator.userAgent || navigator.vendor || (window as any).opera || '').toLowerCase();
-    const isIos = /iphone|ipad|ipod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-    const isAndroid = /android/.test(ua);
-    const isMobileUa = /mobile|webos|blackberry|iemobile|opera mini/i.test(ua);
-    if (isIos || isAndroid || isMobileUa) return true;
-    if ((navigator as any).userAgentData?.mobile === true) return true;
-    try {
-      const hasCoarse = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
-      const hasFine = window.matchMedia && window.matchMedia('(pointer: fine)').matches;
-      const hasTouch = 'ontouchstart' in window || (navigator.maxTouchPoints && navigator.maxTouchPoints > 0);
-      if (hasCoarse && !hasFine && hasTouch) return true;
-    } catch {
-      // ignore
-    }
-    return false;
-  };
+  const isMobileEnvironment = isMobileChatEnvironment;
 
   // Preserve in-progress drafts when switching between chats
   useEffect(() => {
@@ -3788,6 +3993,7 @@ export const MessagingView: React.FC<MessagingViewProps> = ({
 
     // Save snapshot of staged files & text before clearing
     const stagedFilesSnapshot = [...stagedFiles];
+    setSendingAttachmentCount(stagedFilesSnapshot.length);
     const textSnapshot = text;
     const replySnapshot = replyToMessage;
     const mentionsSnapshot = [...mentionedUids];
@@ -3958,6 +4164,7 @@ export const MessagingView: React.FC<MessagingViewProps> = ({
       setSendError(err?.message || 'Message could not be sent.');
     } finally {
       if (activityRecipientUid) broadcastChatActivity(activityRecipientUid, { kind: 'stopped' });
+      setSendingAttachmentCount(0);
       setIsSending(false);
       isSubmittingRef.current = false;
     }
@@ -4006,7 +4213,7 @@ export const MessagingView: React.FC<MessagingViewProps> = ({
   const handleSendCustomSticker = async (sticker: { imageUrl: string; label: string }) => {
     if (!selectedChatId) return;
     setShowEmojiPicker(false);
-    const content = `${STICKER_IMG_PREFIX}${sticker.imageUrl}:${sticker.label}]]`;
+    const content = encodeImageStickerMessage(sticker.imageUrl, sticker.label);
     const activityRecipientUid = selectedChatId === 'community' || selectedChatId === 'saved_messages' ? '' : selectedChatId;
     if (activityRecipientUid) broadcastChatActivity(activityRecipientUid, { kind: 'uploading', mediaType: 'sticker' });
     try {
@@ -4665,35 +4872,28 @@ export const MessagingView: React.FC<MessagingViewProps> = ({
     if (msg.content.startsWith(POLL_PREFIX)) {
       return renderPollCard(msg.id, msg.content);
     }
-    if (msg.content.startsWith(STICKER_IMG_PREFIX)) {
-      const contentBody = msg.content.slice(STICKER_IMG_PREFIX.length, -2);
-      const firstColon = contentBody.indexOf(':');
-      const imgUrl = firstColon !== -1 ? contentBody.slice(0, firstColon) : contentBody;
-      const label = firstColon !== -1 ? contentBody.slice(firstColon + 1) : '';
-      const isFav = favoriteStickers.some(s => s.imageUrl === imgUrl);
+    const sticker = parseStickerMessage(msg.content);
+    if (sticker?.type === 'image') {
       return (
         <div className="group/sticker relative py-1 text-center select-none">
           <img
-            src={imgUrl}
-            alt={label || 'Custom Sticker'}
+            src={sticker.imageUrl}
+            alt={sticker.label || 'Custom Sticker'}
             className="max-w-[170px] max-h-[170px] object-contain mx-auto rounded-2xl drop-shadow-md transition-transform group-hover/sticker:scale-105"
           />
-          {label && (
+          {sticker.label && (
             <span className="text-[10px] font-bold text-slate-500 dark:text-slate-400 mt-1 block">
-              {label}
+              {sticker.label}
             </span>
           )}
         </div>
       );
     }
-    if (msg.content.startsWith(STICKER_PREFIX)) {
-      const parts = msg.content.slice(STICKER_PREFIX.length, -2).split(':');
-      const emoji = parts[0];
-      const label = parts[1];
+    if (sticker?.type === 'emoji') {
       return (
         <div className="group/sticker relative text-center py-1 select-none">
-          <span className="text-5xl block animate-bounce-short">{emoji}</span>
-          {label && <span className="text-[10px] font-bold text-slate-500 dark:text-slate-400 mt-1 block">{label}</span>}
+          <span className="text-5xl block animate-bounce-short">{sticker.emoji}</span>
+          {sticker.label && <span className="text-[10px] font-bold text-slate-500 dark:text-slate-400 mt-1 block">{sticker.label}</span>}
         </div>
       );
     }
@@ -5350,6 +5550,13 @@ export const MessagingView: React.FC<MessagingViewProps> = ({
           <GroupChatConversation
             group={selectedGroupChat}
             currentUserId={currentUser?.id || ''}
+            stickerCollections={{ favorites: favoriteStickers, recent: recentStickers, custom: userCustomStickers }}
+            onStickerUsed={sticker => {
+              if (!currentUser?.id) return;
+              MessagingService.recordStickerUsage(currentUser.id, sticker);
+              setRecentStickers(MessagingService.getFrequentlyUsedStickers(currentUser.id));
+            }}
+            onToggleStickerFavorite={handleToggleFavoriteSticker}
             canManageMeetings={isAdmin}
             initialMessageId={pendingSavedSource?.groupId === selectedGroupChat.id ? pendingSavedSource.messageId : null}
             onInitialMessageOpened={() => setPendingSavedSource(null)}
@@ -6121,7 +6328,7 @@ export const MessagingView: React.FC<MessagingViewProps> = ({
                   />
                   <div
                     onClick={e => e.stopPropagation()}
-                    className="absolute left-2 right-2 sm:left-auto sm:right-4 bottom-[calc(100%+8px)] z-30 w-auto sm:w-[380px] max-w-[96vw] rounded-3xl bg-white dark:bg-[#182533] border border-slate-200/90 dark:border-white/15 shadow-2xl p-3 text-xs animate-fadeIn space-y-2.5"
+                    className="fni-premium-picker absolute left-2 right-2 sm:left-auto sm:right-4 bottom-[calc(100%+8px)] z-30 w-auto sm:w-[380px] max-w-[96vw] rounded-3xl bg-white dark:bg-[#182533] border border-slate-200/90 dark:border-white/15 shadow-2xl p-3 text-xs animate-fadeIn space-y-2.5"
                   >
                     {/* Header: Emojis vs Stickers switcher + Backspace & Close buttons */}
                     <div className="flex items-center justify-between pb-2 border-b border-slate-100 dark:border-white/10">
@@ -6528,6 +6735,13 @@ export const MessagingView: React.FC<MessagingViewProps> = ({
                     </div>
                   )}
 
+                  {isSending && (
+                    <p role="status" aria-live="polite" className="mb-2 text-[11px] text-slate-500 dark:text-slate-400">
+                      {sendingAttachmentCount > 0
+                        ? `Uploading ${sendingAttachmentCount} attachment${sendingAttachmentCount === 1 ? '' : 's'}…`
+                        : 'Sending message…'}
+                    </p>
+                  )}
                   {sendError && (
                     <div role="alert" aria-live="assertive" className="mb-2 rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-medium text-rose-700 dark:border-rose-900/60 dark:bg-rose-950/30 dark:text-rose-200">
                       {sendError}
@@ -6544,12 +6758,14 @@ export const MessagingView: React.FC<MessagingViewProps> = ({
                       }
                       handleSendMessage();
                     }}
-                    className="flex items-center gap-2"
+                    className="fni-premium-composer flex items-center gap-2"
                   >
                     <div className="relative shrink-0">
                       <button
                         type="button"
                         onClick={() => setShowAttachmentMenu(v => !v)}
+                        aria-label="Open attachment menu"
+                        aria-expanded={showAttachmentMenu}
                         className="w-10 h-10 rounded-full flex items-center justify-center text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-white/10 cursor-pointer shrink-0 transition-colors"
                         title="Attach file, photo or poll"
                       >
@@ -6627,20 +6843,23 @@ export const MessagingView: React.FC<MessagingViewProps> = ({
                       )}
                     </div>
 
-                    <div className="fni-private-chat-input flex-1 rounded-2xl bg-slate-100 dark:bg-[#242f3d] border border-slate-200/80 dark:border-white/10 px-4 py-1.5 flex items-center gap-2 min-h-[44px]">
+                    <div className="fni-private-chat-input fni-premium-composer-field flex-1 rounded-2xl bg-slate-100 dark:bg-[#242f3d] border border-slate-200/80 dark:border-white/10 px-4 py-1.5 flex items-center gap-2 min-h-[44px]">
                       <textarea
                         ref={composerInputRef}
                         rows={1}
                         value={inputText}
                         onChange={handleComposerChange}
                         onKeyDown={handleComposerKeyDown}
+                        aria-label="Write a message"
                         placeholder={editingMessage ? "Edit message..." : "Message or type @ to mention a tutor"}
-                        className="flex-1 bg-transparent text-xs sm:text-sm text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none resize-none max-h-32 leading-snug py-1"
+                        className="fni-premium-composer-textarea flex-1 bg-transparent text-xs sm:text-sm text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none resize-none max-h-32 leading-snug py-1"
                         style={{ border: 'none', outline: 'none', boxShadow: 'none' }}
                       />
                       <button
                         type="button"
                         onClick={() => setShowEmojiPicker(v => !v)}
+                        aria-label="Open emoji and sticker picker"
+                        aria-expanded={showEmojiPicker}
                         className="text-slate-400 hover:text-slate-600 dark:text-white/70 dark:hover:text-white shrink-0 cursor-pointer transition-colors"
                         title="Emojis & Stickers"
                       >
@@ -6687,7 +6906,7 @@ export const MessagingView: React.FC<MessagingViewProps> = ({
                     <button
                       type="button"
                       onClick={() => cameraFileInputRef.current?.click()}
-                      className="w-9 h-9 rounded-full flex items-center justify-center text-slate-500 dark:text-white/80 hover:text-slate-800 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-white/10 cursor-pointer shrink-0 transition-colors"
+                      className="fni-premium-composer-action w-9 h-9 rounded-full flex items-center justify-center text-slate-500 dark:text-white/80 hover:text-slate-800 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-white/10 cursor-pointer shrink-0 transition-colors"
                       title="Take photo or video"
                     >
                       <Camera className="w-5 h-5" />
@@ -6699,7 +6918,7 @@ export const MessagingView: React.FC<MessagingViewProps> = ({
                         type="button"
                         onClick={() => handleSendMessage()}
                         disabled={isSending}
-                        className="w-10 h-10 rounded-full bg-[#2AABEE] hover:bg-[#2297d3] text-white flex items-center justify-center shrink-0 shadow-md transition-transform active:scale-95 cursor-pointer disabled:opacity-50"
+                        className="fni-premium-composer-send w-10 h-10 rounded-full bg-[#18824B] hover:bg-[#12683C] text-white flex items-center justify-center shrink-0 shadow-md transition-transform active:scale-95 cursor-pointer disabled:opacity-50"
                         title={editingMessage ? "Save edit" : "Send message"}
                       >
                         {editingMessage ? (
@@ -6712,7 +6931,7 @@ export const MessagingView: React.FC<MessagingViewProps> = ({
                       <button
                         type="button"
                         onClick={startVoiceRecording}
-                        className="w-10 h-10 rounded-full bg-[#2AABEE] hover:bg-[#2297d3] text-white flex items-center justify-center shrink-0 shadow-md transition-transform active:scale-95 cursor-pointer"
+                        className="fni-premium-composer-send w-10 h-10 rounded-full bg-[#18824B] hover:bg-[#12683C] text-white flex items-center justify-center shrink-0 shadow-md transition-transform active:scale-95 cursor-pointer"
                         title="Record voice note"
                       >
                         <Mic className="w-5 h-5 text-white" />
@@ -7059,35 +7278,24 @@ export const MessagingView: React.FC<MessagingViewProps> = ({
             {(contextMenu.msg.content.startsWith(STICKER_PREFIX) ||
               contextMenu.msg.content.startsWith(STICKER_IMG_PREFIX)) && (() => {
               const msg = contextMenu.msg;
-              let isFav = false;
-              if (msg.content.startsWith(STICKER_PREFIX)) {
-                const parts = msg.content.slice(STICKER_PREFIX.length, -2).split(':');
-                isFav = favoriteStickers.some(f => f.emoji === parts[0]);
-              } else if (msg.content.startsWith(STICKER_IMG_PREFIX)) {
-                const contentBody = msg.content.slice(STICKER_IMG_PREFIX.length, -2);
-                const firstColon = contentBody.indexOf(':');
-                const imgUrl = firstColon !== -1 ? contentBody.slice(0, firstColon) : contentBody;
-                isFav = favoriteStickers.some(f => f.imageUrl === imgUrl);
-              }
+              const sticker = parseStickerMessage(msg.content);
+              const isFav = sticker?.type === 'emoji'
+                ? favoriteStickers.some(f => f.emoji === sticker.emoji)
+                : sticker?.type === 'image' && favoriteStickers.some(f => f.imageUrl === sticker.imageUrl);
               return (
                 <button
                   type="button"
                   onClick={() => {
-                    if (msg.content.startsWith(STICKER_PREFIX)) {
-                      const parts = msg.content.slice(STICKER_PREFIX.length, -2).split(':');
-                      handleToggleFavoriteSticker({ emoji: parts[0], label: parts[1] || 'Sticker', stickerType: 'fellowship' });
-                    } else if (msg.content.startsWith(STICKER_IMG_PREFIX)) {
-                      const contentBody = msg.content.slice(STICKER_IMG_PREFIX.length, -2);
-                      const firstColon = contentBody.indexOf(':');
-                      const imgUrl = firstColon !== -1 ? contentBody.slice(0, firstColon) : contentBody;
-                      const label = firstColon !== -1 ? contentBody.slice(firstColon + 1) : 'Sticker';
-                      handleToggleFavoriteSticker({ imageUrl: imgUrl, label, stickerType: 'custom' });
+                    if (sticker?.type === 'emoji') {
+                      handleToggleFavoriteSticker({ emoji: sticker.emoji, label: sticker.label || 'Sticker', stickerType: 'fellowship' });
+                    } else if (sticker?.type === 'image') {
+                      handleToggleFavoriteSticker({ imageUrl: sticker.imageUrl, label: sticker.label || 'Sticker', stickerType: 'custom' });
                     }
                     setContextMenu(null);
                   }}
-                  className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl hover:bg-slate-50 dark:hover:bg-white/5 text-left font-semibold cursor-pointer text-blue-600 dark:text-blue-400"
+                  className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl hover:bg-slate-50 dark:hover:bg-white/5 text-left font-semibold cursor-pointer text-emerald-700 dark:text-emerald-300"
                 >
-                  <Bookmark className={`w-4 h-4 ${isFav ? 'fill-blue-500 text-blue-500' : 'text-blue-500'}`} />
+                  <Bookmark className={`w-4 h-4 ${isFav ? 'fill-current' : ''}`} />
                   <span>{isFav ? 'Remove from Saved Stickers' : 'Save to Stickers'}</span>
                 </button>
               );

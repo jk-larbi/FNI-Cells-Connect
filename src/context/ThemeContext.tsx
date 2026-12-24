@@ -12,18 +12,42 @@ interface ThemeContextValue {
 
 const ThemeContext = createContext<ThemeContextValue | undefined>(undefined);
 
+const readThemePreference = (): ThemePreference => {
+  try {
+    const saved = localStorage.getItem('fni-theme-preference');
+    if (saved === 'light' || saved === 'dark' || saved === 'system') return saved;
+    const legacy = localStorage.getItem('fni-theme');
+    if (legacy === 'dark' || legacy === 'light') return legacy;
+  } catch {
+    // Storage may be unavailable.
+  }
+  return 'system';
+};
+
+const applyDocumentTheme = (theme: Theme) => {
+  document.documentElement.classList.toggle('dark', theme === 'dark');
+  document.documentElement.style.colorScheme = theme;
+  document.documentElement.dataset.theme = theme;
+  let themeColor = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
+  if (!themeColor) {
+    themeColor = document.createElement('meta');
+    themeColor.name = 'theme-color';
+    document.head.appendChild(themeColor);
+  }
+  themeColor.content = theme === 'dark' ? '#080F1F' : '#F8FAFC';
+};
+
+if (typeof document !== 'undefined') {
+  const preference = readThemePreference();
+  const systemIsDark = typeof window !== 'undefined'
+    && window.matchMedia?.('(prefers-color-scheme: dark)').matches === true;
+  applyDocumentTheme(
+    preference === 'system' ? (systemIsDark ? 'dark' : 'light') : preference,
+  );
+}
+
 export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const [themePreference, setThemePreferenceState] = useState<ThemePreference>(() => {
-    try {
-      const saved = localStorage.getItem('fni-theme-preference');
-      if (saved === 'light' || saved === 'dark' || saved === 'system') return saved;
-      const legacy = localStorage.getItem('fni-theme');
-      if (legacy === 'dark' || legacy === 'light') return legacy;
-      return 'system';
-    } catch {
-      return 'system';
-    }
-  });
+  const [themePreference, setThemePreferenceState] = useState<ThemePreference>(readThemePreference);
 
   const [systemIsDark, setSystemIsDark] = useState<boolean>(() => {
     if (typeof window !== 'undefined' && window.matchMedia) {
@@ -58,9 +82,7 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     themePreference === 'system' ? (systemIsDark ? 'dark' : 'light') : themePreference;
 
   useEffect(() => {
-    document.documentElement.classList.toggle('dark', activeTheme === 'dark');
-    document.documentElement.style.colorScheme = activeTheme;
-    document.documentElement.dataset.theme = activeTheme;
+    applyDocumentTheme(activeTheme);
     try {
       localStorage.setItem('fni-theme-preference', themePreference);
       localStorage.setItem('fni-theme', activeTheme);

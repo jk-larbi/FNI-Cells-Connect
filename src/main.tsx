@@ -15,6 +15,7 @@ import './components/layout/portalDeviceLayout.css';
 import './components/admin/adminReportReference.css';
 import './components/layout/fniAdminAllScreensReportsLanguage.css';
 import './components/layout/fniDarkModeFinal.css';
+import './styles/design-tokens.css';
 import './components/layout/fniNavigationRedesign.css';
 
 document.documentElement.dataset.fniDevice = getPortalDevice(

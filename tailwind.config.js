@@ -6,11 +6,11 @@ export default {
     extend: {
       colors: {
         canvas: 'var(--fni-canvas)', // Mode-aware FNI canvas
-        white: '#FFFFFF',
+        white: 'var(--surface)',
         brand: {
-          navy: '#173B8F',     // Original FNI royal blue
-          navyLight: '#315DB5',// Original FNI blue highlight
-          gold: '#D9A72E',     // Original FNI gold accent
+          navy: 'var(--fni-brand-navy)',
+          navyLight: 'var(--fni-primary)',
+          gold: 'var(--fni-brand-gold)',
           goldLight: '#FBF3D9',// Pale FNI gold surface
           grey: 'var(--fni-surface-muted)', // Mode-aware neutral surface
           border: 'var(--fni-border)', // Mode-aware border
@@ -82,7 +82,15 @@ export default {
         }
       },
       fontFamily: {
-        sans: ['Inter', 'system-ui', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'sans-serif'],
+        sans: ['var(--font-sans)'],
+      },
+      fontSize: {
+        'page-title': ['var(--type-page-title)', { lineHeight: 'var(--line-height-heading)', letterSpacing: '-0.025em', fontWeight: '700' }],
+        'section-title': ['var(--type-section-title)', { lineHeight: 'var(--line-height-heading)', letterSpacing: '-0.02em', fontWeight: '600' }],
+        'card-title': ['var(--type-card-title)', { lineHeight: '1.4', fontWeight: '600' }],
+        'body-copy': ['var(--type-body)', { lineHeight: 'var(--line-height-body)' }],
+        'form-label': ['var(--type-label)', { lineHeight: '1.4', fontWeight: '600' }],
+        caption: ['var(--type-caption)', { lineHeight: '1.45' }],
       },
       borderRadius: {
         '2xl': '1rem',

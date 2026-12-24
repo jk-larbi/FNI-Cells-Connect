@@ -8,6 +8,53 @@ const navigationTheme = fs.readFileSync(new URL('../src/components/layout/fniNav
 const hub = fs.readFileSync(new URL('../src/components/layout/SectionHub.tsx', import.meta.url), 'utf8');
 const layout = fs.readFileSync(new URL('../src/components/layout/AppLayout.tsx', import.meta.url), 'utf8').replace(/\r\n/g, '\n');
 const more = fs.readFileSync(new URL('../src/components/layout/MoreSettingsView.tsx', import.meta.url), 'utf8');
+const designTokens = fs.readFileSync(new URL('../src/styles/design-tokens.css', import.meta.url), 'utf8');
+const tailwind = fs.readFileSync(new URL('../tailwind.config.js', import.meta.url), 'utf8');
+const html = fs.readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+
+assert.match(html, /family=Inter:wght@400;500;600;700;800/);
+assert.match(tailwind, /'page-title': \['var\(--type-page-title\)'/);
+assert.match(tailwind, /'section-title': \['var\(--type-section-title\)'/);
+assert.match(designTokens, /--font-sans: Inter,/);
+assert.match(designTokens, /--input-border: #64748b/);
+assert.match(designTokens, /--input-border: #718096/);
+assert.match(designTokens, /#root :not\(\.material-symbols-outlined\)/);
+assert.match(designTokens, /min-height: 2\.75rem/);
+assert.match(designTokens, /mobile-bottom-nav button\[aria-current="page"\] > span:not\(:first-child\)[\s\S]*color: #f3e7b0 !important/);
+assert.match(designTokens, /html:not\(\.dark\) #root \.fni-tutor-dashboard > \.fni-tutor-sanctuary-header[\s\S]*background: var\(--fni-brand-navy\) !important/);
+assert.match(designTokens, /html\.dark #root \.fni-tutor-dashboard > \.fni-tutor-sanctuary-header[\s\S]*background: var\(--card\) !important/);
+assert.match(designTokens, /mobile-bottom-nav button:not\(\[aria-current="page"\]\)[\s\S]*color: var\(--muted-foreground\) !important/);
+assert.match(designTokens, /html:not\(\.dark\) #root \.fni-vision-soul-target-card[\s\S]*-webkit-text-fill-color: currentColor !important/);
+assert.match(designTokens, /html\.dark #root \.fni-ministry-vision[\s\S]*background: var\(--background\) !important/);
+assert.match(designTokens, /html\.dark #root \.fni-ministry-vision \.fni-vision-proceed-button[\s\S]*color: var\(--primary-foreground\) !important/);
+assert.match(designTokens, /prefers-reduced-motion/);
+
+const token = (name, block) => {
+  const match = block.match(new RegExp(`${name}:\\s*(#[0-9a-fA-F]{6})`));
+  assert.ok(match, `Missing ${name} color token.`);
+  return match[1];
+};
+const luminance = hex => {
+  const channels = hex.slice(1).match(/.{2}/g).map(value => parseInt(value, 16) / 255)
+    .map(value => value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4);
+  return channels[0] * 0.2126 + channels[1] * 0.7152 + channels[2] * 0.0722;
+};
+const contrast = (first, second) => {
+  const values = [luminance(first), luminance(second)].sort((a, b) => b - a);
+  return (values[0] + 0.05) / (values[1] + 0.05);
+};
+const lightTokens = designTokens.split(':root.dark')[0];
+const darkTokens = designTokens.split(':root.dark')[1];
+for (const [themeName, block] of [['light', lightTokens], ['dark', darkTokens]]) {
+  const background = token('--background', block);
+  const surface = token('--surface', block);
+  for (const name of ['--foreground', '--muted-foreground', '--success', '--warning', '--destructive']) {
+    assert.ok(contrast(token(name, block), surface) >= 4.5, `${themeName} ${name} text must meet WCAG AA on surfaces.`);
+  }
+  assert.ok(contrast(token('--primary-foreground', block), token('--primary', block)) >= 4.5, `${themeName} primary action must meet WCAG AA.`);
+  assert.ok(contrast(token('--accent-foreground', block), token('--accent', block)) >= 4.5, `${themeName} accent action must meet WCAG AA.`);
+  assert.ok(contrast(token('--input-border', block), background) >= 3, `${themeName} form boundaries must meet the 3:1 UI contrast target.`);
+}
 
 assert.ok(main.indexOf("import './components/layout/fniAllScreensThemeConsistency.css'") > main.indexOf("import './components/layout/fniDarkModeOverrides.css'"),
   'The shared consistency layer must load after the earlier theme overrides.');
@@ -31,6 +78,7 @@ assert.match(theme, /prefers-reduced-motion|overflow-x: clip/);
 
 const legacyCss = fs.readFileSync(new URL('../src/index.css', import.meta.url), 'utf8');
 const darkOverrides = fs.readFileSync(new URL('../src/components/layout/fniDarkModeOverrides.css', import.meta.url), 'utf8');
+assert.doesNotMatch(darkOverrides, /\.fni-tutor-sanctuary-header\s+\[class\*="blur-"\]/);
 
 // Keep quoted class-attribute values literal, and escape hashes in direct utility selectors.
 for (const [name, css] of [['src/index.css', legacyCss], ['fniDarkModeOverrides.css', darkOverrides]]) {
@@ -41,7 +89,7 @@ for (const [name, css] of [['src/index.css', legacyCss], ['fniDarkModeOverrides.
 }
 
 // Admin mobile navigation must expose exactly Home, Cells, Reports and Comms.
-const navStart = layout.indexOf('{(isAdmin\n          ? [');
+const navStart = layout.search(/\{\(isAdmin\s*\?\s*\[/);
 const navEnd = layout.indexOf(').map(item =>', navStart);
 const adminMobileNav = navStart >= 0 && navEnd > navStart ? layout.slice(navStart, navEnd) : '';
 assert.ok(adminMobileNav.includes("label: 'Home'"), 'Admin mobile navigation uses Home as its first item.');
