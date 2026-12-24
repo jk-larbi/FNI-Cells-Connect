@@ -349,7 +349,7 @@ export const IosEmojiPicker: React.FC<IosEmojiPickerProps> = ({
       className={`flex flex-col w-full rounded-3xl bg-slate-100/95 dark:bg-[#1a2634]/95 backdrop-blur-xl border border-slate-200/80 dark:border-white/10 shadow-2xl p-3 select-none text-slate-800 dark:text-slate-100 font-sans transition-all animate-fadeIn ${className}`}
       style={{
         fontFamily:
-          '-apple-system, BlinkMacSystemFont, "Apple Color Emoji", "SF Pro Text", "Segoe UI Emoji", "Noto Color Emoji", sans-serif',
+          'Inter, -apple-system, BlinkMacSystemFont, "Apple Color Emoji", "SF Pro Text", "Segoe UI Emoji", "Noto Color Emoji", sans-serif',
       }}
       onClick={e => e.stopPropagation()}
     >

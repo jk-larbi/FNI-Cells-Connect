@@ -9,6 +9,7 @@ const messaging = read('../src/services/messagingService.ts');
 const supabase = read('../src/services/supabaseService.ts');
 const types = read('../src/types/index.ts');
 const notificationService = read('../src/services/notificationService.ts');
+const emojiPicker = read('../src/components/communication/IosEmojiPicker.tsx');
 
 assert.match(supabase, /supabase\.auth\.getUser\(\)/, 'chat uploads must use the authenticated storage owner');
 assert.match(supabase, /return \{ name: file\.name \|\| safeName, path, mimeType, size: file\.size \}/, 'messages must store stable object paths');
@@ -22,6 +23,23 @@ assert.match(view, /const queueChatAttachments = \(files: FileList \| null\)/, '
 assert.match(view, /queueChatAttachments\(e\.currentTarget\.files\)/, 'document and audio picker changes must stage selected files');
 assert.match(view, /exceeds the 50 MB attachment limit/, 'oversized attachments must be rejected before sending');
 assert.match(view, /\{sendError && \([\s\S]*?role="alert"/, 'attachment upload and send failures must be visible beside the composer');
+assert.match(view, /const isMobileChatEnvironment = \(\): boolean/, 'private and group composers must share the mobile keyboard policy');
+assert.match(view, /const handleGroupComposerKeyDown = \(event: React\.KeyboardEvent<HTMLTextAreaElement>\)[\s\S]*?isMobileChatEnvironment\(\) \|\| event\.shiftKey[\s\S]*?event\.preventDefault\(\)[\s\S]*?void send\(\)/, 'desktop group Enter must send while Shift+Enter and mobile Enter remain newlines');
+assert.match(view, /onKeyDown=\{handleGroupComposerKeyDown\}/, 'group composer must apply the desktop/mobile keyboard policy');
+assert.match(view, /textarea\.style\.height = `\$\{Math\.min\(Math\.max\(textarea\.scrollHeight, 24\), 128\)\}px`/, 'group composer must auto-grow with a bounded height');
+assert.match(view, /onSelectEmoji=\{insertGroupEmoji\}/, 'group emoji insertion must use the existing searchable picker');
+assert.match(view, /stickerCollections=\{\{ favorites: favoriteStickers, recent: recentStickers, custom: userCustomStickers \}\}/, 'group sticker picker must reuse the existing saved, recent and custom collections');
+assert.match(view, /const encodeImageStickerMessage = \(imageUrl: string, label: string\)[\s\S]*?v2:/, 'new image sticker messages must safely encode URLs and labels');
+assert.match(view, /const separator = isVersioned \? payload\.indexOf\(':'\) : payload\.lastIndexOf\(':'\)/, 'sticker rendering must parse new messages and legacy colon-delimited image URLs');
+assert.match(view, /const sticker = parseStickerMessage\(message\.content\)[\s\S]*?sticker\?\.type === 'image'[\s\S]*?sticker\?\.type === 'emoji'/, 'group history must render both image and Unicode sticker messages');
+const groupStickerHandlerStart = view.indexOf('const sendGroupSticker = async (sticker: CustomSticker) => {');
+const groupStickerHandlerEnd = view.indexOf('const availableGroupStickers', groupStickerHandlerStart);
+assert.ok(groupStickerHandlerStart >= 0 && groupStickerHandlerEnd > groupStickerHandlerStart, 'group stickers must have a dedicated send path');
+const groupStickerHandler = view.slice(groupStickerHandlerStart, groupStickerHandlerEnd);
+assert.match(groupStickerHandler, /MessagingService\.sendGroupChatMessage/, 'group stickers must use the existing group messaging service');
+assert.doesNotMatch(groupStickerHandler, /setDraft\(/, 'sending a group sticker must not discard an unsent text draft');
+assert.match(view, /Uploading \$\{sendingAttachmentCount\} attachment/, 'composer must announce attachment upload progress without inventing a percentage');
+assert.match(emojiPicker, /selectedCategory === 'recents'/, 'emoji picker must retain its recent emoji category');
 
 assert.match(media, /<video src=\{url\} controls playsInline/, 'videos must render inline with playback controls');
 assert.match(media, /<audio ref=\{audioRef\} src=\{url\} preload="metadata"/, 'audio files must use the custom inline player source');
