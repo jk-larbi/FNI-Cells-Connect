@@ -297,21 +297,6 @@ html.dark #root .fni-auth-portal .fni-signup-prompt-action:hover {
   border-color: #059669 !important;
 }
 
-/* Tutor dashboard greeting follows the Stitch screen's quiet, unboxed
-   heading treatment. Keep its text, actions and ministry content intact. */
-html.dark #root .fni-tutor-dashboard .fni-tutor-sanctuary-header {
-  background: transparent !important;
-  border-color: transparent !important;
-  border-radius: 0 !important;
-  box-shadow: none !important;
-  padding-left: 0 !important;
-  padding-right: 0 !important;
-}
-html.dark #root .fni-tutor-dashboard .fni-tutor-sanctuary-header [class*="blur-"] {
-  display: none !important;
-}
-
-
 /* Older feature screens carry explicit dark utility values from earlier
    iterations. Normalize those variants to the same Stitch surface ladder. */
 html.dark #root [class*="dark:bg-[#111c2d]"] {

@@ -233,11 +233,11 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
   return (
     <div className="fni-ministry-overview mx-auto w-full max-w-[1440px] space-y-6 sm:space-y-8">
       {/* Figma-led ministry overview — all figures are supplied by the live services above. */}
-      <header className="flex flex-col gap-3 border-b border-[#DCE3EC] pb-5 sm:flex-row sm:items-end sm:justify-between">
+      <header className="flex flex-col gap-3 border-b border-[var(--border)] pb-5 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <p className="mb-1 text-[11px] font-semibold uppercase tracking-[0.12em] text-[#8E6C23]">Admin workspace · FNI Cells Connect</p>
-          <h1 className="text-[28px] font-bold leading-tight tracking-[-0.025em] text-[#142842] sm:text-[36px]">Ministry overview</h1>
-          <p className="mt-1 text-sm text-[#5A6B7C]">Every cell. Every report. One shared mission.</p>
+          <p className="mb-1 text-[11px] font-semibold uppercase tracking-[0.12em] text-[var(--warning)]">Admin workspace · FNI Cells Connect</p>
+          <h1 className="text-page-title text-[var(--foreground)]">Ministry overview</h1>
+          <p className="mt-1 text-sm text-[var(--muted-foreground)]">Every cell. Every report. One shared mission.</p>
         </div>
         <div className="flex items-center gap-2 text-xs font-medium text-[#5A6B7C]">
           <Calendar className="h-[18px] w-[18px]" aria-hidden="true" />
@@ -245,7 +245,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
         </div>
       </header>
 
-      <section className="overflow-hidden rounded-2xl border border-[#DCE3EC] bg-[#FDF8E8] p-4 text-[#142842] sm:p-5 lg:flex lg:items-center lg:justify-between lg:gap-8">
+      <section className="overflow-hidden rounded-2xl border border-[var(--warning)]/30 bg-[var(--warning)]/10 p-4 text-[var(--foreground)] sm:p-5 lg:flex lg:items-center lg:justify-between lg:gap-8">
         <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[#8E6C23]">Your action centre</p>
         <h2 className="mt-2 text-xl font-bold tracking-tight text-[#142842] sm:text-2xl">
           {stats.awaitingReviewCount.toLocaleString()} {stats.awaitingReviewCount === 1 ? 'report awaits' : 'reports await'} review
