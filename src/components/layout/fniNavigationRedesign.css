@@ -1,0 +1,294 @@
+.fni-app-shell.fni-navigation-redesign-shell {
+  --fni-nav-background: #f7f9fa;
+  --fni-nav-surface: #ffffff;
+  --fni-nav-text: #1b2a30;
+  --fni-nav-muted: #52636b;
+  --fni-nav-border: #d8e0e3;
+  --fni-nav-active: #005c4b;
+  --fni-nav-accent: #008f72;
+  background: var(--fni-nav-background) !important;
+  color: var(--fni-nav-text) !important;
+  font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif !important;
+}
+
+.fni-navigation-redesign-shell .fni-app-body,
+.fni-navigation-redesign-shell .fni-app-main {
+  background: var(--fni-nav-background) !important;
+}
+
+.fni-navigation-redesign-shell .fni-glass-header {
+  background: var(--fni-nav-surface) !important;
+  color: var(--fni-nav-text) !important;
+  border-color: var(--fni-nav-border) !important;
+}
+
+.fni-navigation-sidebar {
+  background: #ffffff;
+  border-right: 1px solid #d8e0e3;
+  color: #1b2a30;
+  font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  overscroll-behavior: contain;
+}
+
+.fni-navigation-brand {
+  border-color: #d8e0e3;
+  color: #1b2a30;
+}
+
+.fni-navigation-brand > div > div:last-child > div:last-child {
+  color: #52636b;
+}
+
+.fni-navigation-profile {
+  background: #f3f6f6;
+  border-color: #d8e0e3;
+  color: #1b2a30;
+}
+
+.fni-navigation-profile:hover,
+.fni-navigation-icon-button:hover {
+  background: #e8efed;
+}
+
+.fni-navigation-profile:focus-visible,
+.fni-navigation-sidebar button:focus-visible {
+  outline: 2px solid #00a884;
+  outline-offset: 2px;
+}
+
+.fni-navigation-avatar {
+  border-color: #00a884;
+  background: #e4f3ef;
+  color: #005c4b;
+}
+
+.fni-navigation-role {
+  background: #d8f1e8;
+  color: #005c4b;
+}
+
+.fni-navigation-cell,
+.fni-navigation-section-title {
+  color: #008f72;
+}
+
+.fni-navigation-item-active {
+  background: #005c4b;
+  color: #ffffff;
+  box-shadow: 0 3px 10px rgb(0 92 75 / 14%);
+}
+
+.fni-navigation-item-active:hover {
+  background: #006b57;
+  color: #ffffff;
+}
+
+.fni-navigation-item-inactive {
+  color: #26363c;
+}
+
+.fni-navigation-item-inactive:hover {
+  background: #edf3f1;
+  color: #005c4b;
+}
+
+.fni-navigation-item :is(svg) {
+  color: currentColor;
+}
+
+.fni-navigation-badge {
+  background: #00a884;
+  color: #ffffff;
+}
+
+.fni-navigation-footer {
+  border-color: #d8e0e3;
+}
+
+.fni-navigation-deadline {
+  background: #f3f6f6;
+  border-color: #d8e0e3;
+  color: #52636b;
+}
+
+.fni-navigation-theme-control {
+  border-color: #b9d8ce;
+  background: #f8fbfa;
+}
+
+.fni-navigation-theme-option {
+  color: #52636b;
+}
+
+.fni-navigation-theme-option:hover {
+  color: #005c4b;
+}
+
+.fni-navigation-theme-option.is-selected {
+  background: #00a884;
+  color: #ffffff;
+}
+
+.fni-navigation-logout {
+  border-color: #f2c8c5;
+  background: #fff5f4;
+  color: #ba3f3a;
+}
+
+.fni-navigation-logout:hover {
+  background: #ffe9e7;
+  color: #982c28;
+}
+
+.fni-navigation-icon-button {
+  color: #52636b;
+}
+
+.fni-navigation-scroll {
+  scrollbar-color: #98aaa5 transparent;
+  scrollbar-width: thin;
+}
+
+.fni-app-shell.fni-navigation-redesign-shell .fni-glass-header button[aria-label="Open left navigation menu"] {
+  background: #005c4b !important;
+  border-color: #005c4b !important;
+  color: #ffffff !important;
+}
+
+html.dark #root .fni-app-shell.fni-navigation-redesign-shell {
+  --fni-nav-background: #0b141a;
+  --fni-nav-surface: #111b21;
+  --fni-nav-text: #e9edef;
+  --fni-nav-muted: #aebac1;
+  --fni-nav-border: #34434b;
+  background: #0b141a !important;
+  color: #e9edef !important;
+}
+
+html.dark #root .fni-app-shell.fni-navigation-redesign-shell .fni-app-body,
+html.dark #root .fni-app-shell.fni-navigation-redesign-shell .fni-app-main {
+  background: #0b141a !important;
+}
+
+html.dark #root .fni-app-shell.fni-navigation-redesign-shell .fni-glass-header {
+  background: #0b141a !important;
+  color: #e9edef !important;
+  border-color: #34434b !important;
+}
+
+html.dark #root .fni-navigation-sidebar {
+  background: #111b21 !important;
+  border-color: #34434b !important;
+  color: #e9edef !important;
+}
+
+html.dark #root .fni-navigation-brand {
+  border-color: #34434b !important;
+  color: #e9edef !important;
+}
+
+html.dark #root .fni-navigation-brand > div > div:last-child > div:last-child,
+html.dark #root .fni-navigation-icon-button {
+  color: #aebac1 !important;
+}
+
+html.dark #root .fni-navigation-profile {
+  background: #202c33 !important;
+  border-color: #34434b !important;
+  color: #e9edef !important;
+}
+
+html.dark #root .fni-navigation-profile:hover,
+html.dark #root .fni-navigation-icon-button:hover {
+  background: #26343b !important;
+}
+
+html.dark #root .fni-navigation-avatar {
+  border-color: #00a884 !important;
+  background: #0b3d33 !important;
+  color: #e9edef !important;
+}
+
+html.dark #root .fni-navigation-role {
+  background: #005c4b !important;
+  color: #d6f5e9 !important;
+}
+
+html.dark #root .fni-navigation-cell,
+html.dark #root .fni-navigation-section-title {
+  color: #00a884 !important;
+}
+
+html.dark #root .fni-navigation-item-active {
+  background: #005c4b !important;
+  color: #ffffff !important;
+}
+
+html.dark #root .fni-navigation-item-active:hover {
+  background: #087663 !important;
+}
+
+html.dark #root .fni-navigation-item-inactive {
+  color: #e9edef !important;
+}
+
+html.dark #root .fni-navigation-item-inactive:hover {
+  background: #202c33 !important;
+  color: #ffffff !important;
+}
+
+html.dark #root .fni-navigation-badge {
+  background: #00a884 !important;
+  color: #ffffff !important;
+}
+
+html.dark #root .fni-navigation-footer {
+  border-color: #34434b !important;
+  color: #e9edef !important;
+}
+
+html.dark #root .fni-navigation-deadline {
+  background: #202c33 !important;
+  border-color: #34434b !important;
+  color: #aebac1 !important;
+}
+
+html.dark #root .fni-navigation-theme-control {
+  border-color: #34434b !important;
+  background: #111b21 !important;
+}
+
+html.dark #root .fni-navigation-theme-option {
+  color: #aebac1 !important;
+}
+
+html.dark #root .fni-navigation-theme-option.is-selected {
+  background: #00a884 !important;
+  color: #ffffff !important;
+}
+
+html.dark #root .fni-navigation-logout {
+  border-color: #5d3434 !important;
+  background: rgb(110 36 36 / 20%) !important;
+  color: #ff7770 !important;
+}
+
+html.dark #root .fni-navigation-logout:hover {
+  background: rgb(145 42 42 / 32%) !important;
+}
+
+html.dark #root .fni-app-shell.fni-navigation-redesign-shell .fni-glass-header button[aria-label="Open left navigation menu"] {
+  background: #005c4b !important;
+  border-color: #005c4b !important;
+  color: #ffffff !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fni-navigation-sidebar,
+  .fni-navigation-sidebar * {
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}

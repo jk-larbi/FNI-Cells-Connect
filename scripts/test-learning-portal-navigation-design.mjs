@@ -11,10 +11,10 @@ const adminSettings = read('../src/components/admin/AdminSettingsView.tsx');
 const adminResponsive = read('../src/components/admin/adminSettingsResponsive.css');
 
 
-assert.match(sidebar, /\{ id: 'cells-hub', label: 'Cells'/, 'Admin Cells navigation must open the Cells landing page directly.');
+assert.match(sidebar, /\{ id: 'cells-hub', label: 'Cells & Members'/, 'Admin Cells navigation must open the Cells landing page directly.');
 assert.doesNotMatch(sidebar, /\{ id: 'cells-dropdown', label: 'Cells'/, 'Cells must not be declared as a dropdown.');
 assert.doesNotMatch(sidebar, /cells-dropdown|isCellsExpanded|cellsSubItems/, 'Cells dropdown state and submenu implementation must be removed.');
-assert.match(sidebar, /\{ id: 'my-cell' as AppNavTab, label: 'Cells'/, 'Tutor navigation must use the same Cells label.');
+assert.match(sidebar, /\{ id: 'my-cell' as AppNavTab, label: 'Cells & Members'/, 'Tutor navigation must use the same Cells & Members label.');
 assert.match(appLayout, /\{ id: 'my-cell' as AppNavTab, label: 'Cells'/, 'Tutor mobile navigation must use the same Cells label.');
 assert.match(portal, /learningPortalTutorDesign\.css/, 'The shared learning portal must load the tutor Stitch design.');
 assert.match(portal, /fni-learning-progress-pill/, 'Tutor learning progress must be visible in the portal header.');
@@ -37,5 +37,5 @@ assert.match(design, /grid-column: 1 \/ -1 !important/, 'Questions & Discussions
 assert.match(portal, /const mobileSections = \[\s*\.\.\.sections\.filter\(sec => sec\.id === 'discussions'\)/, 'Questions & Discussions must be the first mobile learning destination.');
 assert.match(portal, /mobileSections\.map\(sec =>/, 'The mobile navigation must render the prioritized mobile section order.');
 assert.match(design, /data-learning-section="discussions"/, 'The Questions & Discussions navigation item must be explicitly targeted on mobile.');
-assert.match(sidebar, /object-cover object-center p-0/, 'The FNI logo must fill its sidebar brand mark.');
+assert.match(sidebar, /alt="Forerunners Network International"[\s\S]*?object-cover/, 'The official FNI logo must fill the sidebar brand mark.');
 assert.match(read('../src/components/calling/ActiveVideoCallModal.tsx'), /flipCamera\(\)/, 'Direct video calls must expose front/rear camera switching.');

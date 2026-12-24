@@ -39,9 +39,10 @@ assert.match(styles, /data-auth-view="admin-login".*?fni-auth-card/s, 'administr
 
 const sidebar = read('../src/components/layout/Sidebar.tsx');
 const header = read('../src/components/layout/Header.tsx');
-assert.match(sidebar, /id: 'messages' as AppNavTab, label: 'Communications Hub'/, 'administrator navigation must expose the Communications Hub directly');
-assert.match(sidebar, /fni-tutor-stitch-sidebar/, 'administrator and tutor sidebars must share the Stitch visual treatment');
+const navigationTheme = read('../src/components/layout/fniNavigationRedesign.css');
+assert.match(sidebar, /id: 'messages' as AppNavTab, label: 'Messaging'/, 'administrator navigation must expose Messaging directly');
+assert.match(sidebar, /fni-navigation-sidebar/, 'administrator and tutor sidebars must share the redesigned visual treatment');
 assert.match(header, /fni-tutor-stitch-header/, 'administrator and tutor headers must share the Stitch visual treatment');
-assert.match(styles, /\.fni-admin-stitch-shell \.fni-tutor-stitch-sidebar/, 'administrator portal must use the shared light Stitch sidebar');
-assert.match(styles, /html\.dark \.fni-admin-stitch-shell \.fni-tutor-stitch-sidebar/, 'shared administrator styling must retain dark-mode contrast');
+assert.match(navigationTheme, /\.fni-navigation-sidebar/, 'administrator portal must use the shared light navigation palette');
+assert.match(navigationTheme, /html\.dark #root \.fni-navigation-sidebar/, 'shared navigation styling must retain dark-mode contrast');
 console.log('Administrator shared Stitch styling and direct Communications Hub navigation checks passed.');
