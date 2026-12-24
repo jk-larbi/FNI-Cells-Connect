@@ -6,7 +6,7 @@ export default {
     extend: {
       colors: {
         canvas: 'var(--fni-canvas)', // Mode-aware FNI canvas
-        white: '#FFFFFF',
+        white: 'var(--surface)',
         brand: {
           navy: '#173B8F',     // Original FNI royal blue
           navyLight: '#315DB5',// Original FNI blue highlight

@@ -52,7 +52,7 @@ export const Modal: React.FC<ModalProps> = ({
     <div className="fixed inset-0 z-50 overflow-y-auto custom-scrollbar overscroll-contain">
       <div className={`flex min-h-screen ${fullScreenOnMobile ? 'items-stretch sm:items-center p-0 sm:p-6' : 'items-center p-3 sm:p-6'} justify-center text-center`}>
         <div
-          className="fixed inset-0 bg-navy-950/60 backdrop-blur-xs transition-opacity"
+          className="fixed inset-0 bg-[rgba(8,15,31,0.68)] backdrop-blur-xs transition-opacity"
           onClick={onClose}
         />
         <div
@@ -60,7 +60,7 @@ export const Modal: React.FC<ModalProps> = ({
             fullScreenOnMobile
               ? 'rounded-none sm:rounded-3xl m-0 sm:my-8 h-dvh sm:h-auto max-h-none sm:max-h-[92vh] border-0 sm:border'
               : 'rounded-3xl sm:my-8 max-h-[92vh] border'
-          } fni-glass-card bg-white dark:bg-[#111c2d] text-left shadow-2xl transition-all w-full ${maxWidthClasses[effectiveMaxWidth]} border-slate-200/80 dark:border-white/10 flex flex-col`}
+          } fni-glass-card bg-[var(--popover)] text-[var(--popover-foreground)] text-left shadow-2xl transition-all w-full ${maxWidthClasses[effectiveMaxWidth]} border-[var(--border)] flex flex-col`}
         >
           <div
             className={`flex items-center justify-between border-b border-slate-200/80 dark:border-white/10 px-4 py-3.5 sm:px-6 sm:py-4 bg-slate-50/80 dark:bg-[#172437] shrink-0 ${

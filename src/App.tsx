@@ -11,6 +11,7 @@ import { ForcePasswordChangeModal } from './components/auth/ForcePasswordChangeM
 import { PasswordRecoveryView } from './components/auth/PasswordRecoveryView';
 import { supabase } from './lib/supabase';
 import { ThemeProvider } from './context/ThemeContext';
+import './styles/design-tokens.css';
 import { ThemeToggle } from './components/layout/ThemeToggle';
 import { IosInstallGuide } from './components/pwa/IosInstallGuide';
 import { useVisualViewport } from './hooks/useVisualViewport';

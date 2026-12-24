@@ -32,7 +32,7 @@ export const Header: React.FC<HeaderProps> = ({
       <div className="flex items-center gap-1.5 sm:gap-2.5 min-w-0">
         <button
           onClick={onToggleSidebar}
-          className="md:hidden inline-flex min-h-11 min-w-11 items-center justify-center gap-1.5 px-2.5 py-1.5 sm:px-3 sm:py-1.5 rounded-xl bg-[#142B4A] text-white hover:bg-[#203D63] active:scale-95 transition-all cursor-pointer shrink-0 shadow-xs"
+          className="md:hidden inline-flex min-h-11 min-w-11 items-center justify-center gap-1.5 px-2.5 py-1.5 sm:px-3 sm:py-1.5 rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)] hover:brightness-95 active:scale-95 transition-all cursor-pointer shrink-0 shadow-xs"
           aria-label="Open left navigation menu"
           title="Open left navigation menu"
         >

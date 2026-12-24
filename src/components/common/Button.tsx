@@ -19,7 +19,7 @@ export const Button: React.FC<ButtonProps> = ({
   disabled,
   ...props
 }) => {
-  const base = 'inline-flex items-center justify-center font-bold tracking-tight transition-all duration-200 rounded-2xl active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#142B4A] disabled:opacity-50 disabled:cursor-not-allowed disabled:shadow-none cursor-pointer';
+  const base = 'inline-flex min-h-10 items-center justify-center font-bold tracking-tight transition-all duration-200 rounded-xl active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[var(--ring)] disabled:opacity-50 disabled:cursor-not-allowed disabled:shadow-none cursor-pointer';
 
   const sizes = {
     sm: 'text-xs px-3 py-1.5 gap-1.5',
@@ -28,12 +28,12 @@ export const Button: React.FC<ButtonProps> = ({
   };
 
   const variants = {
-    primary: 'bg-[#142B4A] hover:bg-[#203D63] text-white shadow-xs focus:ring-navy-600',
-    secondary: 'bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-200/80 dark:bg-slate-800 dark:hover:bg-slate-700 dark:text-slate-100 dark:border-white/10 focus:ring-slate-400',
-    gold: 'bg-gold-500 hover:bg-gold-600 text-navy-950 font-bold shadow-xs focus:ring-gold-400',
-    outline: 'bg-white hover:bg-slate-50 text-slate-700 border border-slate-300 dark:bg-[#111c2d] dark:hover:bg-slate-800 dark:text-slate-100 dark:border-white/10 focus:ring-navy-600',
-    ghost: 'bg-transparent hover:bg-slate-100 text-slate-600 hover:text-slate-900 dark:hover:bg-white/5 dark:text-slate-300 dark:hover:text-white focus:ring-slate-300',
-    danger: 'bg-rose-600 hover:bg-rose-700 text-white shadow-xs focus:ring-rose-500',
+    primary: 'bg-[var(--primary)] hover:brightness-95 text-[var(--primary-foreground)] border border-[var(--primary)] shadow-xs',
+    secondary: 'bg-[var(--secondary)] hover:bg-[var(--muted)] text-[var(--secondary-foreground)] border border-[var(--border)]',
+    gold: 'bg-[var(--accent)] hover:brightness-95 text-[var(--accent-foreground)] font-bold shadow-xs',
+    outline: 'bg-[var(--surface)] hover:bg-[var(--surface-secondary)] text-[var(--foreground)] border border-[var(--border)]',
+    ghost: 'bg-transparent hover:bg-[var(--muted)] text-[var(--muted-foreground)] hover:text-[var(--foreground)]',
+    danger: 'bg-[var(--destructive)] hover:brightness-95 text-white border border-[var(--destructive)] shadow-xs',
   };
 
   return (

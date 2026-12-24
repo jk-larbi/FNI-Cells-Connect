@@ -25,14 +25,14 @@ export const Badge: React.FC<BadgeProps> = ({
   };
   if (status) {
     const statusConfig: Record<ReportStatus, { label: string; bg: string; text: string }> = {
-      'Newly Submitted': { label: 'Newly Submitted', bg: 'bg-blue-50', text: 'text-blue-700' },
-      'Approved': { label: 'Approved', bg: 'bg-emerald-50', text: 'text-emerald-700' },
-      'Needs Correction': { label: 'Needs Correction', bg: 'bg-rose-50', text: 'text-rose-700' },
-      draft: { label: 'Draft', bg: 'bg-slate-100', text: 'text-slate-600' },
-      submitted: { label: 'Submitted', bg: 'bg-blue-50', text: 'text-blue-700' },
-      under_review: { label: 'Under Review', bg: 'bg-amber-50', text: 'text-amber-700' },
-      approved: { label: 'Approved', bg: 'bg-emerald-50', text: 'text-emerald-700' },
-      needs_revision: { label: 'Needs Revision', bg: 'bg-rose-50', text: 'text-rose-700' },
+      'Newly Submitted': { label: 'Newly Submitted', bg: 'bg-[var(--muted)]', text: 'text-[var(--primary)]' },
+      'Approved': { label: 'Approved', bg: 'bg-[var(--success)]/10', text: 'text-[var(--success)]' },
+      'Needs Correction': { label: 'Needs Correction', bg: 'bg-[var(--destructive)]/10', text: 'text-[var(--destructive)]' },
+      draft: { label: 'Draft', bg: 'bg-[var(--muted)]', text: 'text-[var(--muted-foreground)]' },
+      submitted: { label: 'Submitted', bg: 'bg-[var(--muted)]', text: 'text-[var(--primary)]' },
+      under_review: { label: 'Under Review', bg: 'bg-[var(--warning)]/10', text: 'text-[var(--warning)]' },
+      approved: { label: 'Approved', bg: 'bg-[var(--success)]/10', text: 'text-[var(--success)]' },
+      needs_revision: { label: 'Needs Revision', bg: 'bg-[var(--destructive)]/10', text: 'text-[var(--destructive)]' },
     };
     const cfg = statusConfig[status] || { label: status, bg: 'bg-slate-100', text: 'text-slate-700' };
     return (

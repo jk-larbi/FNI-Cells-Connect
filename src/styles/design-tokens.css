@@ -1,0 +1,164 @@
+:root {
+  color-scheme: light;
+  --fni-canvas: #f8fafc;
+  --fni-surface-muted: #f1f5f9;
+  --fni-text: #0f172a;
+  --fni-text-muted: #475569;
+  --fni-primary: #2563eb;
+  --fni-on-primary: #ffffff;
+  --fni-accent: #6d28d9;
+  --fni-border: #e2e8f0;
+  --fni-success: #15803d;
+  --fni-warning: #b45309;
+  --fni-danger: #b91c1c;
+  --background: #f8fafc;
+  --foreground: #0f172a;
+  --surface: #ffffff;
+  --surface-secondary: #f1f5f9;
+  --card: #ffffff;
+  --card-foreground: #0f172a;
+  --popover: #ffffff;
+  --popover-foreground: #0f172a;
+  --primary: #2563eb;
+  --primary-foreground: #ffffff;
+  --secondary: #e2e8f0;
+  --secondary-foreground: #1e293b;
+  --muted: #f1f5f9;
+  --muted-foreground: #475569;
+  --accent: #6d28d9;
+  --accent-foreground: #ffffff;
+  --border: #64748b;
+  --input: #ffffff;
+  --success: #15803d;
+  --warning: #b45309;
+  --destructive: #b91c1c;
+  --ring: #2563eb;
+  --status-bar: #f8fafc;
+}
+
+:root.dark {
+  color-scheme: dark;
+  --fni-canvas: #080f1f;
+  --fni-surface-muted: #1e304a;
+  --fni-text: #f8fafc;
+  --fni-text-muted: #cbd5e1;
+  --fni-primary: #60a5fa;
+  --fni-on-primary: #080f1f;
+  --fni-accent: #a78bfa;
+  --fni-border: #334155;
+  --fni-success: #4ade80;
+  --fni-warning: #fbbf24;
+  --fni-danger: #fca5a5;
+  --background: #080f1f;
+  --foreground: #f8fafc;
+  --surface: #17243a;
+  --surface-secondary: #1e304a;
+  --card: #17243a;
+  --card-foreground: #f8fafc;
+  --popover: #1e304a;
+  --popover-foreground: #f8fafc;
+  --primary: #60a5fa;
+  --primary-foreground: #080f1f;
+  --secondary: #334155;
+  --secondary-foreground: #f8fafc;
+  --muted: #1e304a;
+  --muted-foreground: #cbd5e1;
+  --accent: #a78bfa;
+  --accent-foreground: #080f1f;
+  --border: #718096;
+  --input: #101b30;
+  --success: #4ade80;
+  --warning: #fbbf24;
+  --destructive: #fca5a5;
+  --ring: #93c5fd;
+  --status-bar: #080f1f;
+}
+
+html,
+body,
+#root {
+  min-height: 100%;
+}
+
+html {
+  background: var(--background);
+  color: var(--foreground);
+}
+
+body {
+  background-color: var(--background);
+  color: var(--foreground);
+}
+
+input,
+select,
+textarea {
+  color-scheme: inherit;
+}
+
+input::placeholder,
+textarea::placeholder {
+  color: var(--muted-foreground);
+  opacity: 1;
+}
+
+select option {
+  background-color: var(--popover);
+  color: var(--popover-foreground);
+}
+
+.fni-app-shell,
+.fni-admin-stitch-shell,
+.fni-tutor-stitch-shell {
+  background: var(--fni-canvas) !important;
+  color: var(--fni-text) !important;
+}
+
+.fni-app-shell .fni-glass-card,
+.fni-app-shell .fni-glass-panel,
+.fni-app-shell [role="dialog"],
+.fni-app-shell [role="alertdialog"],
+.fni-app-shell [role="menu"],
+.fni-app-shell [role="listbox"] {
+  background-color: var(--card) !important;
+  color: var(--card-foreground) !important;
+  border-color: var(--border) !important;
+}
+
+.fni-app-shell :is(.text-slate-950, .text-slate-900, .text-slate-800,
+  .text-gray-950, .text-gray-900, .text-gray-800,
+  [class~="text-[#142B4A]"], [class~="text-[#142842]"],
+  [class~="text-[#182230]"], [class~="text-[#2B3947]"]) {
+  color: var(--foreground) !important;
+  -webkit-text-fill-color: currentColor;
+}
+
+.fni-app-shell :is(.text-slate-700, .text-slate-600, .text-slate-500,
+  .text-gray-700, .text-gray-600, .text-gray-500,
+  [class~="text-[#667085]"], [class~="text-[#5A6B7C]"],
+  [class~="text-[#536273]"], [class~="text-[#64748B]"]) {
+  color: var(--muted-foreground) !important;
+  -webkit-text-fill-color: currentColor;
+}
+
+.fni-app-shell :is(.bg-white, .bg-slate-50, .bg-gray-50,
+  [class~="bg-[#F7F9FC]"], [class~="bg-[#F5F7FA]"],
+  [class~="bg-[#FFFFFF]"]) {
+  background-color: var(--surface) !important;
+}
+
+:focus-visible {
+  outline: 2px solid var(--ring) !important;
+  outline-offset: 2px !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
