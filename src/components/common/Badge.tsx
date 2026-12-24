@@ -19,9 +19,9 @@ export const Badge: React.FC<BadgeProps> = ({
   className = '',
 }) => {
   const sizeClasses = {
-    sm: 'px-2 py-0.5 text-[10px]',
-    md: 'px-3 py-1 text-[11px]',
-    lg: 'px-3.5 py-1.5 text-xs',
+    sm: 'px-2.5 py-1 text-xs',
+    md: 'px-3 py-1 text-xs',
+    lg: 'px-3.5 py-1.5 text-sm',
   };
   if (status) {
     const statusConfig: Record<ReportStatus, { label: string; bg: string; text: string }> = {
@@ -60,7 +60,7 @@ export const Badge: React.FC<BadgeProps> = ({
     );
   }
 
-  const baseStyles = 'inline-flex items-center px-3 py-1 rounded-full text-[11px] font-semibold';
+  const baseStyles = 'inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold';
   const variants = {
     neutral: 'bg-slate-100 text-slate-700',
     gold: 'bg-gold-50 text-gold-800',

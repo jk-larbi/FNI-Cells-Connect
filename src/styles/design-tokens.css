@@ -1,5 +1,19 @@
 :root {
   color-scheme: light;
+  --font-sans: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --type-page-title: clamp(1.75rem, 1.35rem + 1.4vw, 2.5rem);
+  --type-section-title: clamp(1.25rem, 1.1rem + 0.6vw, 1.625rem);
+  --type-card-title: 1rem;
+  --type-body: 1rem;
+  --type-label: 0.875rem;
+  --type-caption: 0.75rem;
+  --line-height-heading: 1.2;
+  --line-height-body: 1.55;
+  --radius-control: 0.75rem;
+  --radius-card: 1rem;
+  --fni-brand-navy: #173b8f;
+  --fni-brand-gold: #d9a72e;
+  --fni-on-brand-gold: #142842;
   --fni-canvas: #f8fafc;
   --fni-surface-muted: #f1f5f9;
   --fni-text: #0f172a;
@@ -19,7 +33,7 @@
   --card-foreground: #0f172a;
   --popover: #ffffff;
   --popover-foreground: #0f172a;
-  --primary: #2563eb;
+  --primary: #173b8f;
   --primary-foreground: #ffffff;
   --secondary: #e2e8f0;
   --secondary-foreground: #1e293b;
@@ -27,7 +41,8 @@
   --muted-foreground: #475569;
   --accent: #6d28d9;
   --accent-foreground: #ffffff;
-  --border: #64748b;
+  --border: #e2e8f0;
+  --input-border: #64748b;
   --input: #ffffff;
   --success: #15803d;
   --warning: #b45309;
@@ -38,6 +53,9 @@
 
 :root.dark {
   color-scheme: dark;
+  --fni-brand-navy: #8bb5dc;
+  --fni-brand-gold: #d9bd7b;
+  --fni-on-brand-gold: #142842;
   --fni-canvas: #080f1f;
   --fni-surface-muted: #1e304a;
   --fni-text: #f8fafc;
@@ -57,7 +75,7 @@
   --card-foreground: #f8fafc;
   --popover: #1e304a;
   --popover-foreground: #f8fafc;
-  --primary: #60a5fa;
+  --primary: #8bb5dc;
   --primary-foreground: #080f1f;
   --secondary: #334155;
   --secondary-foreground: #f8fafc;
@@ -65,7 +83,8 @@
   --muted-foreground: #cbd5e1;
   --accent: #a78bfa;
   --accent-foreground: #080f1f;
-  --border: #718096;
+  --border: #334155;
+  --input-border: #718096;
   --input: #101b30;
   --success: #4ade80;
   --warning: #fbbf24;
@@ -83,11 +102,38 @@ body,
 html {
   background: var(--background);
   color: var(--foreground);
+  font-family: var(--font-sans);
 }
 
 body {
   background-color: var(--background);
   color: var(--foreground);
+  font-family: var(--font-sans);
+  font-size: var(--type-body);
+  line-height: var(--line-height-body);
+}
+
+#root :not(.material-symbols-outlined):not(.material-icons):not(code):not(pre) {
+  font-family: var(--font-sans) !important;
+}
+
+#root :is(h1, h2, h3, h4, h5, h6) {
+  line-height: var(--line-height-heading);
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+
+#root :is(p, li, label, small, figcaption) {
+  line-height: var(--line-height-body);
+}
+
+#root label {
+  font-size: var(--type-label);
+}
+
+#root button,
+#root [role="button"] {
+  transition-duration: 180ms;
 }
 
 input,
@@ -102,6 +148,29 @@ textarea::placeholder {
   opacity: 1;
 }
 
+input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]),
+select,
+textarea {
+  border-color: var(--input-border) !important;
+  border-radius: var(--radius-control);
+}
+
+#root :is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]), select, textarea) {
+  background-color: var(--input) !important;
+  color: var(--foreground) !important;
+  border-color: var(--input-border) !important;
+}
+
+#root :is(input, textarea)::placeholder {
+  color: var(--muted-foreground) !important;
+  opacity: 1 !important;
+}
+
+input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]),
+select {
+  min-height: 2.75rem;
+}
+
 select option {
   background-color: var(--popover);
   color: var(--popover-foreground);
@@ -114,18 +183,19 @@ select option {
   color: var(--fni-text) !important;
 }
 
-.fni-app-shell .fni-glass-card,
-.fni-app-shell .fni-glass-panel,
-.fni-app-shell [role="dialog"],
-.fni-app-shell [role="alertdialog"],
-.fni-app-shell [role="menu"],
-.fni-app-shell [role="listbox"] {
+#root .fni-app-shell .fni-glass-card,
+#root .fni-app-shell .fni-glass-panel,
+#root .fni-app-shell [role="dialog"],
+#root .fni-app-shell [role="alertdialog"],
+#root .fni-app-shell [role="menu"],
+#root .fni-app-shell [role="listbox"] {
   background-color: var(--card) !important;
   color: var(--card-foreground) !important;
   border-color: var(--border) !important;
+  border-radius: var(--radius-card);
 }
 
-.fni-app-shell :is(.text-slate-950, .text-slate-900, .text-slate-800,
+#root .fni-app-shell :is(.text-slate-950, .text-slate-900, .text-slate-800,
   .text-gray-950, .text-gray-900, .text-gray-800,
   [class~="text-[#142B4A]"], [class~="text-[#142842]"],
   [class~="text-[#182230]"], [class~="text-[#2B3947]"]) {
@@ -133,7 +203,7 @@ select option {
   -webkit-text-fill-color: currentColor;
 }
 
-.fni-app-shell :is(.text-slate-700, .text-slate-600, .text-slate-500,
+#root .fni-app-shell :is(.text-slate-700, .text-slate-600, .text-slate-500,
   .text-gray-700, .text-gray-600, .text-gray-500,
   [class~="text-[#667085]"], [class~="text-[#5A6B7C]"],
   [class~="text-[#536273]"], [class~="text-[#64748B]"]) {
@@ -141,10 +211,161 @@ select option {
   -webkit-text-fill-color: currentColor;
 }
 
-.fni-app-shell :is(.bg-white, .bg-slate-50, .bg-gray-50,
-  [class~="bg-[#F7F9FC]"], [class~="bg-[#F5F7FA]"],
-  [class~="bg-[#FFFFFF]"]) {
+#root .fni-app-shell :is(.bg-white, [class~="bg-[#FFFFFF]"]) {
   background-color: var(--surface) !important;
+}
+
+#root .fni-app-shell :is(.bg-slate-50, .bg-gray-50,
+  [class~="bg-[#F7F9FC]"], [class~="bg-[#F5F7FA]"],
+  [class~="bg-[#F8FAFC]"]) {
+  background-color: var(--surface-secondary) !important;
+}
+
+html.dark #root .fni-app-shell .mobile-bottom-nav button[aria-current="page"] > span:not(:first-child),
+html.dark #root .fni-app-shell .fni-learning-mobile-nav button[aria-current="page"] > span:not(:first-child) {
+  color: #f3e7b0 !important;
+  -webkit-text-fill-color: currentColor !important;
+}
+
+html:not(.dark) #root .fni-tutor-dashboard > .fni-tutor-sanctuary-header {
+  background: var(--fni-brand-navy) !important;
+  color: #ffffff !important;
+  border-color: #315d9b !important;
+  box-shadow: 0 8px 20px rgb(23 59 143 / 14%) !important;
+}
+
+#root .fni-tutor-dashboard > .fni-tutor-sanctuary-header {
+  padding: 1.25rem !important;
+  border-radius: var(--radius-card) !important;
+}
+
+html.dark #root .fni-tutor-dashboard > .fni-tutor-sanctuary-header {
+  background: var(--card) !important;
+  color: var(--card-foreground) !important;
+  border-color: var(--border) !important;
+}
+
+#root .fni-tutor-dashboard > .fni-tutor-sanctuary-header > .absolute {
+  display: none !important;
+}
+
+#root .fni-tutor-dashboard > .fni-tutor-sanctuary-header::after {
+  display: none !important;
+}
+
+html:not(.dark) #root .fni-tutor-dashboard > .fni-tutor-sanctuary-header h1,
+html:not(.dark) #root .fni-tutor-dashboard > .fni-tutor-sanctuary-header h1 > span:first-child,
+html:not(.dark) #root .fni-tutor-dashboard > .fni-tutor-sanctuary-header strong,
+html:not(.dark) #root .fni-tutor-dashboard > .fni-tutor-sanctuary-header p,
+html:not(.dark) #root .fni-tutor-dashboard > .fni-tutor-sanctuary-header .text-slate-200,
+html:not(.dark) #root .fni-tutor-dashboard > .fni-tutor-sanctuary-header .text-slate-400 {
+  color: #f8fafc !important;
+  -webkit-text-fill-color: currentColor !important;
+}
+
+html:not(.dark) #root .fni-tutor-dashboard > .fni-tutor-sanctuary-header [class~="text-[#C6A45A]"] {
+  color: #f4d579 !important;
+  -webkit-text-fill-color: currentColor !important;
+}
+
+html:not(.dark) #root .fni-tutor-dashboard > .fni-tutor-sanctuary-header .bg-white\/10 {
+  background: rgb(255 255 255 / 12%) !important;
+  color: #f4d579 !important;
+  border-color: rgb(255 255 255 / 24%) !important;
+}
+
+html:not(.dark) #root .fni-tutor-dashboard > .fni-tutor-sanctuary-header [class~="bg-[#C6A45A]"] {
+  background: var(--fni-brand-gold) !important;
+  color: var(--fni-on-brand-gold) !important;
+  -webkit-text-fill-color: currentColor !important;
+}
+
+html:not(.dark) #root .fni-tutor-dashboard > .fni-tutor-sanctuary-header button:first-child {
+  background: var(--fni-brand-gold) !important;
+  color: var(--fni-on-brand-gold) !important;
+  border-color: var(--fni-brand-gold) !important;
+}
+
+html:not(.dark) #root .fni-tutor-dashboard > .fni-tutor-sanctuary-header button:first-child svg {
+  color: var(--fni-on-brand-gold) !important;
+}
+
+html:not(.dark) #root .fni-tutor-dashboard > .fni-tutor-sanctuary-header button:first-child > * {
+  color: var(--fni-on-brand-gold) !important;
+  -webkit-text-fill-color: currentColor !important;
+}
+
+html.dark #root .fni-tutor-dashboard > .fni-tutor-sanctuary-header button:first-child {
+  background: var(--fni-brand-gold) !important;
+  color: var(--fni-on-brand-gold) !important;
+  border-color: var(--fni-brand-gold) !important;
+}
+
+html.dark #root .fni-tutor-dashboard > .fni-tutor-sanctuary-header button:first-child svg {
+  color: var(--fni-on-brand-gold) !important;
+}
+
+html.dark #root .fni-tutor-dashboard > .fni-tutor-sanctuary-header [class~="bg-[#C6A45A]"],
+html.dark #root .fni-tutor-dashboard > .fni-tutor-sanctuary-header button:first-child > * {
+  color: var(--fni-on-brand-gold) !important;
+  -webkit-text-fill-color: currentColor !important;
+}
+
+html:not(.dark) #root .fni-app-shell .mobile-bottom-nav button:not([aria-current="page"]) {
+  color: var(--muted-foreground) !important;
+  -webkit-text-fill-color: currentColor !important;
+}
+
+html:not(.dark) #root .fni-vision-soul-target-card :is(.fni-vision-target-total, .fni-vision-target-progress, .fni-vision-target-summary, .fni-vision-target-remaining, .fni-vision-target-remaining-value) {
+  color: #f8fafc !important;
+  -webkit-text-fill-color: currentColor !important;
+}
+
+html:not(.dark) #root .fni-vision-soul-target-card :is(.fni-vision-target-heading, .fni-vision-target-won, .fni-vision-target-sources) {
+  color: #f2cc75 !important;
+  -webkit-text-fill-color: currentColor !important;
+}
+
+html.dark #root .fni-ministry-vision {
+  background: var(--background) !important;
+  color: var(--foreground) !important;
+}
+
+html.dark #root .fni-ministry-vision > .absolute {
+  opacity: 0.14 !important;
+}
+
+html.dark #root .fni-ministry-vision .vision-statement-card {
+  background: var(--card) !important;
+  border-color: var(--border) !important;
+  color: var(--card-foreground) !important;
+  box-shadow: 0 1px 2px rgb(0 0 0 / 18%) !important;
+}
+
+html.dark #root .fni-ministry-vision :is(.fni-portal-title, .vision-card-heading) {
+  color: var(--foreground) !important;
+  -webkit-text-fill-color: currentColor !important;
+}
+
+html.dark #root .fni-ministry-vision .vision-statement-card p {
+  color: var(--muted-foreground) !important;
+  -webkit-text-fill-color: currentColor !important;
+}
+
+html.dark #root .fni-ministry-vision footer {
+  color: var(--muted-foreground) !important;
+}
+
+html.dark #root .fni-ministry-vision .fni-vision-proceed-button {
+  background: var(--primary) !important;
+  color: var(--primary-foreground) !important;
+  border-color: var(--border) !important;
+  -webkit-text-fill-color: currentColor !important;
+}
+
+html.dark #root .fni-ministry-vision .fni-vision-proceed-button > * {
+  color: var(--primary-foreground) !important;
+  -webkit-text-fill-color: currentColor !important;
 }
 
 :focus-visible {

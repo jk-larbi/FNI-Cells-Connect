@@ -30,7 +30,7 @@ export const Button: React.FC<ButtonProps> = ({
   const variants = {
     primary: 'bg-[var(--primary)] hover:brightness-95 text-[var(--primary-foreground)] border border-[var(--primary)] shadow-xs',
     secondary: 'bg-[var(--secondary)] hover:bg-[var(--muted)] text-[var(--secondary-foreground)] border border-[var(--border)]',
-    gold: 'bg-[var(--accent)] hover:brightness-95 text-[var(--accent-foreground)] font-bold shadow-xs',
+    gold: 'bg-[var(--fni-brand-gold)] hover:brightness-95 text-[var(--fni-on-brand-gold)] font-bold shadow-xs',
     outline: 'bg-[var(--surface)] hover:bg-[var(--surface-secondary)] text-[var(--foreground)] border border-[var(--border)]',
     ghost: 'bg-transparent hover:bg-[var(--muted)] text-[var(--muted-foreground)] hover:text-[var(--foreground)]',
     danger: 'bg-[var(--destructive)] hover:brightness-95 text-white border border-[var(--destructive)] shadow-xs',

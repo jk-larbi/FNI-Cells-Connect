@@ -236,7 +236,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
       <header className="flex flex-col gap-3 border-b border-[var(--border)] pb-5 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <p className="mb-1 text-[11px] font-semibold uppercase tracking-[0.12em] text-[var(--warning)]">Admin workspace · FNI Cells Connect</p>
-          <h1 className="text-[28px] font-bold leading-tight tracking-[-0.025em] text-[var(--foreground)] sm:text-[36px]">Ministry overview</h1>
+          <h1 className="text-page-title text-[var(--foreground)]">Ministry overview</h1>
           <p className="mt-1 text-sm text-[var(--muted-foreground)]">Every cell. Every report. One shared mission.</p>
         </div>
         <div className="flex items-center gap-2 text-xs font-medium text-[#5A6B7C]">
