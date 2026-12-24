@@ -782,16 +782,16 @@ html:not(.dark) #root :is(.fni-admin-stitch-shell,.fni-tutor-stitch-shell) :is(.
 html:not(.dark) #root :is(.fni-admin-stitch-shell,.fni-tutor-stitch-shell) :is(.fni-app-main [class~="text-[#C6A45A]"],.fni-app-main [class~="text-[#A88743]"],.fni-app-main [class~="text-[#84672D]"],.fni-app-main [class~="text-[#D9BD7B]"]) {
   color: #B57322 !important;
 }
-html:not(.dark) #root :is(.fni-admin-stitch-shell,.fni-tutor-stitch-shell) :is(input:not([type="checkbox"]):not([type="radio"]),select,textarea) {
+html:not(.dark) #root :is(.fni-admin-stitch-shell,.fni-tutor-stitch-shell) :is(input:not([type="checkbox"]):not([type="radio"]),select,textarea):not(.fni-wa-composer-textarea) {
   background: #FFFFFF !important;
   color: #0A2540 !important;
   border-color: #EAECEF !important;
 }
-html:not(.dark) #root :is(.fni-admin-stitch-shell,.fni-tutor-stitch-shell) :is(input,textarea)::placeholder {
+html:not(.dark) #root :is(.fni-admin-stitch-shell,.fni-tutor-stitch-shell) :is(input,textarea):not(.fni-wa-composer-textarea)::placeholder {
   color: #7A8C9E !important;
   opacity: 1;
 }
-html:not(.dark) #root :is(.fni-admin-stitch-shell,.fni-tutor-stitch-shell) :is(input,select,textarea):focus-visible,
+html:not(.dark) #root :is(.fni-admin-stitch-shell,.fni-tutor-stitch-shell) :is(input,select,textarea):not(.fni-wa-composer-textarea):focus-visible,
 html:not(.dark) #root :is(.fni-admin-stitch-shell,.fni-tutor-stitch-shell) :is(button,a):focus-visible {
   outline: 2px solid #C2A375 !important;
   outline-offset: 2px;

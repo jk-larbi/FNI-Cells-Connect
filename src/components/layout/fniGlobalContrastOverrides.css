@@ -6,7 +6,7 @@ html #root .fni-app-shell .fni-modal-surface {
 
 html #root .fni-app-shell .fni-modal-surface > div:first-child {
   background-color: var(--surface-secondary) !important;
-  color: var(--foreground) !important;
+  color: var(--card-foreground) !important;
   border-color: var(--border) !important;
 }
 
@@ -259,4 +259,139 @@ html #root :is(.fni-account-settings, .fni-account-settings-dialog, .fni-notific
   :is(button, a, [role="button"], input, select, textarea):focus-visible {
   outline: 2px solid var(--ring) !important;
   outline-offset: 2px !important;
+}
+
+#root .fni-messages-stitch .fni-chat-composer,
+#root .fni-messages-stitch .fni-wa-chat-composer {
+  background-color: var(--background) !important;
+  color: var(--foreground) !important;
+  border-color: var(--border) !important;
+}
+
+#root .fni-messages-stitch .fni-wa-composer-row {
+  min-width: 0;
+  align-items: flex-end;
+  gap: 0.5rem;
+}
+
+#root .fni-messages-stitch .fni-wa-composer-field {
+  min-width: 0;
+  min-height: 48px;
+  padding: 4px 6px !important;
+  align-items: flex-end;
+  gap: 4px;
+  border: 1px solid var(--border) !important;
+  border-radius: 24px !important;
+  background: var(--card) !important;
+  color: var(--card-foreground) !important;
+  box-shadow: none !important;
+  transition: border-color 150ms ease, box-shadow 150ms ease, background-color 150ms ease;
+}
+
+html.dark #root .fni-messages-stitch .fni-wa-composer-field {
+  background: var(--card) !important;
+  color: var(--card-foreground) !important;
+}
+
+#root .fni-messages-stitch .fni-wa-composer-field:focus-within {
+  border-color: var(--ring) !important;
+  box-shadow: 0 0 0 2px var(--ring) !important;
+}
+
+#root .fni-messages-stitch .fni-wa-composer-field .fni-wa-composer-textarea {
+  min-width: 0;
+  min-height: 24px !important;
+  max-height: min(128px, 30vh) !important;
+  padding: 8px 2px !important;
+  overflow-x: hidden !important;
+  overflow-y: auto !important;
+  overscroll-behavior: contain;
+  resize: none !important;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  background: transparent !important;
+  color: var(--card-foreground) !important;
+  caret-color: var(--primary) !important;
+  -webkit-text-fill-color: currentColor !important;
+  font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif !important;
+  font-size: 16px !important;
+  line-height: 1.4 !important;
+}
+
+html.dark #root .fni-messages-stitch .fni-wa-composer-field .fni-wa-composer-textarea {
+  background: transparent !important;
+  color: var(--card-foreground) !important;
+}
+
+#root .fni-messages-stitch .fni-wa-composer-field .fni-wa-composer-textarea::placeholder {
+  color: var(--muted-foreground) !important;
+  opacity: 1 !important;
+  -webkit-text-fill-color: currentColor !important;
+}
+
+#root .fni-messages-stitch .fni-premium-composer-action {
+  min-width: 40px;
+  min-height: 40px;
+  color: var(--muted-foreground) !important;
+  background: transparent !important;
+  transition: color 150ms ease, background-color 150ms ease;
+}
+
+#root .fni-messages-stitch .fni-premium-composer-action:hover {
+  color: var(--foreground) !important;
+  background: var(--surface-secondary) !important;
+}
+
+#root .fni-messages-stitch .fni-premium-composer-send {
+  min-width: 44px;
+  min-height: 44px;
+  background: var(--primary) !important;
+  color: var(--primary-foreground) !important;
+  box-shadow: none !important;
+  transition: background-color 150ms ease, transform 150ms ease;
+}
+
+#root .fni-messages-stitch .fni-premium-composer-send:hover {
+  background: var(--primary) !important;
+  filter: brightness(0.94);
+}
+
+#root .fni-messages-stitch .fni-premium-composer-send:focus-visible,
+#root .fni-messages-stitch .fni-premium-composer-action:focus-visible {
+  outline: 2px solid var(--ring) !important;
+  outline-offset: 2px;
+}
+
+#root .fni-messages-stitch .fni-premium-picker {
+  border-color: var(--border) !important;
+  background: var(--card) !important;
+  color: var(--card-foreground) !important;
+}
+
+#root .fni-messages-stitch .fni-premium-picker :is(.bg-blue-600, .bg-amber-500) {
+  background-color: var(--primary) !important;
+  color: var(--primary-foreground) !important;
+}
+
+#root .fni-messages-stitch .fni-premium-picker :is(.text-blue-600, .text-blue-500) {
+  color: var(--primary) !important;
+}
+
+@media (max-width: 420px) {
+  #root .fni-messages-stitch .fni-wa-composer-row {
+    gap: 0.375rem;
+  }
+
+  #root .fni-messages-stitch .fni-wa-composer-field {
+    gap: 2px;
+    padding-inline: 4px !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #root .fni-messages-stitch :is(
+    .fni-wa-composer-field, .fni-premium-composer-action, .fni-premium-composer-send
+  ) {
+    transition: none !important;
+  }
 }

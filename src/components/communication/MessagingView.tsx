@@ -395,7 +395,9 @@ const GroupChatConversation: React.FC<GroupChatConversationProps> = ({
   const [groupPickerTab, setGroupPickerTab] = useState<'emojis' | 'stickers'>('emojis');
   const [groupStickerTab, setGroupStickerTab] = useState<'pack' | 'favorites' | 'recent' | 'custom'>('pack');
   const groupComposerRef = useRef<HTMLTextAreaElement>(null);
+  const groupDraftSelectionRef = useRef({ start: 0, end: 0 });
   const groupAttachmentInputRef = useRef<HTMLInputElement>(null);
+  const groupCameraInputRef = useRef<HTMLInputElement>(null);
   const [groupStagedFiles, setGroupStagedFiles] = useState<File[]>([]);
   const [groupSendingAttachmentCount, setGroupSendingAttachmentCount] = useState(0);
   const groupStagedPreviews = useMemo(() => groupStagedFiles.map(file => ({
@@ -1199,6 +1201,10 @@ const GroupChatConversation: React.FC<GroupChatConversationProps> = ({
 
   const handleGroupDraftChange = (event: React.ChangeEvent<HTMLTextAreaElement>) => {
     const text = event.target.value;
+    groupDraftSelectionRef.current = {
+      start: event.target.selectionStart ?? text.length,
+      end: event.target.selectionEnd ?? text.length,
+    };
     setDraft(text);
     const cursor = event.target.selectionStart ?? text.length;
     const beforeCursor = text.slice(0, cursor);
@@ -1214,6 +1220,14 @@ const GroupChatConversation: React.FC<GroupChatConversationProps> = ({
     setGroupMentionQuery(null);
   };
 
+  const rememberGroupDraftSelection = (textarea = groupComposerRef.current) => {
+    if (!textarea) return;
+    groupDraftSelectionRef.current = {
+      start: textarea.selectionStart ?? draft.length,
+      end: textarea.selectionEnd ?? draft.length,
+    };
+  };
+
   const selectGroupMention = (user: MentionUser) => {
     if (groupMentionStartIndex < 0) return;
     const cursor = groupComposerRef.current?.selectionStart ?? draft.length;
@@ -1226,16 +1240,35 @@ const GroupChatConversation: React.FC<GroupChatConversationProps> = ({
 
   const insertGroupEmoji = (emoji: string) => {
     const textarea = groupComposerRef.current;
-    const start = textarea?.selectionStart ?? draft.length;
-    const end = textarea?.selectionEnd ?? draft.length;
+    const { start, end } = groupDraftSelectionRef.current;
     const updated = `${draft.slice(0, start)}${emoji}${draft.slice(end)}`;
     setDraft(updated);
     const cursor = start + emoji.length;
-    setTimeout(() => {
+    groupDraftSelectionRef.current = { start: cursor, end: cursor };
+    requestAnimationFrame(() => {
       if (!textarea) return;
-      textarea.selectionStart = cursor;
-      textarea.selectionEnd = cursor;
-    }, 0);
+      textarea.setSelectionRange(cursor, cursor);
+    });
+  };
+
+  const closeGroupPicker = () => {
+    setGroupPickerOpen(false);
+    requestAnimationFrame(() => {
+      const textarea = groupComposerRef.current;
+      if (!textarea) return;
+      const { start, end } = groupDraftSelectionRef.current;
+      textarea.focus({ preventScroll: true });
+      textarea.setSelectionRange(start, end);
+    });
+  };
+
+  const toggleGroupPicker = () => {
+    if (groupPickerOpen) {
+      closeGroupPicker();
+      return;
+    }
+    rememberGroupDraftSelection();
+    setGroupPickerOpen(true);
   };
 
   const renderGroupMessageContent = (message: GroupChatMessage): React.ReactNode => {
@@ -1727,9 +1760,10 @@ const GroupChatConversation: React.FC<GroupChatConversationProps> = ({
           event.preventDefault();
           if (!isMobileChatEnvironment()) void send();
         }}
-        className="fni-group-chat-composer fni-premium-composer relative shrink-0 p-3 bg-white dark:bg-[#161E2B] border-t border-[#E9EDF1] dark:border-[#2E3B4E]"
+        className="fni-group-chat-composer fni-premium-composer fni-wa-chat-composer relative shrink-0 p-3 bg-white dark:bg-[#161E2B] border-t border-[#E9EDF1] dark:border-[#2E3B4E]"
       >
         <input ref={groupAttachmentInputRef} type="file" multiple accept="image/*,video/*,audio/*,.pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx,.txt,.csv" className="hidden" onChange={event => { if (event.target.files?.length) setGroupStagedFiles(previous => [...previous, ...Array.from(event.target.files!)]); event.currentTarget.value = ''; }} />
+        <input ref={groupCameraInputRef} type="file" accept="image/*,video/*" capture="environment" className="hidden" onChange={event => { if (event.target.files?.length) setGroupStagedFiles(previous => [...previous, ...Array.from(event.target.files!)]); event.currentTarget.value = ''; }} />
         {groupStagedPreviews.length > 0 && <div className="mb-2 rounded-xl border border-[#DCEAF6] dark:border-[#2E3B4E] bg-[#F5F8FB] dark:bg-[#101620] p-2">
           <div className="mb-2 flex items-center justify-between text-[10px] font-semibold"><span>{groupStagedFiles.length} attachment{groupStagedFiles.length === 1 ? '' : 's'} ready</span><button type="button" onClick={() => setGroupStagedFiles([])} className="text-red-600 dark:text-red-300">Remove all</button></div>
           <div className="flex gap-2 overflow-x-auto">{groupStagedPreviews.map(({ file, previewUrl }, index) => <div key={file.name + file.lastModified + index} className="relative w-24 shrink-0 overflow-hidden rounded-lg border border-[#DCEAF6] dark:border-[#2E3B4E]">
@@ -1756,7 +1790,7 @@ const GroupChatConversation: React.FC<GroupChatConversationProps> = ({
         </p>}
         {groupPickerOpen && (
           <>
-            <div className="fixed inset-0 z-20" onClick={() => setGroupPickerOpen(false)} />
+            <div className="fixed inset-0 z-20" onClick={closeGroupPicker} />
             <div className="fni-premium-picker absolute bottom-[calc(100%+8px)] left-3 right-3 z-30 max-h-[min(70vh,430px)] overflow-hidden rounded-2xl border border-slate-200 bg-white p-3 shadow-2xl dark:border-white/10 dark:bg-[#18211b] sm:left-auto sm:right-3 sm:w-[380px]">
               <div className="mb-2 flex items-center gap-1 border-b border-slate-100 pb-2 dark:border-white/10">
                 {(['emojis', 'stickers'] as const).map(tab => (
@@ -1764,10 +1798,10 @@ const GroupChatConversation: React.FC<GroupChatConversationProps> = ({
                     {tab === 'emojis' ? 'Emojis' : 'Stickers'}
                   </button>
                 ))}
-                <button type="button" onClick={() => setGroupPickerOpen(false)} aria-label="Close emoji and sticker picker" className="ml-auto rounded-lg p-1.5 text-slate-500 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-white/10"><X className="h-4 w-4" /></button>
+                <button type="button" onClick={closeGroupPicker} aria-label="Close emoji and sticker picker" className="ml-auto rounded-lg p-1.5 text-slate-500 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-white/10"><X className="h-4 w-4" /></button>
               </div>
               {groupPickerTab === 'emojis' ? (
-                <IosEmojiPicker onSelectEmoji={insertGroupEmoji} onClose={() => setGroupPickerOpen(false)} className="max-h-[min(56vh,340px)] overflow-hidden rounded-xl border-0 bg-transparent p-0 shadow-none dark:bg-transparent" />
+                <IosEmojiPicker onSelectEmoji={insertGroupEmoji} onClose={closeGroupPicker} className="max-h-[min(56vh,340px)] overflow-hidden rounded-xl border-0 bg-transparent p-0 shadow-none dark:bg-transparent" />
               ) : (
                 <div>
                   <div className="mb-2 flex gap-1 overflow-x-auto pb-1">
@@ -1814,8 +1848,7 @@ const GroupChatConversation: React.FC<GroupChatConversationProps> = ({
             </div>
           </>
         )}
-        <div className="flex items-end gap-2">
-          <button type="button" onClick={() => groupAttachmentInputRef.current?.click()} disabled={sending || groupVoiceSending} aria-label="Attach photos, audio or files" title="Attach media or files" className="fni-premium-composer-action w-10 h-10 shrink-0 rounded-full bg-[#EDF5FC] dark:bg-[#253145] text-[#536273] dark:text-[#D9BD7B] disabled:opacity-40 flex items-center justify-center"><Paperclip className="w-4 h-4" /></button>
+        <div className="fni-wa-composer-row flex min-w-0 items-end gap-2">
           <div className="relative flex-1 min-w-0">
             {groupMentionQuery !== null && <MentionAutocompleteDropdown
               isOpen={groupMentionQuery !== null}
@@ -1824,9 +1857,24 @@ const GroupChatConversation: React.FC<GroupChatConversationProps> = ({
               onSelect={selectGroupMention}
               onClose={() => setGroupMentionQuery(null)}
             />}
-            <textarea ref={groupComposerRef} value={draft} onChange={handleGroupDraftChange} onKeyDown={handleGroupComposerKeyDown} rows={1} aria-label="Write a group message" placeholder={replyToMessage ? "Write a reply…" : "Message this group… type @ to mention a member"} className="fni-premium-composer-textarea fni-group-chat-input w-full resize-none max-h-32 rounded-2xl px-4 py-3 text-sm bg-[#EDF5FC] dark:bg-[#101620] border border-[#DCEAF6] dark:border-[#2E3B4E] focus:outline-none focus:ring-2 focus:ring-[#8BB5DC]" />
+            <div className="fni-wa-composer-field flex min-w-0 items-end gap-1.5">
+              <button type="button" onClick={toggleGroupPicker} aria-label="Open emoji and sticker picker" aria-expanded={groupPickerOpen} title="Emojis and stickers" className="fni-premium-composer-action flex h-9 w-9 shrink-0 items-center justify-center rounded-full"><Smile className="h-5 w-5" /></button>
+              <textarea
+                ref={groupComposerRef}
+                value={draft}
+                onChange={handleGroupDraftChange}
+                onKeyDown={handleGroupComposerKeyDown}
+                onSelect={event => rememberGroupDraftSelection(event.currentTarget)}
+                onBlur={event => rememberGroupDraftSelection(event.currentTarget)}
+                rows={1}
+                aria-label="Write a group message"
+                placeholder="Message"
+                className="fni-premium-composer-textarea fni-group-chat-input fni-wa-composer-textarea min-w-0 flex-1 resize-none"
+              />
+              <button type="button" onClick={() => groupAttachmentInputRef.current?.click()} disabled={sending || groupVoiceSending} aria-label="Attach photos, audio or files" title="Attach media or files" className="fni-premium-composer-action flex h-9 w-9 shrink-0 items-center justify-center rounded-full disabled:opacity-40"><Paperclip className="h-5 w-5" /></button>
+              <button type="button" onClick={() => groupCameraInputRef.current?.click()} disabled={sending || groupVoiceSending} aria-label="Take a photo or video" title="Take photo or video" className="fni-premium-composer-action flex h-9 w-9 shrink-0 items-center justify-center rounded-full disabled:opacity-40"><Camera className="h-5 w-5" /></button>
+            </div>
           </div>
-          <button type="button" onClick={() => setGroupPickerOpen(value => !value)} aria-label="Open emoji and sticker picker" aria-expanded={groupPickerOpen} title="Emojis and stickers" className="fni-premium-composer-action flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-slate-500 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-white/10"><Smile className="w-5 h-5" /></button>
           {!groupVoiceRecording && (draft.trim() || groupStagedFiles.length > 0 ? (
             <button type="button" onClick={() => void send()} disabled={sending || groupVoiceSending} className="fni-premium-composer-send flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#18824B] text-white disabled:opacity-40" aria-label="Send group message" title="Send message"><Send className="w-4 h-4" /></button>
           ) : (
@@ -2349,6 +2397,7 @@ export const MessagingView: React.FC<MessagingViewProps> = ({
   // DOM Refs
   const messageStreamRef = useRef<HTMLDivElement | null>(null);
   const composerInputRef = useRef<HTMLTextAreaElement | null>(null);
+  const composerSelectionRef = useRef({ start: 0, end: 0 });
   const cameraFileInputRef = useRef<HTMLInputElement | null>(null);
   const documentFileInputRef = useRef<HTMLInputElement | null>(null);
   const audioFileInputRef = useRef<HTMLInputElement | null>(null);
@@ -2390,6 +2439,14 @@ export const MessagingView: React.FC<MessagingViewProps> = ({
     const newHeight = Math.min(Math.max(textarea.scrollHeight, 24), 128);
     textarea.style.height = `${newHeight}px`;
   }, [inputText]);
+
+  const rememberComposerSelection = (textarea = composerInputRef.current) => {
+    if (!textarea) return;
+    composerSelectionRef.current = {
+      start: textarea.selectionStart ?? inputText.length,
+      end: textarea.selectionEnd ?? inputText.length,
+    };
+  };
 
   // Cross-device keyboard handler for the composer textarea
   const handleComposerKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
@@ -3370,6 +3427,10 @@ export const MessagingView: React.FC<MessagingViewProps> = ({
   // Composer Mention detection
   const handleComposerChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
     const text = e.target.value;
+    composerSelectionRef.current = {
+      start: e.target.selectionStart ?? text.length,
+      end: e.target.selectionEnd ?? text.length,
+    };
     setInputText(text);
     if (selectedChatId && selectedChatId !== 'community' && selectedChatId !== 'saved_messages' && currentUser?.id) {
       const now = Date.now();
@@ -3406,6 +3467,8 @@ export const MessagingView: React.FC<MessagingViewProps> = ({
     const after = inputText.substring(cursorPos);
     const updated = `${before}@${user.fullName} ${after}`;
     setInputText(updated);
+    const cursor = before.length + user.fullName.length + 2;
+    composerSelectionRef.current = { start: cursor, end: cursor };
     if (!mentionedUids.includes(user.id)) {
       setMentionedUids([...mentionedUids, user.id]);
     }
@@ -3833,20 +3896,35 @@ export const MessagingView: React.FC<MessagingViewProps> = ({
       setInputText(prev => prev + emoji);
       return;
     }
-    const start = textarea.selectionStart ?? inputText.length;
-    const end = textarea.selectionEnd ?? inputText.length;
+    const { start, end } = composerSelectionRef.current;
     const before = inputText.substring(0, start);
     const after = inputText.substring(end);
     const updated = `${before}${emoji}${after}`;
     setInputText(updated);
 
     const newPos = start + emoji.length;
-    setTimeout(() => {
-      try {
-        textarea.selectionStart = newPos;
-        textarea.selectionEnd = newPos;
-      } catch (_) {}
-    }, 0);
+    composerSelectionRef.current = { start: newPos, end: newPos };
+    requestAnimationFrame(() => textarea.setSelectionRange(newPos, newPos));
+  };
+
+  const closeEmojiPicker = () => {
+    setShowEmojiPicker(false);
+    requestAnimationFrame(() => {
+      const textarea = composerInputRef.current;
+      if (!textarea) return;
+      const { start, end } = composerSelectionRef.current;
+      textarea.focus({ preventScroll: true });
+      textarea.setSelectionRange(start, end);
+    });
+  };
+
+  const toggleEmojiPicker = () => {
+    if (showEmojiPicker) {
+      closeEmojiPicker();
+      return;
+    }
+    rememberComposerSelection();
+    setShowEmojiPicker(true);
   };
 
   const handleEmojiBackspace = () => {
@@ -3865,6 +3943,7 @@ export const MessagingView: React.FC<MessagingViewProps> = ({
       const newBefore = chars.join('');
       setInputText(`${newBefore}${after}`);
       const newPos = newBefore.length;
+      composerSelectionRef.current = { start: newPos, end: newPos };
       setTimeout(() => {
         try {
           textarea.selectionStart = newPos;
@@ -3875,6 +3954,7 @@ export const MessagingView: React.FC<MessagingViewProps> = ({
       const before = inputText.substring(0, start);
       const after = inputText.substring(end);
       setInputText(`${before}${after}`);
+      composerSelectionRef.current = { start, end: start };
       setTimeout(() => {
         try {
           textarea.selectionStart = start;
@@ -6324,7 +6404,7 @@ export const MessagingView: React.FC<MessagingViewProps> = ({
                   {/* Backdrop for click-outside */}
                   <div
                     className="fixed inset-0 z-20 cursor-default"
-                    onClick={() => setShowEmojiPicker(false)}
+                    onClick={closeEmojiPicker}
                   />
                   <div
                     onClick={e => e.stopPropagation()}
@@ -6369,7 +6449,7 @@ export const MessagingView: React.FC<MessagingViewProps> = ({
                         </button>
                         <button
                           type="button"
-                          onClick={() => setShowEmojiPicker(false)}
+                          onClick={closeEmojiPicker}
                           className="p-1.5 rounded-xl hover:bg-slate-100 dark:hover:bg-white/10 text-slate-400 hover:text-slate-600 dark:hover:text-white transition-colors cursor-pointer"
                           title="Close"
                         >
@@ -6643,7 +6723,7 @@ export const MessagingView: React.FC<MessagingViewProps> = ({
                       <IosEmojiPicker
                         onSelectEmoji={handleInsertEmoji}
                         onBackspace={handleEmojiBackspace}
-                        onClose={() => setShowEmojiPicker(false)}
+                        onClose={closeEmojiPicker}
                         className="bg-transparent dark:bg-transparent border-0 p-0 shadow-none backdrop-blur-none"
                       />
                     )}
@@ -6758,7 +6838,7 @@ export const MessagingView: React.FC<MessagingViewProps> = ({
                       }
                       handleSendMessage();
                     }}
-                    className="fni-premium-composer flex items-center gap-2"
+                    className="fni-premium-composer fni-wa-composer-row flex min-w-0 items-end gap-2"
                   >
                     <div className="relative shrink-0">
                       <button
@@ -6843,28 +6923,30 @@ export const MessagingView: React.FC<MessagingViewProps> = ({
                       )}
                     </div>
 
-                    <div className="fni-private-chat-input fni-premium-composer-field flex-1 rounded-2xl bg-slate-100 dark:bg-[#242f3d] border border-slate-200/80 dark:border-white/10 px-4 py-1.5 flex items-center gap-2 min-h-[44px]">
+                    <div className="fni-private-chat-input fni-premium-composer-field fni-wa-composer-field flex min-w-0 flex-1 items-end gap-1.5 rounded-2xl px-3 py-1.5">
+                      <button
+                        type="button"
+                        onClick={toggleEmojiPicker}
+                        aria-label="Open emoji and sticker picker"
+                        aria-expanded={showEmojiPicker}
+                        className="fni-premium-composer-action flex h-9 w-9 shrink-0 items-center justify-center rounded-full"
+                        title="Emojis & Stickers"
+                      >
+                        <Smile className="w-5 h-5" />
+                      </button>
                       <textarea
                         ref={composerInputRef}
                         rows={1}
                         value={inputText}
                         onChange={handleComposerChange}
                         onKeyDown={handleComposerKeyDown}
+                        onSelect={event => rememberComposerSelection(event.currentTarget)}
+                        onBlur={event => rememberComposerSelection(event.currentTarget)}
                         aria-label="Write a message"
-                        placeholder={editingMessage ? "Edit message..." : "Message or type @ to mention a tutor"}
-                        className="fni-premium-composer-textarea flex-1 bg-transparent text-xs sm:text-sm text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none resize-none max-h-32 leading-snug py-1"
+                        placeholder={editingMessage ? "Edit message..." : "Message"}
+                        className="fni-premium-composer-textarea fni-wa-composer-textarea min-w-0 flex-1 resize-none bg-transparent text-base leading-snug py-1 sm:text-sm"
                         style={{ border: 'none', outline: 'none', boxShadow: 'none' }}
                       />
-                      <button
-                        type="button"
-                        onClick={() => setShowEmojiPicker(v => !v)}
-                        aria-label="Open emoji and sticker picker"
-                        aria-expanded={showEmojiPicker}
-                        className="text-slate-400 hover:text-slate-600 dark:text-white/70 dark:hover:text-white shrink-0 cursor-pointer transition-colors"
-                        title="Emojis & Stickers"
-                      >
-                        <Smile className="w-5 h-5" />
-                      </button>
                     </div>
 
                     {/* Dedicated document and audio pickers keep attachment choices focused on mobile */}
@@ -6906,6 +6988,7 @@ export const MessagingView: React.FC<MessagingViewProps> = ({
                     <button
                       type="button"
                       onClick={() => cameraFileInputRef.current?.click()}
+                      aria-label="Take a photo or video"
                       className="fni-premium-composer-action w-9 h-9 rounded-full flex items-center justify-center text-slate-500 dark:text-white/80 hover:text-slate-800 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-white/10 cursor-pointer shrink-0 transition-colors"
                       title="Take photo or video"
                     >
@@ -6918,6 +7001,7 @@ export const MessagingView: React.FC<MessagingViewProps> = ({
                         type="button"
                         onClick={() => handleSendMessage()}
                         disabled={isSending}
+                        aria-label={editingMessage ? "Save message edit" : "Send message"}
                         className="fni-premium-composer-send w-10 h-10 rounded-full bg-[#18824B] hover:bg-[#12683C] text-white flex items-center justify-center shrink-0 shadow-md transition-transform active:scale-95 cursor-pointer disabled:opacity-50"
                         title={editingMessage ? "Save edit" : "Send message"}
                       >
@@ -6931,6 +7015,7 @@ export const MessagingView: React.FC<MessagingViewProps> = ({
                       <button
                         type="button"
                         onClick={startVoiceRecording}
+                        aria-label="Record voice message"
                         className="fni-premium-composer-send w-10 h-10 rounded-full bg-[#18824B] hover:bg-[#12683C] text-white flex items-center justify-center shrink-0 shadow-md transition-transform active:scale-95 cursor-pointer"
                         title="Record voice note"
                       >

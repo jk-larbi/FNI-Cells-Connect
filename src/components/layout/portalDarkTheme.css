@@ -57,19 +57,19 @@ html.dark #root .fni-app-shell.fni-portal-stitch-shell :is(.fni-glass-card,.fni-
   color: var(--portal-night-ink) !important;
 }
 
-html.dark #root .fni-app-shell.fni-portal-stitch-shell .fni-app-main :is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]),select,textarea):not(.fni-messages-search-input) {
+html.dark #root .fni-app-shell.fni-portal-stitch-shell .fni-app-main :is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]),select,textarea):not(.fni-messages-search-input):not(.fni-wa-composer-textarea) {
   background-color: var(--portal-night-inset) !important;
   border-color: var(--portal-night-control) !important;
   color: var(--portal-night-ink) !important;
   caret-color: var(--portal-night-ink);
 }
 
-html.dark #root .fni-app-shell.fni-portal-stitch-shell :is(input,textarea)::placeholder {
+html.dark #root .fni-app-shell.fni-portal-stitch-shell :is(input,textarea):not(.fni-wa-composer-textarea)::placeholder {
   color: var(--portal-night-muted) !important;
   opacity: 1;
 }
 
-html.dark #root .fni-app-shell.fni-portal-stitch-shell :is(button,a,select,input,textarea,[role="tab"]):focus-visible {
+html.dark #root .fni-app-shell.fni-portal-stitch-shell :is(button,a,select,input,textarea,[role="tab"]):not(.fni-wa-composer-textarea):focus-visible {
   outline: 2px solid var(--portal-night-gold) !important;
   outline-offset: 2px;
 }
